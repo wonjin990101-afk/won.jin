@@ -1,7 +1,7 @@
 /* SJPT 실전 연습 스튜디오 — Service Worker
    앱 셸 + 문제 데이터 + 오디오 40개를 미리 캐시해 오프라인에서도 바로 열린다.
    앱을 고칠 때는 CACHE_VERSION만 올리면 새 캐시로 교체된다. */
-const CACHE_VERSION = "sjpt-pwa-v1";
+const CACHE_VERSION = "sjpt-pwa-v2";
 const CORE_CACHE = CACHE_VERSION + "-core";
 const AUDIO_CACHE = CACHE_VERSION + "-audio";
 

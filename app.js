@@ -790,7 +790,7 @@
   function startSubtitles(q) {
     stopSubtitles();
     SUB.restarts = 0;
-    SUB.final = LS.get(KEY.transcript(q.id), "");
+    SUB.final = state.mode === "practice" ? LS.get(KEY.transcript(q.id), "") : "";
     SUB.interim = "";
     SUB.qid = q.id;
     SUB.autoFill = !!(settings.typing && !state.manualEdit && ($("#exAnswer") || {}).value === "");
@@ -1207,7 +1207,8 @@
     if (box) {
       if (settings.typing) {
         box.hidden = false;
-        const draft = LS.get(KEY.draft(q.id), "");
+        /* 실전 모의고사는 늘 백지에서 시작한다 (초안은 연습 모드에서만 복원, 저장된 답변은 그대로) */
+        const draft = state.mode === "practice" ? LS.get(KEY.draft(q.id), "") : "";
         if ($("#exAnswer")) {
           $("#exAnswer").value = draft;
           $("#exAnswer").disabled = false;
@@ -1396,10 +1397,28 @@
   }
 
   /* ── 결과 리포트 ── */
+  function scoreRowHtml() {
+    const good = state.list.filter((id) => LS.get(KEY.rate(id)) === "good").length;
+    const mid = state.list.filter((id) => LS.get(KEY.rate(id)) === "mid").length;
+    const bad = state.list.filter((id) => LS.get(KEY.rate(id)) === "bad").length;
+    const unrated = Math.max(0, state.list.length - good - mid - bad);
+    const recs = state.list.filter((id) => recsFor(id).length).length;
+    return `<div class="score-row${unrated ? " five" : ""}">
+          <div class="cell"><b>${good}</b><span>잘 말함</span></div>
+          <div class="cell"><b>${mid}</b><span>버벅임</span></div>
+          <div class="cell"><b>${bad}</b><span>못 말함</span></div>
+          ${unrated ? `<div class="cell"><b>${unrated}</b><span>미평가</span></div>` : ""}
+          <div class="cell"><b>${recs}</b><span>녹음 저장</span></div>
+        </div>
+        ${unrated ? `<div class="sub" style="margin:-8px 0 12px">아직 평가하지 않은 문항 <b>${unrated}</b>개 · 아래 문항별 카드에서 <b>잘 말함 / 버벅임 / 못 말함</b>으로 남겨 보세요.</div>` : ""}`;
+  }
+  function updateScoreRow() {
+    const box = $("#resultStats");
+    if (box) box.innerHTML = scoreRowHtml();
+  }
+
   function renderResult() {
     const answered = state.list.filter((id) => (LS.get(KEY.draft(id), "") || "").trim().length > 0).length;
-    const good = state.list.filter((id) => LS.get(KEY.rate(id)) === "good").length;
-    const bad = state.list.filter((id) => LS.get(KEY.rate(id)) === "bad").length;
     const recs = state.list.filter((id) => recsFor(id).length).length;
     const spoken = state.list.reduce((a, id) => a + recsFor(id).reduce((b, m) => b + (Number(m.dur) || 0), 0), 0);
     if ($("#resultHead")) {
@@ -1409,12 +1428,7 @@
           <div class="big">${answered}<span style="font-size:18px;opacity:.5">/${state.list.length}</span></div>
           <div class="cap">답변을 기록한 문항</div>
         </div>
-        <div class="score-row">
-          <div class="cell"><b>${good}</b><span>잘 말함</span></div>
-          <div class="cell"><b>${state.list.length - good - bad}</b><span>버벅임</span></div>
-          <div class="cell"><b>${bad}</b><span>못 말함</span></div>
-          <div class="cell"><b>${recs}</b><span>녹음 저장</span></div>
-        </div>
+        <div id="resultStats">${scoreRowHtml()}</div>
         <div class="sub" style="margin:-4px 0 12px">${recs ? `🎧 ${recs}문항의 내 목소리를 녹음했습니다 · 총 발화 ${fmtDur(spoken)}. 아래 문항별 <b>▶ 내 답변 듣기</b>로 바로 들어 보세요.` : "이번 회차는 저장된 녹음이 없습니다. 마이크 권한을 허용하면 다음 시험부터 문항별로 다시 들을 수 있어요."}
         ${state.list.some((id) => !byId[id].audio) ? " 이번 회차에는 기기 내장 음성(또는 텍스트 대체)으로 출제된 문항이 포함되어 있습니다." : ""}</div>
         <div class="notice"><h3>복습은 지금부터</h3><p>실제 시험에서는 답변 직후 해설이 나오지 않습니다. 모의고사가 끝난 지금, 내 목소리 녹음 → 내 답변 기록 → 모범 답안 순서로 비교해 보세요.</p></div>
@@ -1941,6 +1955,7 @@
       const v = t.dataset.rate;
       LS.set(KEY.rate(id), v);
       $$("button", t.parentElement).forEach((b) => b.classList.toggle("on", b === t));
+      updateScoreRow();
       return;
     }
     if (act === "chunk") {
@@ -2066,7 +2081,7 @@
     }
     if (act === "quit") {
       openSheet(`<h5>시험을 중단할까요?</h5>
-        <p>지금까지 적은 답변과 녹음은 저장됩니다. 이어서 하려면 홈의 '이어서 하기'를 눌러 주세요.</p>
+        <p>지금까지 적은 답변과 녹음은 저장됩니다. 이어서 하려면 홈의 '이어서 하기'를 눌러 주세요.<br><b>'계속 응시'를 눌러도 답변 시간은 그동안 그대로 흘러갑니다.</b></p>
         <div class="row"><button class="btn ghost" data-close="1">계속 응시</button><button class="btn danger" data-act="quit-confirm">중단하기</button></div>`);
       return;
     }

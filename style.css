@@ -562,6 +562,9 @@ textarea[rows="2"] { min-height: 54px; }
 }
 .score-row .cell b { display: block; font-family: "JetBrains Mono", monospace; font-size: 19px; font-weight: 700; }
 .score-row .cell span { font-size: 10.5px; color: var(--ink-soft); }
+.score-row.five .cell { padding: 10px 5px; }
+.score-row.five .cell b { font-size: 16.5px; }
+.score-row.five .cell span { font-size: 9.5px; letter-spacing: -.2px; }
 
 .q-review {
   border: 1px solid var(--line); border-radius: 12px;
