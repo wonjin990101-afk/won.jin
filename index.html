@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#232a6b">
+<meta name="description" content="실제 SJPT 시험처럼 7파트 26문항을 풀고, 내 목소리를 녹음해 다시 듣는 일본어 말하기 연습 앱">
+<title>SJPT 실전 연습 스튜디오</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SJPT 연습">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="mark">SJPT</div>
+    <div class="title">
+      <h1>SJPT 실전 연습 스튜디오</h1>
+      <p>실제 시험과 같은 7파트 26문항 · 내 목소리 녹음</p>
+    </div>
+    <div class="jp">日本語 実戦</div>
+  </header>
+
+  <main>
+    <!-- 홈 -->
+    <section class="screen active" id="screen-home">
+      <div class="hero">
+        <div class="stamp">本試験 30分</div>
+        <div class="kicker">YBM SJPT 공식 구성</div>
+        <h2>실전 모의고사</h2>
+        <div class="meta">1부 자기소개 → 7부 스토리 구성 · 26문항 · 약 18분</div>
+        <div class="hero-row">
+          <button class="btn primary" data-act="new-exam">시험 시작</button>
+          <button class="btn ghost" data-act="tab" data-tab="parts" style="color:#fdf8ea;border-color:rgba(255,255,255,.35)">파트별 연습</button>
+        </div>
+        <div class="meta" style="margin:12px 0 0">지금까지 <b id="homeDone" class="mono">0</b> / <span id="homeTotal" class="mono">26</span> 문항 완료</div>
+      </div>
+
+      <div id="installCard" class="install-card" hidden></div>
+      <div id="resumeBanner" hidden></div>
+
+      <div class="card">
+        <h2>응시 설정</h2>
+        <div class="sub">실제 시험과 같게 둘 것을 권합니다.</div>
+        <div id="homeSettings" style="margin-top:6px"></div>
+      </div>
+
+      <div class="section-label">파트별 연습</div>
+      <div class="part-grid" id="partList"></div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>문제 은행 <span class="mono" id="bankSize">129</span>문항</h2>
+        <div class="sub">제1부는 공식 고정 4문항, 제2~7부는 문제 은행에서 매번 새로 뽑습니다. 모의고사는 2부 4 · 3부 5 · 4부 5 · 5부 4 · 6부 3 · 7부 1문항을 중복 없이 무작위로 골라 구성됩니다.</div>
+        <div class="toolbar" style="margin:10px 0 0">
+          <button class="btn small" data-act="bank-all">전체 문항 보기</button>
+        </div>
+      </div>
+
+      <div id="recStoreCard" class="card" style="margin-top:14px"></div>
+
+      <div class="card plain" style="margin-top:14px">
+        <div class="sub">※ 실제 시험은 오리엔테이션 약 20분 + 시험 약 30분입니다. 이 앱은 음성 확인과 실제 마이크 녹음 테스트로 오리엔테이션을 대신하고, 본 시험 시간표(준비·답변 초)는 공식 그대로 진행합니다.</div>
+      </div>
+    </section>
+
+    <!-- 파트별 연습 -->
+    <section class="screen" id="screen-parts">
+      <div class="notice">
+        <h3>파트별 연습</h3>
+        <p>연습 모드에서는 질문 다시 듣기·일시정지·준비 건너뛰기와 해석·모범 답안을 자유롭게 볼 수 있습니다. 실전 모의고사에서는 실제 시험처럼 이 기능이 사라집니다.</p>
+      </div>
+      <div id="partsList"></div>
+      <button class="btn wide" data-act="bank-all" style="margin-top:4px">문제 은행 전체 보기</button>
+    </section>
+
+    <!-- 문제 은행 -->
+    <section class="screen" id="screen-bank">
+      <div class="notice">
+        <h3>문제 은행 전체 <span class="mono" id="bankTotal">129</span>문항</h3>
+        <p>문항을 누르면 그 문항부터 연습이 시작됩니다. 파트별로 골라 볼 수 있어요.</p>
+      </div>
+      <div class="toolbar" id="bankFilter"></div>
+      <div id="bankList"></div>
+    </section>
+
+    <!-- 연습 노트 -->
+    <section class="screen" id="screen-notes">
+      <div id="notesWeak"></div>
+      <div class="section-label">내 기록</div>
+      <div class="card" style="padding:4px 15px"><div id="notesBody"></div></div>
+      <div id="notesExport" style="margin-top:14px"></div>
+    </section>
+
+    <!-- 오리엔테이션 -->
+    <section class="screen" id="screen-orient">
+      <div id="orientBody"></div>
+    </section>
+
+    <!-- 시험 부스 -->
+    <section class="screen" id="screen-exam">
+      <div class="exam-head">
+        <span class="part-chip" id="exPart">제1부</span>
+        <span class="qno mono" id="exNo">1 / 26</span>
+        <span class="spacer"></span>
+        <button class="btn small ghost danger" data-act="quit">중단</button>
+      </div>
+      <div class="progress"><i id="exProgress"></i></div>
+      <div id="exIntroBox"></div>
+      <div class="stage listen" id="exStage">
+        <span class="dot"></span>
+        <span id="exStageText">질문 듣기</span>
+        <span class="spacer" style="flex:1"></span>
+        <span class="rec" id="exRec"><span class="led"></span>녹음 중 <span class="eq"><i></i><i></i><i></i></span></span>
+      </div>
+
+      <div class="rec-panel" id="recPanel" hidden>
+        <div class="rec-row">
+          <span class="live-dot" id="recDot"></span>
+          <span class="rec-label" id="recLabel">내 목소리 녹음 대기</span>
+          <canvas class="meter" id="recMeter" width="300" height="40"></canvas>
+          <span class="rec-time mono" id="recTime">0.0s</span>
+        </div>
+        <div class="live-jp" id="liveJp" hidden></div>
+        <div class="rec-hint" id="recHint"></div>
+      </div>
+
+      <div class="clock-wrap"><div class="clock dim" id="exClock">—</div></div>
+      <div id="exArt"></div>
+      <div id="exQText"></div>
+      <div class="answer-box" id="exAnswerBox">
+        <div class="head">
+          <label for="exAnswer">내 답변</label>
+          <span class="hint">음성인식 자막 또는 타이핑</span>
+        </div>
+        <textarea id="exAnswer" rows="3" lang="ja" placeholder="일본어로 답변을 입력하거나, 말한 내용이 자동으로 자막에 기록됩니다"></textarea>
+        <div class="answer-count" id="exCount">0자</div>
+      </div>
+      <div class="toolbar" id="exTools"></div>
+      <div id="exFeedback"></div>
+      <div id="exPanels"></div>
+    </section>
+
+    <!-- 결과 리포트 -->
+    <section class="screen" id="screen-result">
+      <div id="resultHead"></div>
+      <div class="section-label">문항별 복습</div>
+      <div id="resultBody"></div>
+      <div class="toolbar">
+        <button class="btn primary wide" data-act="result-home">홈으로</button>
+        <button class="btn ghost wide" data-act="result-parts">약한 파트 연습하기</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-act="tab" data-tab="home" role="tab" aria-selected="true"><span class="ico">🏠</span>홈</button>
+    <button data-act="tab" data-tab="parts" role="tab" aria-selected="false"><span class="ico">📚</span>파트 연습</button>
+    <button data-act="tab" data-tab="notes" role="tab" aria-selected="false"><span class="ico">🗂</span>연습 노트</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="sheet-back" id="sheetBack"><div class="sheet" id="sheet"></div></div>
+<div class="lightbox" id="lightbox"><div class="inner" id="lightboxInner"></div></div>
+<div class="update-bar" id="updateBar" hidden>새 버전이 준비됐어요 · <b>눌러서 새로고침</b></div>
+
+<script src="questions.js"></script>
+<script src="bank.js"></script>
+<script src="art.js"></script>
+<script src="art2.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
