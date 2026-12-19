@@ -685,7 +685,7 @@
     /* ============================================================
        GEN base slide rail + LVBP / HVBP + detachable sheet-metal cover
        ============================================================ */
-    const genRoot = new THREE.Group(); g.add(genRoot);
+    const genRoot = new THREE.Group(); g.add(genRoot); out.genRoot = genRoot;
     // white slide base rail (two-level step + bolt grooves)
     K.pbox(genRoot, 0.980, 0.055, 0.960, paint, -0.250, 0.0275, 0.930, { r: 0.016, b: 0.008, part: 'genCover' });
     K.pbox(genRoot, 0.940, 0.022, 0.900, paint, -0.260, 0.0640, 0.920, { r: 0.011, b: 0.005, part: 'genCover' });   // raised top plate z 0.47..1.37

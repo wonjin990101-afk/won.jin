@@ -189,6 +189,9 @@
     }
     // Bias Match drawer hood: removed when GEN cover is OFF or Bias Match is focused
     if (cbState && cbState.bmHood) cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch';
+    // While Bias Match is focused in Cb mode the GEN bay (cover + generator + hoses)
+    // is taken out of the way so the whole slide-drawer matcher is visible in situ.
+    if (cbState && cbState.genRoot) cbState.genRoot.visible = !(state.mode === 'cb' && state.selected === 'biasMatch');
     controls.autoRotate = state.autoRotate;
     document.querySelectorAll('[data-tgl]').forEach(function (b) {
       const k = b.getAttribute('data-tgl');
@@ -223,7 +226,7 @@
       photo: { p: [-2.54, 3.68, 5.46], t: [0.00, 1.16, 0.44] },
       iso: { p: [-2.78, 3.90, 5.85], t: [0.00, 1.05, 0.35] },
       top: { p: [0.03, 8.10, 1.06], t: [0, 0.85, 0.3] },
-      bias: { p: [0.94, 0.80, 1.20], t: [0.090, 0.015, 0.280] }
+      bias: { p: [-0.62, 0.60, 1.40], t: [0.045, 0.000, 0.260] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
