@@ -56,7 +56,7 @@
     std('acrylic', { color: 0xbfd7e4, roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.32, envMapIntensity: 1.3 });
     std('glassDark', { color: 0x33434f, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.55, envMapIntensity: 1.4 });
     std('insulation', { color: 0xb9b5a9, roughness: 0.95, metalness: 0.02, bumpMap: pn, bumpScale: 0.004 });
-    std('maroon', { color: 0x7c2f28, roughness: 0.52, metalness: 0.2, envMapIntensity: 0.9 });
+    std('maroon', { color: 0x7a2e22, roughness: 0.36, metalness: 0.6, envMapIntensity: 0.9 });
     std('redCable', { color: 0x8e2a22, roughness: 0.5, metalness: 0.1 });
     std('yellow', { color: 0xf2c21c, roughness: 0.45, metalness: 0.05, envMapIntensity: 0.8 });
     std('red', { color: 0xd82b1f, roughness: 0.38, metalness: 0.1, envMapIntensity: 0.9 });

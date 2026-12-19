@@ -65,18 +65,20 @@
   function buildEfem(V) {
     const g = new THREE.Group(); g.name = 'EFEM';
     const paint = M[V.paint] || M.white;
-    const lp = V.lp, W = lp === 4 ? 4.2 : 3.5, D = 1.05, z0 = D / 2;
+    const lp = V.lp;
+    const W = lp === 4 ? 4.0 : 3.3;      // cabinet width (after Gemini 1st review)
+    const H = lp === 4 ? 3.0 : 2.85;     // cabinet height (tall cleanroom header)
+    const D = 1.05, z0 = D / 2;
 
-    K.pbox(g, W - 0.06, 0.12, D - 0.03, M.greyPanel, 0, 0.06, 0, { r: 0.012, b: 0.008 });        // plinth
-    K.pbox(g, W, 2.55, D, paint, 0, 1.395, 0, { r: 0.05, b: 0.025, seg: 3, part: 'efem' });       // cabinet
-    K.pbox(g, W + 0.02, 0.09, D + 0.04, paint, 0, 2.715, 0, { r: 0.03, b: 0.016, part: 'efem' }); // top cap
-    // vertical panel seams
+    K.pbox(g, W - 0.06, 0.12, D - 0.03, M.greyPanel, 0, 0.06, 0, { r: 0.012, b: 0.008 });             // plinth
+    K.pbox(g, W, H - 0.20, D, paint, 0, 0.12 + (H - 0.20) / 2, 0, { r: 0.05, b: 0.025, seg: 3, part: 'efem' });
+    K.pbox(g, W + 0.02, 0.09, D + 0.04, paint, 0, H - 0.045, 0, { r: 0.03, b: 0.016, part: 'efem' });  // top cap
     [-W * 0.32, W * 0.32].forEach(function (x) {
-      K.pbox(g, 0.012, 2.5, 0.012, M.greyPanel, x, 1.4, z0 + 0.004, { r: 0.003, b: 0.002, cast: false });
+      K.pbox(g, 0.012, H - 0.3, 0.012, M.greyPanel, x, 0.12 + (H - 0.2) / 2, z0 + 0.004, { r: 0.003, b: 0.002, cast: false });
     });
 
-    /* --- top perforated grille --- */
-    const Wg = W * 0.44, Hg = 0.60, gx = -W * 0.07, gy = 2.28;
+    /* --- top perforated grille (wide, centered) --- */
+    const Wg = W * 0.46, Hg = 0.62, gx = -W * 0.06, gy = H - 0.66;
     const gr = new THREE.Mesh(new THREE.PlaneGeometry(Wg, Hg), K.perfMat('perfGrille', +(Wg * 6.5).toFixed(1), +(Hg * 6.5).toFixed(1)));
     gr.position.set(gx, gy, z0 + 0.006); g.add(gr);
     [[0, Hg / 2 + 0.012, Wg + 0.05, 0.024], [0, -Hg / 2 - 0.012, Wg + 0.05, 0.024]].forEach(function (s) {
@@ -87,30 +89,25 @@
     });
 
     /* --- Lam RESEARCH logo + model badge + accent stripe --- */
-    K.decal(g, K.tex('lamLogo'), 0.70, 0.31, -W / 2 + 0.62, 2.56, z0 + 0.012);
+    K.decal(g, K.tex('lamLogo'), 0.70, 0.31, -W / 2 + 0.60, H - 0.28, z0 + 0.012);
     const badge = K.dynText(V.model, { w: 512, h: 120, color: '#4b5056', align: 'left', size: 80, weight: '700', pad: 14 });
-    K.decal(g, badge, 0.58, 0.135, -W / 2 + 1.04, 1.72, z0 + 0.012);
-    K.pbox(g, W - 0.14, 0.032, 0.014, M[V.accentMat], 0, 1.878, z0 + 0.004, { r: 0.005, b: 0.004, cast: false });
-    // small "Lam Kiyo" mark bottom-left
+    K.decal(g, badge, 0.58, 0.135, -W / 2 + 1.00, 1.69, z0 + 0.012);
+    K.pbox(g, W - 0.14, 0.032, 0.014, M[V.accentMat], 0, 1.845, z0 + 0.004, { r: 0.005, b: 0.004, cast: false });
     K.decal(g, K.tex('lamKiyo'), 0.30, 0.066, -W / 2 + 0.36, 0.33, z0 + 0.012);
 
     /* --- load ports + FOUPs --- */
     const S = 0.66;
     for (let i = 0; i < lp; i++) {
       const x = (i - (lp - 1) / 2) * S;
-      // LP label
       const lpT = K.dynText('LP' + (i + 1), { w: 256, h: 96, color: '#3a3f45', size: 64, weight: '800' });
       K.decal(g, lpT, 0.18, 0.068, x, 1.605, z0 + 0.012);
-      // status LEDs
       [-0.06, -0.022, 0.022, 0.06].forEach(function (dx, k) {
         const mats = [M.ledGreen, M.ledGreen, (i === 2 ? M.ledAmber : M.ledGreen), M.ledOff];
         const l = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.008, 10).rotateX(Math.PI / 2), mats[k]);
         l.position.set(x + dx, 1.548, z0 + 0.012); g.add(l);
       });
-      // recessed door frame + door plate
       K.pbox(g, 0.54, 0.50, 0.026, M.greyPanel, x, 1.245, z0 + 0.005, { r: 0.016, b: 0.008, cast: false });
       K.pbox(g, 0.47, 0.43, 0.024, M.light, x, 1.245, z0 + 0.024, { r: 0.016, b: 0.008, part: 'loadport' });
-      // latches
       [-0.165, 0.165].forEach(function (dx) {
         const kn = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.016, 18).rotateX(Math.PI / 2), M.steelDark);
         kn.position.set(x + dx, 1.365, z0 + 0.038); g.add(kn);
@@ -118,12 +115,10 @@
         kc.position.set(x + dx, 1.365, z0 + 0.042); g.add(kc);
       });
       K.decal(g, K.tex('labelStrip'), 0.12, 0.03, x, 1.10, z0 + 0.039);
-      // docking stage (silver)
       K.pbox(g, 0.56, 0.055, 0.46, M.steel, x, 0.975, z0 + 0.20, { r: 0.016, b: 0.01, part: 'loadport' });
       K.pbox(g, 0.48, 0.014, 0.36, M.dark, x, 1.008, z0 + 0.21, { r: 0.005, b: 0.004, cast: false });
       K.pbox(g, 0.30, 0.012, 0.03, M.steelDark, x, 0.975, z0 + 0.435, { r: 0.004, b: 0.003, cast: false });
 
-      // FOUP (300 mm carrier, 25 slots) on the stage — group front faces +Z
       const f = new THREE.Group(); f.position.set(x, 1.016, z0 + 0.21); f.userData.part = 'foup'; g.add(f);
       K.pbox(f, 0.44, 0.56, 0.42, M.white, 0, 0.29, 0, { r: 0.05, b: 0.03, seg: 3, part: 'foup' });
       K.pbox(f, 0.455, 0.075, 0.435, M.steel, 0, 0.575, 0, { r: 0.03, b: 0.02, part: 'foup' });
@@ -131,7 +126,6 @@
       [-0.18, 0.18].forEach(function (dx) {
         K.pbox(f, 0.03, 0.03, 0.02, M.dark, dx, 0.598, 0.20, { r: 0.006, b: 0.004, cast: false });
       });
-      // front window (acrylic over dark interior)
       const inner = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.20), M.glassDark); inner.position.set(0, 0.40, 0.2115); f.add(inner);
       const win = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.20), M.acrylic); win.position.set(0, 0.40, 0.214); f.add(win);
       K.decal(f, K.tex('warnYellow'), 0.115, 0.045, -0.08, 0.215, 0.213);
@@ -142,26 +136,26 @@
       });
     }
 
-    /* --- operator GUI monitor + shelf + EMO (viewer's left) --- */
+    /* --- operator GUI monitor + shelf + EMO at waist height (viewer's left) --- */
     const xm = -W / 2 + 0.42;
-    const mg = new THREE.Group(); mg.position.set(xm, 1.50, z0 + 0.10); mg.rotation.y = 0.24; g.add(mg);
+    const mg = new THREE.Group(); mg.position.set(xm, 1.41, z0 + 0.10); mg.rotation.y = 0.24; g.add(mg);
     K.pbox(mg, 0.46, 0.35, 0.05, M.dark, 0, 0, 0, { r: 0.02, b: 0.014, part: 'gui' });
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.285), M.screen); scr.position.set(0, 0.012, 0.0265); mg.add(scr);
-    // monitor arm
-    K.tube(g, [[xm + 0.18, 1.50, z0 + 0.08], [xm + 0.26, 1.50, z0 + 0.03], [xm + 0.30, 1.62, z0 + 0.0]], 0.024, M.steelDark, { segLen: 0.1 });
-    // shelf + keyboard
-    K.pbox(g, 0.46, 0.03, 0.32, M.light, xm + 0.02, 1.075, z0 + 0.18, { r: 0.01, b: 0.008, part: 'gui' });
-    K.pbox(g, 0.36, 0.026, 0.14, M.dark, xm + 0.02, 1.108, z0 + 0.21, { r: 0.01, b: 0.006 });
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.285), K.M.screen); scr.position.set(0, 0.012, 0.0265); mg.add(scr);
+    K.tube(g, [[xm + 0.18, 1.41, z0 + 0.08], [xm + 0.26, 1.41, z0 + 0.03], [xm + 0.30, 1.54, z0 + 0.0]], 0.024, M.steelDark, { segLen: 0.1 });
+    K.pbox(g, 0.46, 0.03, 0.32, M.light, xm + 0.02, 1.02, z0 + 0.18, { r: 0.01, b: 0.008, part: 'gui' });
+    K.pbox(g, 0.36, 0.026, 0.14, M.dark, xm + 0.02, 1.053, z0 + 0.21, { r: 0.01, b: 0.006 });
     const keys = new THREE.Mesh(new THREE.PlaneGeometry(0.33, 0.11), K.labelMat(K.tex('keys'), { opaque: true }));
-    keys.rotation.x = -Math.PI / 2; keys.position.set(xm + 0.02, 1.122, z0 + 0.21); g.add(keys);
-    // hand-held pendant
-    K.pbox(g, 0.08, 0.17, 0.045, M.dark, xm - 0.27, 1.30, z0 + 0.07, { r: 0.012, b: 0.008 });
-    K.tube(g, [[xm - 0.27, 1.385, z0 + 0.06], [xm - 0.26, 1.50, z0 + 0.05], [xm - 0.22, 1.62, z0 + 0.03]], 0.008, M.rubber, { segLen: 0.08, radial: 8 });
+    keys.rotation.x = -Math.PI / 2; keys.position.set(xm + 0.02, 1.067, z0 + 0.21); g.add(keys);
+    K.pbox(g, 0.08, 0.17, 0.045, M.dark, xm - 0.27, 1.24, z0 + 0.07, { r: 0.012, b: 0.008 });
+    K.tube(g, [[xm - 0.27, 1.325, z0 + 0.06], [xm - 0.26, 1.44, z0 + 0.05], [xm - 0.22, 1.55, z0 + 0.03]], 0.008, M.rubber, { segLen: 0.08, radial: 8 });
+    // RFID / status panel + stainless floor guard box
+    K.pbox(g, 0.16, 0.20, 0.02, M.dark, xm, 0.62, z0 + 0.012, { r: 0.01, b: 0.006 });
+    K.pbox(g, 0.34, 0.10, 0.30, M.steel, -W / 2 + 0.36, 0.05, z0 + 0.14, { r: 0.015, b: 0.01 });
     // EMO box + red mushroom
     const ex = -W / 2 + 0.17;
-    K.pbox(g, 0.17, 0.17, 0.075, M.yellow, ex, 1.90, z0 + 0.034, { r: 0.018, b: 0.012, part: 'emo' });
-    const emoRing = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.016, 22).rotateX(Math.PI / 2), M.black); emoRing.position.set(ex, 1.90, z0 + 0.078); g.add(emoRing);
-    const emo = K.lathe(g, [[0.001, 0], [0.05, 0], [0.05, 0.022], [0.036, 0.036], [0.001, 0.04]], 24, M.red, ex, 1.90, z0 + 0.08);
+    K.pbox(g, 0.17, 0.17, 0.075, M.yellow, ex, 1.66, z0 + 0.034, { r: 0.018, b: 0.012, part: 'emo' });
+    const emoRing = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.016, 22).rotateX(Math.PI / 2), M.black); emoRing.position.set(ex, 1.66, z0 + 0.078); g.add(emoRing);
+    const emo = K.lathe(g, [[0.001, 0], [0.05, 0], [0.05, 0.022], [0.036, 0.036], [0.001, 0.04]], 24, M.red, ex, 1.66, z0 + 0.08);
     emo.rotation.x = Math.PI / 2;
 
     /* --- side vents --- */
@@ -172,7 +166,7 @@
 
     /* --- signal tower(s) --- */
     function tower(x) {
-      const t = new THREE.Group(); t.position.set(x, 2.76, 0.04); g.add(t);
+      const t = new THREE.Group(); t.position.set(x, H, 0.04); g.add(t);
       K.cyl(t, 0.04, 0.04, 0.06, M.dark, 0, 0.03, 0, { seg: 20 });
       K.cyl(t, 0.022, 0.022, 0.14, M.steelDark, 0, 0.13, 0, { seg: 14 });
       const cols = [M.ledGreen, M.ledAmber, M.ledRed];
@@ -189,18 +183,18 @@
     /* --- top FFU / N2 purge --- */
     if (V.ffu === 'n2') {
       [-W * 0.25, 0.35, W * 0.25].forEach(function (x) {
-        K.pbox(g, 0.9, 0.12, 0.68, M.light, x, 2.82, 0, { r: 0.03, b: 0.015 });
+        K.pbox(g, 0.9, 0.12, 0.68, M.light, x, H + 0.06, 0, { r: 0.03, b: 0.015 });
       });
-      K.tube(g, [[-W / 2 + 0.2, 2.80, 0.34], [0, 2.83, 0.36], [W / 2 - 0.2, 2.80, 0.34]], 0.028, M.steel, { segLen: 0.15, radial: 10 });
-      K.tube(g, [[-W / 2 + 0.2, 2.80, -0.34], [0, 2.83, -0.36], [W / 2 - 0.2, 2.80, -0.34]], 0.028, M.steel, { segLen: 0.15, radial: 10 });
+      K.tube(g, [[-W / 2 + 0.2, H + 0.04, 0.34], [0, H + 0.07, 0.36], [W / 2 - 0.2, H + 0.04, 0.34]], 0.028, M.steel, { segLen: 0.15, radial: 10 });
+      K.tube(g, [[-W / 2 + 0.2, H + 0.04, -0.34], [0, H + 0.07, -0.36], [W / 2 - 0.2, H + 0.04, -0.34]], 0.028, M.steel, { segLen: 0.15, radial: 10 });
     } else {
       [-W * 0.2, W * 0.2].forEach(function (x) {
-        K.pbox(g, W * 0.32, 0.10, 0.68, M.light, x, 2.81, 0, { r: 0.03, b: 0.015 });
+        K.pbox(g, W * 0.32, 0.10, 0.68, M.light, x, H + 0.05, 0, { r: 0.03, b: 0.015 });
       });
     }
-    // conduit from EFEM back to VTM lid
-    K.tube(g, [[-0.55, 2.78, -0.30], [-0.5, 2.95, -0.9], [-0.3, 2.55, -1.45], [-0.15, 1.80, -1.75]], 0.035, M.steelDark, { segLen: 0.2 });
-    K.tube(g, [[0.6, 2.78, -0.30], [0.55, 2.9, -0.85], [0.35, 2.4, -1.35], [0.2, 1.80, -1.75]], 0.028, M.rubber, { segLen: 0.2 });
+    // conduits from EFEM back to VTM lid
+    K.tube(g, [[-0.55, H + 0.02, -0.30], [-0.5, H + 0.20, -0.9], [-0.3, 2.55, -1.45], [-0.15, 1.80, -1.75]], 0.035, M.steelDark, { segLen: 0.2 });
+    K.tube(g, [[0.6, H + 0.02, -0.30], [0.55, H + 0.14, -0.85], [0.35, 2.4, -1.35], [0.2, 1.80, -1.75]], 0.028, M.rubber, { segLen: 0.2 });
 
     return g;
   }

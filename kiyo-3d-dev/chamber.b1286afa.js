@@ -104,8 +104,8 @@
     const disc = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.86), discMat); disc.rotation.x = -Math.PI / 2; disc.position.y = -0.04; pg.add(disc);
     const glowMatA = new THREE.SpriteMaterial({ map: K.tex('glow'), color: 0xb388ff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
     const sp1 = new THREE.Sprite(glowMatA); sp1.scale.set(1.1, 0.55, 1); sp1.position.set(0, 0.02, 0); pg.add(sp1);
-    const pl = new THREE.PointLight(0xa855f7, 1.2, 2.2, 2); pl.position.set(0, 1.2, 0.05); L3.add(pl); out.plasmaLight = pl;
-    out.plasmaMats = [plasmaMatA, plasmaMatB, discMat, glowMatA, pl];
+    const plight = new THREE.PointLight(0xa855f7, 1.2, 2.2, 2); plight.position.set(0, 1.2, 0.05); L3.add(plight); out.plasmaLight = plight;
+    out.plasmaMats = [plasmaMatA, plasmaMatB, discMat, glowMatA, plight];
 
     /* ---------- layer 2 : dielectric window + gas injector ---------- */
     const L2 = new THREE.Group(); root.add(L2); out.layers.window = L2;

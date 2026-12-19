@@ -72,7 +72,7 @@
 
   /* ---------- lights (rig rotates 180° for Cb/Chamber modes) ---------- */
   const lightRig = new THREE.Group(); scene.add(lightRig);
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x8b95a0, 0.5); scene.add(hemi);
+  const hemi = new THREE.HemisphereLight(0xdde4ee, 0x5a6068, 0.66); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xfff6ea, 1.45);
   key.position.set(5.0, 9.5, -5.0);
   key.castShadow = true;
