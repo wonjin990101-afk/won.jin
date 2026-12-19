@@ -376,15 +376,15 @@
   }
 
   /* =====================================================================
-     Horizontal cylindrical CDA heater assembly (v23b, jinwon-heater-zoom.png)
+     Horizontal cylindrical CDA heater assembly (v23b3, jinwon-heater-zoom.png)
      ---------------------------------------------------------------------
-     SLIM stainless heater barrel inserted HORIZONTALLY into the side wall of
-     the tier-2 TCP COIL BOX (behind the Bias Match front bay):
-     small round bolted wall flange → white ceramic collar → slim stainless
-     barrel (Ø≈74 mm) with 2 thin clamp rings → small end cap + brass fitting
-     + black cable gland. Under the barrel: a small support bracket and a
-     compact grey solenoid-valve block with 2 tiny valves, 2 thin stainless
-     tubes and a black cable — no bulky box / no big round gauge.
+     ONLY the slim stainless heater barrel itself, plugged HORIZONTALLY into
+     the side wall of the tier-2 TCP COIL BOX (behind the Bias Match bay):
+     thin round bolted wall flange → small white ceramic collar → slim
+     stainless barrel (Ø 74 mm) with 2 thin clamp rings → small end cap +
+     small brass fitting + black cable gland, a thin support bracket and a
+     single thin cable running down the wall.
+     (No valve block, no gauge, no extra boxes — per user request v23b.)
      opts: { x, y, z, side: -1 | +1, scale, lod, part, name }
      Local origin = wall interface point on the coil-box side wall.
      ===================================================================== */
@@ -400,50 +400,33 @@
     parent.add(g);
     const s = side;
 
-    /* small round wall mounting flange + bolt circle */
-    K.cyl(g, 0.064, 0.064, 0.016, M.steelDark, s * 0.008, 0, 0, { rz: Math.PI / 2, seg: 26, part: part });
-    K.cyl(g, 0.052, 0.052, 0.010, M.steel, s * 0.020, 0, 0, { rz: Math.PI / 2, seg: 24, part: part });
+    /* thin round wall mounting flange + bolt circle */
+    K.cyl(g, 0.060, 0.060, 0.012, M.steelDark, s * 0.006, 0, 0, { rz: Math.PI / 2, seg: 26, part: part });
+    K.cyl(g, 0.048, 0.048, 0.008, M.steel, s * 0.016, 0, 0, { rz: Math.PI / 2, seg: 24, part: part });
     if (!lod) {
       for (let i = 0; i < 4; i++) {
         const a = i * Math.PI / 2 + Math.PI / 4;
-        K.bolt(g, s * 0.020, Math.sin(a) * 0.056, Math.cos(a) * 0.056, 0.0055, { axis: 'x', part: part });
+        K.bolt(g, s * 0.016, Math.sin(a) * 0.052, Math.cos(a) * 0.052, 0.0052, { axis: 'x', part: part });
       }
     }
-    /* white ceramic insulating collar */
-    K.cyl(g, 0.040, 0.044, 0.024, M.ceramic, s * 0.036, 0, 0, { rz: Math.PI / 2, seg: 20, part: part });
+    /* small white ceramic insulating collar */
+    K.cyl(g, 0.040, 0.044, 0.022, M.ceramic, s * 0.032, 0, 0, { rz: Math.PI / 2, seg: 20, part: part });
     /* slim stainless barrel (Ø 74 mm) */
-    K.cyl(g, 0.037, 0.037, 0.205, M.steel, s * 0.150, 0, 0, { rz: Math.PI / 2, seg: 24, part: part });
+    K.cyl(g, 0.037, 0.037, 0.205, M.steel, s * 0.146, 0, 0, { rz: Math.PI / 2, seg: 24, part: part });
     /* two thin clamp rings */
-    K.cyl(g, 0.0405, 0.0405, 0.011, M.steelDark, s * 0.080, 0, 0, { rz: Math.PI / 2, seg: 24, part: part });
-    K.cyl(g, 0.0405, 0.0405, 0.010, M.steelDark, s * 0.218, 0, 0, { rz: Math.PI / 2, seg: 24, part: part });
-    /* small stepped end cap + brass fitting + black cable gland */
-    K.cyl(g, 0.030, 0.037, 0.020, M.steel, s * 0.263, 0, 0, { rz: Math.PI / 2, seg: 22, part: part });
-    K.cyl(g, 0.013, 0.013, 0.020, M.brass, s * 0.282, 0, 0, { rz: Math.PI / 2, seg: 12, part: part });
-    K.cyl(g, 0.0095, 0.0095, 0.016, M.black, s * 0.298, 0, 0, { rz: Math.PI / 2, seg: 12, part: part });
-    /* thin cable from the cable gland looping down back to the wall */
-    K.tube(g, [[s * 0.298, -0.004, 0.000], [s * 0.310, -0.030, 0.014], [s * 0.296, -0.072, 0.022], [s * 0.228, -0.100, 0.022], [s * 0.140, -0.112, 0.020], [s * 0.070, -0.118, 0.016]], 0.006, M.rubber, { segLen: 0.05, radial: 8, part: part });
-    /* small support bracket under the barrel */
-    K.pbox(g, 0.010, 0.052, 0.048, M.aluDark, s * 0.168, -0.060, 0.000, { r: 0.003, b: 0.002, part: part });
-    K.pbox(g, 0.095, 0.010, 0.050, M.aluDark, s * 0.115, -0.089, 0.000, { r: 0.003, b: 0.002, part: part });
-    K.torus(g, 0.0405, 0.0045, M.steelDark, s * 0.168, 0, 0, { ry: Math.PI / 2, seg: 22, tub: 6, part: part });
-    if (!lod) K.bolt(g, s * 0.168, -0.060, 0.027, 0.0050, { part: part });
-
-    /* compact grey solenoid valve block below the barrel (no big box / gauge) */
-    const BY = -0.112, BX = 0.118, BZ = 0.012;
-    K.pbox(g, 0.072, 0.046, 0.052, M.greyPanel, s * BX, BY - 0.020, BZ, { r: 0.006, b: 0.003, part: part });
-    K.pbox(g, 0.078, 0.008, 0.058, M.steelDark, s * BX, BY - 0.046, BZ, { r: 0.003, b: 0.002, part: part });
-    [-0.020, 0.020].forEach(function (dx) {
-      K.cyl(g, 0.0115, 0.0115, 0.022, M.brass, s * (BX + dx), BY + 0.014, BZ, { seg: 14, part: part });
-      K.cyl(g, 0.0135, 0.0135, 0.010, M.black, s * (BX + dx), BY + 0.030, BZ, { seg: 14, part: part });
-      K.cyl(g, 0.006, 0.006, 0.008, M.red, s * (BX + dx), BY + 0.039, BZ, { seg: 10, part: part });
-    });
-    /* two thin stainless tubes + a black hose running down the wall (short) */
-    K.tube(g, [[s * 0.098, BY - 0.050, BZ - 0.004], [s * 0.090, -0.180, BZ - 0.010], [s * 0.080, -0.206, BZ - 0.010], [s * 0.076, -0.226, BZ - 0.010]], 0.0065, M.steel, { segLen: 0.05, radial: 8, part: part });
-    K.tube(g, [[s * 0.142, BY - 0.050, BZ + 0.004], [s * 0.150, -0.172, BZ + 0.008], [s * 0.112, -0.202, BZ + 0.010], [s * 0.106, -0.226, BZ + 0.010]], 0.0050, M.steelDark, { segLen: 0.05, radial: 8, part: part });
-    K.tube(g, [[s * 0.086, BY + 0.002, BZ - 0.026], [s * 0.052, -0.074, -0.022], [s * 0.030, -0.072, -0.010], [s * 0.016, -0.096, -0.006]], 0.0065, M.rubber, { segLen: 0.05, radial: 8, part: part });
-    /* tiny white tag label on the block */
-    K.decal(g, K.dynText('CDA ' + (side < 0 ? 'L' : 'R'), { w: 256, h: 96, bg: '#eceee9', color: '#22272c', size: 58, weight: '800', border: '#7c838a', borderW: 6 }),
-      0.050, 0.019, s * BX, BY - 0.018, BZ + 0.0265, { part: part });
+    K.cyl(g, 0.0405, 0.0405, 0.010, M.steelDark, s * 0.080, 0, 0, { rz: Math.PI / 2, seg: 24, part: part });
+    K.cyl(g, 0.0405, 0.0405, 0.010, M.steelDark, s * 0.215, 0, 0, { rz: Math.PI / 2, seg: 24, part: part });
+    /* small end cap + small brass fitting + black cable gland */
+    K.cyl(g, 0.030, 0.037, 0.020, M.steel, s * 0.259, 0, 0, { rz: Math.PI / 2, seg: 22, part: part });
+    K.cyl(g, 0.013, 0.013, 0.018, M.brass, s * 0.278, 0, 0, { rz: Math.PI / 2, seg: 12, part: part });
+    K.cyl(g, 0.0095, 0.0095, 0.014, M.black, s * 0.294, 0, 0, { rz: Math.PI / 2, seg: 12, part: part });
+    /* single thin connecting cable from the gland down along the wall */
+    K.tube(g, [[s * 0.294, -0.004, 0.000], [s * 0.306, -0.030, 0.012], [s * 0.250, -0.076, 0.018], [s * 0.140, -0.098, 0.014], [s * 0.040, -0.106, 0.008], [s * 0.014, -0.170, 0.006], [s * 0.010, -0.235, 0.006]], 0.0055, M.rubber, { segLen: 0.05, radial: 8, part: part });
+    /* thin support bracket under the barrel */
+    K.pbox(g, 0.008, 0.046, 0.040, M.aluDark, s * 0.165, -0.057, 0.000, { r: 0.003, b: 0.002, part: part });
+    K.pbox(g, 0.078, 0.008, 0.042, M.aluDark, s * 0.124, -0.081, 0.000, { r: 0.003, b: 0.002, part: part });
+    K.torus(g, 0.0405, 0.004, M.steelDark, s * 0.165, 0, 0, { ry: Math.PI / 2, seg: 22, tub: 6, part: part });
+    if (!lod) K.bolt(g, s * 0.165, -0.057, 0.022, 0.0046, { part: part });
     return g;
   }
 

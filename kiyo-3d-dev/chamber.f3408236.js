@@ -178,8 +178,6 @@
     K.torus(L0, 0.395, 0.022, M.steelDark, 0, 1.668, 0.000, { rx: Math.PI / 2, seg: 40, tub: 10, part: 'heaters' });
     K.tube(L0, [[-0.440, 1.790, -0.200], [-0.425, 1.752, -0.150], [-0.405, 1.700, -0.060], [-0.395, 1.668, 0.000]], 0.022, M.ductSilver, { segLen: 0.05, radial: 12, part: 'heaters' });
     K.tube(L0, [[0.440, 1.790, -0.200], [0.425, 1.752, -0.150], [0.405, 1.700, -0.060], [0.395, 1.668, 0.000]], 0.022, M.ductSilver, { segLen: 0.05, radial: 12, part: 'heaters' });
-    // black cable from the heater cable gland dropping along the coil box
-    K.tube(L0, [[-0.520, 1.780, -0.070], [-0.530, 1.680, -0.040], [-0.510, 1.540, -0.040], [-0.470, 1.430, -0.060]], 0.008, M.rubber, { segLen: 0.05, radial: 8, part: 'heaters' });
 
     /* ---------- Bias Match (real Lam 832-038915-101 drawer) + RF gen ---------- */
     // Bias Match sits beside the upper chamber body (same logical position as the
