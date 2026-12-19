@@ -442,19 +442,25 @@
   }
 
   /* =====================================================================
-     CDA heater cover assembly (v23c, real-heater-cover-left/right.png +
-     jinwon-heater-zoom.png)
+     CDA heater cover assembly (v25 — built-in heater inside the C-cover;
+     real-heater-cover-left/right.png + field photo 1000012872)
      ---------------------------------------------------------------------
      Mounted on the side wall of the tier-2 TCP COIL BOX (behind the Bias
      Match front bay):
        · grey bolted side panel on the coil-box wall
-       · D-shaped (semicircular arch) grey sheet-metal heater cover with
-         the hot-surface WARNING label + yellow triangle stickers on its
-         face, a hinge on one side and a small round cap / latch on top
+       · C-shaped (D-arch) HOLLOW grey sheet-metal heater cover: outer D
+         face (hot-surface WARNING + yellow triangle stickers), perimeter
+         skirt wall, hinge on the rear vertical edge, flat latch tongue
        · square perforated grille on the grey panel in front of the cover
-       · compact silver cylindrical heater barrel right under the cover,
-         joined to it by a small bracket, with clamp rings, a small end
-         fitting and a thin cable
+       · INSIDE the cover cavity: the CDA heater itself — silver horizontal
+         cylindrical barrel (Ø 76 mm) along z with clamp rings and end
+         flanges, white ceramic saddle + terminal blocks with brass studs,
+         red/white/black wiring and ceramic beads
+       · below the cover only a small steel gland block + thin leads that
+         join the side multi-harness (no protruding barrel)
+     The hood is a pivot group (userData.coverPivot) hinged on its rear
+     vertical edge; app.js swings it open when 'CDA 히터 커버' is focused,
+     GEN cover is OFF, or in the chamber cutaway.
      opts: { x, y, z, side: -1 | +1, scale, lod, part, name,
              panelSpan (half length along z, default 0.29),
              coverOff  (cover centre z offset from origin, default -0.04),
@@ -510,54 +516,157 @@
       K.decal(root, K.tex('warnHot'), 0.130, 0.065, 0.0148, gy - 0.120, gz, { ry: Math.PI / 2, part: part });
     }
 
-    /* ---------- D-shaped (semicircular arch) grey sheet-metal heater cover ---------- */
-    const CW = 0.320, CH_BASE = -0.075, ARCH_Y = -0.005, CR = 0.160, CDEPTH = 0.105;
-    const dshape = new THREE.Shape();
-    dshape.moveTo(-CW / 2, CH_BASE);
-    dshape.lineTo(CW / 2, CH_BASE);
-    dshape.lineTo(CW / 2, ARCH_Y);
-    dshape.absarc(0, ARCH_Y, CR, 0, Math.PI, false);
-    dshape.lineTo(-CW / 2, CH_BASE);
-    const dcov = new THREE.Mesh(K.plate(dshape, CDEPTH, { b: 0.008, seg: 2 }), M.greyHeater);
-    dcov.rotation.y = -Math.PI / 2;              // outline (z,y) -> local, extruded toward +X
-    dcov.position.set(0.014 + CDEPTH / 2, 0, coverZ);
-    dcov.castShadow = true; dcov.userData.part = part; root.add(dcov);
-    const CF = 0.014 + CDEPTH + 0.001;           // cover front face (x)
-    // face labels : hot-surface WARNING (centre) + yellow triangle stickers (left / right)
-    K.decal(root, K.tex('warnHot'), 0.122, 0.061, CF, -0.018, coverZ, { ry: Math.PI / 2, part: part });
-    K.decal(root, K.tex('triSticker'), 0.044, 0.044, CF, -0.018, coverZ - 0.108, { ry: Math.PI / 2, part: part });
-    K.decal(root, K.tex('triSticker'), 0.044, 0.044, CF, -0.018, coverZ + 0.108, { ry: Math.PI / 2, part: part });
-    // hinge on the right-hand edge of the cover
-    K.cyl(root, 0.011, 0.011, 0.125, M.steelDark, 0.090, -0.020, coverZ - CW / 2 - 0.014, { seg: 14, part: part });
-    K.pbox(root, 0.036, 0.060, 0.016, M.steelDark, 0.030, 0.030, coverZ - CW / 2 - 0.010, { r: 0.004, b: 0.002, part: part });
-    K.pbox(root, 0.036, 0.060, 0.016, M.steelDark, 0.030, -0.050, coverZ - CW / 2 - 0.010, { r: 0.004, b: 0.002, part: part });
-    // thin horizontal sheet-metal latch lever at the top-left corner (real photo: flat tongue, no thick cap)
-    K.pbox(root, 0.140, 0.007, 0.056, M.greyHeater, 0.090, 0.148, coverZ - 0.080, { r: 0.003, b: 0.002, part: part });
-    K.pbox(root, 0.007, 0.022, 0.056, M.greyHeater, 0.157, 0.138, coverZ - 0.080, { r: 0.002, b: 0.001, part: part });
-    K.pbox(root, 0.008, 0.026, 0.060, M.steelDark, 0.066, 0.134, coverZ - 0.080, { r: 0.002, b: 0.001, part: part });
+    /* ---------- v25: C-shaped (D-arch) HOLLOW grey sheet-metal heater cover ---------- */
+    // The cover is now a hollow hood (outer D face + perimeter skirt wall) pivoted
+    // on its rear vertical edge.  Closed → only the clean cover exterior shows.
+    // Open (app.js) → the hinge swings the hood outward, exposing the CDA heater
+    // that sits INSIDE the cavity (silver barrel + ceramic blocks + wiring).
+    const CW = 0.320, CH_BASE = -0.075, ARCH_Y = -0.005, CR = 0.160;
+    const CDEPTH = 0.105;                        // outer depth from panel face
+    const FT = 0.010, SK = 0.010;                // face / skirt sheet thickness
+    const X_BACK = 0.014, X_FRONT = X_BACK + CDEPTH;   // 0.014 .. 0.119
+    const hs = -side;                            // hinge on the world-rear edge (+1 L / -1 R local)
+    const pivotZ = coverZ + hs * CW / 2;         // hinge axis z (local)
+    const pivotX = X_FRONT - 0.006;              // hinge axis x (outer face plane)
+    const hood = new THREE.Group(); hood.name = 'CdaCoverPivot';
+    hood.position.set(pivotX, 0, pivotZ);
+    root.add(hood);
+    const hz = function (z) { return z - pivotZ; };     // root-local z → hood-local z
 
-    /* ---------- compact silver cylindrical heater barrel right under the cover ---------- */
-    const BYc = -0.150, BZ = coverZ;
-    // bracket linking the cover bottom to the barrel
-    K.pbox(root, 0.088, 0.062, 0.090, M.greyHeater, 0.060, -0.094, BZ, { r: 0.008, b: 0.004, part: part });
-    // slim stainless barrel (Ø 90 mm)
-    K.cyl(root, 0.045, 0.045, 0.160, M.steel, 0.114, BYc, BZ, { rz: Math.PI / 2, seg: 24, part: part });   // x 0.034..0.194
-    K.cyl(root, 0.0495, 0.0495, 0.012, M.steelDark, 0.060, BYc, BZ, { rz: Math.PI / 2, seg: 24, part: part });
-    K.cyl(root, 0.0495, 0.0495, 0.012, M.steelDark, 0.172, BYc, BZ, { rz: Math.PI / 2, seg: 24, part: part });
-    // small KF flange pair + clamp ring at the barrel end, then a small brass fitting + gland
-    K.cyl(root, 0.050, 0.045, 0.012, M.steel, 0.200, BYc, BZ, { rz: Math.PI / 2, seg: 24, part: part });
-    K.cyl(root, 0.054, 0.054, 0.010, M.steelDark, 0.212, BYc, BZ, { rz: Math.PI / 2, seg: 24, part: part });
-    K.cyl(root, 0.050, 0.050, 0.012, M.steel, 0.224, BYc, BZ, { rz: Math.PI / 2, seg: 24, part: part });
-    K.cyl(root, 0.030, 0.036, 0.016, M.steel, 0.238, BYc, BZ, { rz: Math.PI / 2, seg: 20, part: part });
-    K.cyl(root, 0.013, 0.013, 0.018, M.brass, 0.255, BYc, BZ, { rz: Math.PI / 2, seg: 12, part: part });
-    K.cyl(root, 0.010, 0.010, 0.014, M.black, 0.270, BYc, BZ, { rz: Math.PI / 2, seg: 12, part: part });
-    // thin support bracket from the panel to the barrel underside
-    K.pbox(root, 0.012, 0.062, 0.070, M.aluDark, 0.085, BYc - 0.062, BZ, { r: 0.003, b: 0.002, part: part });
-    K.torus(root, 0.048, 0.0045, M.steelDark, 0.112, BYc, BZ, { ry: Math.PI / 2, seg: 22, tub: 6, part: part });
-    // 3 thin cables / stainless tubes dropping from the gland and barrel underside along the panel
-    K.tube(root, [[0.270, BYc - 0.004, BZ], [0.286, BYc - 0.028, BZ + zf(0.012)], [0.246, BYc - 0.062, BZ + zf(0.020)], [0.140, BYc - 0.078, BZ + zf(0.016)], [0.030, BYc - 0.086, BZ + zf(0.006)]], 0.0056, M.rubber, { segLen: 0.05, radial: 8, part: part });
-    K.tube(root, [[0.236, BYc - 0.032, BZ - zf(0.022)], [0.220, BYc - 0.066, BZ - zf(0.030)], [0.130, BYc - 0.086, BZ - zf(0.028)], [0.028, BYc - 0.094, BZ - zf(0.014)]], 0.0045, M.steelDark, { segLen: 0.05, radial: 8, part: part });
-    K.tube(root, [[0.180, BYc - 0.043, BZ + zf(0.028)], [0.176, BYc - 0.070, BZ + zf(0.038)], [0.095, BYc - 0.088, BZ + zf(0.040)], [0.022, BYc - 0.092, BZ + zf(0.028)]], 0.0038, M.redCable, { segLen: 0.05, radial: 8, part: part });
+    function dShape(hw, yb, r, asHole) {
+      const s = asHole ? new THREE.Path() : new THREE.Shape();
+      if (asHole) {                        // hole: clockwise from left base over the arch to right base
+        s.moveTo(-hw, yb); s.lineTo(-hw, ARCH_Y);
+        s.absarc(0, ARCH_Y, r, Math.PI, 0, true);
+        s.lineTo(hw, yb); s.closePath();
+      } else {                             // outer outline: counter-clockwise
+        s.moveTo(-hw, yb); s.lineTo(hw, yb); s.lineTo(hw, ARCH_Y);
+        s.absarc(0, ARCH_Y, r, 0, Math.PI, false);
+        s.lineTo(-hw, yb); s.closePath();
+      }
+      return s;
+    }
+
+    // outer D face plate (front skin of the cover)
+    const dface = new THREE.Mesh(K.plate(dShape(CW / 2, CH_BASE, CR, false), FT, { b: 0.003, seg: 2 }), M.greyHeater);
+    dface.rotation.y = -Math.PI / 2;              // outline (z,y) → local, depth centered
+    dface.position.set(X_FRONT - FT / 2, 0, hz(coverZ));
+    dface.castShadow = true; dface.userData.part = part; hood.add(dface);
+
+    // perimeter skirt wall (D ring; open at the back against the side panel)
+    const ringShape = dShape(CW / 2, CH_BASE, CR, false);
+    ringShape.holes.push(dShape(CW / 2 - SK, CH_BASE + SK, CR - SK, true));
+    const skirt = new THREE.Mesh(K.plate(ringShape, CDEPTH - FT, { b: 0.002, seg: 2 }), M.greyHeater);
+    skirt.rotation.y = -Math.PI / 2;
+    skirt.position.set(X_BACK + (CDEPTH - FT) / 2, 0, hz(coverZ));
+    skirt.castShadow = true; skirt.userData.part = part; hood.add(skirt);
+
+    const CF = X_FRONT + 0.0012;                  // cover front face (x)
+    // face labels : hot-surface WARNING (centre) + yellow triangle stickers (left / right)
+    K.decal(hood, K.tex('warnHot'), 0.122, 0.061, CF, -0.018, hz(coverZ), { ry: Math.PI / 2, part: part });
+    K.decal(hood, K.tex('triSticker'), 0.044, 0.044, CF, -0.018, hz(coverZ - 0.108), { ry: Math.PI / 2, part: part });
+    K.decal(hood, K.tex('triSticker'), 0.044, 0.044, CF, -0.018, hz(coverZ + 0.108), { ry: Math.PI / 2, part: part });
+    // thin horizontal sheet-metal latch tongue at the top, on the free (non-hinge) edge
+    const latchZ = hz(coverZ - hs * 0.080);
+    K.pbox(hood, 0.140, 0.007, 0.056, M.greyHeater, 0.090, 0.148, latchZ, { r: 0.003, b: 0.002, part: part });
+    K.pbox(hood, 0.007, 0.022, 0.056, M.greyHeater, 0.157, 0.138, latchZ, { r: 0.002, b: 0.001, part: part });
+    K.pbox(hood, 0.008, 0.026, 0.060, M.steelDark, 0.066, 0.134, latchZ, { r: 0.002, b: 0.001, part: part });
+    // hinge-leaf strips on the hood at the hinge edge (move with the cover)
+    K.pbox(hood, 0.030, 0.064, 0.010, M.steelDark, X_FRONT - 0.014, 0.028, hz(pivotZ - hs * 0.007), { r: 0.003, b: 0.0015, part: part });
+    K.pbox(hood, 0.030, 0.064, 0.010, M.steelDark, X_FRONT - 0.014, -0.048, hz(pivotZ - hs * 0.007), { r: 0.003, b: 0.0015, part: part });
+
+    // fixed hinge barrel + bracket ears on the panel (stay with the wall)
+    K.cyl(root, 0.011, 0.011, 0.125, M.steelDark, pivotX, -0.020, pivotZ, { seg: 14, part: part });
+    K.pbox(root, 0.036, 0.056, 0.014, M.steelDark, 0.030, 0.028, pivotZ, { r: 0.004, b: 0.002, part: part });
+    K.pbox(root, 0.036, 0.056, 0.014, M.steelDark, 0.030, -0.048, pivotZ, { r: 0.004, b: 0.002, part: part });
+
+    /* ---------- v25: CDA heater built INSIDE the cover cavity ---------- */
+    // (silver horizontal cylindrical barrel along z + ceramic blocks + wiring;
+    //  completely hidden behind the closed hood)
+    const inner = new THREE.Group(); inner.name = 'CdaHeaterCore'; root.add(inner);
+    // dark steel reflector liner on the panel behind the heater (depth contrast in the cavity)
+    const liner = new THREE.Mesh(K.plate(dShape(CW / 2 - 0.010, CH_BASE + 0.010, CR - 0.010, false), 0.005, { b: 0.001, seg: 2 }), M.aluDark);
+    liner.rotation.y = -Math.PI / 2; liner.position.set(X_BACK + 0.004, 0, coverZ);
+    liner.castShadow = false; liner.userData.part = part; inner.add(liner);
+
+    const AX = 0.062, AY = 0.020;                 // barrel axis (local x, y)
+    const BR = 0.038, BL = 0.190;                 // barrel radius / length (along z)
+    // main stainless barrel (horizontal, axis along z)
+    K.cyl(inner, BR, BR, BL, M.steel, AX, AY, coverZ, { rx: Math.PI / 2, seg: lod ? 16 : 28, part: part });
+    // shallow machined ring grooves along the barrel
+    (lod ? [-0.04, 0.04] : [-0.065, -0.022, 0.022, 0.065]).forEach(function (dz) {
+      K.torus(inner, BR + 0.0008, 0.0018, M.steelDark, AX, AY, coverZ + dz, { seg: 24, tub: 6, cast: false, part: part });
+    });
+    // end flanges + clamp bands
+    [-1, 1].forEach(function (e) {
+      K.cyl(inner, 0.044, 0.044, 0.014, M.steel, AX, AY, coverZ + e * (BL / 2 - 0.004), { rx: Math.PI / 2, seg: lod ? 16 : 24, part: part });
+      K.torus(inner, 0.0448, 0.0032, M.steelDark, AX, AY, coverZ + e * (BL / 2 + 0.003), { seg: 24, tub: 6, part: part });
+      if (!lod) {
+        K.torus(inner, 0.0398, 0.0028, M.steel, AX, AY, coverZ + e * 0.052, { seg: 24, tub: 6, part: part });
+        K.pbox(inner, 0.018, 0.020, 0.030, M.steelDark, AX + 0.038, AY - 0.030, coverZ + e * 0.052, { r: 0.003, b: 0.0015, part: part });
+      }
+    });
+    // round silver end cap with 3 bolts + small brass fitting / black gland on the free end
+    const zCap = coverZ - hs * (BL / 2 + 0.006);
+    if (!lod) {
+      K.cyl(inner, 0.030, 0.036, 0.014, M.steel, AX, AY, zCap, { rx: Math.PI / 2, seg: 20, part: part });
+      K.cyl(inner, 0.013, 0.013, 0.018, M.brass, AX, AY, zCap - hs * 0.014, { rx: Math.PI / 2, seg: 12, part: part });
+      K.cyl(inner, 0.010, 0.010, 0.012, M.black, AX, AY, zCap - hs * 0.026, { rx: Math.PI / 2, seg: 12, part: part });
+      [0, 120, 240].forEach(function (deg) {
+        const a = deg * Math.PI / 180;
+        K.bolt(inner, AX + Math.cos(a) * 0.021, AY + Math.sin(a) * 0.021, zCap - hs * 0.0074, 0.0046, { part: part });
+      });
+    }
+    // white ceramic saddle block under the barrel + stainless mounting straps
+    K.pbox(inner, 0.056, 0.026, 0.092, M.ceramic, AX, -0.036, coverZ, { r: 0.005, b: 0.003, part: part });
+    if (!lod) {
+      [-0.030, 0.030].forEach(function (dz) {
+        K.pbox(inner, 0.050, 0.004, 0.014, M.steel, AX, -0.050, coverZ + dz, { r: 0.001, b: 0.001, part: part, cast: false });
+      });
+      // white ceramic terminal block (hinge end) + 2 brass terminal studs
+      const tz = coverZ + hs * 0.122;
+      K.pbox(inner, 0.050, 0.066, 0.026, M.ceramic, 0.048, 0.022, tz, { r: 0.004, b: 0.002, part: part });
+      [-0.020, 0.020].forEach(function (dy) {
+        K.cyl(inner, 0.0085, 0.0085, 0.020, M.brass, 0.080, 0.022 + dy, tz, { rz: Math.PI / 2, seg: 12, part: part });
+        K.cyl(inner, 0.0105, 0.0105, 0.006, M.steel, 0.088, 0.022 + dy, tz, { rz: Math.PI / 2, seg: 12, part: part });
+      });
+      // white ceramic terminal strip at the cavity floor + brass screws
+      K.pbox(inner, 0.030, 0.014, 0.062, M.ceramic, 0.040, -0.057, coverZ - hs * 0.010, { r: 0.003, b: 0.0015, part: part });
+      [-0.018, 0.018].forEach(function (dz) {
+        K.cyl(inner, 0.0045, 0.0045, 0.006, M.brass, 0.040, -0.048, coverZ - hs * 0.010 + dz, { seg: 10, part: part });
+      });
+      // thermostat capsule clipped on top of the barrel + white leads
+      K.pbox(inner, 0.026, 0.010, 0.042, M.steelDark, AX, AY + BR + 0.004, coverZ - hs * 0.030, { r: 0.003, b: 0.0015, part: part });
+      // wiring : red / white-braided / black leads from the terminals around the barrel
+      K.tube(inner, [[0.086, 0.042, tz], [0.084, 0.086, tz - hs * 0.020], [0.068, 0.112, coverZ + hs * 0.030],
+        [0.036, 0.098, coverZ - hs * 0.020], [0.030, 0.040, coverZ - hs * 0.075], [0.034, -0.030, coverZ - hs * 0.060], [0.040, -0.050, coverZ - hs * 0.010]],
+        0.0046, M.redCable, { segLen: 0.045, radial: 8, part: part });
+      K.tube(inner, [[0.086, 0.002, tz], [0.084, -0.010, tz - hs * 0.012], [0.052, -0.030, coverZ + hs * 0.075], [0.036, -0.048, coverZ + hs * 0.030], [0.040, -0.050, coverZ + hs * 0.020]],
+        0.0042, M.ceramic, { segLen: 0.045, radial: 8, part: part });
+      K.tube(inner, [[AX, AY, zCap - hs * 0.030], [AX - 0.010, AY - 0.020, zCap - hs * 0.060], [AX - 0.022, -0.030, coverZ - hs * 0.070], [0.036, -0.048, coverZ - hs * 0.025]],
+        0.0042, M.rubber, { segLen: 0.045, radial: 8, part: part });
+      // white ceramic insulator beads threaded on the leads
+      K.cyl(inner, 0.0070, 0.0070, 0.016, M.ceramic, 0.070, 0.104, coverZ + hs * 0.012, { rx: Math.PI / 2, seg: 10, part: part });
+      K.cyl(inner, 0.0064, 0.0064, 0.014, M.ceramic, 0.033, 0.066, coverZ - hs * 0.052, { rx: Math.PI / 2, seg: 10, part: part });
+    }
+
+    /* ---------- below the cover : only a small gland block + thin leads into the side harness ---------- */
+    K.pbox(root, 0.030, 0.034, 0.054, M.steelDark, 0.029, -0.097, coverZ, { r: 0.006, b: 0.003, part: part });
+    [-0.013, 0.013].forEach(function (dz) {
+      K.cyl(root, 0.0085, 0.0085, 0.016, M.brass, 0.048, -0.104, coverZ + dz, { rz: Math.PI / 2, seg: 12, part: part });
+    });
+    const leadZ = coverZ + zf(0.030);
+    K.tube(root, [[0.050, -0.108, coverZ - zf(0.013)], [0.062, -0.132, coverZ - zf(0.022)], [0.062, -0.160, coverZ + zf(0.005)], [0.052, -0.190, leadZ]], 0.0046, M.redCable, { segLen: 0.045, radial: 8, part: part });
+    K.tube(root, [[0.050, -0.108, coverZ + zf(0.013)], [0.064, -0.128, coverZ + zf(0.020)], [0.066, -0.158, coverZ + zf(0.035)], [0.056, -0.190, leadZ + zf(0.006)]], 0.0042, M.whiteCable, { segLen: 0.045, radial: 8, part: part });
+    K.tube(root, [[0.046, -0.110, coverZ], [0.058, -0.140, coverZ + zf(0.010)], [0.050, -0.170, coverZ + zf(0.020)], [0.044, -0.195, leadZ - zf(0.004)]], 0.0040, M.rubber, { segLen: 0.045, radial: 8, part: part });
+
+    /* ---------- hinge open/close metadata for app.js ---------- */
+    root.userData.isCdaHeater = true;
+    root.userData.side = side;
+    root.userData.coverPivot = hood;
+    root.userData.openAngle = -hs * 1.92;         // ≈ +110° outward swing for both sides
+    root.userData.openK = 0;
+    root.userData.openTarget = 0;
     return root;
   }
 
@@ -1296,7 +1405,7 @@
     out.callouts = [
       { p: [-0.36, 2.13, 0.26], t: 'TCP Match', s: '뒤로 들어간 컴팩트 매처 · 쿨링 팬 · 배기 호스', left: true },
       { p: [-0.34, 1.46, 0.56], t: 'Cb (3-Stack Chamber)', s: 'TCP Coil 상자 + 3단 하단 커버', left: true },
-      { p: [-0.66, 1.80, -0.22], t: 'CDA Heaters', s: 'D자형 히터 커버 + 수평 원통형 히터 배럴', left: true },
+      { p: [-0.66, 1.80, -0.22], t: 'CDA 히터 (C-커버 내장)', s: 'C자형 판금 커버 안쪽에 내장된 원통형 CDA 히터', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '2단 전면 직사각 도어 · Lam 832-038915-101' },
       { p: [0.04, 0.62, 0.10], t: 'ESC + TMP', s: 'ESC 하부 · 터보펌프 · 포라인' },
       { p: [0.0, 0.34, 1.335], t: 'GEN Cover', s: 'LVBP / HVBP' }
