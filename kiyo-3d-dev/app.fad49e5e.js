@@ -18,9 +18,10 @@
     emo: { ko: 'EMO (비상정지)', en: 'Emergency Off — yellow box / red mushroom', role: '비상 시 즉시 RF·전원을 차단하는 머시룸 버튼. 노란 하우징으로 눈에 띄게 표시한다.', specs: [['형식', 'Mushroom push-lock'], ['위치', 'EFEM 좌측 상단'], ['회로', 'Safety relay']], tag: 'Safety' },
     loadlock: { ko: 'Load Lock A / B', en: '진공 로드락 챔버 ×2', role: '대기압 EFEM과 진공 VTM 사이에서 웨이퍼를 중계하는 진공 챔버. 전·후면 슬릿 밸브로 격리하고 벤트/펌핑을 반복한다.', specs: [['수량', '2기 (A/B)'], ['압력', '대기압 ↔ 고진공'], ['밸브', 'VAT 슬릿 밸브'], ['재질', '양극산화 알루미늄']], tag: 'Cluster' },
     vtm: { ko: 'VTM (Vacuum Transfer Module)', en: '넓은 팔각형 진공 이송 챔버', role: '듀얼 암 진공 로봇이 로드락과 PM 챔버 사이로 웨이퍼를 옮기는 중심 챔버. 주변에 PM 챔버가 방사형으로 붙고, 챔버 사이로 정비 통로가 확보되어 있다.', specs: [['형상', '팔각형 (apothem 1.35 m)'], ['이송', '듀얼 암 진공 로봇'], ['포트', 'LL 2면 + PM 4~6면'], ['압력', '< 10⁻⁶ Torr']], tag: 'Cluster' },
-    cb: { ko: 'Cb (3-Stack Chamber)', en: 'Kiyo 프로세스 챔버 커버 스택', role: 'TCP 식각 챔버의 전면 정비 커버. 상부·하부 2단 도어 패널로 구성되며 경고 라벨과 Lam Kiyo 마크가 인쇄되어 있다. 하부는 앞이 뚫린 오픈 프레임이다.', specs: [['구성', 'TCP Match + 커버 2단 + 오픈 프레임'], ['커버', '분체도장 강판'], ['상단', 'TCP Match (평면 박스)'], ['하부', 'y 0 ~ 0.85 m 오픈 프레임']], tag: 'Cb' },
-    tcpMatch: { ko: 'TCP Match', en: 'Top RF Match Network — 13.56 MHz', role: 'TCP 소스 RF의 임피던스를 자동 정합하는 상부 매처. 도면처럼 슬림한 박스형(높이 0.32 m)으로 2단 Upper Chamber Cover 위에 뒤쪽으로 물러나게 놓이고, 상단은 리프트 크로스 브래킷·배기 덕트·가스/냉각 라인 피드로 상부 구조물과 이어진다.', specs: [['주파수', '13.56 MHz'], ['정합', '가변 커패시터 자동 매칭'], ['파워', '최대 2 ~ 3 kW'], ['위치', 'Cb 최상단 · 슬림 박스']], tag: 'Cb' },
-    biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: 'Inner Lower Frame — 슬라이드 서랍형 바이어스 RF 매처', role: 'Cb 하부 오픈 프레임 전면 슬롯에 수평으로 장착된 은색 알루미늄 서랍형 매처. 황동·니켈 도금 원통에 흰색 COMET 밴드가 감긴 진공 가변 커패시터(VVC) 2개, 구리·황동 스파이럴 인덕터 코일과 출력 버스바, 반투명 수냉 IN/OUT 튜브, 알루미늄 격벽 너머 녹색 Lam 제어 PCB와 하얀 세라믹 구동 샤프트·은색 플렉시블 커플링 2조로 구성된다. 하부 척(ESC)과 GEN 커버 안 RF 출력 사이에서 바이어스 RF를 정합해 공급한다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['구성', 'COMET VVC ×2 + 스파이럴 코일'], ['구동', 'PCB + 샤프트/커플링 ×2'], ['냉각', '수냉 IN / OUT 튜브'], ['위치', '하부 프레임 전면 서랍 슬롯']], tag: 'Cb' },
+    cb: { ko: 'Cb (3-Stack Chamber)', en: 'Kiyo 프로세스 챔버 커버 스택', role: 'TCP 식각 챔버의 3단 적층 구조. 1단 TCP Match, 2단 TCP Coil 상자(전면 Bias Match 해치 + 옆면 히터), 3단 양옆 타공 통풍구와 EMO 버튼이 있는 하단 커버로 구성된다. 하부는 앞이 뚫린 오픈 프레임으로 ESC 하부·TMP·포라인이 들어가고, 전면 바닥에 L자형 GEN Cover가 있다.', specs: [['구성', 'TCP Match + TCP Coil 상자 + 하단 커버 + 오픈 프레임'], ['2단', 'TCP Coil 내장 · 전면 Bias Match 해치 · 옆면 히터'], ['3단', '타공 통풍구 ×2 + EMO 버튼'], ['하부', 'ESC 하부 · TMP · 포라인 · GEN Cover']], tag: 'Cb' },
+    tcpMatch: { ko: 'TCP Match', en: 'Top RF Match Network — 13.56 MHz 와이드 박스', role: 'TCP 소스 RF의 임피던스를 자동 정합하는 최상단 매처. 공식 CAD(kiyo-cx-p3/p4.png)와 실물처럼 좌우 기둥 사이를 꽉 채우는 넓은 화이트/알루미늄 박스로 2단 TCP Coil 상자 위에 일체감 있게 놓인다. 상단 좌우 리프팅 러그 2개, 전면 WARNING 13.56 MHz 스티커, 상단 좌측 LSR(Lam Spectral Reflectometer) 옵션 모듈, 우측면에서 90° 꺾여 올라가는 Scrubber exhaust L자형 주조 배기 덕트가 있다.', specs: [['주파수', '13.56 MHz'], ['정합', '진공 가변 커패시터 자동 매칭'], ['파워', '최대 2 ~ 3 kW'], ['옵션', 'LSR 반사계 모듈 (상단 좌측)'], ['배기', 'Scrubber exhaust L자 덕트 (우측)']], tag: 'Cb' },
+    biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: '2단 전면 매처 모듈 — 서비스 해치 뒤 슬라이드식', role: 'TCP Coil 상자(2단) 전면 베이에 내장된 바이어스 RF 매처. GEN 커버 ON일 때는 주변 커버와 같은 화이트 도장의 일체형 서비스 해치(명판·볼트)로 마감되어 돌출이나 이질감이 없고, Bias Match 포커스 또는 GEN 커버 OFF·분해 시에만 해치가 벗겨지며 황동·니켈 도금 원통에 흰색 COMET 밴드가 감긴 진공 가변 커패시터(VVC) 2개, 구리·황동 스파이럴 인덕터 코일과 출력 버스바, 반투명 수냉 IN/OUT 튜브, 알루미늄 격벽 너머 녹색 Lam 제어 PCB와 하얀 세라믹 구동 샤프트·은색 플렉시블 커플링 2조가 드러난다. 하부 척(ESC)으로 바이어스 RF를 정합해 공급한다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['구성', 'COMET VVC ×2 + 스파이럴 코일'], ['구동', 'PCB + 샤프트/커플링 ×2'], ['냉각', '수냉 IN / OUT 튜브'], ['위치', '2단 TCP Coil 상자 전면 베이']], tag: 'Cb' },
+    heaters: { ko: '히터 · 매니폴드 (Heaters / Manometer / SSR)', en: 'Chamber wall heaters · thermocouples · gas manifold · SSR breaker', role: '2·3단 스택 양쪽 옆면에 달린 챔버 벽면 히터/라인 히터 단자 블록들. 세라믹 단자대와 황동 단자 나사, 주황·적색 브레이드 히터 배선, 열전대(온도 센서)와 노란 커넥터가 달려 있고 회색 배선관으로 이어진다. 우측 전면에는 공정 매니폴드 게이지(Process manometer), 가스 밸브 블록, SSR 회로차단기 박스가 있다.', specs: [['구성', '히터 블록 ×6 + 열전대 ×4 + 배선관'], ['온도 측정', '열전대 센서 + 노란 커넥터'], ['매니폴드', '공정 압력 게이지 + 가스 밸브 ×2'], ['전장', 'SSR 회로차단기 (3레버)'], ['위치', '2·3단 스택 좌우 옆면']], tag: 'Cb' },
     genCover: { ko: 'GEN Cover (탈착형)', en: 'L자형 제너레이터 보호 커버', role: 'Cb 바닥 정면의 L자형 흰 커버. 양쪽 은색 U자 손잡이로 들어내면 안쪽의 LVBP / HVBP 제너레이터 본체와 케이블이 드러난다.', specs: [['형상', 'L자 단차 커버'], ['손잡이', '은색 U자 손잡이 ×2'], ['탈착', '커버 ON/OFF 토글'], ['재질', '분체도장 강판']], tag: 'GEN' },
     lvbp: { ko: 'GEN · LVBP (Low Voltage Bias Power)', en: 'Advanced Energy Apex 1513', role: '저전압 바이어스용 RF 제너레이터. 다크그레이 3U 랙형으로 전면 팬 그릴, 상태 LED(AC On/RF On/Interlock…), RF OUT 커넥터가 있다.', specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['전원', '208 V'], ['냉각', '수냉 (Water Control)'], ['표시', '6 LED 상태열']], tag: 'GEN' },
     hvbp: { ko: 'GEN · HVBP (High Voltage Bias Power)', en: 'Lam 853-800838-010 RF Generator', role: '고전압 바이어스용 RF 제너레이터. 은색 판금 하우징에 13.56 MHz 경고 라벨·ATTENTION·환기 타공·모서리 아이볼트가 있다.', specs: [['모델', 'Lam 853-800838-010'], ['주파수', '13.56 MHz'], ['형식', '판금 하우징 RF 제너레이터'], ['커넥터', 'RF OUT + 클램프']], tag: 'GEN' },
@@ -37,7 +38,7 @@
     tmp: { ko: 'TMP (터보분자펌프)', en: 'Turbomolecular Pump — Edwards STP', role: '챔버 하부에 수직 직결된 대용량 터보분자펌프. 다단 블레이드로 고진공을 형성하고 드라이 펌프로 배기한다.', specs: [['배기속도', '2,000 ~ 3,200 L/s'], ['모델', 'Edwards STP 시리즈'], ['베이스 압력', '< 10⁻⁶ Torr'], ['백킹', '드라이 펌프']], tag: 'Chamber' },
     chamber: { ko: '프로세스 챔버 바디', en: 'Anodized Al Chamber + Y₂O₃ Liner', role: '양극산화 알루미늄 바디에 Y₂O₃ 세라믹 라이너를 입힌 진공 챔버. 내벽 온도를 60~80°C로 유지해 부산물 증착을 억제한다.', specs: [['재질', '양극산화 Al + Y₂O₃'], ['내벽온도', '60 ~ 80 °C'], ['압력', '2 ~ 100 mTorr'], ['슬릿밸브', 'VAT']], tag: 'Chamber' },
     pipe: { ko: '보온 배관', en: 'Thermal-insulated process line', role: '챔버 하부로 연결되는 보온 처리된 공정 배관. 회색 단열재로 감싸여 있다.', specs: [['단열', '실리콘 폼 랩'], ['연결', '챔버 ↔ 펌프/밸브']], tag: 'Cb' },
-    turbopump: { ko: 'ESC 하부 어셈블리 + TMP (터보분자펌프)', en: 'Lower ESC Assembly / Turbomolecular Pump stack', role: 'Cb 하부 중앙에 매달린 검은 상부 드럼과 적갈색 밴드 원통은 Bias Match가 아니라 하부 척(ESC) 어셈블리와 터보분자펌프(TMP) 스택이다. 챔버 하부에서 웨이퍼 척과 고진공 배기를 담당하며, 그 아래 전면 슬롯에 진짜 Bias Match 서랍(832-038915-101)이 수평으로 장착된다.', specs: [['구성', 'ESC 하부 드럼 + 마룬 밴드 TMP'], ['위치', 'Cb 하부 중앙 (오픈 프레임 안)'], ['연결', '챔버 하부 · 백킹 라인'], ['아래', 'Bias Match 서랍 슬롯']], tag: 'Cb' }
+    turbopump: { ko: 'ESC 하부 어셈블리 + TMP (터보분자펌프) + 포라인', en: 'Lower ESC Assembly / Turbomolecular Pump stack + foreline', role: 'Cb 하부 오픈 프레임 중앙에 어둡고 깊게 자리잡은 검은 상부 드럼(하부 척 ESC 어셈블리)과 적갈색 띠 터보분자펌프(TMP). 아래로는 TMP 배기구에서 좌측 게이트 밸브(수직 액추에이터)와 바닥 배관으로 이어지는 포라인, 그리고 포라인 마노미터 게이지(라운드 압력계)가 달려 있다. Bias Match는 하부 프레임이 아니라 2단 TCP Coil 상자 전면 베이에 있다.', specs: [['구성', 'ESC 하부 드럼 + 마룬 밴드 TMP + 포라인'], ['밸브', '아이솔레이션 게이트 밸브 (액추에이터)'], ['계기', '포라인 마노미터 (라운드 게이지)'], ['위치', 'Cb 하부 오픈 프레임 중앙']], tag: 'Cb' }
   };
 
   /* ---------- renderer / scene ---------- */
@@ -187,11 +188,10 @@
       if (chamberState.plasmaLight) chamberState.plasmaLight.intensity = state.plasma ? 1.4 : 0;
       if (chamberState.bmDrawer && chamberState.bmDrawer.hood) chamberState.bmDrawer.hood.visible = false;
     }
-    // Bias Match drawer hood: removed when GEN cover is OFF or Bias Match is focused
+    // Bias Match hood: the tier-2 front hatch stays on with the cover ON and is
+    // removed when GEN cover is OFF or Bias Match is focused (internals exposed in situ).
     if (cbState && cbState.bmHood) cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch';
-    // While Bias Match is focused in Cb mode the GEN bay (cover + generator + hoses)
-    // is taken out of the way so the whole slide-drawer matcher is visible in situ.
-    if (cbState && cbState.genRoot) cbState.genRoot.visible = !(state.mode === 'cb' && state.selected === 'biasMatch');
+    if (cbState && cbState.genRoot) cbState.genRoot.visible = true;
     controls.autoRotate = state.autoRotate;
     document.querySelectorAll('[data-tgl]').forEach(function (b) {
       const k = b.getAttribute('data-tgl');
@@ -226,7 +226,8 @@
       photo: { p: [-2.54, 3.68, 5.46], t: [0.00, 1.16, 0.44] },
       iso: { p: [-2.78, 3.90, 5.85], t: [0.00, 1.05, 0.35] },
       top: { p: [0.03, 8.10, 1.06], t: [0, 0.85, 0.3] },
-      bias: { p: [0.64, 1.00, 1.70], t: [0.030, -0.020, 0.250] }
+      bias: { p: [0.52, 1.98, 1.76], t: [0.000, 1.700, 0.320] },
+      tcp: { p: [1.62, 2.52, 4.42], t: [0.02, 1.86, 0.30] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
@@ -236,7 +237,7 @@
   };
   const CAM_LABELS = {
     cluster: [['front', '정면'], ['iso', '등각'], ['rear', '후면'], ['top', '상단']],
-    cb: [['photo', '현장 각도'], ['front', '정면'], ['iso', '도면 각도'], ['top', '상단']],
+    cb: [['photo', '현장 각도'], ['front', '정면'], ['tcp', 'TCP·Bias·Heater'], ['iso', '도면 각도'], ['top', '상단']],
     chamber: [['iso', '등각'], ['front', '정면'], ['top', '상단']]
   };
 
@@ -336,7 +337,7 @@
   /* ---------- part chips ---------- */
   const CHIPS = {
     cluster: [['efem', 'EFEM'], ['loadport', 'Load Port'], ['foup', 'FOUP'], ['loadlock', 'Load Lock'], ['vtm', 'VTM'], ['cb', 'Cb 챔버'], ['tcpMatch', 'TCP Match'], ['biasMatch', 'Bias Match'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일']],
-    cb: [['tcpMatch', 'TCP Match'], ['cb', 'Cb 3-Stack'], ['biasMatch', 'Bias Match'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일'], ['turbopump', 'ESC + TMP']],
+    cb: [['tcpMatch', 'TCP Match'], ['cb', 'Cb 3-Stack'], ['biasMatch', 'Bias Match'], ['heaters', '히터 · 매니폴드'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일'], ['turbopump', 'ESC + TMP']],
     chamber: [['tcpCoil', 'TCP 코일'], ['window', '유전체 윈도우'], ['injector', '가스 인젝터'], ['plasma', '플라즈마'], ['esc', 'ESC'], ['edgering', '에지링'], ['wafer', '웨이퍼'], ['lifpin', 'Lift Pin'], ['apc', 'APC 밸브'], ['tmp', 'TMP'], ['biasMatch', 'Bias Match'], ['chamber', '챔버 바디']]
   };
   function buildChips() {
