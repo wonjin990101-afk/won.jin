@@ -160,14 +160,14 @@
     // dual COMET VVCs, brass spiral coil, water tubes, PCB bay, drive shafts.
     // Hood removed so the internals stay visible in the cutaway / explode mode.
     const bm = global.KiyoCb.buildBiasMatchDrawer(root, { scale: 0.86 });
-    bm.group.position.set(0.060, 0.105, 0.610);
+    bm.group.position.set(-0.020, 0.105, 0.520);
     if (bm.hood) bm.hood.visible = false;
     out.bmDrawer = bm; out.bmHood = bm.hood;
     // copper RF feed from the Bias Match output back to the ESC shaft under the chamber
-    K.tube(root, [[0.380, 0.235, 0.560], [0.330, 0.360, 0.440], [0.180, 0.520, 0.260], [0.040, 0.600, 0.100], [0.000, 0.640, 0.020]], 0.020, M.copper, { segLen: 0.08, part: 'biasMatch' });
+    K.tube(root, [[0.300, 0.235, 0.480], [0.280, 0.360, 0.380], [0.160, 0.520, 0.220], [0.040, 0.600, 0.100], [0.000, 0.640, 0.020]], 0.020, M.copper, { segLen: 0.08, part: 'biasMatch' });
     // coolant IN/OUT lines from the drawer to the plinth edge
-    K.tube(root, [[0.360, 0.215, 0.700], [0.420, 0.160, 0.760], [0.470, 0.110, 0.820]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
-    K.tube(root, [[0.360, 0.215, 0.520], [0.430, 0.150, 0.420], [0.500, 0.110, 0.330]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
+    K.tube(root, [[0.260, 0.215, 0.600], [0.360, 0.160, 0.680], [0.420, 0.110, 0.760]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
+    K.tube(root, [[0.260, 0.215, 0.420], [0.360, 0.150, 0.340], [0.440, 0.110, 0.260]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
     // RF generator on the plinth (rated LVBP Apex 1513 face)
     const gen = new THREE.Group(); gen.position.set(-0.70, 0.225, 0.46); gen.rotation.y = 0.42; root.add(gen);
     K.pbox(gen, 0.42, 0.20, 0.50, M.dark, 0, 0, 0, { r: 0.02, b: 0.01, part: 'lvbp' });

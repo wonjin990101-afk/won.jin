@@ -395,7 +395,17 @@
     const size = box.getSize(new THREE.Vector3()).length();
     const dist = Math.max(1.0, size * 1.55);
     const dir = camera.position.clone().sub(controls.target).normalize();
-    tween = { t0: performance.now(), dur: 600, fp: camera.position.clone(), tp: ctr.clone().add(dir.multiplyScalar(dist)), ft: controls.target.clone(), tt: ctr };
+    const tp = ctr.clone().add(dir.clone().multiplyScalar(dist));
+    // lift the object into the upper part of the screen (the inspector sheet sits low-centre)
+    const fwd = ctr.clone().sub(tp).normalize();
+    const upW = new THREE.Vector3(0, 1, 0);
+    const camUp = upW.clone().sub(fwd.clone().multiplyScalar(fwd.dot(upW)));
+    if (camUp.lengthSq() > 1e-4) {
+      camUp.normalize();
+      const halfH = dist * Math.tan((camera.fov * Math.PI / 180) / 2);
+      ctr.add(camUp.multiplyScalar(-halfH * 0.34));
+    }
+    tween = { t0: performance.now(), dur: 600, fp: camera.position.clone(), tp: tp, ft: controls.target.clone(), tt: ctr };
   }
   $('btnFocus').addEventListener('click', focusSelected);
 
