@@ -195,6 +195,11 @@
     // conduits from EFEM back to VTM lid
     K.tube(g, [[-0.55, H + 0.02, -0.30], [-0.5, H + 0.20, -0.9], [-0.3, 2.55, -1.45], [-0.15, 1.80, -1.75]], 0.035, M.steelDark, { segLen: 0.2 });
     K.tube(g, [[0.6, H + 0.02, -0.30], [0.55, H + 0.14, -0.85], [0.35, 2.4, -1.35], [0.2, 1.80, -1.75]], 0.028, M.rubber, { segLen: 0.2 });
+    // rear face details (seen in the cluster rear view)
+    const bv = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.52), K.perfMat('perfGrille', 5, 3));
+    bv.rotation.y = Math.PI; bv.position.set(0.15, H - 0.78, -z0 - 0.005); g.add(bv);
+    K.pbox(g, W - 0.5, 0.07, 0.09, M.greyPanel, 0, 1.18, -z0 - 0.045, { r: 0.015, b: 0.008 });
+    K.pbox(g, 1.1, 0.55, 0.03, M.light, -W * 0.28, 1.95, -z0 - 0.01, { r: 0.02, b: 0.01 });
 
     return g;
   }
@@ -294,7 +299,8 @@
       vp.position.set(-0.22, 1.12, 0.215); r.add(vp);
       K.decal(r, K.tex('warnYellow'), 0.24, 0.095, 0.22, 1.2, 0.215);
       K.decal(r, K.tex('labelStrip'), 0.22, 0.05, 0.22, 1.04, 0.215);
-      K.tube(r, [[-0.3, 1.45, 0], [-0.3, 1.72, 0.1], [0.3, 1.72, 0.1], [0.3, 1.45, 0]], 0.028, M.steel, { segLen: 0.2 });
+      K.tube(r, [[-0.25, 1.45, -0.05], [-0.25, 1.75, -0.08], [-0.25, 1.95, -0.25], [-0.25, 1.95, -0.52]], 0.032, M.steel, { segLen: 0.2 });
+      K.tube(r, [[0.25, 1.45, 0.05], [0.25, 1.72, 0.02], [0.25, 1.90, -0.15], [0.25, 1.90, -0.42]], 0.026, M.steelDark, { segLen: 0.2 });
       // floor cable tray + conduits running inward toward the cluster
       K.pbox(r, 0.26, 0.05, 1.5, M.steelDark, 0, 0.03, 0.96, { r: 0.01, b: 0.008 });
       K.tube(r, [[-0.14, 0.55, -0.16], [-0.14, 0.14, 0.42], [-0.12, 0.085, 1.0], [-0.10, 0.085, 1.70]], 0.024, M.rubber, { segLen: 0.2 });
@@ -314,7 +320,7 @@
       K.decal(r, K.tex('cautionGen'), 0.36, 0.18, 0, 0.52, 0.464);
       K.handle(r, [-0.12, 0.30, 0.462], [-0.12, 0.42, 0.462], [0, 0, 1], 0.04, 0.01, M.steelDark);
       K.decal(r, K.dynText('RFPP', { w: 256, h: 96, color: '#4b5056', size: 68, weight: '800' }), 0.30, 0.11, 0, 1.40, 0.464);
-      K.tube(r, [[-0.2, 1.58, 0.2], [-0.2, 1.95, 0.5], [0.2, 1.95, 0.5], [0.2, 1.58, 0.2]], 0.03, M.steelDark, { segLen: 0.2 });
+      K.tube(r, [[-0.2, 1.58, 0.05], [-0.2, 1.92, -0.05], [-0.2, 2.02, -0.32], [-0.2, 2.02, -0.58]], 0.03, M.steelDark, { segLen: 0.2 });
       // floor cable tray + conduits inward
       K.pbox(r, 0.24, 0.05, 1.5, M.steelDark, 0, 0.03, 0.94, { r: 0.01, b: 0.008 });
       K.tube(r, [[-0.12, 0.60, -0.2], [-0.12, 0.14, 0.30], [-0.10, 0.085, 0.9], [-0.09, 0.085, 1.68]], 0.024, M.rubber, { segLen: 0.2 });
