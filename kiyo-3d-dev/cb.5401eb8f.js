@@ -439,8 +439,8 @@
     K.decal(g, K.tex('manoGauge'), 0.084, 0.084, s * 0.148, MY + 0.004, MZ + 0.0985, { part: part });
     K.cyl(g, 0.013, 0.013, 0.050, M.brass, s * 0.148, MY + 0.004, MZ + 0.048, { rx: Math.PI / 2, seg: 12, part: part });
     /* stainless pipe runs dropping down the wall + black hose + cable */
-    K.tube(g, [[s * 0.060, MY - 0.085, MZ - 0.020], [s * 0.052, MY - 0.170, MZ - 0.030], [s * 0.034, MY - 0.270, MZ - 0.035], [s * 0.030, MY - 0.380, MZ - 0.035]], 0.013, M.steel, { segLen: 0.05, radial: 10, part: part });
-    K.tube(g, [[s * 0.118, MY - 0.085, MZ + 0.010], [s * 0.128, MY - 0.185, MZ + 0.004], [s * 0.050, MY - 0.300, MZ + 0.015], [s * 0.040, MY - 0.420, MZ + 0.020]], 0.009, M.steelDark, { segLen: 0.05, radial: 8, part: part });
+    K.tube(g, [[s * 0.060, MY - 0.085, MZ - 0.020], [s * 0.052, MY - 0.110, MZ - 0.030], [s * 0.042, MY - 0.135, MZ - 0.035], [s * 0.040, MY - 0.155, MZ - 0.035]], 0.013, M.steel, { segLen: 0.05, radial: 10, part: part });
+    K.tube(g, [[s * 0.118, MY - 0.085, MZ + 0.010], [s * 0.126, MY - 0.118, MZ + 0.004], [s * 0.066, MY - 0.145, MZ + 0.015], [s * 0.056, MY - 0.162, MZ + 0.020]], 0.009, M.steelDark, { segLen: 0.05, radial: 8, part: part });
     K.tube(g, [[s * 0.300, 0.000, 0.000], [s * 0.330, -0.055, 0.030], [s * 0.310, -0.140, 0.050], [s * 0.190, -0.168, 0.045]], 0.010, M.rubber, { segLen: 0.05, radial: 8, part: part });
     K.tube(g, [[s * 0.046, MY + 0.068, -0.030], [s * 0.022, MY + 0.140, -0.040], [s * 0.020, MY + 0.240, -0.038], [s * 0.028, MY + 0.320, -0.030]], 0.012, M.rubber, { segLen: 0.05, radial: 8, part: part });
     /* small white tag label on the manifold */
@@ -631,7 +631,8 @@
     /* ---- tier-2 cutaway frame + inner TCP coil core (inspect 'tier2-cut') ---- */
     (function () {
       // open frame (roof / back / two side walls / bottom / front corner posts)
-      K.pbox(t2fr, 0.960, 0.040, 0.940, paint, 0, T2Y1 - 0.020, -0.020, { r: 0.014, b: 0.008, part: 'cb' });
+      // cutaway roof: rear strip only (front 2/3 open so the coil core is visible from above)
+      K.pbox(t2fr, 0.960, 0.040, 0.300, paint, 0, T2Y1 - 0.020, -0.335, { r: 0.014, b: 0.008, part: 'cb' });
       K.pbox(t2fr, 0.960, 0.410, 0.030, paint, 0, Y2, -0.475, { r: 0.010, b: 0.006, part: 'cb' });
       K.pbox(t2fr, 0.030, 0.410, 0.900, paint, -0.455, Y2, -0.020, { r: 0.010, b: 0.006, part: 'cb' });
       K.pbox(t2fr, 0.030, 0.410, 0.900, paint, 0.455, Y2, -0.020, { r: 0.010, b: 0.006, part: 'cb' });

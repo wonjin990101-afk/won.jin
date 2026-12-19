@@ -225,15 +225,25 @@
       else if (ins === 'tier1' || ins === 'tier3' || ins === 'upper') cbState.bmHood.visible = state.cover;
       else cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch';
     }
+    // cutaway: slide the Bias Match drawer forward to reveal the TCP coil core behind it
+    if (cbState.bmDrawer && cbState.bmDrawer.group) {
+      cbState.bmDrawer.group.position.z = (ins === 'tier2-cut') ? 0.80 : 0.30;
+      cbState.bmDrawer.group.position.x = (ins === 'tier2-cut') ? -0.10 : 0;
+    }
+    // upper-only view: drop the lower lift column / floor pedestal parts
+    const llc = cbState.group.getObjectByName('LowerLiftColumn');
+    if (llc) llc.visible = (ins !== 'upper');
+    const t3ssr = cbState.group.getObjectByName('Tier3_CbLower');
+    if (t3ssr) { /* SSR box stays inside tier 3 */ }
   }
 
   const INSPECT_DIRS = {
     tier1: [-0.50, 0.34, 1.0],
     tier2: [-0.92, 0.42, 1.0],
     'tier2-closed': [-0.60, 0.32, 1.0],
-    'tier2-cut': [-0.50, 0.66, 1.0],
+    'tier2-cut': [-0.42, 0.72, 1.0],
     tier3: [-0.34, 0.16, 1.0],
-    upper: [-0.66, 0.16, 1.0],
+    upper: [-0.70, 0.10, 1.0],
     upperRight: [0.72, 0.18, 1.0]
   };
 
