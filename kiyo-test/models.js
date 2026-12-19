@@ -179,6 +179,9 @@
     rfpp: { ko: 'RF Power Panel (RFPP)', en: 'RF Power Delivery & Distribution Cabinet',
       role: '챔버별 RF 제너레이터를 수용한 RFPP 캐비닛. 냉각팬·차단기·온도 표시(180°C)와 E-stop 이 있으며 상단에서 동축 케이블로 매치박스로 급전한다.',
       specs: [['채널', '챔버당 1기 (4~6기)'], ['위치', '설비 후면'], ['냉각', '강제 공랭 팬'], ['표시', '온도계·차단기·E-stop']], tag: 'RF' },
+    biasgen: { ko: 'Bias Generator (LVBP / HVBP)', en: 'Pull-out Bias RF / ESC Generator — LVBP vs HVBP',
+      role: 'Cb 타워 앞쪽 하부 바닥 슬라이드 레일에 인출 가능한 Bias 제너레이터. 양옆 은색 U자 손잡이로 당겨 정비한다. LVBP는 콤팩트한 표준 인출형 하우징 + 표준 동축 케이블, HVBP는 더 깊고 높은 고전압 절연 섀시 + 상단 냉각 핀 · 바이패스 캐패시터 · 고압 DIN 커넥터 · 강화 수냉 호스다.',
+      specs: [['종류', 'LVBP (저전압) / HVBP (고전압)'], ['위치', 'Cb 앞쪽 하부 · 바닥 슬라이드 레일'], ['인출', 'U자형 은색 손잡이 양옆 2개'], ['용도', 'Logic/Conductor 식각 ↔ HAR 3D NAND/DRAM 펄스 바이어스']], tag: 'RF / Bias' },
     jets: { ko: 'Gas Box (JetStream) / 가스 타워', en: 'JetStream Gas Delivery Box',
       role: '챔버 옆에 밀착된 가스박스 타워. MFC 라인을 다수 탑재하고 각 챔버 상부 인젝터로 배관을 보낸다.',
       specs: [['방식', 'JetStream'], ['라인', '챔버당 4~12 라인'], ['MFC', '디지털 MFC'], ['배관', '가열·이중 배관']], tag: 'Gas' },
@@ -1016,9 +1019,12 @@
 
     /* skin visibility wiring: skin ON = cleanroom white covers, OFF = internal modules */
     const skinOn = (o) => !o.state || o.state.skin !== false;
+    const genOf = (o) => (o.state && o.state.gen) || 'lvbp';
     for (const n of sc.nodes) {
       if (!n.geo) continue;
-      if (n.name.startsWith('skin_')) { n.visibleFn = (t, o) => skinOn(o); n.skin = true; }
+      if (n.name.startsWith('gen_lvbp_')) { n.visibleFn = (t, o) => genOf(o) === 'lvbp'; }
+      else if (n.name.startsWith('gen_hvbp_')) { n.visibleFn = (t, o) => genOf(o) === 'hvbp'; }
+      else if (n.name.startsWith('skin_')) { n.visibleFn = (t, o) => skinOn(o); n.skin = true; }
       else if (/^pm\d+_/.test(n.name) || /^(vtm_|ll[AB]_|efem_glass|efem_frame|efem_rail|aligner|air_curtain|efem_arm|efem_hub|efem_base_carriage|ffu_body)/.test(n.name)) {
         if (!n.visibleFn) n.visibleFn = (t, o) => !skinOn(o);
       }
@@ -1050,54 +1056,87 @@
     const metal = isGx ? P.white : P.lightGrey;
     const metal2 = isGx ? P.white2 : P.aluLight;
 
-    // (1) open base frame + silver vacuum chamber lower body + Adixen pump + jacketed pipes
+    /* (1) open base frame + silver vacuum chamber lower body + Adixen pump + wrapped pipes */
     addN(sc, 'skin_' + rn + '_base', 'kiyo', M.metalDark, (g) => {
       g.color(P.darkGrey);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.box(0.06, 0.64, 0.06, 0.008).translate(sx * 0.31, 0.32, sz * 0.31);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.box(0.06, 0.78, 0.06, 0.008).translate(sx * 0.31, 0.39, sz * 0.31);
       g.color(P.steelDark);
-      g.box(0.68, 0.045, 0.06, 0.008).translate(0, 0.62, 0.31); g.box(0.68, 0.045, 0.06, 0.008).translate(0, 0.62, -0.31);
-      g.box(0.06, 0.045, 0.68, 0.008).translate(0.31, 0.62, 0); g.box(0.06, 0.045, 0.68, 0.008).translate(-0.31, 0.62, 0);
+      g.box(0.68, 0.045, 0.06, 0.008).translate(0, 0.76, 0.31); g.box(0.68, 0.045, 0.06, 0.008).translate(0, 0.76, -0.31);
+      g.box(0.06, 0.045, 0.68, 0.008).translate(0.31, 0.76, 0); g.box(0.06, 0.045, 0.68, 0.008).translate(-0.31, 0.76, 0);
       g.box(0.68, 0.045, 0.06, 0.008).translate(0, 0.07, 0.31); g.box(0.68, 0.045, 0.06, 0.008).translate(0, 0.07, -0.31);
       g.box(0.06, 0.045, 0.68, 0.008).translate(0.31, 0.07, 0); g.box(0.06, 0.045, 0.68, 0.008).translate(-0.31, 0.07, 0);
       // silver vacuum chamber lower body + pump throat
-      g.color(P.alu); g.cyl(0.25, 0.30, 32).translate(0, 0.30, 0);
-      g.color(P.aluDark); g.annulus(0.28, 0.24, 0.03, 32).translate(0, 0.285, 0);
-      g.color(P.steelDark); g.cyl(0.12, 0.10, 20).translate(0, 0.20, 0);
+      g.color(P.alu); g.cyl(0.24, 0.36, 32).translate(0, 0.38, 0);
+      g.color(P.aluDark); g.annulus(0.27, 0.23, 0.03, 32).translate(0, 0.37, 0);
+      g.color(P.steelDark); g.cyl(0.12, 0.12, 20).translate(0, 0.20, 0);
       // Adixen dry pump
-      g.color(P.white2); g.box(0.30, 0.20, 0.30, 0.025).translate(0.14, 0.14, 0.16);
-      g.color(P.darkGrey); g.box(0.32, 0.025, 0.32, 0.006).translate(0.14, 0.035, 0.16);
-      g.color(P.steelDark); g.cyl(0.045, 0.05, 12).translate(0.28, 0.20, 0.16);
+      g.color(P.white2); g.box(0.30, 0.20, 0.30, 0.025).translate(0.14, 0.14, 0.12);
+      g.color(P.darkGrey); g.box(0.32, 0.025, 0.32, 0.006).translate(0.14, 0.035, 0.12);
+      g.color(P.steelDark); g.cyl(0.045, 0.05, 12).translate(0.28, 0.20, 0.12);
       // thick grey insulated-jacket pipes
       g.color('#8a9098');
-      g.tube([[-0.16, 0.30, 0.16], [-0.24, 0.22, 0.24], [-0.20, 0.10, 0.30], [-0.04, 0.08, 0.34]], 0.034, 10, false);
-      g.tube([[-0.22, 0.52, -0.10], [-0.30, 0.42, 0.04], [-0.32, 0.22, 0.12], [-0.26, 0.10, 0.22]], 0.030, 10, false);
+      g.tube([[-0.16, 0.34, 0.20], [-0.24, 0.24, 0.26], [-0.20, 0.10, 0.30], [-0.04, 0.08, 0.32]], 0.034, 10, false);
+      g.tube([[-0.22, 0.60, -0.10], [-0.30, 0.46, 0.04], [-0.32, 0.22, 0.12], [-0.26, 0.10, 0.22]], 0.030, 10, false);
       g.color('#6f767e');
-      for (let k = 0; k < 3; k++) g.annulus(0.037, 0.030, 0.02, 12).translate(-0.30, 0.36 - k * 0.07, 0.06 + k * 0.045);
+      for (let k = 0; k < 3; k++) g.annulus(0.037, 0.030, 0.02, 12).translate(-0.30, 0.40 - k * 0.09, 0.06 + k * 0.07);
     }, { parent: rn, part: 'kiyo' });
 
-    // (2) mid silver-grey box 0.72 x 1.00 x 0.72 (y 0.62 .. 1.62)
+    /* (2) lower white skin box 0.64 x 0.42 x 0.68 (y 0.76 .. 1.18) — "Lam Kiyo ... Series" */
+    addN(sc, 'skin_' + rn + '_lower', 'kiyo', M.paint, (g) => {
+      g.color(P.white); g.box(0.64, 0.42, 0.68, 0.03).translate(0, 0.97, 0);
+      g.color(hex(metal2)); g.box(0.65, 0.03, 0.69, 0.006).translate(0, 0.775, 0);
+      g.color(P.grey); g.box(0.008, 0.36, 0.008, 0.002).translate(-0.20, 0.97, 0.342);
+      g.color(P.midGrey);
+      for (let k = 0; k < 3; k++) g.box(0.22, 0.012, 0.008, 0.002).translate(0.16, 1.10 - k * 0.026, 0.342);
+      g.color(accent); g.box(0.645, 0.026, 0.012, 0.003).translate(0, 0.815, 0.342);
+    }, { parent: rn, part: 'kiyo' });
+    addLabel(sc, ctx, 'skin_' + rn + '_lamlbl', 'kiyo', 'lamkiyo_lbl_' + (isStrip ? 'strip' : ver.id), {
+      w: 560, h: 84, align: 'left', padX: 6,
+      lines: [{ text: isStrip ? 'Lam STRIP 45 Series' : ('Lam Kiyo ' + (ver.id === 'gx' ? 'GX Series' : (ver.id === 'e' ? 'E Series' : (ver.id === 'f' ? 'F Series' : (ver.id === 'c' ? 'C Series' : (ver.id === 'k45' ? '45 Series' : 'Series')))))), font: '600 48px "Barlow Condensed", sans-serif', color: '#6a7480', align: 'left' }]
+    }, [-0.235, 0.88, 0.343], [0, 0, 0], 0.34, 0.05, { parent: rn });
+    addLabel(sc, ctx, 'skin_' + rn + '_warnA', 'kiyo', 'warn_danger', {
+      w: 300, h: 170, bg: '#f4f4f2', border: '#222', borderW: 4, radius: 4,
+      lines: [
+        { text: 'DANGER', font: '700 46px "Barlow Condensed", sans-serif', color: '#c21d14', size: 0.55 },
+        { text: 'HIGH VOLTAGE', font: '700 30px "Barlow Condensed", sans-serif', color: '#161616', size: 0.42 },
+        { text: 'RF RADIATION', font: '600 24px "Barlow Condensed", sans-serif', color: '#161616', size: 0.34 }
+      ]
+    }, [0.19, 0.93, 0.343], [0, 0, 0], 0.13, 0.075, { parent: rn });
+
+    /* (3) mid white skin box 0.74 x 0.54 x 0.74 (y 1.18 .. 1.72) — warning stickers + perforated patch */
     addN(sc, 'skin_' + rn + '_mid', 'kiyo', M.paint, (g) => {
-      g.color(hex(metal)); g.box(0.72, 1.00, 0.72, 0.035).translate(0, 1.12, 0);
-      g.color(hex(metal2)); g.box(0.73, 0.035, 0.73, 0.008).translate(0, 0.635, 0);
-      g.color(P.lightGrey); g.box(0.73, 0.035, 0.73, 0.008).translate(0, 1.615, 0);
-      g.color(P.grey); g.box(0.008, 0.88, 0.008, 0.002).translate(-0.340, 1.12, 0.362);
-      g.box(0.008, 0.88, 0.008, 0.002).translate(0.340, 1.12, 0.362);
-      g.color(accent); g.box(0.725, 0.03, 0.012, 0.003).translate(0, 0.72, 0.362);
+      g.color(P.white); g.box(0.74, 0.54, 0.74, 0.035).translate(0, 1.45, 0);
+      g.color(hex(metal2)); g.box(0.75, 0.035, 0.75, 0.008).translate(0, 1.19, 0);
+      g.color(P.lightGrey); g.box(0.75, 0.035, 0.75, 0.008).translate(0, 1.71, 0);
+      g.color(P.grey); g.box(0.008, 0.46, 0.008, 0.002).translate(0.06, 1.45, 0.372);
+      g.color(P.grey); g.box(0.008, 0.46, 0.008, 0.002).translate(-0.24, 1.45, 0.372);
+      g.color(P.steelDark); g.box(0.02, 0.14, 0.03, 0.006).translate(0.30, 1.32, 0.382);
+      // grey perforated patch (mesh vent) bottom-left
+      g.color('#b9bfc5'); g.box(0.24, 0.12, 0.008, 0.002).translate(-0.12, 1.26, 0.372);
       g.color(P.midGrey);
-      for (let k = 0; k < 4; k++) g.box(0.18, 0.012, 0.008, 0.002).translate(-0.20, 0.95 - k * 0.026, 0.362);
+      for (let r = 0; r < 5; r++) g.box(0.22, 0.006, 0.010, 0.001).translate(-0.12, 1.305 - r * 0.022, 0.374);
     }, { parent: rn, part: 'kiyo' });
+    addLabel(sc, ctx, 'skin_' + rn + '_warnB', 'kiyo', 'warn_sticker', {
+      w: 340, h: 190, bg: '#f2c21a', border: '#1a1a1a', borderW: 6, radius: 6,
+      lines: [
+        { text: '▲ CAUTION', font: '700 46px "Barlow Condensed", sans-serif', color: '#161616', size: 0.5 },
+        { text: 'HOT SURFACE · RF', font: '700 28px "Barlow Condensed", sans-serif', color: '#161616', size: 0.34 },
+        { text: 'READ MANUAL', font: '600 24px "Barlow Condensed", sans-serif', color: '#161616', size: 0.3 }
+      ]
+    }, [-0.02, 1.56, 0.373], [0, 0, 0], 0.16, 0.09, { parent: rn });
+    addLabel(sc, ctx, 'skin_' + rn + '_warnC', 'kiyo', 'warn_danger', null, [0.2, 1.30, 0.373], [0, 0, 0], 0.13, 0.075, { parent: rn });
 
-    // (3) upper box 0.66 x 0.42 x 0.66 (y 1.63 .. 2.05)
+    /* (4) upper box 0.68 x 0.34 x 0.68 (y 1.72 .. 2.06) */
     addN(sc, 'skin_' + rn + '_upper', 'kiyo', M.paint, (g) => {
-      g.color(hex(metal)); g.box(0.66, 0.42, 0.66, 0.03).translate(0, 1.84, 0);
-      g.color(hex(metal2)); g.box(0.64, 0.02, 0.64, 0.006).translate(0, 2.05, 0);
-      g.color(P.grey); g.box(0.48, 0.008, 0.008, 0.002).translate(0, 1.84, 0.332);
+      g.color(P.white); g.box(0.68, 0.34, 0.68, 0.03).translate(0, 1.89, 0);
+      g.color(hex(metal2)); g.box(0.66, 0.02, 0.66, 0.006).translate(0, 2.06, 0);
+      g.color(P.grey); g.box(0.44, 0.008, 0.008, 0.002).translate(0, 1.89, 0.342);
       g.color(P.midGrey);
-      for (let k = 0; k < 5; k++) g.box(0.34, 0.012, 0.008, 0.002).translate(0, 1.96 - k * 0.026, 0.332);
-      for (let k = 0; k < 5; k++) g.box(0.008, 0.012, 0.34, 0.002).translate(-0.332, 1.96 - k * 0.026, 0);
+      for (let k = 0; k < 4; k++) g.box(0.30, 0.012, 0.008, 0.002).translate(0.10, 1.99 - k * 0.026, 0.342);
+      for (let k = 0; k < 5; k++) g.box(0.008, 0.012, 0.30, 0.002).translate(-0.342, 1.97 - k * 0.026, 0);
     }, { parent: rn, part: 'kiyo' });
 
-    // (4) top match / power box with round cooling fan on top + labels
+    /* (5) top match / power box with round cooling fan + labels */
     const tw = ver.matchSize === 'tall' ? [0.60, 0.36, 0.56] : (ver.matchSize === 'presto' ? [0.62, 0.32, 0.58] : [0.58, 0.30, 0.54]);
     const tH = tw[1], tY = 2.06 + tH / 2, tTop = 2.06 + tH;
     const topPart = isStrip ? 'kiyo' : 'matchbox';
@@ -1126,57 +1165,65 @@
       lines: [{ text: isStrip ? 'STRIP 45 · PLASMA SOURCE' : (isGx ? 'ARIA PRESTO · TCP MATCH' : 'RF MATCH · 13.56 MHz'), font: '700 34px "Barlow Condensed", sans-serif', color: '#e7eef7' }]
     }, [-0.02, tY + 0.03, tw[2] / 2 + 0.019], [0, 0, 0], 0.30, 0.068, { parent: rn });
 
-    // (5) perforated vent cover protruding forward + Lam Kiyo logo / EMO / warning sticker
+    /* (6) protruding perforated front vent cover with Lam Kiyo logo + red EMO */
     addN(sc, 'skin_' + rn + '_perf', 'kiyo', M.paint, (g) => {
-      g.color(P.aluLight); g.box(0.56, 0.30, 0.10, 0.02).translate(-0.02, 1.42, 0.37);
-      g.color(P.aluDark); g.box(0.58, 0.02, 0.11, 0.006).translate(-0.02, 1.575, 0.37);
-      g.color(P.ledRed); g.cyl(0.036, 0.035, 18).translate(0.21, 1.33, 0.425);
-      g.color(P.yellow); g.box(0.10, 0.10, 0.014, 0.006).translate(0.21, 1.33, 0.414);
+      g.color(P.aluLight); g.box(0.56, 0.24, 0.10, 0.02).translate(-0.05, 1.56, 0.40);
+      g.color(P.aluDark); g.box(0.58, 0.02, 0.11, 0.006).translate(-0.05, 1.685, 0.40);
+      g.color(P.ledRed); g.cyl(0.036, 0.035, 18).translate(0.20, 1.50, 0.455);
+      g.color(P.yellow); g.box(0.10, 0.10, 0.014, 0.006).translate(0.20, 1.50, 0.444);
     }, { parent: rn, part: 'kiyo' });
     addLabel(sc, ctx, 'skin_' + rn + '_perf_lbl', 'kiyo', 'perf_cover_' + (isStrip ? 'strip' : 'kiyo'), {
-      w: 640, h: 340, bg: '#d6dade', radius: 12, border: '#aab1b8', borderW: 5,
+      w: 640, h: 300, bg: '#d6dade', radius: 12, border: '#aab1b8', borderW: 5,
       custom: (c, w, h) => {
         c.fillStyle = '#8f979f';
-        for (let r = 0; r < 8; r++) for (let q = 0; q < 9; q++) { c.beginPath(); c.arc(46 + q * 26, 58 + r * 26, 6.5, 0, 6.3); c.fill(); }
-        c.fillStyle = '#1f5fa8'; c.font = '700 78px "Barlow Condensed", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
-        c.fillText('Lam', 318, 126);
-        c.fillStyle = '#2a6cb5'; c.font = '600 32px "Barlow Condensed", sans-serif';
-        c.fillText('R E S E A R C H', 320, 174);
-        c.fillStyle = isStrip ? '#c46a12' : '#243656'; c.font = '700 104px "Barlow Condensed", sans-serif';
-        c.fillText(isStrip ? 'STRIP 45' : 'Kiyo', 318, 260);
-        c.fillStyle = '#e0a020'; c.fillRect(560, 34, 62, 62);
-        c.fillStyle = '#111'; c.font = '700 44px sans-serif'; c.textAlign = 'center'; c.fillText('!', 591, 68);
+        for (let r = 0; r < 7; r++) for (let q = 0; q < 9; q++) { c.beginPath(); c.arc(46 + q * 26, 50 + r * 26, 6.5, 0, 6.3); c.fill(); }
+        c.fillStyle = '#1f5fa8'; c.font = '700 74px "Barlow Condensed", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+        c.fillText('Lam', 318, 110);
+        c.fillStyle = '#2a6cb5'; c.font = '600 30px "Barlow Condensed", sans-serif';
+        c.fillText('R E S E A R C H', 320, 154);
+        c.fillStyle = isStrip ? '#c46a12' : '#243656'; c.font = '700 98px "Barlow Condensed", sans-serif';
+        c.fillText(isStrip ? 'STRIP 45' : 'Kiyo', 318, 232);
+        c.fillStyle = '#e0a020'; c.fillRect(560, 30, 60, 60);
+        c.fillStyle = '#111'; c.font = '700 42px sans-serif'; c.textAlign = 'center'; c.fillText('!', 590, 62);
       }
-    }, [-0.02, 1.42, 0.432], [0, 0, 0], 0.50, 0.27, { parent: rn });
+    }, [-0.05, 1.56, 0.457], [0, 0, 0], 0.50, 0.24, { parent: rn });
 
-    // (6) blue PM label
+    /* (7) blue PM label */
     addLabel(sc, ctx, 'skin_' + rn + '_pm', 'kiyo', 'pmblue_' + (isStrip ? 'strip' : num), {
       w: 256, h: 96, bg: isStrip ? '#d77a1e' : '#1f5fa8', radius: 8,
       lines: [{ text: isStrip ? 'STRIP 45' : ('PM ' + num), font: '700 50px "Barlow Condensed", sans-serif', color: '#ffffff' }]
-    }, [0.20, 1.52, 0.365], [0, 0, 0], 0.20, 0.075, { parent: rn });
+    }, [0.27, 1.63, 0.375], [0, 0, 0], 0.17, 0.065, { parent: rn });
 
     if (isGx) {
       addLabel(sc, ctx, 'skin_' + rn + '_corvus', 'corvus', 'corvus_tag', {
         w: 460, h: 84, bg: '#2a2140', radius: 6, border: '#7a5cff', borderW: 4,
         lines: [{ text: 'CORVUS T · EDGE SHEATH', font: '700 36px "Barlow Condensed", sans-serif', color: '#d9ccff' }]
-      }, [0.02, 1.665, 0.336], [0, 0, 0], 0.32, 0.06, { parent: rn });
+      }, [0.09, 1.775, 0.346], [0, 0, 0], 0.30, 0.055, { parent: rn });
     }
 
-    // (7) vertical lift column (Z-axis hoist rail) on the side + corrugated grey hose
-    const colX = 0.47;
+    /* (8) right-side twin vertical lift rails (Z-axis hoist) + corrugated grey hoses */
+    const colX = 0.475;
     addN(sc, 'skin_' + rn + '_col', 'kiyo', M.paint, (g) => {
-      g.color(hex(metal)); g.box(0.11, 2.30, 0.13, 0.02).translate(colX, 1.25, 0);
-      g.color(P.steelDark); g.box(0.035, 2.10, 0.02, 0.004).translate(colX, 1.25, 0.062);
+      g.color(P.white); g.box(0.11, 2.30, 0.13, 0.02).translate(colX, 1.25, 0);
+      // twin dark vertical rails
+      for (const rx of [-0.030, 0.030]) {
+        g.color(P.graphite); g.box(0.018, 2.06, 0.022, 0.003).translate(colX + rx, 1.27, 0.066);
+      }
+      // white carriage blocks on the rails
+      g.color(P.lightGrey); g.box(0.095, 0.16, 0.035, 0.008).translate(colX, 1.30, 0.078);
+      g.box(0.095, 0.16, 0.035, 0.008).translate(colX, 2.02, 0.078);
       g.color(P.aluDark); g.box(0.13, 0.06, 0.15, 0.01).translate(colX, 2.41, 0);
       g.box(0.13, 0.05, 0.15, 0.01).translate(colX, 0.12, 0);
-      g.color(P.graphite); g.box(0.05, 0.12, 0.04, 0.008).translate(colX + 0.04, 1.92, 0.07);
       g.color(accent); g.box(0.115, 0.03, 0.135, 0.004).translate(colX, 0.78, 0);
-      // corrugated grey hose from top box to column top
-      g.color('#8a9098');
-      g.tube([[0.24, 2.26, -0.02], [0.36, 2.36, -0.02], [0.42, 2.34, 0.0], [colX, 2.28, 0.0]], 0.045, 10, false);
-      g.tube([[0.22, 2.20, 0.12], [0.34, 2.26, 0.14], [0.42, 2.20, 0.10], [colX, 2.10, 0.04]], 0.034, 10, false);
-      g.color('#6f767e');
-      for (let k = 0; k < 4; k++) g.annulus(0.050, 0.043, 0.014, 12).translate(lerp(0.29, 0.42, k / 3), lerp(2.32, 2.34, k / 3), -0.015);
+      // corrugated dark-grey hose from top box to column top
+      g.color('#7e858d');
+      g.tube([[0.24, 2.26, -0.02], [0.36, 2.38, -0.02], [0.44, 2.36, 0.0], [colX, 2.28, 0.0]], 0.046, 10, false);
+      g.tube([[0.22, 2.18, 0.14], [0.34, 2.26, 0.16], [0.44, 2.18, 0.12], [colX, 2.06, 0.05]], 0.036, 10, false);
+      g.color('#5f666d');
+      for (let k = 0; k < 5; k++) g.annulus(0.052, 0.044, 0.016, 12).translate(lerp(0.27, 0.44, k / 4), lerp(2.33, 2.37, k / 4) - 0.08 * Math.sin(k / 4 * Math.PI), -0.02);
+      // wrapped foil hose at rear top
+      g.color('#c9c3b4');
+      g.tube([[-0.16, 2.20, -0.26], [-0.24, 2.34, -0.30], [-0.18, 2.44, -0.18], [-0.04, 2.40, -0.06]], 0.05, 10, false);
     }, { parent: rn, part: 'kiyo' });
 
     if (ver.top === 'f' || isGx) {
@@ -1188,6 +1235,124 @@
           g.tube([[sx, 2.10, -tw[2] / 2 + 0.02], [sx * 1.2, 2.26, -tw[2] / 2 - 0.10], [sx * 1.25, 2.24, -tw[2] / 2 - 0.20], [sx * 1.25, 1.94, -tw[2] / 2 - 0.22]], 0.012, 6, false);
         }
       }, { parent: rn, part: isGx ? 'aria' : 'antenna' });
+    }
+
+    /* (9) pull-out Bias RF / ESC Generator on floor slide rail (LVBP / HVBP variants) */
+    addGenerator(sc, ctx, M, ver, rn);
+  }
+
+  /* ---------- Cb front-bottom pull-out generator: LVBP vs HVBP ---------- */
+  function addGenerator(sc, ctx, M, ver, rn) {
+    const gx = -0.16;       // left-of-centre on the tower front
+    const gz0 = 0.37;       // tower front face
+    const rr = (pts, r, sides) => pts; void rr;
+
+    for (const kind of ['lvbp', 'hvbp']) {
+      const isH = kind === 'hvbp';
+      const W = isH ? 0.54 : 0.46, H = isH ? 0.42 : 0.30, D = isH ? 0.60 : 0.52;
+      const zc = gz0 + 0.10 + D / 2;          // protrudes forward on its slide tray
+      const yc = 0.075 + 0.03 + H / 2;
+      const nm = 'gen_' + kind + '_' + rn + '_';
+      const part = 'biasgen';
+
+      // floor telescoping slide rail + drawer tray
+      addN(sc, nm + 'rail', part, M.metal, (g) => {
+        g.color(P.steelDark);
+        g.box(0.05, 0.035, 0.86, 0.008).translate(gx - W / 2 + 0.05, 0.03, gz0 + 0.36);
+        g.box(0.05, 0.035, 0.86, 0.008).translate(gx + W / 2 - 0.05, 0.03, gz0 + 0.36);
+        g.color(P.steel); g.box(0.035, 0.02, 0.62, 0.004).translate(gx - W / 2 + 0.05, 0.055, gz0 + 0.44);
+        g.box(0.035, 0.02, 0.62, 0.004).translate(gx + W / 2 - 0.05, 0.055, gz0 + 0.44);
+        g.color(P.aluLight); g.box(W + 0.06, 0.035, D + 0.10, 0.008).translate(gx, 0.075, zc + 0.02);
+        g.color(P.steelDark); g.box(W + 0.02, 0.02, 0.05, 0.006).translate(gx, 0.10, gz0 + 0.06);
+      }, { parent: rn, part });
+
+      // main white housing
+      addN(sc, nm + 'body', part, M.paint, (g) => {
+        g.color(P.white); g.box(W, H, D, 0.025).translate(gx, yc, zc);
+        g.color(P.lightGrey); g.box(W + 0.012, 0.03, D + 0.012, 0.006).translate(gx, yc + H / 2 - 0.01, zc);
+        g.color(P.darkGrey); g.box(W - 0.06, H - 0.08, 0.02, 0.006).translate(gx, yc, zc + D / 2 + 0.004); // front panel
+        g.color(P.black); g.box(0.15, 0.07, 0.012, 0.003).translate(gx - W / 2 + 0.12, yc + H / 2 - 0.09, zc + D / 2 + 0.016);
+        g.color(P.ledGreen); g.cyl(0.009, 0.01, 8).translate(gx + W / 2 - 0.10, yc + H / 2 - 0.07, zc + D / 2 + 0.016);
+        g.color(P.ledAmber); g.cyl(0.009, 0.01, 8).translate(gx + W / 2 - 0.13, yc + H / 2 - 0.07, zc + D / 2 + 0.016);
+        // front vents
+        g.color(P.midGrey);
+        for (let k = 0; k < 4; k++) g.box(W - 0.14, 0.010, 0.008, 0.002).translate(gx, yc - H / 2 + 0.06 + k * 0.022, zc + D / 2 + 0.015);
+        // U-shaped silver handles on both sides
+        g.color(P.steel);
+        for (const sd of [-1, 1]) {
+          const hx = gx + sd * (W / 2);
+          const z1 = zc + D / 2 - 0.10, z2 = zc + D / 2 - 0.26;
+          const hx2 = hx + sd * 0.055;
+          g.tube([[hx, yc + 0.03, z1], [hx2, yc + 0.03, z1], [hx2, yc - 0.09, (z1 + z2) / 2], [hx2, yc - 0.09, z2], [hx, yc - 0.09, z2]], 0.013, 8, false);
+        }
+      }, { parent: rn, part });
+
+      if (!isH) {
+        // ---- LVBP: compact standard chassis, standard coax cables ----
+        addLabel(sc, ctx, nm + 'lbl', part, 'gen_lvbp_lbl', {
+          w: 420, h: 110, bg: '#f0f1f2', border: '#b9bec4', borderW: 5, radius: 8,
+          lines: [{ text: 'LVBP', font: '700 60px "Barlow Condensed", sans-serif', color: '#1f5fa8', size: 0.62 }, { text: 'LOW VOLTAGE BIAS POWER', font: '600 24px "Barlow Condensed", sans-serif', color: '#3c4652', size: 0.38 }]
+        }, [gx - 0.02, yc + 0.0, zc + D / 2 + 0.012], [0, 0, 0], 0.26, 0.068, { parent: rn });
+        addN(sc, nm + 'cables', part, M.rubber, (g) => {
+          g.color(P.rubber);
+          // standard RF coax from rear-top to tower (bias line)
+          g.tube([[gx + 0.08, yc + H / 2 - 0.02, zc - D / 2 + 0.04], [gx + 0.10, 0.62, gz0 + 0.06], [gx + 0.10, 0.86, gz0 + 0.02], [gx + 0.12, 1.02, gz0 - 0.02]], 0.024, 8, false);
+          g.color(P.steel); g.cyl(0.032, 0.05, 12).translate(gx + 0.08, yc + H / 2 - 0.02, zc - D / 2 + 0.02);
+          // thinner control / power leads
+          g.color(P.darkGrey);
+          g.tube([[gx - 0.08, yc + H / 2 - 0.03, zc - D / 2 + 0.04], [gx - 0.12, 0.60, gz0 + 0.05], [gx - 0.12, 0.90, gz0 - 0.04]], 0.013, 6, false);
+          g.color(P.steelDark);
+          g.tube([[gx - 0.14, yc - 0.04, zc - D / 2 + 0.04], [gx - 0.2, 0.32, gz0 + 0.02], [gx - 0.22, 0.5, gz0 - 0.06]], 0.017, 6, false);
+        }, { parent: rn, part });
+      } else {
+        // ---- HVBP: taller HV insulated chassis + cooling fins + bypass capacitors + HV DIN + reinforced water hoses ----
+        addN(sc, nm + 'hvtop', part, M.metal, (g) => {
+          // HV insulation deck on top of the chassis
+          g.color(P.glassTint); g.box(W - 0.06, 0.03, D - 0.08, 0.006).translate(gx, yc + H / 2 + 0.02, zc);
+          // cooling fins (stack)
+          g.color(P.aluDark);
+          for (let k = 0; k < 6; k++) g.box(W - 0.14, 0.022, 0.012, 0.003).translate(gx, yc + H / 2 + 0.06, zc - 0.20 + k * 0.055);
+          g.color(P.steelDark); g.box(W - 0.16, 0.02, D - 0.26, 0.004).translate(gx, yc + H / 2 + 0.035, zc - 0.03);
+          // bypass capacitors ×2 (top rear)
+          for (const cx of [-0.11, 0.07]) {
+            g.color(P.ledBlue); g.cyl(0.036, 0.14, 16).translate(gx + cx, yc + H / 2 + 0.02, zc - D / 2 + 0.10);
+            g.color(P.aluLight); g.cyl(0.040, 0.02, 16).translate(gx + cx, yc + H / 2 + 0.15, zc - D / 2 + 0.10);
+            g.color(P.copper); g.tube([[gx + cx, yc + H / 2 + 0.17, zc - D / 2 + 0.10], [gx + cx, yc + H / 2 + 0.20, zc - D / 2 + 0.02], [gx + cx * 0.4, yc + H / 2 + 0.12, zc - D / 2 - 0.02]], 0.008, 6, false);
+          }
+          // HV DIN connector block + heavy HV output cable
+          g.color(P.graphite); g.box(0.14, 0.10, 0.10, 0.015).translate(gx + 0.14, yc + H / 2 + 0.05, zc - D / 2 + 0.02);
+          g.color(P.brass); g.cyl(0.028, 0.04, 12).translate(gx + 0.14, yc + H / 2 + 0.05, zc - D / 2 - 0.03);
+        }, { parent: rn, part });
+        addLabel(sc, ctx, nm + 'lbl', part, 'gen_hvbp_lbl', {
+          w: 420, h: 110, bg: '#f0f1f2', border: '#b9bec4', borderW: 5, radius: 8,
+          lines: [{ text: 'HVBP', font: '700 60px "Barlow Condensed", sans-serif', color: '#c21d14', size: 0.62 }, { text: 'HIGH VOLTAGE BIAS POWER', font: '600 24px "Barlow Condensed", sans-serif', color: '#3c4652', size: 0.38 }]
+        }, [gx - 0.02, yc + 0.0, zc + D / 2 + 0.012], [0, 0, 0], 0.26, 0.068, { parent: rn });
+        addLabel(sc, ctx, nm + 'hvwarn', part, 'warn_hv', {
+          w: 300, h: 300, bg: '#f2c21a', border: '#1a1a1a', borderW: 8, radius: 10,
+          custom: (c, w, h) => {
+            c.fillStyle = '#161616'; c.beginPath(); c.moveTo(150, 40); c.lineTo(262, 240); c.lineTo(38, 240); c.closePath(); c.fill();
+            c.fillStyle = '#f2c21a'; c.beginPath(); c.moveTo(150, 84); c.lineTo(228, 218); c.lineTo(72, 218); c.closePath(); c.fill();
+            c.fillStyle = '#161616'; c.font = '700 96px sans-serif'; c.textAlign = 'center'; c.fillText('ϟ', 150, 206);
+            c.font = '700 34px "Barlow Condensed", sans-serif'; c.fillText('HIGH VOLTAGE', 150, 278);
+          }
+        }, [gx + W / 2 - 0.09, yc + H / 2 - 0.09, zc + D / 2 + 0.016], [0, 0, 0], 0.095, 0.095, { parent: rn });
+        addN(sc, nm + 'cables', part, M.rubber, (g) => {
+          // thick HV output cable (red/black) from HV DIN to tower
+          g.color('#3a1f1f');
+          g.tube([[gx + 0.14, yc + H / 2 + 0.05, zc - D / 2 - 0.03], [gx + 0.16, 0.74, gz0 + 0.08], [gx + 0.16, 0.94, gz0 + 0.0], [gx + 0.18, 1.10, gz0 - 0.04]], 0.034, 10, false);
+          // second HV lead
+          g.color(P.darkGrey);
+          g.tube([[gx + 0.06, yc + H / 2 + 0.04, zc - D / 2 - 0.01], [gx + 0.04, 0.70, gz0 + 0.10], [gx + 0.02, 0.92, gz0 + 0.02], [gx, 1.06, gz0 - 0.04]], 0.028, 8, false);
+          // reinforced water hoses (teal / red) — thicker, with couplings
+          g.color('#1e8f9c');
+          g.tube([[gx - 0.10, yc + 0.02, zc - D / 2 + 0.02], [gx - 0.20, 0.52, gz0 + 0.10], [gx - 0.24, 0.78, gz0 + 0.02], [gx - 0.22, 0.98, gz0 - 0.05]], 0.030, 8, false);
+          g.color('#9b3a2f');
+          g.tube([[gx - 0.16, yc - 0.02, zc - D / 2 + 0.02], [gx - 0.27, 0.50, gz0 + 0.08], [gx - 0.31, 0.76, gz0 + 0.0], [gx - 0.28, 0.98, gz0 - 0.08]], 0.030, 8, false);
+          g.color(P.steel);
+          g.cyl(0.036, 0.05, 12).translate(gx - 0.10, yc + 0.02, zc - D / 2);
+          g.cyl(0.036, 0.05, 12).translate(gx - 0.16, yc - 0.02, zc - D / 2);
+        }, { parent: rn, part });
+      }
     }
   }
 
@@ -1411,6 +1576,7 @@
 
   /* ---------- expose ---------- */
   global.KiyoModels = {
-    P, VERSIONS, PARTS, makeMaterials, makeLabels, Scene, addN, addLabel, buildCluster, makeGrid, hex
+    P, VERSIONS, PARTS, makeMaterials, makeLabels, Scene, addN, addLabel, buildCluster, makeGrid, hex,
+    runtime: { gen: 'lvbp' }
   };
 })(window);

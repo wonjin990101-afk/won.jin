@@ -710,11 +710,27 @@
     if (key === 'kiyo' && ver.id === 'gx') { p.specs.push(['수량', '6 챔버 (좌2·우2·후2)']); }
     if (key === 'kiyo' && ver.pm === 4) { p.specs.push(['수량', '4 챔버 (좌2·우2)']); }
     if (key === 'rfpp') p.specs[0][1] = '챔버당 1기 (' + ver.rfpp + '기)';
+    if (key === 'biasgen') {
+      const gen = (KM.runtime && KM.runtime.gen) || 'lvbp';
+      if (gen === 'hvbp') {
+        p.ko = 'Bias Generator · HVBP (고전압)';
+        p.en = 'High Voltage Bias Power Generator — HV Insulated Chassis';
+        p.role = '고전압 바이어스 제너레이터. 더 깊고 높은 고전압 절연 섀시에 상단 냉각 핀 · 바이패스 캐패시터 · 고압 DIN 커넥터 · 강화 수냉 호스를 갖췄다. 고종횡비(HAR) 3D NAND/DRAM 펄스 바이어스용으로, 바닥 슬라이드 레일에서 양옆 U자 손잡이로 인출한다.';
+        p.specs = [['종류', 'HVBP — High Voltage Bias Power'], ['하우징', '더 깊고 높은 고전압 절연 섀시 (0.54×0.42×0.60 m)'], ['상부', '냉각 핀 · 바이패스 캐패시터 ×2 · HV 절연 데크'], ['커넥터', '고압 DIN 커넥터 + 굵은 HV 케이블 (r 34 mm)'], ['냉각', '강화 수냉 호스 (teal/red) + 커플링'], ['용도', 'HAR 3D NAND / DRAM 펄스 바이어스']];
+        p.tag = 'RF / Bias · HVBP';
+      } else {
+        p.ko = 'Bias Generator · LVBP (저전압)';
+        p.en = 'Low Voltage Bias Power Generator — Standard Pull-out Housing';
+        p.role = '저전압 바이어스 제너레이터. 콤팩트한 표준 인출형 흰색 하우징에 양옆 은색 U자 손잡이와 표준 동축 케이블을 갖췄다. 일반 Logic/Conductor 식각용으로, 바닥 슬라이드 레일에서 앞쪽으로 인출한다.';
+        p.specs = [['종류', 'LVBP — Low Voltage Bias Power'], ['하우징', '콤팩트 표준 인출형 흰색 박스 (0.46×0.30×0.52 m)'], ['손잡이', '은색 U자 손잡이 양옆 2개'], ['케이블', '표준 동축 RF 케이블 + 제어/전원 리드'], ['용도', '일반 Logic / Conductor 식각 바이어스']];
+        p.tag = 'RF / Bias · LVBP';
+      }
+    }
     if (key === 'tower') p.specs[0][1] = ver.tower === 4 ? 'R-O-G-B 4단 ×2 (양쪽 끝)' : 'R-O-G-B 3색 ×1';
     return p;
   }
 
-  const CLUSTER_ORDER = ['carrier', 'loadport', 'efem', 'airCurtain', 'ffu', 'efemRobot', 'aligner', 'loadlock', 'gateValve', 'vtm', 'tmRobot', 'kiyo', 'antenna', 'matchbox', 'controlBoards', 'gasCabinet', 'epd', 'chamberPump', 'apc', 'controlPanel', 'tower', 'rfpp'];
+  const CLUSTER_ORDER = ['carrier', 'loadport', 'efem', 'airCurtain', 'ffu', 'efemRobot', 'aligner', 'loadlock', 'gateValve', 'vtm', 'tmRobot', 'kiyo', 'antenna', 'matchbox', 'controlBoards', 'gasCabinet', 'epd', 'chamberPump', 'apc', 'controlPanel', 'tower', 'rfpp', 'biasgen'];
   const CHAMBER_ORDER = ['matchbox', 'antenna', 'window', 'gasInjector', 'plasma', 'wafer', 'confinementRing', 'esc', 'liftPin', 'chamberBody', 'gateValve', 'gasCabinet', 'epd', 'apc', 'pump', 'controlBoards'];
 
   function partsFor(ver, mode) {

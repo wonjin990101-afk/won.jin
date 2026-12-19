@@ -35,9 +35,9 @@
   const state = {
     ver: 0, mode: 'cluster', skin: true, cutaway: true,
     explodeTarget: 0, explode: 0, plasmaOn: false, plasma: 0,
-    transfer: false, autoRotate: false, selected: null
+    transfer: false, autoRotate: false, selected: null, gen: 'lvbp'
   };
-  const rstate = { skin: true, cutaway: true, plasma: 0, transfer: false, explode: 0 };
+  const rstate = { skin: true, cutaway: true, plasma: 0, transfer: false, explode: 0, gen: 'lvbp' };
   window.__kiyoState = rstate;
 
   let scene = null;
@@ -50,7 +50,7 @@
   const verStrip = $('verStrip'), partChips = $('partChips'), hintEl = $('hint');
   const btnCluster = $('btnCluster'), btnChamber = $('btnChamber');
   const ctrlCluster = $('ctrlCluster'), ctrlChamber = $('ctrlChamber');
-  const btnTransfer = $('btnTransfer'), btnPlasmaC = $('btnPlasmaC'), btnSkin = $('btnSkin');
+  const btnTransfer = $('btnTransfer'), btnPlasmaC = $('btnPlasmaC'), btnSkin = $('btnSkin'), btnGen = $('btnGen');
   const btnPlasma = $('btnPlasma'), btnCut = $('btnCut');
   const explodeEl = $('explode'), explodeVal = $('explodeVal');
   const sheet = $('sheet'), sheetTag = $('sheetTag'), sheetKo = $('sheetKo'), sheetEn = $('sheetEn'), sheetRole = $('sheetRole'), sheetSpecs = $('sheetSpecs');
@@ -250,6 +250,11 @@
     btnCut.setAttribute('aria-pressed', state.cutaway);
     btnRotate.classList.toggle('on', state.autoRotate);
     btnRotate.setAttribute('aria-pressed', state.autoRotate);
+    if (btnGen) {
+      btnGen.classList.toggle('on', state.gen === 'hvbp');
+      btnGen.setAttribute('aria-pressed', state.gen === 'hvbp');
+      btnGen.textContent = 'Bias Gen · ' + state.gen.toUpperCase();
+    }
   }
 
   function setMode(mode) {
@@ -283,6 +288,7 @@
   btnPlasmaC.addEventListener('click', togglePlasma);
   btnPlasma.addEventListener('click', togglePlasma);
   btnSkin.addEventListener('click', () => { state.skin = !state.skin; updateToggles(); });
+  btnGen.addEventListener('click', () => { state.gen = state.gen === 'lvbp' ? 'hvbp' : 'lvbp'; KM.runtime.gen = state.gen; updateToggles(); if (state.selected === 'biasgen') selectPart('biasgen'); });
   btnCut.addEventListener('click', () => { state.cutaway = !state.cutaway; updateToggles(); });
   explodeEl.addEventListener('input', () => {
     const v = Number(explodeEl.value);
@@ -536,7 +542,7 @@
     cam.dist += (camT.dist - cam.dist) * k;
     for (let i = 0; i < 3; i++) cam.target[i] += (camT.target[i] - cam.target[i]) * k;
 
-    rstate.skin = state.skin; rstate.cutaway = state.cutaway; rstate.plasma = state.plasma; rstate.transfer = state.transfer; rstate.explode = state.explode;
+    rstate.skin = state.skin; rstate.cutaway = state.cutaway; rstate.plasma = state.plasma; rstate.transfer = state.transfer; rstate.explode = state.explode; rstate.gen = state.gen;
 
     if (scene) {
       if (state.mode === 'chamber') applyExplode();
@@ -563,6 +569,7 @@
     setExplode(v) { state.explodeTarget = v; if (explodeEl) { explodeEl.value = Math.round(v * 100); explodeVal.textContent = Math.round(v * 100) + '%'; } },
     setPlasma(v) { state.plasmaOn = v; updateToggles(); },
     setTransfer(v) { state.transfer = v; updateToggles(); },
-    setCutaway(v) { state.cutaway = v; updateToggles(); }
+    setCutaway(v) { state.cutaway = v; updateToggles(); },
+    setGen(v) { state.gen = v; KM.runtime.gen = v; updateToggles(); if (state.selected === 'biasgen') selectPart('biasgen'); }
   };
 })();

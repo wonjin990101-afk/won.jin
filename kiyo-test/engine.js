@@ -1077,9 +1077,14 @@
 
   Renderer.prototype.resize = function () {
     const c = this.canvas;
-    const dpr = Math.min(global.devicePixelRatio || 1, this.dprCap);
-    const w = Math.max(1, Math.round(c.clientWidth * dpr));
-    const h = Math.max(1, Math.round(c.clientHeight * dpr));
+    let dpr = Math.min(global.devicePixelRatio || 1, this.dprCap);
+    let w = Math.max(1, Math.round(c.clientWidth * dpr));
+    let h = Math.max(1, Math.round(c.clientHeight * dpr));
+    const MAXP = 1300000; // cap total pixels (mobile GPUs & software GL)
+    if (w * h > MAXP) {
+      const k = Math.sqrt(MAXP / (w * h));
+      w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+    }
     if (c.width !== w || c.height !== h) {
       c.width = w; c.height = h;
       return true;
