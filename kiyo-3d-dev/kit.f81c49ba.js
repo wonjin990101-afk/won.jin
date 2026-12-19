@@ -34,7 +34,7 @@
   K.init = function () {
     if (K._inited) return; K._inited = true;
     const pn = K.tex('paintNoise'), br = K.tex('brushed');
-    std('white', { color: 0xe9eae6, roughness: 0.72, metalness: 0.05, roughnessMap: pn, bumpMap: pn, bumpScale: 0.0018, envMapIntensity: 0.8 });
+    std('white', { color: 0xecebe4, roughness: 0.72, metalness: 0.05, roughnessMap: pn, bumpMap: pn, bumpScale: 0.0018, envMapIntensity: 0.8 });
     std('ivory', { color: 0xe4dfd1, roughness: 0.74, metalness: 0.05, roughnessMap: pn, bumpMap: pn, bumpScale: 0.0018, envMapIntensity: 0.75 });
     std('light', { color: 0xd9dde1, roughness: 0.72, metalness: 0.06, roughnessMap: pn, bumpMap: pn, bumpScale: 0.0018, envMapIntensity: 0.8 });
     std('greyPanel', { color: 0xb6bcc2, roughness: 0.7, metalness: 0.1, roughnessMap: pn, envMapIntensity: 0.8 });
