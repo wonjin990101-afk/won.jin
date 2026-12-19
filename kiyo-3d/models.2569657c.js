@@ -1003,7 +1003,7 @@
     }
 
     /* ---------- Gas tower / rack (version specific) ---------- */
-    buildGasTower(sc, ctx, M, ver, pmInfo, { x: Wefem / 2 + 1.22, z: 0.0 }); // beside the Cb right side — clear of the PM1 GEN cover/tray
+    buildGasTower(sc, ctx, M, ver, pmInfo, { x: Wefem / 2 + 0.48, z: 1.80 }); // right-front beside EFEM — outside every Cb outward view cone and clear of the PM1 GEN tray
 
     /* ---------- Chiller pipes (maroon) along top rear ---------- */
     addN(sc, 'chiller_pipes', null, M.rubber, (g) => {
