@@ -27,7 +27,7 @@
     const pl = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.12, 0.10, 48), M.greyPanel);
     pl.position.y = 0.05; pl.receiveShadow = true; pl.castShadow = true; root.add(pl);
     K.lathe(root, [[0.001, 0.10], [0.98, 0.10], [0.98, 0.125], [0.001, 0.125]], 48, M.steelDark, 0, 0, 0, { cast: false });
-    K.decal(root, K.dynText(V.chip + ' · Kiyo TCP Chamber', { w: 1024, h: 96, color: '#3a3f45', size: 52, weight: '800' }), 1.1, 0.1, 0, 0.135, 0.90, { rx: -Math.PI / 2 });
+    K.decal(root, K.dynText(V.chip + ' · Kiyo TCP Chamber', { w: 1024, h: 96, color: '#3a3f45', size: 52, weight: '800' }), 0.70, 0.064, -0.330, 0.135, 0.800, { rx: -Math.PI / 2 });
 
     /* ---------- layer 6 : TMP + APC ---------- */
     const L6 = new THREE.Group(); root.add(L6); out.layers.tmp = L6;
@@ -160,14 +160,14 @@
     // dual COMET VVCs, brass spiral coil, water tubes, PCB bay, drive shafts.
     // Hood removed so the internals stay visible in the cutaway / explode mode.
     const bm = global.KiyoCb.buildBiasMatchDrawer(root, { scale: 0.86 });
-    bm.group.position.set(-0.020, 0.105, 0.520);
+    bm.group.position.set(0.110, 0.118, 0.560);
     if (bm.hood) bm.hood.visible = false;
     out.bmDrawer = bm; out.bmHood = bm.hood;
     // copper RF feed from the Bias Match output back to the ESC shaft under the chamber
-    K.tube(root, [[0.300, 0.235, 0.480], [0.280, 0.360, 0.380], [0.160, 0.520, 0.220], [0.040, 0.600, 0.100], [0.000, 0.640, 0.020]], 0.020, M.copper, { segLen: 0.08, part: 'biasMatch' });
+    K.tube(root, [[0.420, 0.250, 0.560], [0.340, 0.370, 0.400], [0.180, 0.520, 0.220], [0.040, 0.600, 0.100], [0.000, 0.640, 0.020]], 0.020, M.copper, { segLen: 0.08, part: 'biasMatch' });
     // coolant IN/OUT lines from the drawer to the plinth edge
-    K.tube(root, [[0.260, 0.215, 0.600], [0.360, 0.160, 0.680], [0.420, 0.110, 0.760]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
-    K.tube(root, [[0.260, 0.215, 0.420], [0.360, 0.150, 0.340], [0.440, 0.110, 0.260]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
+    K.tube(root, [[0.340, 0.228, 0.650], [0.420, 0.165, 0.740], [0.480, 0.115, 0.820]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
+    K.tube(root, [[0.340, 0.228, 0.470], [0.430, 0.155, 0.390], [0.510, 0.115, 0.300]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
     // RF generator on the plinth (rated LVBP Apex 1513 face)
     const gen = new THREE.Group(); gen.position.set(-0.70, 0.225, 0.46); gen.rotation.y = 0.42; root.add(gen);
     K.pbox(gen, 0.42, 0.20, 0.50, M.dark, 0, 0, 0, { r: 0.02, b: 0.01, part: 'lvbp' });

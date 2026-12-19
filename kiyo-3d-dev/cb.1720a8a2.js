@@ -262,6 +262,19 @@
     });
     K.tube(root, [[-0.235, 0.113, -0.095], [-0.258, 0.126, -0.060], [-0.264, 0.140, -0.020], [-0.252, 0.148, 0.020], [-0.230, 0.120, 0.060], [-0.205, 0.114, 0.095]], 0.005, M.redCable, { segLen: 0.04, radial: 6, part: part });
 
+    /* ---- slim front bezel frame around the open drawer face (stays with the
+       chassis when the outer hood is removed, so the internals read as a
+       service-open slide-out drawer with latch + nameplate) ---- */
+    K.pbox(root, 0.016, 0.270, 0.016, M.alu, -HW + 0.010, 0.145, HD - 0.014, { r: 0.004, b: 0.002, part: part });
+    K.pbox(root, 0.016, 0.270, 0.016, M.alu, HW - 0.010, 0.145, HD - 0.014, { r: 0.004, b: 0.002, part: part });
+    K.pbox(root, W, 0.022, 0.018, M.alu, 0, 0.286, HD - 0.014, { r: 0.004, b: 0.002, part: part });
+    K.pbox(root, W, 0.018, 0.018, M.alu, 0, 0.020, HD - 0.014, { r: 0.004, b: 0.002, part: part });
+    K.decal(root, K.tex('bmPlate'), 0.200, 0.042, -0.230, 0.286, HD - 0.004, { part: part });
+    K.decal(root, K.tex('triSticker'), 0.030, 0.030, 0.300, 0.286, HD - 0.004, { part: part });
+    [-0.30, 0.32].forEach(function (x) {
+      K.bolt(root, x, 0.020, HD + 0.002, 0.0060, { part: part });
+    });
+
     /* ---- removable outer aluminium housing (hood) ---- */
     const hood = new THREE.Group(); hood.name = 'BiasMatchHood'; root.add(hood); out.hood = hood;
     const HH = 0.300, HT = 0.015;
@@ -765,16 +778,17 @@
     K.cyl(genRoot, 0.017, 0.017, 0.032, M.steel, -0.225, 0.508, 0.985, { seg: 14, part: 'genCover' });
 
     // thick braided grey-blue hose from the right curving down into the cutout,
-    // ending in a WHITE protective sleeve + red connector
-    const hosePts = [[0.180, 0.650, 0.950], [0.115, 0.575, 1.060], [0.050, 0.500, 1.150], [-0.020, 0.455, 1.185],
-      [-0.095, 0.448, 1.165]];
+    // ending in a WHITE protective sleeve + red connector (raised slightly so it
+    // clears the Bias Match drawer top when the GEN cover is off)
+    const hosePts = [[0.180, 0.680, 0.950], [0.115, 0.612, 1.060], [0.050, 0.540, 1.150], [-0.020, 0.496, 1.185],
+      [-0.095, 0.488, 1.165]];
     K.tube(genRoot, hosePts, 0.046, M.hoseBlue, { segLen: 0.045, radial: 14, part: 'genCover' });
     ribs(genRoot, hosePts, 0.0475, 0.008, M.hoseBlue, 10, { part: 'genCover', seg: 20 });
-    K.tube(genRoot, [[-0.090, 0.448, 1.168], [-0.185, 0.438, 1.105]], 0.053, M.whiteCable, { segLen: 0.05, radial: 16, part: 'genCover' });
-    ringsAt(genRoot, [[-0.090, 0.448, 1.168], [-0.185, 0.438, 1.105]], 0.0545, 0.007, M.steel, [0.10, 0.90], { part: 'genCover', seg: 20 });
+    K.tube(genRoot, [[-0.090, 0.488, 1.168], [-0.185, 0.478, 1.105]], 0.053, M.whiteCable, { segLen: 0.05, radial: 16, part: 'genCover' });
+    ringsAt(genRoot, [[-0.090, 0.488, 1.168], [-0.185, 0.478, 1.105]], 0.0545, 0.007, M.steel, [0.10, 0.90], { part: 'genCover', seg: 20 });
     // red connector blocks + copper fitting at the low end
-    K.pbox(genRoot, 0.058, 0.060, 0.058, M.redCable, -0.220, 0.432, 1.078, { r: 0.012, b: 0.005, part: 'genCover' });
-    K.pbox(genRoot, 0.070, 0.052, 0.052, M.redCable, -0.285, 0.478, 1.040, { r: 0.012, b: 0.005, part: 'genCover' });
+    K.pbox(genRoot, 0.058, 0.060, 0.058, M.redCable, -0.220, 0.472, 1.078, { r: 0.012, b: 0.005, part: 'genCover' });
+    K.pbox(genRoot, 0.070, 0.052, 0.052, M.redCable, -0.285, 0.518, 1.040, { r: 0.012, b: 0.005, part: 'genCover' });
     K.cyl(genRoot, 0.015, 0.015, 0.055, M.copper, -0.262, 0.392, 1.010, { rx: 0.9, rz: 0.5, seg: 12, part: 'genCover' });
     K.pbox(genRoot, 0.038, 0.038, 0.038, M.copper, -0.120, 0.560, 1.060, { r: 0.008, b: 0.004, part: 'genCover' });
     // black cables arching over the generator top into the pocket
