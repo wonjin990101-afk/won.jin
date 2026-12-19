@@ -46,7 +46,7 @@
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -72,8 +72,8 @@
 
   /* ---------- lights (rig rotates 180° for Cb/Chamber modes) ---------- */
   const lightRig = new THREE.Group(); scene.add(lightRig);
-  const hemi = new THREE.HemisphereLight(0xdde4ee, 0x3c4248, 0.38); scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xfff6ea, 1.05);
+  const hemi = new THREE.HemisphereLight(0xdde4ee, 0x3c4248, 0.17); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xfff6ea, 0.5);
   key.position.set(5.0, 9.5, -5.0);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -81,19 +81,19 @@
   key.shadow.camera.left = -6.2; key.shadow.camera.right = 6.2; key.shadow.camera.top = 6.2; key.shadow.camera.bottom = -6.2;
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.012; key.shadow.radius = 3;
   lightRig.add(key); lightRig.add(key.target); key.target.position.set(0, 1.0, 0.5);
-  const fill = new THREE.DirectionalLight(0xdbe9ff, 0.32); fill.position.set(-7, 5, 4.5); lightRig.add(fill);
-  const rim = new THREE.DirectionalLight(0xffffff, 0.28); rim.position.set(0.5, 4, 8.5); lightRig.add(rim);
+  const fill = new THREE.DirectionalLight(0xdbe9ff, 0.15); fill.position.set(-7, 5, 4.5); lightRig.add(fill);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.13); rim.position.set(0.5, 4, 8.5); lightRig.add(rim);
   if (window.innerWidth < 700) { key.shadow.mapSize.set(1024, 1024); }
 
   /* ---------- procedural cleanroom environment (PMREM) ---------- */
   (function buildEnv() {
     const pm = new THREE.PMREMGenerator(renderer);
     const es = new THREE.Scene();
-    const roomMat = new THREE.MeshBasicMaterial({ color: 0x4c535a, side: THREE.BackSide });
+    const roomMat = new THREE.MeshBasicMaterial({ color: 0x1c2024, side: THREE.BackSide });
     const room = new THREE.Mesh(new THREE.BoxGeometry(40, 16, 40), roomMat); room.position.y = 6; es.add(room);
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0x6d7277 }));
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0x2a2d31 }));
     fl.rotation.x = -Math.PI / 2; fl.position.y = 0.0; es.add(fl);
-    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0x343a40 }));
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0x14171a }));
     ceil.rotation.x = Math.PI / 2; ceil.position.y = 13.5; es.add(ceil);
     const lm = new THREE.MeshBasicMaterial({ color: 0xffffff });
     for (let i = -4; i <= 4; i++) {
@@ -107,7 +107,7 @@
       w2.position.set(0, 5.5, 19.8); w2.rotation.y = Math.PI; es.add(w2);
     }
     // warm wall bounce
-    const wm = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshBasicMaterial({ color: 0x8a8478 }));
+    const wm = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshBasicMaterial({ color: 0x3c352a }));
     wm.position.set(19.8, 5, 0); wm.rotation.y = -Math.PI / 2; es.add(wm);
     const rt = pm.fromScene(es, 0.035);
     scene.environment = rt.texture;
