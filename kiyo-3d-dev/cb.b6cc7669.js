@@ -532,6 +532,7 @@
     hood.position.set(pivotX, 0, pivotZ);
     root.add(hood);
     const hz = function (z) { return z - pivotZ; };     // root-local z → hood-local z
+    const hx = function (x) { return x - pivotX; };     // root-local x → hood-local x
 
     function dShape(hw, yb, r, asHole) {
       const s = asHole ? new THREE.Path() : new THREE.Shape();
@@ -550,7 +551,7 @@
     // outer D face plate (front skin of the cover)
     const dface = new THREE.Mesh(K.plate(dShape(CW / 2, CH_BASE, CR, false), FT, { b: 0.003, seg: 2 }), M.greyHeater);
     dface.rotation.y = -Math.PI / 2;              // outline (z,y) → local, depth centered
-    dface.position.set(X_FRONT - FT / 2, 0, hz(coverZ));
+    dface.position.set(hx(X_FRONT - FT / 2), 0, hz(coverZ));
     dface.castShadow = true; dface.userData.part = part; hood.add(dface);
 
     // perimeter skirt wall (D ring; open at the back against the side panel)
@@ -558,22 +559,22 @@
     ringShape.holes.push(dShape(CW / 2 - SK, CH_BASE + SK, CR - SK, true));
     const skirt = new THREE.Mesh(K.plate(ringShape, CDEPTH - FT, { b: 0.002, seg: 2 }), M.greyHeater);
     skirt.rotation.y = -Math.PI / 2;
-    skirt.position.set(X_BACK + (CDEPTH - FT) / 2, 0, hz(coverZ));
+    skirt.position.set(hx(X_BACK + (CDEPTH - FT) / 2), 0, hz(coverZ));
     skirt.castShadow = true; skirt.userData.part = part; hood.add(skirt);
 
     const CF = X_FRONT + 0.0012;                  // cover front face (x)
     // face labels : hot-surface WARNING (centre) + yellow triangle stickers (left / right)
-    K.decal(hood, K.tex('warnHot'), 0.122, 0.061, CF, -0.018, hz(coverZ), { ry: Math.PI / 2, part: part });
-    K.decal(hood, K.tex('triSticker'), 0.044, 0.044, CF, -0.018, hz(coverZ - 0.108), { ry: Math.PI / 2, part: part });
-    K.decal(hood, K.tex('triSticker'), 0.044, 0.044, CF, -0.018, hz(coverZ + 0.108), { ry: Math.PI / 2, part: part });
+    K.decal(hood, K.tex('warnHot'), 0.122, 0.061, hx(CF), -0.018, hz(coverZ), { ry: Math.PI / 2, part: part });
+    K.decal(hood, K.tex('triSticker'), 0.044, 0.044, hx(CF), -0.018, hz(coverZ - 0.108), { ry: Math.PI / 2, part: part });
+    K.decal(hood, K.tex('triSticker'), 0.044, 0.044, hx(CF), -0.018, hz(coverZ + 0.108), { ry: Math.PI / 2, part: part });
     // thin horizontal sheet-metal latch tongue at the top, on the free (non-hinge) edge
     const latchZ = hz(coverZ - hs * 0.080);
-    K.pbox(hood, 0.140, 0.007, 0.056, M.greyHeater, 0.090, 0.148, latchZ, { r: 0.003, b: 0.002, part: part });
-    K.pbox(hood, 0.007, 0.022, 0.056, M.greyHeater, 0.157, 0.138, latchZ, { r: 0.002, b: 0.001, part: part });
-    K.pbox(hood, 0.008, 0.026, 0.060, M.steelDark, 0.066, 0.134, latchZ, { r: 0.002, b: 0.001, part: part });
+    K.pbox(hood, 0.140, 0.007, 0.056, M.greyHeater, hx(0.090), 0.148, latchZ, { r: 0.003, b: 0.002, part: part });
+    K.pbox(hood, 0.007, 0.022, 0.056, M.greyHeater, hx(0.157), 0.138, latchZ, { r: 0.002, b: 0.001, part: part });
+    K.pbox(hood, 0.008, 0.026, 0.060, M.steelDark, hx(0.066), 0.134, latchZ, { r: 0.002, b: 0.001, part: part });
     // hinge-leaf strips on the hood at the hinge edge (move with the cover)
-    K.pbox(hood, 0.030, 0.064, 0.010, M.steelDark, X_FRONT - 0.014, 0.028, hz(pivotZ - hs * 0.007), { r: 0.003, b: 0.0015, part: part });
-    K.pbox(hood, 0.030, 0.064, 0.010, M.steelDark, X_FRONT - 0.014, -0.048, hz(pivotZ - hs * 0.007), { r: 0.003, b: 0.0015, part: part });
+    K.pbox(hood, 0.030, 0.064, 0.010, M.steelDark, hx(X_FRONT - 0.014), 0.028, hz(pivotZ - hs * 0.007), { r: 0.003, b: 0.0015, part: part });
+    K.pbox(hood, 0.030, 0.064, 0.010, M.steelDark, hx(X_FRONT - 0.014), -0.048, hz(pivotZ - hs * 0.007), { r: 0.003, b: 0.0015, part: part });
 
     // fixed hinge barrel + bracket ears on the panel (stay with the wall)
     K.cyl(root, 0.011, 0.011, 0.125, M.steelDark, pivotX, -0.020, pivotZ, { seg: 14, part: part });
