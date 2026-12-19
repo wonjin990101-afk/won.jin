@@ -61,6 +61,7 @@
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 120);
   camera.position.set(5.6, 4.6, -7.2);
+  scene.fog = new THREE.Fog(0x1a222b, 16, 40);
 
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
@@ -206,10 +207,10 @@
       top: { p: [0.02, 13.4, 0.8], t: [0, 0.4, 0.8] }
     },
     cb: {
-      front: { p: [0.05, 1.42, 4.9], t: [0.08, 1.2, 0.2] },
-      photo: { p: [-1.95, 1.52, 3.55], t: [0.02, 1.18, 0.18] },
-      iso: { p: [-2.45, 2.75, 4.25], t: [0.02, 1.12, 0.24] },
-      top: { p: [0.02, 5.8, 0.7], t: [0, 0.9, 0.25] }
+      front: { p: [0.06, 1.35, 5.9], t: [0.06, 1.08, 0.3] },
+      photo: { p: [-2.45, 1.68, 4.75], t: [0.06, 1.05, 0.3] },
+      iso: { p: [-3.0, 3.0, 5.3], t: [0.04, 1.02, 0.3] },
+      top: { p: [0.02, 6.6, 0.9], t: [0, 0.85, 0.3] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
@@ -293,7 +294,7 @@
     const box = $('callouts'); box.innerHTML = ''; calloutEls = [];
     if (!cbState || !cbState.callouts) return;
     cbState.callouts.forEach(function (c) {
-      const d = document.createElement('div'); d.className = 'callout';
+      const d = document.createElement('div'); d.className = 'callout' + (c.left ? ' left' : '');
       d.innerHTML = '<em></em><div><b>' + c.t + '</b><span>' + c.s + '</span></div>';
       box.appendChild(d);
       calloutEls.push({ el: d, anchor: new THREE.Vector3(c.p[0], c.p[1], c.p[2]) });

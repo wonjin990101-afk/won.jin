@@ -57,6 +57,8 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 .callout em { width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 2px solid #111; box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); flex: none; margin-left: -4.5px; margin-top: -4.5px; align-self: flex-start; }
 .callout div { margin-left: 26px; margin-top: -32px; background: rgba(11, 16, 22, .86); border: 1px solid rgba(255, 255, 255, .16); border-radius: 8px; padding: 4px 8px 5px; white-space: nowrap; backdrop-filter: blur(8px); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
 .callout b { display: block; font-size: 12px; font-weight: 700; color: #fff; }
+.callout.left div { margin-left: 0; transform: translate(calc(-100% - 26px), -32px); }
+.callout.left { justify-content: flex-start; }
 .callout span { display: block; font-size: 10px; color: var(--tx2); }
 
 .dock {

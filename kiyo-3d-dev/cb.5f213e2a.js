@@ -147,13 +147,13 @@
     const bm = new THREE.Group(); bm.position.set(0.05, 0, -0.04); bm.name = 'BiasMatch'; core.add(bm); out.biasMatch = bm;
     K.lathe(bm, [[0.001, 0.29], [0.19, 0.29], [0.19, 0.32], [0.235, 0.335], [0.235, 0.372], [0.001, 0.372]], 44, M.black, 0, 0, 0, { part: 'biasMatch' });
     K.lathe(bm, [[0.232, 0.372], [0.25, 0.378], [0.25, 0.488], [0.232, 0.494]], 44, M.maroon, 0, 0, 0, { part: 'biasMatch' });
-    K.lathe(bm, [[0.001, 0.49], [0.22, 0.49], [0.22, 0.60], [0.19, 0.622], [0.19, 0.67], [0.001, 0.67]], 44, M.innerDark, 0, 0, 0, { part: 'biasMatch' });
+    K.lathe(bm, [[0.001, 0.49], [0.22, 0.49], [0.22, 0.64], [0.19, 0.662], [0.19, 0.72], [0.001, 0.72]], 44, M.innerDark, 0, 0, 0, { part: 'biasMatch' });
     K.torus(bm, 0.245, 0.010, M.steel, 0, 0.385, 0, { rx: Math.PI / 2 });
     K.torus(bm, 0.245, 0.010, M.steel, 0, 0.478, 0, { rx: Math.PI / 2 });
-    K.torus(bm, 0.195, 0.008, M.steelDark, 0, 0.625, 0, { rx: Math.PI / 2 });
-    K.decal(bm, K.tex('warnYellow'), 0.19, 0.075, 0, 0.555, 0.223, { part: 'biasMatch' });
+    K.torus(bm, 0.195, 0.008, M.steelDark, 0, 0.665, 0, { rx: Math.PI / 2 });
+    K.decal(bm, K.tex('warnYellow'), 0.19, 0.075, 0, 0.60, 0.223, { part: 'biasMatch' });
     K.decal(bm, K.tex('labelStrip'), 0.20, 0.05, 0, 0.435, 0.254, { part: 'biasMatch' });
-    K.tube(core, [[0.05, 0.66, -0.04], [0.04, 0.76, -0.10], [0.02, 0.80, -0.16]], 0.02, M.redCable, { segLen: 0.08 });
+    K.tube(core, [[0.05, 0.71, -0.04], [0.04, 0.78, -0.10], [0.02, 0.81, -0.16]], 0.02, M.redCable, { segLen: 0.08 });
     K.tube(core, [[0.05, 0.36, 0.12], [0.01, 0.20, 0.26], [-0.10, 0.10, 0.46], [-0.20, 0.12, 0.66], [-0.22, 0.16, 0.86]], 0.016, M.copper, { segLen: 0.08, radial: 10 });
 
     /* ================= GEN cover + LVBP / HVBP generators ================= */
@@ -219,10 +219,10 @@
 
     /* ---- callouts (same labels as the approved 2D drawing) ---- */
     out.callouts = [
-      { p: [-0.30, tcpY, 0.47], t: 'TCP Match', s: 'Top RF match — flat box' },
-      { p: [-0.44, 1.38, 0.47], t: 'Cb (3-Stack Chamber)', s: '3단 오프화이트 챔버 커버' },
-      { p: [0.05, 0.55, 0.25], t: 'Bias Match', s: 'Inner Lower Frame' },
-      { p: [-0.28, 0.48, 1.33], t: 'GEN Cover', s: 'LVBP / HVBP' }
+      { p: [-0.47, 2.16, 0.42], t: 'TCP Match', s: 'Top RF match — flat box', left: true },
+      { p: [-0.48, 1.26, 0.42], t: 'Cb (3-Stack Chamber)', s: '3단 오프화이트 챔버 커버', left: true },
+      { p: [-0.12, 0.60, 0.20], t: 'Bias Match', s: 'Inner Lower Frame', left: true },
+      { p: [0.0, 0.56, 1.33], t: 'GEN Cover', s: 'LVBP / HVBP' }
     ];
 
     out.height = TOP;
