@@ -247,20 +247,35 @@
     upperRight: [0.72, 0.18, 1.0]
   };
 
+  const INSPECT_BOX = {
+    tier1: [-0.54, 1.95, -0.44, 0.44, 2.58, 0.29],
+    tier2: [-0.89, 1.49, -0.54, 0.57, 2.02, 0.53],
+    'tier2-closed': [-0.89, 1.49, -0.54, 0.57, 2.02, 0.53],
+    'tier2-cut': [-0.89, 1.49, -0.54, 0.57, 2.04, 1.04],
+    tier3: [-0.54, 0.92, -0.54, 0.66, 1.56, 0.59],
+    upper: [-0.90, 0.93, -0.58, 0.60, 2.42, 0.59],
+    upperRight: [-0.90, 0.93, -0.58, 0.78, 2.42, 0.59]
+  };
+
   function frameInspect(name, instant) {
     const box = new THREE.Box3();
-    cbRoot.updateMatrixWorld(true);
-    cbState.group.traverse(function (o) {
-      if (o.isMesh && o.geometry) {
-        let p = o, vis = true;
-        while (p && p !== cbRoot) { if (!p.visible) { vis = false; break; } p = p.parent; }
-        if (vis) {
-          if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-          const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
-          box.union(b);
+    const fb = INSPECT_BOX[name];
+    if (fb) {
+      box.set(new THREE.Vector3(fb[0], fb[1], fb[2]), new THREE.Vector3(fb[3], fb[4], fb[5]));
+    } else {
+      cbRoot.updateMatrixWorld(true);
+      cbState.group.traverse(function (o) {
+        if (o.isMesh && o.geometry) {
+          let p = o, vis = true;
+          while (p && p !== cbRoot) { if (!p.visible) { vis = false; break; } p = p.parent; }
+          if (vis) {
+            if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+            const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+            box.union(b);
+          }
         }
-      }
-    });
+      });
+    }
     if (box.isEmpty()) return;
     const ctr = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
