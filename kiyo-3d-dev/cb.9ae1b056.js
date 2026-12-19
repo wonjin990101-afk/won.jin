@@ -697,11 +697,19 @@
     // thin seam shadows along the top / bottom edges of the front bay
     seamZ(t2sh, 1.060, 0.005, 0, T2Y1 - 0.014, BAYZ + 0.001, 'cb');
     seamZ(t2sh, 1.060, 0.005, 0, T2Y0 + 0.014, BAYZ + 0.001, 'cb');
-    // bottom overhanging lip + centre lock catch under the door
+    // bottom overhanging lip under the door
     K.pbox(t2sh, 1.072, 0.026, 0.050, paint, 0, 1.522, 0.486, { r: 0.009, b: 0.004, part: 'cb' });
-    K.pbox(t2sh, 0.100, 0.024, 0.028, M.steelDark, 0.080, 1.523, 0.514, { r: 0.006, b: 0.003, part: 'cb' });
-    K.bolt(t2sh, 0.080, 1.523, 0.5285, 0.0058, { part: 'cb' });
-    [-0.420, 0.430].forEach(function (x) { K.bolt(t2sh, x, 1.524, 0.513, 0.0068, { part: 'cb' }); });
+    [-0.420, 0.080, 0.430].forEach(function (x) { K.bolt(t2sh, x, 1.524, 0.513, 0.0068, { part: 'cb' }); });
+    // dark shadow-gap gasket frame just behind the door perimeter (reads as a crisp reveal line)
+    K.b(t2sh, 1.000, 0.014, 0.004, M.seam, 0, 1.944, 0.486, { cast: false, part: 'cb' });
+    K.b(t2sh, 1.000, 0.014, 0.004, M.seam, 0, 1.568, 0.486, { cast: false, part: 'cb' });
+    K.b(t2sh, 0.014, 0.390, 0.004, M.seam, -0.495, 1.756, 0.486, { cast: false, part: 'cb' });
+    K.b(t2sh, 0.014, 0.390, 0.004, M.seam, 0.495, 1.756, 0.486, { cast: false, part: 'cb' });
+    // aluminium drawer slide runners on the bay side walls (seen when the door is removed)
+    [-0.438, 0.438].forEach(function (x) {
+      K.pbox(t2sh, 0.020, 0.030, 0.390, M.alu, x, 1.616, 0.295, { r: 0.004, b: 0.002, part: 'biasMatch' });
+      K.pbox(t2sh, 0.012, 0.010, 0.360, M.steelDark, x, 1.636, 0.295, { r: 0.002, b: 0.001, cast: false, part: 'biasMatch' });
+    });
     // right side U-shaped handle on a mount plate (right side face, near the front edge)
     K.pbox(t2sh, 0.014, 0.190, 0.066, M.steelDark, 0.534, 1.770, 0.436, { r: 0.006, b: 0.003, part: 'cb' });
     K.handle(t2sh, [0.542, 1.700, 0.436], [0.542, 1.840, 0.436], [1, 0, 0], 0.050, 0.0085, M.steel);
