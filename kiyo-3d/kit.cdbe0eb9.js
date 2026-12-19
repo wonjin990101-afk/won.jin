@@ -66,6 +66,10 @@
     std('greySleeve', { color: 0x878d94, roughness: 0.88, metalness: 0.04, bumpMap: pn, bumpScale: 0.003, envMapIntensity: 0.5 });
     std('hoseBlue', { color: 0x5d6670, roughness: 0.82, metalness: 0.08, bumpMap: pn, bumpScale: 0.002, envMapIntensity: 0.55 });
     std('redCable', { color: 0x8e2a22, roughness: 0.5, metalness: 0.1 });
+    std('pcbGreen', { color: 0x1b6a3a, roughness: 0.48, metalness: 0.12, envMapIntensity: 0.7 });
+    std('nickel', { color: 0xd9c8a2, roughness: 0.2, metalness: 1.0, envMapIntensity: 1.25 });
+    std('peek', { color: 0x7c4a25, roughness: 0.42, metalness: 0.22, envMapIntensity: 0.7 });
+    std('clearTube', { color: 0xe9f1f3, roughness: 0.18, metalness: 0.0, transparent: true, opacity: 0.58, envMapIntensity: 1.1 });
     std('yellow', { color: 0xf2c21c, roughness: 0.45, metalness: 0.05, envMapIntensity: 0.8 });
     std('red', { color: 0xd82b1f, roughness: 0.38, metalness: 0.1, envMapIntensity: 0.9 });
     std('teal', { color: 0x1a8fa3, roughness: 0.5, metalness: 0.1 });

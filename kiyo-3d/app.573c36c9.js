@@ -19,8 +19,8 @@
     loadlock: { ko: 'Load Lock A / B', en: '진공 로드락 챔버 ×2', role: '대기압 EFEM과 진공 VTM 사이에서 웨이퍼를 중계하는 진공 챔버. 전·후면 슬릿 밸브로 격리하고 벤트/펌핑을 반복한다.', specs: [['수량', '2기 (A/B)'], ['압력', '대기압 ↔ 고진공'], ['밸브', 'VAT 슬릿 밸브'], ['재질', '양극산화 알루미늄']], tag: 'Cluster' },
     vtm: { ko: 'VTM (Vacuum Transfer Module)', en: '넓은 팔각형 진공 이송 챔버', role: '듀얼 암 진공 로봇이 로드락과 PM 챔버 사이로 웨이퍼를 옮기는 중심 챔버. 주변에 PM 챔버가 방사형으로 붙고, 챔버 사이로 정비 통로가 확보되어 있다.', specs: [['형상', '팔각형 (apothem 1.35 m)'], ['이송', '듀얼 암 진공 로봇'], ['포트', 'LL 2면 + PM 4~6면'], ['압력', '< 10⁻⁶ Torr']], tag: 'Cluster' },
     cb: { ko: 'Cb (3-Stack Chamber)', en: 'Kiyo 프로세스 챔버 커버 스택', role: 'TCP 식각 챔버의 전면 정비 커버. 상부·하부 2단 도어 패널로 구성되며 경고 라벨과 Lam Kiyo 마크가 인쇄되어 있다. 하부는 앞이 뚫린 오픈 프레임이다.', specs: [['구성', 'TCP Match + 커버 2단 + 오픈 프레임'], ['커버', '분체도장 강판'], ['상단', 'TCP Match (평면 박스)'], ['하부', 'y 0 ~ 0.85 m 오픈 프레임']], tag: 'Cb' },
-    tcpMatch: { ko: 'TCP Match', en: 'Top RF Match Network — 13.56 MHz', role: 'TCP 소스 RF의 임피던스를 자동 정합하는 상부 매처. 도면과 같이 위쪽이 평평한 박스형이며 상부에 팬·호스는 없다.', specs: [['주파수', '13.56 MHz'], ['정합', '가변 커패시터 자동 매칭'], ['파워', '최대 2 ~ 3 kW'], ['위치', 'Cb 최상단']], tag: 'Cb' },
-    biasMatch: { ko: 'Bias Match', en: 'Inner Lower Frame — 바이어스 정합기', role: 'Cb 하부 오픈 프레임 안쪽 깊은 곳의 원형 스택. 적갈색 밴드가 둘러진 원통형 정합기로 바이어스 RF를 ESC로 공급한다.', specs: [['위치', '하부 프레임 내측'], ['형상', '원통형 스택 (Lathe)'], ['바이어스', '13.56 MHz / 400 kHz'], ['연결', 'RF 코액시얼 → ESC']], tag: 'Cb' },
+    tcpMatch: { ko: 'TCP Match', en: 'Top RF Match Network — 13.56 MHz', role: 'TCP 소스 RF의 임피던스를 자동 정합하는 상부 매처. 도면처럼 슬림한 박스형(높이 0.32 m)으로 2단 Upper Chamber Cover 위에 뒤쪽으로 물러나게 놓이고, 상단은 리프트 크로스 브래킷·배기 덕트·가스/냉각 라인 피드로 상부 구조물과 이어진다.', specs: [['주파수', '13.56 MHz'], ['정합', '가변 커패시터 자동 매칭'], ['파워', '최대 2 ~ 3 kW'], ['위치', 'Cb 최상단 · 슬림 박스']], tag: 'Cb' },
+    biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: 'Inner Lower Frame — 슬라이드 서랍형 바이어스 RF 매처', role: 'Cb 하부 오픈 프레임 전면 슬롯에 수평으로 장착된 은색 알루미늄 서랍형 매처. 황동·니켈 도금 원통에 흰색 COMET 밴드가 감긴 진공 가변 커패시터(VVC) 2개, 구리·황동 스파이럴 인덕터 코일과 출력 버스바, 반투명 수냉 IN/OUT 튜브, 알루미늄 격벽 너머 녹색 Lam 제어 PCB와 하얀 세라믹 구동 샤프트·은색 플렉시블 커플링 2조로 구성된다. 하부 척(ESC)과 GEN 커버 안 RF 출력 사이에서 바이어스 RF를 정합해 공급한다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['구성', 'COMET VVC ×2 + 스파이럴 코일'], ['구동', 'PCB + 샤프트/커플링 ×2'], ['냉각', '수냉 IN / OUT 튜브'], ['위치', '하부 프레임 전면 서랍 슬롯']], tag: 'Cb' },
     genCover: { ko: 'GEN Cover (탈착형)', en: 'L자형 제너레이터 보호 커버', role: 'Cb 바닥 정면의 L자형 흰 커버. 양쪽 은색 U자 손잡이로 들어내면 안쪽의 LVBP / HVBP 제너레이터 본체와 케이블이 드러난다.', specs: [['형상', 'L자 단차 커버'], ['손잡이', '은색 U자 손잡이 ×2'], ['탈착', '커버 ON/OFF 토글'], ['재질', '분체도장 강판']], tag: 'GEN' },
     lvbp: { ko: 'GEN · LVBP (Low Voltage Bias Power)', en: 'Advanced Energy Apex 1513', role: '저전압 바이어스용 RF 제너레이터. 다크그레이 3U 랙형으로 전면 팬 그릴, 상태 LED(AC On/RF On/Interlock…), RF OUT 커넥터가 있다.', specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['전원', '208 V'], ['냉각', '수냉 (Water Control)'], ['표시', '6 LED 상태열']], tag: 'GEN' },
     hvbp: { ko: 'GEN · HVBP (High Voltage Bias Power)', en: 'Lam 853-800838-010 RF Generator', role: '고전압 바이어스용 RF 제너레이터. 은색 판금 하우징에 13.56 MHz 경고 라벨·ATTENTION·환기 타공·모서리 아이볼트가 있다.', specs: [['모델', 'Lam 853-800838-010'], ['주파수', '13.56 MHz'], ['형식', '판금 하우징 RF 제너레이터'], ['커넥터', 'RF OUT + 클램프']], tag: 'GEN' },
@@ -37,7 +37,7 @@
     tmp: { ko: 'TMP (터보분자펌프)', en: 'Turbomolecular Pump — Edwards STP', role: '챔버 하부에 수직 직결된 대용량 터보분자펌프. 다단 블레이드로 고진공을 형성하고 드라이 펌프로 배기한다.', specs: [['배기속도', '2,000 ~ 3,200 L/s'], ['모델', 'Edwards STP 시리즈'], ['베이스 압력', '< 10⁻⁶ Torr'], ['백킹', '드라이 펌프']], tag: 'Chamber' },
     chamber: { ko: '프로세스 챔버 바디', en: 'Anodized Al Chamber + Y₂O₃ Liner', role: '양극산화 알루미늄 바디에 Y₂O₃ 세라믹 라이너를 입힌 진공 챔버. 내벽 온도를 60~80°C로 유지해 부산물 증착을 억제한다.', specs: [['재질', '양극산화 Al + Y₂O₃'], ['내벽온도', '60 ~ 80 °C'], ['압력', '2 ~ 100 mTorr'], ['슬릿밸브', 'VAT']], tag: 'Chamber' },
     pipe: { ko: '보온 배관', en: 'Thermal-insulated process line', role: '챔버 하부로 연결되는 보온 처리된 공정 배관. 회색 단열재로 감싸여 있다.', specs: [['단열', '실리콘 폼 랩'], ['연결', '챔버 ↔ 펌프/밸브']], tag: 'Cb' },
-    turbopump: { ko: '터보펌프 (Cb 하부)', en: 'Lower turbo pump under chamber', role: 'Cb 오픈 프레임 안쪽, 챔버 하부 실린더 아래에 붙은 터보분자펌프.', specs: [['위치', '하부 프레임 내측'], ['연결', '챔버 하부 실린더'], ['배기', '백킹 라인으로 연결']], tag: 'Cb' }
+    turbopump: { ko: 'ESC 하부 어셈블리 + TMP (터보분자펌프)', en: 'Lower ESC Assembly / Turbomolecular Pump stack', role: 'Cb 하부 중앙에 매달린 검은 상부 드럼과 적갈색 밴드 원통은 Bias Match가 아니라 하부 척(ESC) 어셈블리와 터보분자펌프(TMP) 스택이다. 챔버 하부에서 웨이퍼 척과 고진공 배기를 담당하며, 그 아래 전면 슬롯에 진짜 Bias Match 서랍(832-038915-101)이 수평으로 장착된다.', specs: [['구성', 'ESC 하부 드럼 + 마룬 밴드 TMP'], ['위치', 'Cb 하부 중앙 (오픈 프레임 안)'], ['연결', '챔버 하부 · 백킹 라인'], ['아래', 'Bias Match 서랍 슬롯']], tag: 'Cb' }
   };
 
   /* ---------- renderer / scene ---------- */
@@ -185,7 +185,13 @@
     if (chamberState) {
       chamberState.plasma.visible = state.plasma;
       if (chamberState.plasmaLight) chamberState.plasmaLight.intensity = state.plasma ? 1.4 : 0;
+      if (chamberState.bmDrawer && chamberState.bmDrawer.hood) chamberState.bmDrawer.hood.visible = false;
     }
+    // Bias Match drawer hood: removed when GEN cover is OFF or Bias Match is focused
+    if (cbState && cbState.bmHood) cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch';
+    // While Bias Match is focused in Cb mode the GEN bay (cover + generator + hoses)
+    // is taken out of the way so the whole slide-drawer matcher is visible in situ.
+    if (cbState && cbState.genRoot) cbState.genRoot.visible = !(state.mode === 'cb' && state.selected === 'biasMatch');
     controls.autoRotate = state.autoRotate;
     document.querySelectorAll('[data-tgl]').forEach(function (b) {
       const k = b.getAttribute('data-tgl');
@@ -219,7 +225,8 @@
       front: { p: [0.06, 1.42, 7.35], t: [0.06, 1.08, 0.3] },
       photo: { p: [-2.54, 3.68, 5.46], t: [0.00, 1.16, 0.44] },
       iso: { p: [-2.78, 3.90, 5.85], t: [0.00, 1.05, 0.35] },
-      top: { p: [0.03, 8.10, 1.06], t: [0, 0.85, 0.3] }
+      top: { p: [0.03, 8.10, 1.06], t: [0, 0.85, 0.3] },
+      bias: { p: [0.64, 1.00, 1.70], t: [0.030, -0.020, 0.250] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
@@ -329,14 +336,18 @@
   /* ---------- part chips ---------- */
   const CHIPS = {
     cluster: [['efem', 'EFEM'], ['loadport', 'Load Port'], ['foup', 'FOUP'], ['loadlock', 'Load Lock'], ['vtm', 'VTM'], ['cb', 'Cb 챔버'], ['tcpMatch', 'TCP Match'], ['biasMatch', 'Bias Match'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일']],
-    cb: [['tcpMatch', 'TCP Match'], ['cb', 'Cb 3-Stack'], ['biasMatch', 'Bias Match'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일'], ['turbopump', '터보펌프']],
+    cb: [['tcpMatch', 'TCP Match'], ['cb', 'Cb 3-Stack'], ['biasMatch', 'Bias Match'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일'], ['turbopump', 'ESC + TMP']],
     chamber: [['tcpCoil', 'TCP 코일'], ['window', '유전체 윈도우'], ['injector', '가스 인젝터'], ['plasma', '플라즈마'], ['esc', 'ESC'], ['edgering', '에지링'], ['wafer', '웨이퍼'], ['lifpin', 'Lift Pin'], ['apc', 'APC 밸브'], ['tmp', 'TMP'], ['biasMatch', 'Bias Match'], ['chamber', '챔버 바디']]
   };
   function buildChips() {
     const box = $('partChips'); box.innerHTML = '';
     (CHIPS[state.mode] || []).forEach(function (c) {
       const b = document.createElement('button'); b.className = 'chip' + (state.selected === c[0] ? ' on' : ''); b.textContent = c[1];
-      b.addEventListener('click', function () { showPart(c[0]); });
+      b.addEventListener('click', function () {
+        showPart(c[0]);
+        // Bias Match chip: dedicated close-up focus (hood off, drawer internals)
+        if (c[0] === 'biasMatch' && state.mode === 'cb') focusSelected();
+      });
       box.appendChild(b);
     });
   }
@@ -351,23 +362,53 @@
     const sp = $('sheetSpecs'); sp.innerHTML = '';
     (p.specs || []).forEach(function (s) { const d = document.createElement('div'); d.innerHTML = '<span>' + s[0] + '</span><b>' + s[1] + '</b>'; sp.appendChild(d); });
     $('sheet').hidden = false;
+    applyToggles();
   }
-  function hideSheet() { $('sheet').hidden = true; }
+  function hideSheet() { $('sheet').hidden = true; state.selected = null; applyToggles(); }
   $('sheetClose').addEventListener('click', hideSheet);
   $('btnDeselect').addEventListener('click', hideSheet);
-  $('btnFocus').addEventListener('click', function () {
+  function focusSelected() {
     if (!state.selected) return;
-    // focus target at world position of the selected part's first mesh
+    // dedicated close-up for the Bias Match drawer in Cb mode
+    if (state.mode === 'cb' && state.selected === 'biasMatch') {
+      const P = PRESETS.cb.bias, aspect = camera.aspect || 1;
+      let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
+      const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
+      const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
+      const off = toP.clone().sub(toT).multiplyScalar(k);
+      toP.copy(toT).add(off);
+      tween = { t0: performance.now(), dur: 650, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
+      return;
+    }
+    // generic focus: union bounding box of every mesh tagged with the selected part
     const root = state.mode === 'cluster' ? clusterRoot : state.mode === 'cb' ? cbRoot : chamberRoot;
-    let target = null;
-    root.traverse(function (c) { if (!target && c.isMesh && c.userData.part === state.selected) target = c; });
-    if (!target) return;
-    const box = new THREE.Box3().setFromObject(target); const ctr = box.getCenter(new THREE.Vector3());
+    const box = new THREE.Box3(); let found = false;
+    root.updateMatrixWorld(true);
+    root.traverse(function (c) {
+      if (c.isMesh && c.userData.part === state.selected && c.visible) {
+        let vis = true, p = c; while (p && p !== root) { if (!p.visible) { vis = false; break; } p = p.parent; }
+        if (vis) { box.expandByObject(c); found = true; }
+      }
+    });
+    if (!found) return;
+    const ctr = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
-    const dist = Math.max(1.1, size * 2.1);
+    const dist = Math.max(1.0, size * 1.55);
     const dir = camera.position.clone().sub(controls.target).normalize();
-    tween = { t0: performance.now(), dur: 600, fp: camera.position.clone(), tp: ctr.clone().add(dir.multiplyScalar(dist)), ft: controls.target.clone(), tt: ctr };
-  });
+    const tp = ctr.clone().add(dir.clone().multiplyScalar(dist));
+    // lift the object into the upper part of the screen (the inspector sheet sits low-centre)
+    const fwd = ctr.clone().sub(tp).normalize();
+    const upW = new THREE.Vector3(0, 1, 0);
+    const camUp = upW.clone().sub(fwd.clone().multiplyScalar(fwd.dot(upW)));
+    if (camUp.lengthSq() > 1e-4) {
+      camUp.normalize();
+      const halfH = dist * Math.tan((camera.fov * Math.PI / 180) / 2);
+      const shiftK = window.innerWidth < 1000 ? 0.34 : 0.10;
+      ctr.add(camUp.multiplyScalar(-halfH * shiftK));
+    }
+    tween = { t0: performance.now(), dur: 600, fp: camera.position.clone(), tp: tp, ft: controls.target.clone(), tt: ctr };
+  }
+  $('btnFocus').addEventListener('click', focusSelected);
 
   /* ---------- info sheet ---------- */
   function fillInfo() {

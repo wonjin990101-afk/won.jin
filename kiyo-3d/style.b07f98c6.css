@@ -139,3 +139,7 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 @media (max-height: 520px) {
   .hint { display: none; }
 }
+/* ---------- wide screens: inspector sheet docks to the right, leaving the 3D centred ---------- */
+@media (min-width: 1000px) {
+  .sheet { left: auto; right: 18px; margin: 0; width: 400px; max-width: 400px; }
+}

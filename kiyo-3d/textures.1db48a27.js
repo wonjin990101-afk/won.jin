@@ -618,5 +618,61 @@
   };
   /* green gauge face variant not needed */
 
+  /* ---------- 30. Bias Match (Lam 832-038915-101) real-part textures ---------- */
+  /* red COMET wordmark on transparent ground (white band is the mesh) */
+  T.cometText = function () {
+    const c = mk(512, 256), x = c.getContext('2d');
+    x.fillStyle = '#c81f1a'; x.font = '900 122px Arial Black, Arial, sans-serif';
+    x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('COMET', 14, 118);
+    x.fillStyle = '#2c3034'; x.font = '700 26px Arial, sans-serif';
+    x.fillText('VACUUM VARIABLE', 20, 204);
+    x.fillText('CAPACITOR', 20, 234);
+    x.font = '600 22px Arial, sans-serif'; x.fillStyle = '#555b61';
+    x.fillText('CFMN-100', 350, 204);
+    x.fillText('100 pF / 5 kV', 350, 234);
+    return tex(c);
+  };
+  /* Bias Match drawer nameplate */
+  T.bmPlate = function () {
+    const c = mk(768, 160), x = c.getContext('2d');
+    x.fillStyle = '#23282d'; x.fillRect(0, 0, 768, 160);
+    x.strokeStyle = '#c3c9cf'; x.lineWidth = 6; x.strokeRect(4, 4, 760, 152);
+    x.fillStyle = '#f0f3f5'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.font = '900 62px Arial, sans-serif'; x.fillText('BIAS MATCH', 26, 62);
+    x.fillStyle = '#a9b6c1'; x.font = '700 34px Arial, sans-serif';
+    x.fillText('LAM 832-038915-101   REV B', 28, 122);
+    x.fillStyle = '#e0b02a'; x.fillRect(628, 22, 112, 112);
+    hazardTriangle(x, 684, 84, 84, '#f1c51d');
+    return tex(c);
+  };
+  /* green control PCB top silkscreen (traces, pads, silk lines) */
+  T.pcbTop = function () {
+    const c = mk(512, 768), x = c.getContext('2d');
+    x.fillStyle = '#1c6538'; x.fillRect(0, 0, 512, 768);
+    x.strokeStyle = '#2c8a51'; x.lineWidth = 3;
+    for (let i = 0; i < 26; i++) {
+      x.beginPath();
+      x.moveTo((i * 47) % 512, 20);
+      x.lineTo((i * 47) % 512, 220 + (i % 5) * 90);
+      x.lineTo(((i * 47) % 512) + 70, 300 + (i % 5) * 90);
+      x.lineTo(((i * 47) % 512) + 70, 748);
+      x.stroke();
+    }
+    x.strokeStyle = '#3aa262'; x.lineWidth = 2;
+    for (let i = 0; i < 18; i++) {
+      x.beginPath(); x.moveTo(10, 40 + i * 40); x.lineTo(500, 40 + i * 40); x.stroke();
+    }
+    x.fillStyle = '#c8a33c';
+    for (let i = 0; i < 60; i++) {
+      const px = 26 + (i * 83) % 460, py = 30 + (i * 137) % 710;
+      x.beginPath(); x.arc(px, py, 5, 0, Math.PI * 2); x.fill();
+    }
+    x.strokeStyle = '#e8efe6'; x.lineWidth = 3; x.strokeRect(24, 24, 464, 720);
+    x.fillStyle = '#e8efe6'; x.font = '700 22px Arial, sans-serif';
+    x.fillText('U1', 60, 70); x.fillText('U2', 250, 70); x.fillText('J1', 430, 420); x.fillText('TP1', 60, 700);
+    return tex(c);
+  };
+
   global.KiyoTex = T;
 })(window);
