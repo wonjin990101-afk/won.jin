@@ -438,8 +438,8 @@
       K.cyl(g, 0.006, 0.006, 0.008, M.red, s * (BX + dx), BY + 0.039, BZ, { seg: 10, part: part });
     });
     /* two thin stainless tubes + a black hose running down the wall (short) */
-    K.tube(g, [[s * 0.098, BY - 0.050, BZ - 0.004], [s * 0.090, -0.190, BZ - 0.012], [s * 0.080, -0.232, BZ - 0.012], [s * 0.074, -0.262, BZ - 0.012]], 0.0065, M.steel, { segLen: 0.05, radial: 8, part: part });
-    K.tube(g, [[s * 0.142, BY - 0.050, BZ + 0.004], [s * 0.150, -0.180, BZ + 0.008], [s * 0.112, -0.226, BZ + 0.012], [s * 0.104, -0.262, BZ + 0.012]], 0.0050, M.steelDark, { segLen: 0.05, radial: 8, part: part });
+    K.tube(g, [[s * 0.098, BY - 0.050, BZ - 0.004], [s * 0.090, -0.180, BZ - 0.010], [s * 0.080, -0.206, BZ - 0.010], [s * 0.076, -0.226, BZ - 0.010]], 0.0065, M.steel, { segLen: 0.05, radial: 8, part: part });
+    K.tube(g, [[s * 0.142, BY - 0.050, BZ + 0.004], [s * 0.150, -0.172, BZ + 0.008], [s * 0.112, -0.202, BZ + 0.010], [s * 0.106, -0.226, BZ + 0.010]], 0.0050, M.steelDark, { segLen: 0.05, radial: 8, part: part });
     K.tube(g, [[s * 0.086, BY + 0.002, BZ - 0.026], [s * 0.052, -0.074, -0.022], [s * 0.030, -0.072, -0.010], [s * 0.016, -0.096, -0.006]], 0.0065, M.rubber, { segLen: 0.05, radial: 8, part: part });
     /* tiny white tag label on the block */
     K.decal(g, K.dynText('CDA ' + (side < 0 ? 'L' : 'R'), { w: 256, h: 96, bg: '#eceee9', color: '#22272c', size: 58, weight: '800', border: '#7c838a', borderW: 6 }),
