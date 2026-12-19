@@ -19,10 +19,10 @@
     emo: { ko: 'EMO (비상정지)', en: 'Emergency Off — yellow box / red mushroom', role: '비상 시 즉시 RF·전원을 차단하는 머시룸 버튼. 노란 하우징으로 눈에 띄게 표시한다.', specs: [['형식', 'Mushroom push-lock'], ['위치', 'EFEM 좌측 상단'], ['회로', 'Safety relay']], tag: 'Safety' },
     loadlock: { ko: 'Load Lock A / B', en: '진공 로드락 챔버 ×2', role: '대기압 EFEM과 진공 VTM 사이에서 웨이퍼를 중계하는 진공 챔버. 전·후면 슬릿 밸브로 격리하고 벤트/펌핑을 반복한다.', specs: [['수량', '2기 (A/B)'], ['압력', '대기압 ↔ 고진공'], ['밸브', 'VAT 슬릿 밸브'], ['재질', '양극산화 알루미늄']], tag: 'Cluster' },
     vtm: { ko: 'VTM (Vacuum Transfer Module)', en: '넓은 팔각형 진공 이송 챔버', role: '듀얼 암 진공 로봇이 로드락과 PM 챔버 사이로 웨이퍼를 옮기는 중심 챔버. 주변에 PM 챔버가 방사형으로 붙고, 챔버 사이로 정비 통로가 확보되어 있다.', specs: [['형상', '팔각형 (apothem 1.35 m)'], ['이송', '듀얼 암 진공 로봇'], ['포트', 'LL 2면 + PM 4~6면'], ['압력', '< 10⁻⁶ Torr']], tag: 'Cluster' },
-    cb: { ko: 'Cb (3-Stack Chamber)', en: 'Kiyo 프로세스 챔버 커버 스택', role: 'TCP 식각 챔버의 3단 적층 구조. 1단 컴팩트 TCP Match(뒤로 들어간 박스), 2단 TCP Coil 상자(앞쪽 Bias Match 해치 + 양옆 수평 원통형 CDA 히터), 3단 Cb 하단 커버(양쪽 미세 타공 패널 + 중앙 어두운 관측창 + 좌상단 EMO + 좌하단 Lam 로고)로 구성된다. 왼쪽 호이스트 타워는 없고, 왼쪽 하부는 3단 아래까지만 오는 작은 프레임/박스만 있다. 하부는 앞이 뚫린 오픈 프레임으로 ESC 하부·TMP·포라인이 들어가고, 전면 바닥에 L자형 GEN Cover가 있다. 좌측 2~3단 모서리에는 굵은 검은 RF/전원 케이블과 회색·검정·노란 제어선 번들이 클램프·케이블 타이로 정돈되어 바닥까지 내려가고, 우측 사이드 박스 아래에는 반원형 리브 케이블 가드와 굵은 검은 케이블 2가닥·U자 루프 신호선이 달려 있다.', specs: [['구성', 'TCP Match + TCP Coil 상자 + Cb 하단 커버 + 오픈 프레임'], ['1단', '컴팩트 후퇴형 TCP Match · 쿨링 팬 · 리프팅 클램프'], ['2단', 'TCP Coil 내장 · Bias Match 해치 · 양옆 수평 CDA 히터'], ['3단', '미세 타공 패널 ×2 · 중앙 관측창 · EMO · Lam 로고'], ['하부', 'ESC 하부 · TMP · 포라인 · GEN Cover']], tag: 'Cb' },
+    cb: { ko: 'Cb (3-Stack Chamber)', en: 'Kiyo 프로세스 챔버 커버 스택', role: 'TCP 식각 챔버의 3단 적층 구조. 1단 컴팩트 TCP Match(뒤로 들어간 박스), 2단 TCP Coil 상자(앞쪽 Bias Match 해치 + 양옆 C자형 판금 커버 안쪽에 내장된 CDA 히터), 3단 Cb 하단 커버(양쪽 미세 타공 패널 + 중앙 어두운 관측창 + 좌상단 EMO + 좌하단 Lam 로고)로 구성된다. 왼쪽 호이스트 타워는 없고, 왼쪽 하부는 3단 아래까지만 오는 작은 프레임/박스만 있다. 하부는 앞이 뚫린 오픈 프레임으로 ESC 하부·TMP·포라인이 들어가고, 전면 바닥에 L자형 GEN Cover가 있다. 좌측 2~3단 모서리에는 굵은 검은 RF/전원 케이블과 회색·검정·노란 제어선 번들이 클램프·케이블 타이로 정돈되어 바닥까지 내려가고, 우측 사이드 박스 아래에는 반원형 리브 케이블 가드와 굵은 검은 케이블 2가닥·U자 루프 신호선이 달려 있다.', specs: [['구성', 'TCP Match + TCP Coil 상자 + Cb 하단 커버 + 오픈 프레임'], ['1단', '컴팩트 후퇴형 TCP Match · 쿨링 팬 · 리프팅 클램프'], ['2단', 'TCP Coil 내장 · Bias Match 해치 · 양옆 C자형 커버 내장 CDA 히터'], ['3단', '미세 타공 패널 ×2 · 중앙 관측창 · EMO · Lam 로고'], ['하부', 'ESC 하부 · TMP · 포라인 · GEN Cover']], tag: 'Cb' },
     tcpMatch: { ko: 'TCP Match', en: 'Top RF Match Network — 13.56 MHz 컴팩트 후퇴형 박스', role: 'TCP 소스 RF의 임피던스를 자동 정합하는 최상단 매처. v23 실물 사진과 2D 도면처럼 2단 TCP Coil 상자보다 앞뒤 깊이가 얇고 뒤쪽으로 한 단 들어가(recessed) 있는 컴팩트한 회백색 판금 박스다. 전면은 깔끔한 회백색 판금에 작고 단정한 2×2 경고 스티커 클러스터, 우측 전면에는 원형 쿨링 팬(그릴), 상단 좌우에는 리프팅 클램프/래치가 있고, 상단 우측에서 검은 주름 호스(스크러버 배기 덕트)가 위·뒤쪽으로 꺾여 올라간다.', specs: [['주파수', '13.56 MHz'], ['형상', '컴팩트 후퇴형 (2단보다 26 cm 뒤)'], ['쿨링', '우측 전면 원형 쿨링 팬'], ['리프팅', '상단 좌우 리프팅 클램프 ×2'], ['배기', '검은 주름 스크러버 배기 호스 (상단→뒤)']], tag: 'Cb' },
     biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: '2단 전면 매처 모듈 — 직사각 판금 도어 뒤 슬라이드식', role: 'TCP Coil 상자(2단) 전면 베이에 내장된 바이어스 RF 매처. 도어가 닫혀 있을 때는 도면(kiyo-cb-clean-tier2-crop.png) 그대로 수직으로 반듯한 직사각형 화이트 판금 도어로 마감된다 — 좌상단 노란 CAUTION 스티커, 중앙 상단 주황 WARNING + 노란 삼각 2개, 중앙 하단 노란 CAUTION 스티커, 좌하단 흰색 명판, 세로 볼트 3개, 상단 경첩 줄, 하단 좌우 사선 고정 브래킷 2개, 하단 중앙 잠금 래치, 우측 옆면 U자 손잡이. Bias Match 포커스 또는 GEN 커버 OFF·분해 시에만 도어가 벗겨지며, 은색 알루미늄 서랍 프레임과 좌측 세로 격벽 너머 녹색 Lam 제어 PCB(IC·커넥터·회색 리본 케이블), 흰 세라믹 구동 샤프트 2개와 은색 슬롯 플렉시블 커플링 4개, 갈색 PEEK 절연 블록, 흰색 COMET 밴드가 감긴 황동·니켈 진공 가변 커패시터(VVC) 2개(빨간 절연 부싱), 3회 감긴 황동 스파이럴 인덕터와 우측 보조 코일, 반투명 IN/OUT 수냉 튜브가 드러난다. 하부 척(ESC)으로 바이어스 RF를 정합해 공급한다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['구성', 'COMET VVC ×2 + 스파이럴 코일'], ['구동', 'PCB + 샤프트/커플링 ×2'], ['냉각', '수냉 IN / OUT 튜브'], ['위치', '2단 TCP Coil 상자 전면 베이']], tag: 'Cb' },
-    heaters: { ko: 'CDA 히터 커버 · 히터 조립 (Heater Cover Assembly)', en: 'D-shaped sheet-metal heater cover + cylindrical CDA heater barrel', role: '2단 TCP Coil 상자(앞쪽 Bias Match 베이 뒤쪽) 좌·우 옆면의 회색 볼트 패널 위에 장착된 실물 히터 커버 조립체. 반원형 아치의 D자형 회색 판금 히터 커버 전면에는 고온 화상 WARNING 라벨과 양옆 노란 삼각 경고 스티커가 붙고, 한쪽 가장자리에 경첩 힌지, 윗면 중앙에 작은 둥근 캡/래치가 있다. 커버 앞쪽 패널 면에는 사각 타공 그릴이 있고, 커버 바로 아래에는 브래킷으로 연결된 컴팩트한 은색 원통형 CDA 히터 배럴(클램프 링·소형 엔드캡·황동 피팅·케이블 글랜드)과 가는 케이블이 붙어 코일/윈도우 플레넘으로 뜨거운 공기를 공급한다. 우측 하단에는 SSR 회로차단기 박스가 있다.', specs: [['구성', 'D자형 회색 히터 커버 ×2 (좌·우) + 수평 원통형 히터 배럴'], ['커버 전면', '고온 화상 WARNING 라벨 + 노란 삼각 스티커 ×2'], ['부속', '경첩 힌지 · 상단 둥근 캡/래치 · 사각 타공 그릴'], ['배럴', '은색 스테인리스 원통 + 클램프 링 · 소형 피팅 · 케이블'], ['위치', '2단 TCP Coil 상자 좌·우 옆면 (Bias Match 베이 뒤쪽)']], tag: 'Cb' },
+    heaters: { ko: 'CDA 히터 커버 · 내장형 CDA 히터 (Built-in CDA Heater)', en: 'C-shaped sheet-metal heater cover + CDA heater inside', role: '2단 TCP Coil 상자(앞쪽 Bias Match 베이 뒤쪽) 좌·우 옆면의 회색 볼트 패널에 장착된 CDA 히터 조립체. C자(반원 아치) 회색 판금 커버는 안쪽이 빈 후드형으로, 전면에 고온 화상 WARNING 라벨과 양옆 노란 삼각 경고 스티커가 붙고 뒤쪽 수직 모서리에 경첩, 반대쪽 윗면에 납작한 래치 손잡이가 있다. 닫혀 있을 때는 C자 커버 외관만 깔끔하게 보이고 아래로는 작은 케이블 글랜드와 가는 배선만 옆면 멀티 하네스로 이어진다. 커버를 경첩 축으로 열면(‘CDA 히터 커버’ 칩 포커스 · GEN 커버 OFF · 챔버 분해 시) 안쪽 공간에 내장된 은색 원통형 CDA 히터 배럴(클램프 링·엔드 플랜지·황동 피팅)과 흰 세라믹 새들·터미널 블록(황동 단자), 적색·백색·검정 배선과 세라믹 비즈가 드러난다. 커버 앞쪽 패널에는 사각 타공 그릴이 있고 우측 하단에는 SSR 회로차단기 박스가 있다.', specs: [['구성', 'C자형 판금 히터 커버 ×2 (좌·우, 경첩 오픈식)'], ['커버 전면', '고온 화상 WARNING 라벨 + 노란 삼각 스티커 ×2'], ['내부', '은색 원통형 CDA 히터 배럴 + 세라믹 블록 + 터미널 + 배선'], ['부속', '경첩 힌지 · 상단 래치 손잡이 · 사각 타공 그릴'], ['위치', '2단 TCP Coil 상자 좌·우 옆면 (Bias Match 베이 뒤쪽)']], tag: 'Cb' },
     genCover: { ko: 'GEN Cover (탈착형)', en: 'L자형 제너레이터 보호 커버', role: 'Cb 바닥 정면의 L자형 흰 커버. 양쪽 은색 U자 손잡이로 들어내면 안쪽의 LVBP / HVBP 제너레이터 본체와 케이블이 드러난다.', specs: [['형상', 'L자 단차 커버'], ['손잡이', '은색 U자 손잡이 ×2'], ['탈착', '커버 ON/OFF 토글'], ['재질', '분체도장 강판']], tag: 'GEN' },
     lvbp: { ko: 'GEN · LVBP (Low Voltage Bias Power)', en: 'Advanced Energy Apex 1513', role: '저전압 바이어스용 RF 제너레이터. 다크그레이 3U 랙형으로 전면 팬 그릴, 상태 LED(AC On/RF On/Interlock…), RF OUT 커넥터가 있다.', specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['전원', '208 V'], ['냉각', '수냉 (Water Control)'], ['표시', '6 LED 상태열']], tag: 'GEN' },
     hvbp: { ko: 'GEN · HVBP (High Voltage Bias Power)', en: 'Lam 853-800838-010 RF Generator', role: '고전압 바이어스용 RF 제너레이터. 은색 판금 하우징에 13.56 MHz 경고 라벨·ATTENTION·환기 타공·모서리 아이볼트가 있다.', specs: [['모델', 'Lam 853-800838-010'], ['주파수', '13.56 MHz'], ['형식', '판금 하우징 RF 제너레이터'], ['커넥터', 'RF OUT + 클램프']], tag: 'GEN' },
@@ -89,6 +89,9 @@
   // v24: small interior fill lights for the open Bias Match drawer (Cb bay + chamber cutaway)
   const bmLight = new THREE.PointLight(0xfff0dc, 0, 2.2, 2.0); bmLight.position.set(0.02, 1.82, 0.74);
   const chBmLight = new THREE.PointLight(0xfff0dc, 0, 2.2, 2.0); chBmLight.position.set(0.86, 1.86, 0.78);
+  // v25: interior fill lights for the open C-cover CDA heater cavity (left side wall)
+  const heatLight = new THREE.PointLight(0xfff0dc, 0, 1.9, 2.0); heatLight.position.set(-0.74, 1.80, -0.20);
+  const chHeatLight = new THREE.PointLight(0xfff0dc, 0, 1.9, 2.0); chHeatLight.position.set(-0.68, 1.80, -0.20);
   if (window.innerWidth < 700) { key.shadow.mapSize.set(1024, 1024); }
 
   /* ---------- procedural cleanroom environment (PMREM) ---------- */
@@ -134,7 +137,7 @@
   const clusterRoot = new THREE.Group(); scene.add(clusterRoot);
   const cbRoot = new THREE.Group(); scene.add(cbRoot);
   const chamberRoot = new THREE.Group(); scene.add(chamberRoot);
-  cbRoot.add(bmLight); chamberRoot.add(chBmLight);
+  cbRoot.add(bmLight); cbRoot.add(heatLight); chamberRoot.add(chBmLight); chamberRoot.add(chHeatLight);
 
   let clusterState = null, cbState = null, chamberState = null;
   let tween = null;
@@ -197,18 +200,35 @@
     // removed when GEN cover is OFF or Bias Match is focused (internals exposed in situ).
     if (cbState && cbState.bmHood) cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch';
     if (cbState && cbState.genRoot) cbState.genRoot.visible = true;
+    // v25: C-cover heater hoods swing open on 'CDA 히터 커버' focus, GEN cover OFF, or chamber cutaway
+    const cbHeatOpen = (state.mode === 'cb' && (state.selected === 'heaters' || !state.cover)) ? 1 : 0;
+    setHeaterOpen(cbState, cbHeatOpen);
+    setHeaterOpen(chamberState, state.mode === 'chamber' ? 1 : 0);
+    setHeaterOpen(clusterState, 0);
     applyInspect();
-    // v24: hide callouts while a part is selected (Bias Match open focus) or in inspect views
+    // v24/v25: hide callouts while a part is selected (Bias Match / CDA heater open focus) or in inspect views
+    const selHide = state.selected === 'biasMatch' || state.selected === 'heaters';
     const cl = $('callouts');
-    if (cl) cl.style.display = (state.mode === 'cb' && state.callouts && !state.inspect && state.selected !== 'biasMatch') ? '' : 'none';
+    if (cl) cl.style.display = (state.mode === 'cb' && state.callouts && !state.inspect && !selHide) ? '' : 'none';
     // v24: gentle interior fill light so the open Bias Match drawer internals read clearly
     if (bmLight) bmLight.intensity = (cbState && cbState.bmHood && !cbState.bmHood.visible && state.mode === 'cb') ? 0.85 : 0;
     if (chBmLight) chBmLight.intensity = (state.mode === 'chamber') ? 0.55 : 0;
+    // v25: interior fill light for the open CDA heater cavity
+    if (heatLight) heatLight.intensity = cbHeatOpen ? 0.9 : 0;
+    if (chHeatLight) chHeatLight.intensity = (state.mode === 'chamber') ? 0.8 : 0;
     controls.autoRotate = state.autoRotate;
     document.querySelectorAll('[data-tgl]').forEach(function (b) {
       const k = b.getAttribute('data-tgl');
       const on = k === 'cover' ? state.cover : k === 'callouts' ? state.callouts : k === 'plasma' ? state.plasma : k === 'rotate' ? state.autoRotate : k === 'lvbp' ? state.gen === 'lvbp' : k === 'hvbp' ? state.gen === 'hvbp' : false;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- v25: CDA heater hood open/close target (smoothed in animate) ---------- */
+  function setHeaterOpen(st, k) {
+    if (!st || !st.group) return;
+    st.group.traverse(function (o) {
+      if (o.userData && o.userData.isCdaHeater) o.userData.openTarget = k;
     });
   }
 
@@ -233,7 +253,7 @@
       if (ins === 'tier2' || ins === 'tier2-cut') cbState.bmHood.visible = !!state.inspectHood;
       else if (ins === 'tier2-closed') cbState.bmHood.visible = true;
       else if (ins === 'tier1' || ins === 'tier3' || ins === 'upper') cbState.bmHood.visible = state.cover;
-      else cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch';
+      else cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch' && state.selected !== 'heaters';
     }
     // cutaway: slide the Bias Match drawer forward to reveal the TCP coil core behind it
     if (cbState.bmDrawer && cbState.bmDrawer.group) {
@@ -359,6 +379,7 @@
       iso: { p: [-2.78, 3.90, 5.85], t: [0.00, 1.05, 0.35] },
       top: { p: [0.03, 8.10, 1.06], t: [0, 0.85, 0.3] },
       bias: { p: [0.52, 1.98, 1.76], t: [0.000, 1.700, 0.320] },
+      heater: { p: [-1.79, 2.23, 0.54], t: [-0.59, 1.775, -0.24] },
       tcp: { p: [1.62, 3.02, 4.52], t: [0.02, 1.82, 0.30] }
     },
     chamber: {
@@ -483,8 +504,8 @@
       const b = document.createElement('button'); b.className = 'chip' + (state.selected === c[0] ? ' on' : ''); b.textContent = c[1];
       b.addEventListener('click', function () {
         showPart(c[0]);
-        // Bias Match chip: dedicated close-up focus (hood off, drawer internals)
-        if (c[0] === 'biasMatch' && state.mode === 'cb') focusSelected();
+        // Bias Match / CDA heater chip: dedicated close-up focus (internals exposed)
+        if ((c[0] === 'biasMatch' || c[0] === 'heaters') && state.mode === 'cb') focusSelected();
       });
       box.appendChild(b);
     });
@@ -510,6 +531,17 @@
     // dedicated close-up for the Bias Match drawer in Cb mode
     if (state.mode === 'cb' && state.selected === 'biasMatch') {
       const P = PRESETS.cb.bias, aspect = camera.aspect || 1;
+      let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
+      const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
+      const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
+      const off = toP.clone().sub(toT).multiplyScalar(k);
+      toP.copy(toT).add(off);
+      tween = { t0: performance.now(), dur: 650, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
+      return;
+    }
+    // v25: dedicated close-up for the open C-cover CDA heater on the left tier-2 side wall
+    if (state.mode === 'cb' && state.selected === 'heaters') {
+      const P = PRESETS.cb.heater, aspect = camera.aspect || 1;
       let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
       const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
       const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
@@ -599,7 +631,7 @@
       else if (k === 'lvbp') state.gen = 'lvbp';
       else if (k === 'hvbp') state.gen = 'hvbp';
       applyToggles();
-      $('callouts').style.display = (state.mode === 'cb' && state.callouts && !state.inspect && state.selected !== 'biasMatch') ? '' : 'none';
+      $('callouts').style.display = (state.mode === 'cb' && state.callouts && !state.inspect && state.selected !== 'biasMatch' && state.selected !== 'heaters') ? '' : 'none';
     });
   });
   const ex = $('explode');
@@ -635,6 +667,19 @@
       chamberState.plasma.children[0].scale.setScalar(0.97 + 0.05 * p);
       if (chamberState.plasmaLight) chamberState.plasmaLight.intensity = 1.3 * p;
     }
+    // v25: smooth C-cover hinge swing (CDA heater hoods)
+    [cbState, chamberState, clusterState].forEach(function (st) {
+      if (!st || !st.group) return;
+      st.group.traverse(function (o) {
+        const u = o.userData;
+        if (u && u.isCdaHeater && u.coverPivot) {
+          const tgt = u.openTarget || 0;
+          u.openK += (tgt - u.openK) * Math.min(1, dt * 9);
+          if (Math.abs(tgt - u.openK) < 0.002) u.openK = tgt;
+          u.coverPivot.rotation.y = u.openAngle * u.openK;
+        }
+      });
+    });
     controls.update();
     updateCallouts();
     renderer.render(scene, camera);
