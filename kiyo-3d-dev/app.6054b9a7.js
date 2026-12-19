@@ -372,7 +372,8 @@
       let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
       const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
       const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
-      toP.copy(toT).add(toP.clone().sub(toT).multiplyScalar(k));
+      const off = toP.clone().sub(toT).multiplyScalar(k);
+      toP.copy(toT).add(off);
       tween = { t0: performance.now(), dur: 650, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
       return;
     }
