@@ -226,7 +226,7 @@
       photo: { p: [-2.54, 3.68, 5.46], t: [0.00, 1.16, 0.44] },
       iso: { p: [-2.78, 3.90, 5.85], t: [0.00, 1.05, 0.35] },
       top: { p: [0.03, 8.10, 1.06], t: [0, 0.85, 0.3] },
-      bias: { p: [-0.62, 0.60, 1.40], t: [0.045, 0.000, 0.260] }
+      bias: { p: [0.42, 0.78, 1.16], t: [0.060, 0.000, 0.270] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
@@ -403,7 +403,8 @@
     if (camUp.lengthSq() > 1e-4) {
       camUp.normalize();
       const halfH = dist * Math.tan((camera.fov * Math.PI / 180) / 2);
-      ctr.add(camUp.multiplyScalar(-halfH * 0.34));
+      const shiftK = window.innerWidth < 1000 ? 0.34 : 0.10;
+      ctr.add(camUp.multiplyScalar(-halfH * shiftK));
     }
     tween = { t0: performance.now(), dur: 600, fp: camera.position.clone(), tp: tp, ft: controls.target.clone(), tt: ctr };
   }
