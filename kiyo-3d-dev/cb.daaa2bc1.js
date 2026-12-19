@@ -131,35 +131,35 @@
 
     /* ================= LEFT PILLAR (full height frame column) ================= */
     const lp = new THREE.Group(); g.add(lp); lp.name = 'LeftPillar';
-    const LPX = -0.625, LPW = 0.19, LPZ = -0.05;
-    K.pbox(lp, LPW, 2.36, 0.54, paint, LPX, 1.18, LPZ, { r: 0.022, b: 0.012, part: 'cb' });
-    K.pbox(lp, LPW + 0.02, 0.04, 0.56, paint, LPX, 2.38, LPZ, { r: 0.012, b: 0.008, part: 'cb' });
+    const LPX = -0.625, LPW = 0.22, LPZ = -0.05;
+    K.pbox(lp, LPW, 2.50, 0.54, paint, LPX, 1.25, LPZ, { r: 0.022, b: 0.012, part: 'cb' });
+    K.pbox(lp, LPW + 0.02, 0.04, 0.56, paint, LPX, 2.52, LPZ, { r: 0.012, b: 0.008, part: 'cb' });
     // big DANGER (red header) + yellow RF warning board at mid height
-    K.decal(lp, K.tex('dangerBig'), 0.18, 0.27, LPX, 1.72, LPZ + 0.272, { part: 'cb' });
-    K.decal(lp, K.tex('warnYellow'), 0.15, 0.058, LPX, 2.12, LPZ + 0.272, { part: 'cb' });
-    K.decal(lp, K.tex('labelStrip'), 0.11, 0.028, LPX, 2.24, LPZ + 0.272, { part: 'cb' });
+    K.decal(lp, K.tex('dangerBig'), 0.20, 0.30, LPX, 1.74, LPZ + 0.272, { part: 'cb' });
+    K.decal(lp, K.tex('warnYellow'), 0.17, 0.066, LPX, 2.14, LPZ + 0.272, { part: 'cb' });
+    K.decal(lp, K.tex('labelStrip'), 0.12, 0.03, LPX, 2.28, LPZ + 0.272, { part: 'cb' });
     // vertical grey conduit on the pillar's right front edge
-    K.cyl(lp, 0.014, 0.014, 2.0, M.greyPanel, -0.535, 1.08, 0.235, { seg: 12, part: 'cb' });
-    [0.55, 1.20, 1.85].forEach(function (y) {
-      K.pbox(lp, 0.05, 0.028, 0.03, M.greyPanel, -0.535, y, 0.232, { r: 0.006, b: 0.004, cast: false, part: 'cb' });
+    K.cyl(lp, 0.014, 0.014, 2.12, M.greyPanel, -0.528, 1.14, 0.235, { seg: 12, part: 'cb' });
+    [0.55, 1.20, 1.95].forEach(function (y) {
+      K.pbox(lp, 0.05, 0.028, 0.03, M.greyPanel, -0.528, y, 0.232, { r: 0.006, b: 0.004, cast: false, part: 'cb' });
     });
     // small grey box on top + overhead black cable loop landing on it
-    K.pbox(lp, 0.19, 0.20, 0.30, M.greyPanel, LPX, 2.50, LPZ - 0.02, { r: 0.02, b: 0.012, part: 'cb' });
-    K.pbox(lp, 0.21, 0.03, 0.32, paint, LPX, 2.61, LPZ - 0.02, { r: 0.012, b: 0.008, part: 'cb' });
-    K.decal(lp, K.tex('warnYellow'), 0.10, 0.04, LPX, 2.52, 0.135, { part: 'cb' });
+    K.pbox(lp, 0.21, 0.20, 0.30, M.greyPanel, LPX, 2.66, LPZ - 0.02, { r: 0.02, b: 0.012, part: 'cb' });
+    K.pbox(lp, 0.23, 0.03, 0.32, paint, LPX, 2.77, LPZ - 0.02, { r: 0.012, b: 0.008, part: 'cb' });
+    K.decal(lp, K.tex('warnYellow'), 0.11, 0.043, LPX, 2.68, 0.135, { part: 'cb' });
     K.pbox(lp, 0.30, 0.04, 0.62, M.steelDark, LPX, 0.02, LPZ, { r: 0.01, b: 0.006 });
-    [-0.43, -0.51].forEach(function (x) {
-      K.screw(lp, x, 1.06, LPZ + 0.272, 0.008); K.screw(lp, x, 2.28, LPZ + 0.272, 0.008);
+    [-0.41, -0.53].forEach(function (x) {
+      K.screw(lp, x, 1.05, LPZ + 0.272, 0.008); K.screw(lp, x, 2.40, LPZ + 0.272, 0.008);
     });
 
     /* ================= RIGHT LIFT PILLAR ================= */
     const rail = new THREE.Group(); g.add(rail); rail.name = 'LiftRail';
     const RX = 0.645;
-    K.pbox(rail, 0.24, 2.12, 0.64, paint, RX, 1.80, -0.08, { r: 0.02, b: 0.012, part: 'liftRail' });       // y 0.74 .. 2.86
+    K.pbox(rail, 0.20, 2.12, 0.56, paint, RX, 1.80, -0.04, { r: 0.02, b: 0.012, part: 'liftRail' });       // y 0.74 .. 2.86
     K.pbox(rail, 0.20, 2.08, 0.03, paint, RX, 1.80, 0.235, { r: 0.012, b: 0.008, part: 'liftRail' });
-    K.pbox(rail, 0.26, 0.035, 0.66, paint, RX, 2.86, -0.08, { r: 0.012, b: 0.008, part: 'liftRail' });
+    K.pbox(rail, 0.22, 0.035, 0.58, paint, RX, 2.86, -0.04, { r: 0.012, b: 0.008, part: 'liftRail' });
     // 2-row dark vertical rail slots
-    [RX - 0.055, RX + 0.055].forEach(function (x) {
+    [RX - 0.045, RX + 0.045].forEach(function (x) {
       K.pbox(rail, 0.024, 1.94, 0.012, M.black, x, 1.79, 0.253, { r: 0.004, b: 0.003, part: 'liftRail', cast: false });
     });
     // upper white square lift drive box (protrudes forward)
@@ -174,28 +174,28 @@
     });
     K.tube(rail, [[RX - 0.06, 1.42, 0.36], [RX - 0.09, 1.30, 0.37], [RX - 0.05, 1.21, 0.37], [RX + 0.04, 1.19, 0.37], [RX + 0.10, 1.27, 0.37], [RX + 0.08, 1.42, 0.36]], 0.011, M.whiteCable, { segLen: 0.07, radial: 8 });
     // thin grey conduit along the right edge of the rail with clamps
-    K.cyl(rail, 0.013, 0.013, 1.30, M.greyPanel, RX + 0.102, 2.16, 0.248, { seg: 10, part: 'liftRail' });
-    [2.08, 2.78].forEach(function (y) { K.pbox(rail, 0.045, 0.026, 0.03, M.greyPanel, RX + 0.102, y, 0.248, { r: 0.006, b: 0.004, cast: false, part: 'liftRail' }); });
+    K.cyl(rail, 0.013, 0.013, 1.30, M.greyPanel, RX + 0.085, 2.16, 0.248, { seg: 10, part: 'liftRail' });
+    [2.08, 2.78].forEach(function (y) { K.pbox(rail, 0.045, 0.026, 0.03, M.greyPanel, RX + 0.085, y, 0.248, { r: 0.006, b: 0.004, cast: false, part: 'liftRail' }); });
 
-    // lower thick white pedestal column (y 0.05 .. 0.95) in front-right
+    // lower thick white pedestal column (slim, y 0.05 .. 0.95) in front-right
     const lc = new THREE.Group(); rail.add(lc); lc.name = 'LowerLiftColumn';
     const LCX = 0.585;
-    K.pbox(lc, 0.30, 0.46, 0.46, paint, LCX, 0.69, 0.33, { r: 0.025, b: 0.014, part: 'liftRail' });   // 0.46..0.92
-    K.pbox(lc, 0.32, 0.03, 0.48, paint, LCX, 0.935, 0.33, { r: 0.01, b: 0.008, part: 'liftRail' });
-    const lv = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.26), K.perfMat('ventSlit', 1, 1));
-    lv.position.set(LCX, 0.73, 0.565); lv.userData.part = 'liftRail'; lc.add(lv);
-    K.pbox(lc, 0.30, 0.022, 0.014, M.greyPanel, LCX, 0.52, 0.562, { r: 0.005, b: 0.003, cast: false, part: 'liftRail' });
-    K.pbox(lc, 0.26, 0.38, 0.40, paint, LCX, 0.27, 0.31, { r: 0.02, b: 0.012, part: 'liftRail' });   // 0.08..0.46
-    K.decal(lc, K.tex('gaugeFace'), 0.14, 0.09, LCX, 0.355, 0.513, { part: 'liftRail' });
-    K.decal(lc, K.tex('plateRail'), 0.17, 0.053, LCX, 0.255, 0.513, { part: 'liftRail' });
-    K.mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.008, 12).rotateX(Math.PI / 2), M.ledRed, LCX + 0.075, 0.43, 0.513, { parent: lc, cast: false, part: 'liftRail' });
-    K.pbox(lc, 0.26, 0.022, 0.014, M.greyPanel, LCX, 0.20, 0.512, { r: 0.005, b: 0.003, cast: false, part: 'liftRail' });
+    K.pbox(lc, 0.26, 0.46, 0.40, paint, LCX, 0.69, 0.31, { r: 0.025, b: 0.014, part: 'liftRail' });   // 0.46..0.92, z 0.11..0.51
+    K.pbox(lc, 0.28, 0.03, 0.42, paint, LCX, 0.935, 0.31, { r: 0.01, b: 0.008, part: 'liftRail' });
+    const lv = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.24), K.perfMat('ventSlit', 1, 1));
+    lv.position.set(LCX, 0.73, 0.512); lv.userData.part = 'liftRail'; lc.add(lv);
+    K.pbox(lc, 0.26, 0.022, 0.014, M.greyPanel, LCX, 0.52, 0.512, { r: 0.005, b: 0.003, cast: false, part: 'liftRail' });
+    K.pbox(lc, 0.23, 0.38, 0.36, paint, LCX, 0.27, 0.30, { r: 0.02, b: 0.012, part: 'liftRail' });   // 0.08..0.46
+    K.decal(lc, K.tex('gaugeFace'), 0.12, 0.078, LCX, 0.355, 0.482, { part: 'liftRail' });
+    K.decal(lc, K.tex('plateRail'), 0.15, 0.047, LCX, 0.262, 0.482, { part: 'liftRail' });
+    K.mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.008, 12).rotateX(Math.PI / 2), M.ledRed, LCX + 0.065, 0.425, 0.482, { parent: lc, cast: false, part: 'liftRail' });
+    K.pbox(lc, 0.23, 0.022, 0.014, M.greyPanel, LCX, 0.20, 0.482, { r: 0.005, b: 0.003, cast: false, part: 'liftRail' });
     // brown floor mount foot + silver latch lever
-    K.pbox(lc, 0.36, 0.06, 0.52, M.brownMount, LCX, 0.03, 0.32, { r: 0.012, b: 0.008, part: 'liftRail' });
-    K.handle(lc, [LCX - 0.05, 0.095, 0.52], [LCX + 0.05, 0.095, 0.52], [0, 0, 1], 0.045, 0.010, M.steel);
-    K.screw(lc, LCX - 0.15, 0.06, 0.575, 0.011); K.screw(lc, LCX + 0.15, 0.06, 0.575, 0.011);
-    [-0.12, 0.12].forEach(function (dx) {
-      [0.30, 0.42].forEach(function (y) { K.screw(lc, LCX + dx, y, 0.513, 0.008); });
+    K.pbox(lc, 0.32, 0.06, 0.46, M.brownMount, LCX, 0.03, 0.30, { r: 0.012, b: 0.008, part: 'liftRail' });
+    K.handle(lc, [LCX - 0.045, 0.095, 0.50], [LCX + 0.045, 0.095, 0.50], [0, 0, 1], 0.042, 0.010, M.steel);
+    K.screw(lc, LCX - 0.13, 0.06, 0.525, 0.010); K.screw(lc, LCX + 0.13, 0.06, 0.525, 0.010);
+    [-0.10, 0.10].forEach(function (dx) {
+      [0.30, 0.42].forEach(function (y) { K.screw(lc, LCX + dx, y, 0.482, 0.007); });
     });
 
     /* ================= LOWER OPEN FRAME (y 0 .. 0.93) ================= */
@@ -225,9 +225,9 @@
     K.decal(core, K.tex('danger'), 0.13, 0.065, BX + 0.05, 0.40, BZ + 0.216, { part: 'biasMatch' });
 
     /* ---- thick grey insulated (corrugated) pipe descending on the left ---- */
-    const pipePts = [[-0.27, STACK_BOT - 0.01, 0.10], [-0.30, 0.72, 0.15], [-0.29, 0.50, 0.19], [-0.24, 0.31, 0.14], [-0.15, 0.20, 0.24], [-0.10, 0.14, 0.42]];
-    K.tube(core, pipePts, 0.062, M.insulation, { segLen: 0.05, radial: 14, part: 'pipe' });
-    ribs(core, pipePts, 0.065, 0.012, M.insulation, 9, { part: 'pipe' });
+    const pipePts = [[-0.26, STACK_BOT - 0.01, 0.26], [-0.29, 0.74, 0.32], [-0.28, 0.54, 0.34], [-0.24, 0.34, 0.30], [-0.16, 0.22, 0.30], [-0.10, 0.14, 0.44]];
+    K.tube(core, pipePts, 0.068, M.insulation, { segLen: 0.05, radial: 14, part: 'pipe' });
+    ribs(core, pipePts, 0.071, 0.012, M.insulation, 9, { part: 'pipe' });
     K.tube(core, [[-0.41, 0.90, 0.12], [-0.40, 0.70, 0.18], [-0.37, 0.48, 0.16], [-0.33, 0.24, 0.08]], 0.028, M.insulation, { segLen: 0.05, radial: 10, part: 'pipe' });
     // flexible hoses / cables from the bias match toward the GEN pocket (front-right)
     [
@@ -305,11 +305,11 @@
     // left wall, x -0.68
     K.pbox(cover, 0.025, CT - 0.06, 0.78, CW, -0.6675, 0.06 + (CT - 0.06) / 2, 0.93, { r: 0.02, b: 0.008, part: 'genCover' });
     // inner front wall (creates the narrow tall open-top pocket in front-left)
-    K.pbox(cover, 0.38, 0.46, 0.02, CW, -0.49, 0.29, 1.15, { r: 0.012, b: 0.006, part: 'genCover' });
+    K.pbox(cover, 0.34, 0.46, 0.02, CW, -0.51, 0.29, 1.12, { r: 0.012, b: 0.006, part: 'genCover' });
     // front wall with zig-zag (sawtooth) top on the right half, low cut between prongs and pocket
     plateXY(cover, [
       [-0.68, 0.06], [0.0, 0.06], [0.0, 0.40], [-0.06, 0.40], [-0.08, 0.30], [-0.10, 0.47], [-0.12, 0.32],
-      [-0.14, 0.49], [-0.17, 0.28], [-0.30, 0.28], [-0.30, 0.53], [-0.68, 0.53]
+      [-0.14, 0.49], [-0.17, 0.28], [-0.34, 0.28], [-0.34, 0.53], [-0.68, 0.53]
     ], 0.025, CW, 1.3075, { part: 'genCover', b: 0.006 });
     // right wall with sawtooth top (rear half only -> deep step cut on the front-right)
     (function () {
@@ -321,17 +321,17 @@
     })();
     // L-shaped (stepped) top lid — full depth on the left, rear-right stub; front-right stays open
     (function () {
-      const pts = [[-0.68, -0.54], [0.0, -0.54], [0.0, -0.82], [-0.30, -0.82], [-0.30, -1.17], [-0.68, -1.17]];
+      const pts = [[-0.68, -0.54], [0.0, -0.54], [0.0, -0.86], [-0.34, -0.86], [-0.34, -1.17], [-0.68, -1.17]];
       const geo = K.plate(K.shapeFromPts(pts), 0.03, { b: 0.008, seg: 2 });
       const m = new THREE.Mesh(geo, CW);
       m.rotation.x = -Math.PI / 2; m.position.y = CT - 0.015; m.castShadow = true; m.receiveShadow = true; m.userData.part = 'genCover';
       cover.add(m);
     })();
     // dark pocket floor (the narrow open-top slot in front-left)
-    K.b(cover, 0.36, 0.02, 0.12, M.black, -0.49, 0.075, 1.225);
+    K.b(cover, 0.32, 0.02, 0.16, M.black, -0.51, 0.075, 1.20);
     // white ear bracket with bolt hole at the lid's step corner
-    K.pbox(cover, 0.10, 0.055, 0.028, CW, -0.30, CT + 0.032, 0.82, { r: 0.018, b: 0.008, part: 'genCover' });
-    K.mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 12).rotateX(Math.PI / 2), M.dark, -0.29, CT + 0.032, 0.837, { parent: cover, cast: false, part: 'genCover' });
+    K.pbox(cover, 0.10, 0.055, 0.028, CW, -0.34, CT + 0.032, 0.86, { r: 0.018, b: 0.008, part: 'genCover' });
+    K.mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 12).rotateX(Math.PI / 2), M.dark, -0.33, CT + 0.032, 0.877, { parent: cover, cast: false, part: 'genCover' });
     // silver U handles: left wall + front face
     K.handle(cover, [-0.70, 0.14, 0.80], [-0.70, 0.40, 0.80], [-1, 0, 0], 0.052, 0.012, M.steel);
     K.handle(cover, [-0.095, 0.13, 1.335], [-0.095, 0.40, 1.335], [0, 0, 1], 0.055, 0.012, M.steel);
@@ -351,17 +351,17 @@
     if (opts.overheadCables) {
       const cab = new THREE.Group(); g.add(cab);
       // big silver corrugated exhaust duct rising behind the TCP box
-      const duct = [[-0.22, 2.24, -0.44], [-0.14, 2.46, -0.42], [0.04, 2.60, -0.38], [0.18, 2.78, -0.34], [0.22, 3.02, -0.30], [0.20, 3.24, -0.26]];
-      K.tube(cab, duct, 0.145, M.ductSilver, { segLen: 0.05, radial: 18 });
-      ribs(cab, duct, 0.150, 0.016, M.alu, 12, { seg: 26 });
+      const duct = [[-0.10, 2.24, -0.60], [-0.02, 2.48, -0.58], [0.14, 2.64, -0.54], [0.28, 2.82, -0.50], [0.34, 3.04, -0.46], [0.33, 3.26, -0.42]];
+      K.tube(cab, duct, 0.125, M.ductSilver, { segLen: 0.05, radial: 18 });
+      ribs(cab, duct, 0.130, 0.015, M.alu, 12, { seg: 26 });
       // thick black rubber hoses dropping from overhead to the lift drive box
       K.tube(cab, [[0.30, 3.40, 0.06], [0.34, 3.02, 0.22], [0.46, 2.60, 0.40], [0.58, 2.24, 0.50], [0.665, 2.00, 0.50]], 0.040, M.rubber, { segLen: 0.08, radial: 12 });
       K.tube(cab, [[0.06, 3.42, -0.08], [0.26, 3.06, 0.08], [0.50, 2.68, 0.32], [0.66, 2.34, 0.44], [0.70, 2.02, 0.47]], 0.048, M.rubber, { segLen: 0.08, radial: 12 });
       K.tube(cab, [[-0.10, 3.34, -0.22], [0.10, 3.00, 0.00], [0.38, 2.66, 0.26], [0.56, 2.40, 0.40]], 0.030, M.greyPanel, { segLen: 0.08, radial: 12 });
       // left top black hose loop landing on the pillar-top box
-      K.tube(cab, [[-0.95, 2.95, 0.02], [-0.86, 2.66, 0.12], [-0.70, 2.50, 0.18], [-0.57, 2.56, 0.16], [-0.54, 2.80, 0.08]], 0.040, M.rubber, { segLen: 0.08, radial: 12 });
+      K.tube(cab, [[-0.98, 3.05, 0.02], [-0.88, 2.80, 0.12], [-0.72, 2.66, 0.18], [-0.58, 2.72, 0.16], [-0.55, 2.94, 0.08]], 0.040, M.rubber, { segLen: 0.08, radial: 12 });
       // black power cable running down the left pillar front into the base
-      K.tube(cab, [[-0.54, 2.34, 0.255], [-0.52, 2.10, 0.30], [-0.52, 1.50, 0.30], [-0.53, 0.90, 0.34], [-0.56, 0.50, 0.46], [-0.60, 0.30, 0.66]], 0.020, M.rubber, { segLen: 0.08, radial: 10 });
+      K.tube(cab, [[-0.505, 2.44, 0.20], [-0.497, 2.10, 0.25], [-0.497, 1.50, 0.25], [-0.497, 0.90, 0.30], [-0.52, 0.50, 0.44], [-0.56, 0.30, 0.66]], 0.019, M.rubber, { segLen: 0.08, radial: 10 });
     }
 
     /* ---- callouts (same labels as the approved 2D drawing) ---- */

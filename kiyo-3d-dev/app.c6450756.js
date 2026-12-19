@@ -216,10 +216,10 @@
       top: { p: [0.02, 13.4, 0.8], t: [0, 0.4, 0.8] }
     },
     cb: {
-      front: { p: [0.06, 1.35, 5.9], t: [0.06, 1.08, 0.3] },
-      photo: { p: [-2.15, 3.30, 4.65], t: [0.00, 1.18, 0.42] },
-      iso: { p: [-2.4, 3.5, 5.0], t: [0.00, 1.05, 0.35] },
-      top: { p: [0.02, 6.6, 0.9], t: [0, 0.85, 0.3] }
+      front: { p: [0.06, 1.42, 7.35], t: [0.06, 1.08, 0.3] },
+      photo: { p: [-2.70, 3.85, 5.75], t: [0.00, 1.18, 0.42] },
+      iso: { p: [-3.02, 4.14, 6.20], t: [0.00, 1.05, 0.35] },
+      top: { p: [0.03, 8.10, 1.06], t: [0, 0.85, 0.3] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
@@ -235,6 +235,8 @@
 
   function framePreset(name, instant) {
     const P = PRESETS[state.mode][name]; if (!P) return;
+    const wantFov = state.mode === 'cb' ? 34 : 42;
+    if (camera.fov !== wantFov) { camera.fov = wantFov; camera.updateProjectionMatrix(); }
     const aspect = camera.aspect || 1;
     let k = 1;
     if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;   // pull back on portrait phones
@@ -262,6 +264,7 @@
   /* ---------- modes ---------- */
   function setMode(mode, instant) {
     state.mode = mode;
+    camera.fov = mode === 'cb' ? 34 : 42; camera.updateProjectionMatrix();
     clusterRoot.visible = mode === 'cluster';
     cbRoot.visible = mode === 'cb';
     chamberRoot.visible = mode === 'chamber';
