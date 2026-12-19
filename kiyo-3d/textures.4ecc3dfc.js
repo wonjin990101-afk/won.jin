@@ -157,6 +157,62 @@
     return tex(c);
   };
 
+  /* ---------- 4b. big left-pillar DANGER / RF header sign ---------- */
+  T.dangerBig = function () {
+    const c = mk(512, 768), x = c.getContext('2d');
+    x.fillStyle = '#c9241b'; x.fillRect(0, 0, 512, 170);
+    x.strokeStyle = '#141414'; x.lineWidth = 10; x.strokeRect(5, 5, 502, 758);
+    x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = 'center';
+    x.font = '900 76px Arial, sans-serif'; x.fillText('▲ DANGER', 256, 62);
+    x.font = '800 34px Arial, sans-serif'; x.fillText('HIGH VOLTAGE / RF', 256, 128);
+    x.fillStyle = '#f4c51d'; x.fillRect(10, 172, 492, 586);
+    x.fillStyle = '#141414'; x.fillRect(24, 186, 464, 54);
+    x.fillStyle = '#f4c51d'; x.font = '900 38px Arial, sans-serif'; x.fillText('WARNING', 256, 214);
+    hazardTriangle(x, 96, 330, 104);
+    x.fillStyle = '#141414'; x.textAlign = 'left'; x.font = '800 27px Arial, sans-serif';
+    x.fillText('Electric shock / RF hazard.', 168, 300);
+    x.font = '600 21px Arial, sans-serif';
+    x.fillText('Turn power OFF and lock out', 168, 338);
+    x.fillText('before servicing this panel.', 168, 366);
+    for (let i = 0; i < 14; i++) {
+      x.fillStyle = i % 5 === 4 ? '#1c1c1a' : 'rgba(20,20,20,0.78)';
+      x.fillRect(40, 420 + i * 24, 430 - (i % 4) * 46, 9);
+    }
+    x.strokeStyle = '#141414'; x.lineWidth = 4; x.strokeRect(36, 408, 440, 300);
+    x.fillStyle = '#141414'; x.font = '800 20px Arial, sans-serif';
+    x.fillText('PART NO. 660-032596-014   REV C', 44, 736);
+    return tex(c);
+  };
+  /* vertical-slit vent for the lower lift pillar */
+  T.ventSlit = function () {
+    const c = mk(256, 256), x = c.getContext('2d');
+    x.fillStyle = '#e6e7e3'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#565b61';
+    for (let i = 0; i < 14; i++) {
+      x.fillRect(13 + i * 17, 14, 6, 108);
+      x.fillRect(13 + i * 17, 134, 6, 108);
+    }
+    return tex(c);
+  };
+  /* lift control gauge / mini display */
+  T.gaugeFace = function () {
+    const c = mk(256, 160), x = c.getContext('2d');
+    x.fillStyle = '#2b3036'; x.fillRect(0, 0, 256, 160);
+    x.strokeStyle = '#9aa2aa'; x.lineWidth = 5; x.strokeRect(4, 4, 248, 152);
+    x.fillStyle = '#dfe4e8'; x.beginPath(); x.arc(60, 80, 40, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#22262a'; x.lineWidth = 3;
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * (0.85 + i * 0.16);
+      x.beginPath(); x.moveTo(60 + Math.cos(a) * 32, 80 + Math.sin(a) * 32); x.lineTo(60 + Math.cos(a) * 40, 80 + Math.sin(a) * 40); x.stroke();
+    }
+    x.strokeStyle = '#c9241b'; x.lineWidth = 4; x.beginPath(); x.moveTo(60, 80); x.lineTo(84, 58); x.stroke();
+    x.fillStyle = '#2b3036'; x.beginPath(); x.arc(60, 80, 5, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#0c1116'; x.fillRect(118, 30, 120, 44);
+    x.fillStyle = '#3ee07f'; x.font = '700 30px monospace'; x.textBaseline = 'middle'; x.fillText('0.62', 128, 54);
+    x.fillStyle = '#cfd5da'; x.font = '600 16px Arial, sans-serif'; x.fillText('LIFT POS', 120, 92); x.fillText('READY', 120, 118);
+    return tex(c);
+  };
+
   /* ---------- 5. text plates ---------- */
   T.text = function (str, opts) {
     opts = opts || {};
