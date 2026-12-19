@@ -179,14 +179,17 @@
     ROWS.forEach(function (zc, row) {
       const Y = 0.175;
       const dir = row === 1 ? 1 : -1;
-      // flexible silver coupling on the bulkhead side
+      // flexible silver coupling on the bulkhead side (helical slit grooves)
       latheX([[0.001, 0], [0.021, 0], [0.021, 0.006], [0.015, 0.008], [0.021, 0.010], [0.015, 0.012],
         [0.021, 0.014], [0.015, 0.016], [0.021, 0.018], [0.021, 0.026], [0.001, 0.026]], 20, M.steel, BX0 + 0.007, Y, zc);
       K.cyl(root, 0.006, 0.006, 0.004, M.maroonDeep, BX0 + 0.020, Y, zc + 0.021, { rx: Math.PI / 2, cast: false, part: part });
+      [0.017, 0.023].forEach(function (dx) {
+        K.torus(root, 0.0186, 0.0017, M.maroonDeep, BX0 + dx, Y, zc, { ry: Math.PI / 2, part: part, seg: 18, tub: 5 });
+      });
       K.torus(root, 0.022, 0.0055, M.steelDark, BX0 + 0.007, Y, zc, { ry: Math.PI / 2, part: part, seg: 20, tub: 8 });
       K.torus(root, 0.022, 0.0055, M.steelDark, BX0 - 0.007, Y, zc, { ry: Math.PI / 2, part: part, seg: 20, tub: 8 });
-      // white ceramic insulating drive shaft
-      cylX(0.0085, 0.150, M.ceramic, BX0 + 0.105, Y, zc, { part: part });
+      // white ceramic insulating drive shaft (thin & long)
+      cylX(0.0072, 0.152, M.ceramic, BX0 + 0.106, Y, zc, { part: part });
       // grey ribbed collar near the VVC
       latheX([[0.001, 0], [0.019, 0], [0.019, 0.004], [0.016, 0.006], [0.019, 0.008], [0.016, 0.010],
         [0.019, 0.012], [0.016, 0.014], [0.019, 0.016], [0.019, 0.024], [0.001, 0.024]], 18, M.greyPanel, 0.045, Y, zc);
@@ -206,17 +209,22 @@
       K.decal(root, K.tex('cometText'), 0.056, 0.030, 0.232, Y + 0.0475, zc, { rx: -Math.PI / 2, part: part });
       // output PEEK / Ultem block
       K.pbox(root, 0.034, 0.118, 0.118, M.peek, 0.318, Y, zc, { r: 0.006, b: 0.003, part: part });
-      // output brass end + round output loop (big brass ring as in the photo)
+      // output brass end + round output loop (big brass ring + strap as in the photo)
       latheX([[0.001, 0], [0.031, 0], [0.034, 0.004], [0.034, 0.026], [0.030, 0.030], [0.001, 0.030]], 20, M.brass, 0.335, Y, zc);
-      K.torus(root, 0.036, 0.010, M.brass, 0.375, Y, zc, { ry: Math.PI / 2, part: part, seg: 26, tub: 10 });
-      // water fitting (white body + red ring + black clip) with IN / OUT tube
-      cylZ(0.0115, 0.040, M.whiteCable, 0.140, 0.134, zc + dir * 0.075, { part: part });
-      K.torus(root, 0.0118, 0.0028, M.red, 0.140, 0.134, zc + dir * 0.090, { rx: Math.PI / 2, part: part, seg: 16, tub: 6 });
-      K.pbox(root, 0.020, 0.030, 0.014, M.black, 0.140, 0.134, zc + dir * 0.083, { r: 0.003, b: 0.0015, part: part });
-      K.decal(root, K.dynText(row === 1 ? 'IN' : 'OUT', { w: 128, h: 96, color: '#30343a', size: 62, weight: '800' }), 0.022, 0.016, 0.140, 0.147, zc + dir * 0.0955, { part: part, ry: dir === 1 ? 0 : Math.PI });
+      K.torus(root, 0.040, 0.012, M.brass, 0.376, Y, zc, { ry: Math.PI / 2, part: part, seg: 26, tub: 10 });
+      K.torus(root, 0.047, 0.0055, M.steel, 0.372, Y, zc, { ry: Math.PI / 2, part: part, seg: 26, tub: 8 });
+      // water fitting (white body + red ring + black clip) → translucent flow-indicator block with IN / OUT label → tube
+      cylZ(0.0115, 0.030, M.whiteCable, 0.140, 0.134, zc + dir * 0.070, { part: part });
+      K.torus(root, 0.0118, 0.0028, M.red, 0.140, 0.134, zc + dir * 0.079, { rx: Math.PI / 2, part: part, seg: 16, tub: 6 });
+      K.pbox(root, 0.020, 0.030, 0.012, M.black, 0.140, 0.134, zc + dir * 0.080, { r: 0.003, b: 0.0015, part: part });
+      // translucent rectangular flow sensor / indicator block with red insert + black cap
+      K.pbox(root, 0.032, 0.026, 0.030, M.clearTube, 0.140, 0.134, zc + dir * 0.091, { r: 0.004, b: 0.002, part: part });
+      K.cyl(root, 0.0065, 0.0065, 0.026, M.red, 0.140, 0.134, zc + dir * 0.092, { rx: Math.PI / 2, seg: 12, part: part });
+      K.pbox(root, 0.014, 0.014, 0.012, M.black, 0.140, 0.134, zc + dir * 0.108, { r: 0.003, b: 0.0015, part: part });
+      K.decal(root, K.dynText(row === 1 ? 'IN' : 'OUT', { w: 128, h: 96, color: '#30343a', size: 62, weight: '800' }), 0.024, 0.017, 0.140, 0.1475, zc + dir * 0.091, { part: part, rx: -Math.PI / 2 });
       // translucent water-cooling tube running along the side rail to the right end
       const zt = dir * 0.183;
-      K.tube(root, [[0.140, 0.134, zc + dir * 0.095], [0.175, 0.128, zc + dir * 0.120], [0.225, 0.125, zt], [0.310, 0.125, zt],
+      K.tube(root, [[0.140, 0.134, zc + dir * 0.108], [0.170, 0.128, zc + dir * 0.140], [0.225, 0.125, zt], [0.310, 0.125, zt],
         [0.352, 0.140, dir * 0.170], [0.366, 0.185, dir * 0.150], [0.366, 0.232, dir * 0.120]], 0.0078, M.clearTube, { segLen: 0.045, radial: 10, part: part });
       // brass hard line bent from the VVC block to the front
       K.tube(root, [[0.120, 0.228, zc + dir * 0.056], [0.105, 0.245, zc + dir * 0.095], [0.070, 0.248, zc + dir * 0.125],
@@ -224,23 +232,35 @@
       cylZ(0.011, 0.030, M.brass, 0.366, 0.246, dir * 0.114, { part: part });
     });
 
-    /* ---- centre brass spiral coil inductor (3.6 turns) between the VVCs ---- */
+    /* ---- centre brass spiral coil inductor (4 turns, tight) between the VVCs ---- */
     (function () {
-      const pts = [], n = 110, turns = 3.6, x0 = 0.016, x1 = 0.140, R = 0.032, Yc = 0.175;
+      const pts = [], n = 120, turns = 4.0, x0 = 0.030, x1 = 0.128, R = 0.026, Yc = 0.175;
       for (let i = 0; i <= n; i++) {
         const t = i / n, a = t * turns * Math.PI * 2;
         pts.push(new THREE.Vector3(x0 + (x1 - x0) * t, Yc + Math.cos(a) * R, Math.sin(a) * R));
       }
-      K.tube(root, pts, 0.0066, M.brass, { segLen: 0.018, radial: 10, part: part });
-      K.tube(root, [[0.016, Yc + R, 0], [0.008, 0.228, 0.045], [0.040, 0.238, 0.085], [0.090, 0.218, 0.092], [0.118, 0.195, 0.095]], 0.0066, M.brass, { segLen: 0.035, radial: 10, part: part });
-      K.tube(root, [[0.140, Yc + R, 0], [0.150, 0.228, -0.045], [0.120, 0.238, -0.088], [0.090, 0.218, -0.092], [0.118, 0.195, -0.095]], 0.0066, M.brass, { segLen: 0.035, radial: 10, part: part });
+      K.tube(root, pts, 0.0058, M.brass, { segLen: 0.016, radial: 10, part: part });
+      K.tube(root, [[0.030, Yc + R, 0], [0.022, 0.226, 0.040], [0.046, 0.236, 0.082], [0.090, 0.218, 0.092], [0.118, 0.195, 0.095]], 0.0058, M.brass, { segLen: 0.035, radial: 10, part: part });
+      K.tube(root, [[0.128, Yc + R, 0], [0.140, 0.226, -0.042], [0.118, 0.236, -0.086], [0.090, 0.218, -0.092], [0.118, 0.195, -0.095]], 0.0058, M.brass, { segLen: 0.035, radial: 10, part: part });
       K.tube(root, [[0.130, 0.118, 0.105], [0.150, 0.108, 0.150], [0.220, 0.104, 0.168], [0.310, 0.104, 0.168], [0.350, 0.110, 0.150]], 0.0090, M.brass, { segLen: 0.05, radial: 10, part: part });
     })();
 
-    /* ---- RF output connector bar at the right end ---- */
+    /* ---- RF output connector bar + 3D bent busbar joining both VVC outputs ---- */
     K.pbox(root, 0.014, 0.200, 0.026, M.brass, 0.366, 0.175, 0, { r: 0.004, b: 0.002, part: part });
     cylX(0.026, 0.030, M.brass, 0.388, 0.175, 0, { part: part });
     cylX(0.014, 0.026, M.steel, 0.410, 0.175, 0, { part: part });
+    K.tube(root, [[0.312, 0.135, -0.095], [0.345, 0.120, -0.050], [0.345, 0.120, 0.050], [0.312, 0.135, 0.095]], 0.0085, M.brass, { segLen: 0.04, radial: 10, part: part });
+
+    /* ---- two stepper motors under the PCB driving the VVC shafts ---- */
+    [-0.095, 0.095].forEach(function (zc) {
+      cylX(0.024, 0.080, M.aluDark, -0.200, 0.096, zc, { seg: 18, part: part });
+      cylX(0.026, 0.010, M.steelDark, -0.160, 0.096, zc, { seg: 18, part: part });
+      cylX(0.026, 0.010, M.steelDark, -0.240, 0.096, zc, { seg: 18, part: part });
+      cylX(0.0055, 0.046, M.brass, -0.132, 0.096, zc, { seg: 10, part: part });
+      K.pbox(root, 0.010, 0.016, 0.022, M.whiteCable, -0.200, 0.126, zc, { r: 0.002, b: 0.001, part: part });
+      K.bolt(root, -0.200, 0.096, zc + 0.026, 0.0050, { part: part });
+    });
+    K.tube(root, [[-0.235, 0.113, -0.095], [-0.258, 0.126, -0.060], [-0.264, 0.140, -0.020], [-0.252, 0.148, 0.020], [-0.230, 0.120, 0.060], [-0.205, 0.114, 0.095]], 0.005, M.redCable, { segLen: 0.04, radial: 6, part: part });
 
     /* ---- removable outer aluminium housing (hood) ---- */
     const hood = new THREE.Group(); hood.name = 'BiasMatchHood'; root.add(hood); out.hood = hood;
@@ -488,6 +508,13 @@
     [-0.060, 0.060].forEach(function (dx) {
       [0.070, -0.090].forEach(function (dz) { K.bolt(lp, LPX + dx, 2.911, dz, 0.006, { axis: 'y', part: 'cb' }); });
     });
+    // top valve / sensor manifold block on the pillar cap (protruding block in the drawing)
+    K.pbox(lp, 0.100, 0.050, 0.120, M.steelDark, LPX + 0.040, 2.935, 0.060, { r: 0.010, b: 0.004, part: 'cb' });
+    K.cyl(lp, 0.016, 0.016, 0.040, M.brass, LPX + 0.040, 2.980, 0.060, { seg: 14, part: 'cb' });
+    K.torus(lp, 0.020, 0.006, M.steel, LPX + 0.040, 3.002, 0.060, { rx: Math.PI / 2, seg: 18, tub: 7, part: 'cb' });
+    K.pbox(lp, 0.028, 0.022, 0.020, M.redCable, LPX + 0.078, 2.936, 0.060, { r: 0.005, b: 0.002, part: 'cb' });
+    K.bolt(lp, LPX + 0.010, 2.936, 0.121, 0.005, { part: 'cb' });
+    K.decal(lp, K.tex('labelStrip'), 0.070, 0.018, LPX - 0.010, 2.936, 0.121, { part: 'cb' });
     // angled gusset brackets tying the pillar top to the top box / cross beam
     plateXY(lp, [[LPX + 0.060, 2.518], [LPX + 0.108, 2.518], [LPX + 0.108, 2.556], [LPX + 0.086, 2.584], [LPX + 0.060, 2.570]], 0.020, M.steelDark, 0.170, { part: 'cb', b: 0.005 });
     K.bolt(lp, LPX + 0.086, 2.548, 0.181, 0.0064, { part: 'cb' });
@@ -529,12 +556,17 @@
       K.b(rail, 0.008, 1.920, 0.008, M.steelDark, RX + dx - 0.020, 1.770, 0.2585, { cast: false, part: 'liftRail' });
       K.b(rail, 0.008, 1.920, 0.008, M.steelDark, RX + dx + 0.020, 1.770, 0.2585, { cast: false, part: 'liftRail' });
     });
-    // white square lift drive box + top knob (set back so the D-handle reads at the front corner)
-    K.pbox(rail, 0.300, 0.340, 0.230, paint, RX, 1.730, 0.345, { r: 0.030, b: 0.014, part: 'liftRail' });
-    K.pbox(rail, 0.130, 0.090, 0.130, paint, RX + 0.055, 1.945, 0.400, { r: 0.022, b: 0.008, part: 'liftRail' });
-    K.decal(rail, K.tex('labelStrip'), 0.095, 0.024, RX, 1.618, 0.4765, { part: 'liftRail' });
-    [[RX - 0.115, 1.875], [RX + 0.115, 1.875], [RX - 0.115, 1.588], [RX + 0.115, 1.588]].forEach(function (b) {
-      K.bolt(rail, b[0], b[1], 0.4765, 0.0072, { part: 'liftRail' });
+    // white square lift drive / control box (enlarged to drawing proportion) + top knob
+    K.pbox(rail, 0.310, 0.400, 0.250, paint, RX, 1.760, 0.355, { r: 0.030, b: 0.014, part: 'liftRail' });
+    K.pbox(rail, 0.130, 0.090, 0.130, paint, RX + 0.055, 1.985, 0.400, { r: 0.022, b: 0.008, part: 'liftRail' });
+    K.decal(rail, K.tex('labelStrip'), 0.095, 0.024, RX, 1.602, 0.4815, { part: 'liftRail' });
+    [[RX - 0.120, 1.912], [RX + 0.120, 1.912], [RX - 0.120, 1.606], [RX + 0.120, 1.606]].forEach(function (b) {
+      K.bolt(rail, b[0], b[1], 0.4815, 0.0072, { part: 'liftRail' });
+    });
+    // hose gland fittings on the top of the drive box (hose bundle lands here)
+    [[0.600, 0.410, 0.018], [0.634, 0.392, 0.014], [0.570, 0.398, 0.013]].forEach(function (gl) {
+      K.cyl(rail, gl[2], gl[2], 0.036, M.steelDark, gl[0], 1.978, gl[1], { seg: 14, part: 'liftRail' });
+      K.torus(rail, gl[2] + 0.002, 0.0035, M.brass, gl[0], 1.996, gl[1], { rx: Math.PI / 2, seg: 16, tub: 6, part: 'liftRail' });
     });
     // ribbed white block under the drive box
     K.pbox(rail, 0.180, 0.105, 0.130, paint, RX, 1.475, 0.325, { r: 0.018, b: 0.007, part: 'liftRail' });
@@ -934,26 +966,44 @@
           [0.452 + o[0], 2.380, 0.335 + o[1]],
           [0.438 + o[0], 2.180, 0.365 + o[1]],
           [0.455 + o[0], 2.030, 0.392 + o[1]],
-          [0.520 + o[0], 1.935, 0.418 + o[1]],
-          [0.598 + o[0], 1.880, 0.415 + o[1]],
-          [0.640 + o[0], 1.840, 0.400 + o[1]]
+          [0.520 + o[0], 1.960, 0.418 + o[1]],
+          [0.590 + o[0], 1.930, 0.412 + o[1]],
+          [0.624 + o[0], 1.905, 0.400 + o[1]]
         ];
         K.tube(cab, pts, h.r, h.mat, { segLen: 0.06, radial: 12, part: i === 2 ? 'tcpMatch' : 'liftRail' });
       });
       // silver clamp bands around the bundle + saddle bracket on the TCP right edge
-      const bandPts = [[0.452, 2.380, 0.335], [0.438, 2.180, 0.365], [0.455, 2.030, 0.392], [0.520, 1.935, 0.418]];
+      const bandPts = [[0.452, 2.380, 0.335], [0.438, 2.180, 0.365], [0.455, 2.030, 0.392], [0.520, 1.960, 0.418]];
       clampBand(cab, bandPts, 0.034, 0.06, 'tcpMatch');
       clampBand(cab, bandPts, 0.034, 0.44, 'tcpMatch');
-      clampBand(cab, bandPts, 0.034, 0.74, 'liftRail');
+      clampBand(cab, bandPts, 0.034, 0.78, 'liftRail');
       K.pbox(cab, 0.026, 0.060, 0.052, M.steelDark, 0.425, 2.200, 0.330, { r: 0.006, b: 0.003, part: 'tcpMatch' });
       K.bolt(cab, 0.425, 2.200, 0.357, 0.0056, { part: 'tcpMatch' });
       // thin white signal cable following the bundle
       K.tube(cab, [[0.560, 3.300, -0.060], [0.550, 2.960, 0.100], [0.520, 2.620, 0.240], [0.475, 2.360, 0.320],
-        [0.462, 2.160, 0.350], [0.500, 2.000, 0.380], [0.610, 1.900, 0.400]], 0.008, M.whiteCable, { segLen: 0.07, radial: 8, part: 'liftRail' });
+        [0.462, 2.160, 0.350], [0.500, 2.000, 0.380], [0.570, 1.930, 0.398]], 0.008, M.whiteCable, { segLen: 0.07, radial: 8, part: 'liftRail' });
       // left top slim black hose loop landing on the pillar-top box
       const lpLoop = [[-0.960, 3.020, 0.000], [-0.860, 2.800, 0.100], [-0.700, 2.680, 0.150], [-0.570, 2.740, 0.130], [-0.545, 2.930, 0.060]];
       K.tube(cab, lpLoop, 0.028, M.rubber, { segLen: 0.07, radial: 12, part: 'cb' });
       clampBand(cab, lpLoop, 0.028, 0.46, 'cb');
+      // thick arching power / RF cable bundle arcing over the top cross bracket
+      // from the left pillar manifold box to the right lift rail top
+      const archA = [[-0.600, 2.960, 0.045], [-0.520, 2.880, 0.000], [-0.400, 2.770, -0.045], [-0.180, 2.675, -0.075],
+        [0.040, 2.640, -0.085], [0.260, 2.690, -0.070], [0.450, 2.810, -0.040], [0.540, 2.930, -0.015], [0.605, 2.992, 0.000]];
+      K.tube(cab, archA, 0.024, M.rubber, { segLen: 0.07, radial: 12, part: 'cb' });
+      K.tube(cab, archA.map(function (p, i) { return [p[0] + 0.018, p[1] - (i === 0 || i === 8 ? 0.01 : 0.032), p[2] - 0.045]; }), 0.018, M.rubber, { segLen: 0.07, radial: 12, part: 'cb' });
+      K.tube(cab, archA.map(function (p, i) { return [p[0] - 0.022, p[1] - (i === 0 || i === 8 ? 0.008 : 0.018), p[2] + 0.030]; }), 0.012, M.greyPanel, { segLen: 0.07, radial: 10, part: 'cb' });
+      clampBand(cab, archA, 0.026, 0.16, 'cb');
+      clampBand(cab, archA, 0.026, 0.52, 'cb');
+      clampBand(cab, archA, 0.026, 0.84, 'cb');
+      // secondary corrugated exhaust duct rising behind the right lift rail + vertical steel pipe
+      const duct2 = [[0.360, 2.040, -0.500], [0.400, 2.220, -0.560], [0.470, 2.440, -0.590], [0.560, 2.700, -0.560], [0.640, 2.950, -0.500]];
+      K.tube(cab, duct2, 0.072, M.ductSilver, { segLen: 0.045, radial: 16, part: 'liftRail' });
+      ribs(cab, duct2, 0.076, 0.010, M.alu, 11, { seg: 20, part: 'liftRail' });
+      K.cyl(cab, 0.020, 0.020, 0.900, M.steel, 0.470, 2.460, -0.600, { seg: 14, part: 'liftRail' });
+      [2.150, 2.560, 2.880].forEach(function (y) {
+        K.pbox(cab, 0.060, 0.022, 0.040, M.steelDark, 0.470, y, -0.590, { r: 0.005, b: 0.002, part: 'liftRail' });
+      });
     }
 
     /* ---- callouts (same labels as the approved 2D drawing) ---- */
