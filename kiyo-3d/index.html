@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06090f">
+<meta name="theme-color" content="#0b1016">
 <title>Kiyo 3D 뷰어 — Lam Research 2300 Kiyo 시리즈</title>
-<!-- build: 04d20a4a -->
-<link rel="stylesheet" href="style.57e0f6eb.css">
+<!-- build: 0be1b57f -->
+<link rel="stylesheet" href="style.6e9691b5.css">
 </head>
 <body>
 <div id="app">
@@ -17,45 +17,43 @@
       <div class="brand-mark">K3D</div>
       <div class="brand-txt">
         <h1>Lam Research Kiyo 3D</h1>
-        <p id="verLine">2300® Versys® Kiyo® · 2004–2006</p>
+        <p id="verLine">2300® Kiyo® E Series · 2010~</p>
       </div>
     </div>
     <div class="mode-switch" role="tablist" aria-label="뷰 모드">
-      <button id="btnCluster" class="seg on" role="tab" aria-selected="true">클러스터 툴</button>
-      <button id="btnChamber" class="seg" role="tab" aria-selected="false">챔버 절개·분해</button>
+      <button data-mode="cluster" class="seg on" role="tab" aria-selected="true">클러스터 툴</button>
+      <button data-mode="cb" class="seg" role="tab" aria-selected="false">Cb·GEN 정밀</button>
+      <button data-mode="chamber" class="seg" role="tab" aria-selected="false">챔버 절개·분해</button>
     </div>
     <button class="icon-btn" id="btnInfo" aria-label="버전 정보">ⓘ</button>
   </header>
 
   <nav class="ver-strip" id="verStrip" aria-label="Kiyo 버전 선택"></nav>
-
-  <div class="cam-bar" id="camBar" aria-label="카메라 프리셋">
-    <button data-cam="front">정면</button>
-    <button data-cam="iso">등각</button>
-    <button data-cam="top">상단</button>
-    <button id="btnRotate" aria-pressed="false">⟳ 회전</button>
-  </div>
-
+  <div class="cam-bar" id="camBar" aria-label="카메라 프리셋"></div>
   <div class="hint" id="hint">드래그 회전 · 두 손가락 확대/이동 · 부품 탭</div>
+  <div id="callouts" aria-hidden="true"></div>
 
   <section class="dock" id="dock">
     <div class="chips" id="partChips" aria-label="부품 목록"></div>
     <div class="controls">
-      <div class="ctrl-row" id="ctrlCluster">
-        <button class="tgl" id="btnTransfer" aria-pressed="false"><span class="dot"></span>웨이퍼 이송</button>
-        <button class="tgl plasma" id="btnPlasmaC" aria-pressed="false">⚡ 플라즈마</button>
-        <button class="tgl on" id="btnSkin" aria-pressed="true"><span class="dot"></span>클린룸 커버 ON</button>
-        <button class="tgl" id="btnGen" aria-pressed="false">Bias Gen · LVBP</button>
-        <button class="tgl on" id="btnGenCover" aria-pressed="true"><span class="dot"></span>GEN 커버 ON</button>
+      <div class="ctrl-row" data-formode="cluster">
+        <button class="tgl on" data-tgl="cover" aria-pressed="true"><span class="dot"></span>GEN 커버 ON</button>
+        <button class="tgl on" data-tgl="lvbp" aria-pressed="true">Bias Gen · LVBP</button>
+        <button class="tgl" data-tgl="hvbp" aria-pressed="false">Bias Gen · HVBP</button>
       </div>
-      <div class="ctrl-row" id="ctrlChamber" hidden>
+      <div class="ctrl-row" data-formode="cb" hidden>
+        <button class="tgl on" data-tgl="cover" aria-pressed="true"><span class="dot"></span>GEN 커버 ON</button>
+        <button class="tgl on" data-tgl="lvbp" aria-pressed="true">LVBP (Apex 1513)</button>
+        <button class="tgl" data-tgl="hvbp" aria-pressed="false">HVBP (Lam RF Gen)</button>
+        <button class="tgl on" data-tgl="callouts" aria-pressed="true">콜아웃</button>
+      </div>
+      <div class="ctrl-row" data-formode="chamber" hidden>
         <label class="slider-wrap">
           <span>분해 Explode</span>
           <input id="explode" type="range" min="0" max="100" step="1" value="0" aria-label="분해 정도">
           <output id="explodeVal">0%</output>
         </label>
-        <button class="tgl plasma" id="btnPlasma" aria-pressed="false">⚡ 플라즈마</button>
-        <button class="tgl on" id="btnCut" aria-pressed="true">◐ 절개</button>
+        <button class="tgl plasma" data-tgl="plasma" aria-pressed="false">⚡ 플라즈마</button>
       </div>
     </div>
   </section>
@@ -88,7 +86,7 @@
     </div>
     <p class="summary" id="infoSummary"></p>
     <div class="kv" id="infoKv"></div>
-    <div class="tags" id="infoApps"></div>
+    <div class="tags" id="infoTags"></div>
     <ul class="sig-list" id="infoSig"></ul>
     <p class="note" id="infoSamsung"></p>
   </aside>
@@ -96,9 +94,13 @@
   <div id="fatal" hidden></div>
 </div>
 
-<script src="engine.d2a32b28.js"></script>
-<script src="models.504afa84.js"></script>
-<script src="chamber.889b820b.js"></script>
-<script src="app.3b9ccf84.js"></script>
+<script src="vendor/three.min.eb854986.js"></script>
+<script src="vendor/OrbitControls.98d0f30d.js"></script>
+<script src="textures.bff816c6.js"></script>
+<script src="kit.bd27acc8.js"></script>
+<script src="cb.81dec013.js"></script>
+<script src="chamber.0df67aad.js"></script>
+<script src="cluster.0e944189.js"></script>
+<script src="app.4d1759a7.js"></script>
 </body>
 </html>

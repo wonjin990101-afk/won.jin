@@ -78,13 +78,13 @@
     return c;
   }
   T.perfGrille = function () {
-    return tex(perfCanvas('#e7e8e6', '#434950', 4.4, 14.2, '#f7f7f5'), { repeat: [1, 1] });
+    return tex(perfCanvas('#ececea', '#4d535a', 3.5, 14.2, '#f9f9f7'), { repeat: [1, 1] });
   };
   T.perfWhite = function () {
     return tex(perfCanvas('#e9e9e5', '#85898d', 4.6, 19, '#f5f5f2'), { repeat: [1, 1] });
   };
   T.perfBump = function () {
-    const c = perfCanvas('#808080', '#202020', 4.4, 14.2, '#c8c8c8');
+    const c = perfCanvas('#808080', '#303030', 3.5, 14.2, '#c8c8c8');
     return tex(c, { linear: true, repeat: [1, 1] });
   };
 
