@@ -60,6 +60,11 @@
     std('brownMount', { color: 0x6c583a, roughness: 0.55, metalness: 0.55, roughnessMap: pn, envMapIntensity: 0.5 });
     std('whiteCable', { color: 0xe4e4df, roughness: 0.6, metalness: 0.05, envMapIntensity: 0.8 });
     std('maroon', { color: 0x7a2e22, roughness: 0.36, metalness: 0.6, envMapIntensity: 0.9 });
+    std('maroonDeep', { color: 0x5e2118, roughness: 0.42, metalness: 0.55, envMapIntensity: 0.8 });
+    std('seam', { color: 0x4a4e52, roughness: 0.9, metalness: 0.15, envMapIntensity: 0.4 });
+    std('deep', { color: 0x0b0d0f, roughness: 0.95, metalness: 0.05, envMapIntensity: 0.25 });
+    std('greySleeve', { color: 0x878d94, roughness: 0.88, metalness: 0.04, bumpMap: pn, bumpScale: 0.003, envMapIntensity: 0.5 });
+    std('hoseBlue', { color: 0x5d6670, roughness: 0.82, metalness: 0.08, bumpMap: pn, bumpScale: 0.002, envMapIntensity: 0.55 });
     std('redCable', { color: 0x8e2a22, roughness: 0.5, metalness: 0.1 });
     std('yellow', { color: 0xf2c21c, roughness: 0.45, metalness: 0.05, envMapIntensity: 0.8 });
     std('red', { color: 0xd82b1f, roughness: 0.38, metalness: 0.1, envMapIntensity: 0.9 });
@@ -281,11 +286,35 @@
   };
 
   /* small bolt / screw head disc facing +Z */
-  K.screw = function (parent, x, y, z, r) {
+  K.screw = function (parent, x, y, z, r, opts) {
+    opts = opts || {};
     const g = new THREE.CylinderGeometry(r || 0.008, r || 0.008, 0.008, 8);
     g.rotateX(Math.PI / 2);
-    const m = new THREE.Mesh(g, K.M.steelDark);
+    const m = new THREE.Mesh(g, opts.mat || K.M.steelDark);
     m.position.set(x, y, z); m.castShadow = false;
+    if (opts.part) m.userData.part = opts.part;
+    parent.add(m);
+    return m;
+  };
+
+  /* hex-head bolt with shared geometry cache. axis: 'z' (default) | 'x' | 'y' */
+  K._boltGeo = {};
+  K.bolt = function (parent, x, y, z, r, opts) {
+    opts = opts || {};
+    r = r || 0.008;
+    const axis = opts.axis || 'z';
+    const key = axis + '|' + r.toFixed(4);
+    if (!K._boltGeo[key]) {
+      const g = new THREE.CylinderGeometry(r, r * 1.04, r * 0.92, 6);
+      if (axis === 'z') g.rotateX(Math.PI / 2);
+      else if (axis === 'x') g.rotateZ(Math.PI / 2);
+      K._boltGeo[key] = g;
+    }
+    const m = new THREE.Mesh(K._boltGeo[key], opts.mat || K.M.steelDark);
+    m.position.set(x, y, z);
+    if (opts.rz) m.rotation.z = opts.rz;
+    m.castShadow = false; m.receiveShadow = false;
+    if (opts.part) m.userData.part = opts.part;
     parent.add(m);
     return m;
   };

@@ -149,6 +149,7 @@
     return tex(c);
   };
   T.labelStrip = function (text) {
+    text = text || 'SERVICE LABEL';
     const c = mk(512, 120), x = c.getContext('2d');
     x.fillStyle = '#f1e9c8'; x.fillRect(0, 0, 512, 120);
     x.strokeStyle = '#3a3a35'; x.lineWidth = 6; x.strokeRect(3, 3, 506, 114);
@@ -464,6 +465,158 @@
     x.fillStyle = g; x.fillRect(0, 0, 256, 256);
     return tex(c);
   };
+
+  /* ================= 19. drawing-accurate 2D-drawing label set ================= */
+  /* WARNING: yellow header + pictogram + dark text block + yellow triangle */
+  T.warnLabelA = function () {
+    const c = mk(640, 256), x = c.getContext('2d');
+    x.fillStyle = '#f1f0ea'; x.fillRect(0, 0, 640, 256);
+    x.strokeStyle = '#1b1b1b'; x.lineWidth = 8; x.strokeRect(4, 4, 632, 248);
+    x.fillStyle = '#f2c51d'; x.fillRect(8, 8, 624, 54);
+    x.fillStyle = '#141414'; x.font = '900 38px Arial, sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.fillText('\u26A0 WARNING', 22, 36);
+    x.font = '700 20px Arial, sans-serif'; x.textAlign = 'right'; x.fillText('LAM RESEARCH', 624, 36); x.textAlign = 'left';
+    // left pictogram box
+    x.fillStyle = '#e9e6da'; x.fillRect(16, 72, 128, 168); x.strokeStyle = '#151515'; x.lineWidth = 5; x.strokeRect(16, 72, 128, 168);
+    x.fillStyle = '#161616'; x.beginPath(); x.moveTo(82, 92); x.quadraticCurveTo(128, 138, 108, 190); x.quadraticCurveTo(94, 216, 62, 216); x.quadraticCurveTo(34, 196, 44, 150); x.quadraticCurveTo(56, 110, 82, 92); x.fill();
+    x.fillStyle = '#e9e6da'; x.beginPath(); x.moveTo(80, 128); x.quadraticCurveTo(104, 156, 92, 186); x.quadraticCurveTo(76, 196, 68, 170); x.quadraticCurveTo(66, 146, 80, 128); x.fill();
+    // dark text block
+    x.fillStyle = '#141414'; x.fillRect(154, 72, 286, 168);
+    x.fillStyle = '#f1f0ea'; x.font = '800 20px Arial, sans-serif';
+    const wl = ['Hazardous voltage inside.', 'Disconnect power before', 'servicing. RF injury hazard.', 'Authorized personnel only.'];
+    wl.forEach(function (t, i) { x.fillText(t, 164, 96 + i * 36); });
+    // hazard triangle (right)
+    hazardTriangle(x, 550, 158, 118);
+    return tex(c);
+  };
+  /* red header WARNING with two yellow triangles + centre text */
+  T.dangerLabelB = function () {
+    const c = mk(640, 288), x = c.getContext('2d');
+    x.fillStyle = '#f3f2ee'; x.fillRect(0, 0, 640, 288);
+    x.strokeStyle = '#161616'; x.lineWidth = 8; x.strokeRect(4, 4, 632, 280);
+    x.fillStyle = '#b3271e'; x.fillRect(10, 10, 430, 52);
+    x.fillStyle = '#fff'; x.font = '900 34px Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('\u25B2 WARNING', 24, 37);
+    hazardTriangle(x, 96, 142, 116);
+    x.fillStyle = '#141414'; x.font = '700 14px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('RF RADIATION', 96, 228); x.fillText('HAZARD', 96, 247);
+    x.fillStyle = '#141414'; x.fillRect(176, 76, 296, 156);
+    x.fillStyle = '#f3f2ee'; x.font = '700 17px Arial, sans-serif'; x.textAlign = 'left';
+    const dl = ['13.56 MHz RF power is', 'present inside this cover.', 'Turn OFF and lock out', 'power before opening.', 'Personal injury may result.'];
+    dl.forEach(function (t, i) { x.fillText(t, 188, 98 + i * 27); });
+    hazardTriangle(x, 552, 142, 116);
+    x.textAlign = 'center'; x.fillStyle = '#141414'; x.font = '700 14px Arial, sans-serif';
+    x.fillText('ELECTRIC', 552, 228); x.fillText('SHOCK', 552, 247);
+    x.textAlign = 'left';
+    return tex(c);
+  };
+  /* small yellow-header warning */
+  T.warnSmallC = function () {
+    const c = mk(512, 168), x = c.getContext('2d');
+    x.fillStyle = '#f2f1ec'; x.fillRect(0, 0, 512, 168);
+    x.strokeStyle = '#181818'; x.lineWidth = 6; x.strokeRect(3, 3, 506, 162);
+    x.fillStyle = '#f0c41d'; x.fillRect(8, 8, 496, 48);
+    x.fillStyle = '#141414'; x.font = '900 32px Arial, sans-serif'; x.textBaseline = 'middle';
+    x.fillText('\u25B2 WARNING', 22, 33);
+    x.font = '700 19px Arial, sans-serif'; x.fillStyle = '#1a1a1a';
+    x.fillText('Moving parts \u00B7 Pinch hazard \u00B7 Keep hands clear', 20, 82);
+    x.font = '600 17px Arial, sans-serif'; x.fillStyle = '#333';
+    x.fillText('Allow machinery to stop before maintenance.', 20, 112);
+    x.fillText('Lock out power before removing panels.', 20, 138);
+    return tex(c);
+  };
+  /* white NOTICE instruction block */
+  T.whiteNote = function () {
+    const c = mk(512, 224), x = c.getContext('2d');
+    x.fillStyle = '#f1f1ec'; x.fillRect(0, 0, 512, 224);
+    x.strokeStyle = '#3a3a36'; x.lineWidth = 4; x.strokeRect(2, 2, 508, 220);
+    x.fillStyle = '#e8c62a'; x.fillRect(8, 8, 496, 38);
+    x.fillStyle = '#1c1c1a'; x.font = '900 24px Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('NOTICE', 18, 27);
+    x.font = '600 16px Arial, sans-serif'; x.fillStyle = '#333';
+    const nl = ['Inspect seals and bolts before', 'each shift. Keep surfaces clean.', 'Only trained service staff may', 'operate this equipment.', 'Refer to manual 660-032596.', 'Revision C  \u00B7  Lam Kiyo'];
+    nl.forEach(function (t, i) { x.fillText(t, 18, 64 + i * 25); });
+    return tex(c);
+  };
+  /* small square hazard-triangle sticker */
+  T.triSticker = function () {
+    const c = mk(128, 128), x = c.getContext('2d');
+    x.fillStyle = '#f4f4ef'; x.fillRect(0, 0, 128, 128);
+    x.strokeStyle = '#161616'; x.lineWidth = 5; x.strokeRect(3, 3, 122, 122);
+    hazardTriangle(x, 64, 66, 96, '#f1c51d');
+    return tex(c);
+  };
+  /* gold/bronze square label (bias match) */
+  T.goldLabel = function () {
+    const c = mk(160, 128), x = c.getContext('2d');
+    x.fillStyle = '#c79a35'; x.fillRect(0, 0, 160, 128);
+    x.strokeStyle = '#3a2c10'; x.lineWidth = 5; x.strokeRect(3, 3, 154, 122);
+    x.fillStyle = '#161310'; x.fillRect(18, 20, 54, 88);
+    x.fillStyle = '#c79a35'; x.fillRect(30, 40, 30, 12);
+    x.fillStyle = '#f1c51d'; x.fillRect(84, 18, 60, 92);
+    hazardTriangle(x, 114, 68, 62, '#f1c51d');
+    return tex(c);
+  };
+  /* fine diamond perforated mesh for tier-3 grille */
+  T.perfDiamond = function () {
+    const c = mk(256, 256), x = c.getContext('2d');
+    x.fillStyle = '#e7e7e3'; x.fillRect(0, 0, 256, 256);
+    x.strokeStyle = 'rgba(175,178,176,0.55)'; x.lineWidth = 1;
+    for (let i = -16; i < 32; i++) {
+      x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 + 256, 256); x.stroke();
+      x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 - 256, 256); x.stroke();
+    }
+    x.fillStyle = '#454a50';
+    const dx = 14, dy = 8;
+    for (let j = 0; j <= 256 / dy; j++) {
+      for (let i = 0; i <= 256 / dx + 1; i++) {
+        const cx = i * dx + (j % 2 ? dx / 2 : 0), cy = (j * dy) % 256;
+        x.beginPath(); x.arc(cx, cy, 2.7, 0, Math.PI * 2); x.fill();
+      }
+    }
+    return tex(c);
+  };
+  /* dense vertical slits block (lower lift column) */
+  T.ventDense = function () {
+    const c = mk(256, 512), x = c.getContext('2d');
+    x.fillStyle = '#e8e9e5'; x.fillRect(0, 0, 256, 512);
+    x.fillStyle = '#4e545b';
+    for (let i = 0; i < 17; i++) x.fillRect(10 + i * 14.4, 16, 6.2, 318);
+    x.fillStyle = '#b9bcb9'; x.fillRect(0, 346, 256, 6);
+    x.fillStyle = '#9a9ea1'; x.fillRect(0, 352, 256, 2);
+    x.fillStyle = '#565c62';
+    for (let i = 0; i < 20; i++) x.fillRect(6 + i * 12.4, 368, 5, 56);
+    for (let i = 0; i < 20; i++) x.fillRect(12 + i * 12.4, 434, 5, 58);
+    return tex(c);
+  };
+  /* lift-control gauge block (two square meters, title, text lines) */
+  T.gaugeBlock = function () {
+    const c = mk(512, 640), x = c.getContext('2d');
+    x.fillStyle = '#e9e9e4'; x.fillRect(0, 0, 512, 640);
+    x.strokeStyle = '#b9bcbb'; x.lineWidth = 4; x.strokeRect(2, 2, 508, 636);
+    x.fillStyle = '#d2d4d2'; rr(x, 140, 22, 232, 50, 12); x.fill();
+    x.strokeStyle = '#8e9294'; x.lineWidth = 3; rr(x, 140, 22, 232, 50, 12); x.stroke();
+    x.fillStyle = '#4d5257'; x.font = '800 24px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('LIFT CONTROL', 256, 48);
+    [0, 1].forEach(function (k) {
+      const mx = 68 + k * 198, my = 106;
+      x.fillStyle = '#c9cccb'; x.fillRect(mx, my, 178, 200);
+      x.strokeStyle = '#7e8286'; x.lineWidth = 6; x.strokeRect(mx, my, 178, 200);
+      x.fillStyle = '#eef0ee'; x.fillRect(mx + 14, my + 14, 150, 172);
+      x.strokeStyle = '#9aa0a6'; x.lineWidth = 2; x.strokeRect(mx + 14, my + 14, 150, 172);
+      x.strokeStyle = '#2b3036'; x.lineWidth = 5;
+      x.beginPath(); x.arc(mx + 52, my + 98, 27, Math.PI * 0.8, Math.PI * 2.1); x.stroke();
+      x.beginPath(); x.arc(mx + 124, my + 98, 27, Math.PI * 0.8, Math.PI * 2.1); x.stroke();
+      x.beginPath(); x.moveTo(mx + 52, my + 98); x.lineTo(mx + 68, my + 77); x.stroke();
+      x.beginPath(); x.moveTo(mx + 124, my + 98); x.lineTo(mx + 108, my + 79); x.stroke();
+      x.fillStyle = '#3a3f44'; x.font = '700 17px Arial, sans-serif';
+      x.fillText('VAC', mx + 52, my + 156); x.fillText('LOAD', mx + 124, my + 156);
+    });
+    x.fillStyle = '#c8281c'; x.beginPath(); x.arc(446, 44, 13, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#6f7478'; x.lineWidth = 5;
+    [352, 402, 452, 502, 556].forEach(function (y, i) { x.beginPath(); x.moveTo(40, y); x.lineTo(472 - (i % 2) * 120, y); x.stroke(); });
+    x.strokeStyle = '#8c9094'; x.lineWidth = 3; x.strokeRect(28, 330, 456, 254);
+    return tex(c);
+  };
+  /* green gauge face variant not needed */
 
   global.KiyoTex = T;
 })(window);
