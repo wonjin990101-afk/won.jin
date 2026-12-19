@@ -657,9 +657,11 @@
       K.cyl(root, 0.0085, 0.0085, 0.016, M.brass, 0.048, -0.104, coverZ + dz, { rz: Math.PI / 2, seg: 12, part: part });
     });
     const leadZ = coverZ + zf(0.030);
-    K.tube(root, [[0.050, -0.108, coverZ - zf(0.013)], [0.062, -0.132, coverZ - zf(0.022)], [0.062, -0.160, coverZ + zf(0.005)], [0.052, -0.190, leadZ]], 0.0046, M.redCable, { segLen: 0.045, radial: 8, part: part });
-    K.tube(root, [[0.050, -0.108, coverZ + zf(0.013)], [0.064, -0.128, coverZ + zf(0.020)], [0.066, -0.158, coverZ + zf(0.035)], [0.056, -0.190, leadZ + zf(0.006)]], 0.0042, M.whiteCable, { segLen: 0.045, radial: 8, part: part });
-    K.tube(root, [[0.046, -0.110, coverZ], [0.058, -0.140, coverZ + zf(0.010)], [0.050, -0.170, coverZ + zf(0.020)], [0.044, -0.195, leadZ - zf(0.004)]], 0.0040, M.rubber, { segLen: 0.045, radial: 8, part: part });
+    K.tube(root, [[0.050, -0.108, coverZ - zf(0.013)], [0.060, -0.130, coverZ - zf(0.020)], [0.060, -0.158, coverZ + zf(0.006)], [0.052, -0.190, leadZ]], 0.0034, M.redCable, { segLen: 0.045, radial: 8, part: part });
+    K.tube(root, [[0.050, -0.108, coverZ + zf(0.013)], [0.062, -0.126, coverZ + zf(0.018)], [0.064, -0.156, coverZ + zf(0.032)], [0.056, -0.190, leadZ + zf(0.006)]], 0.0032, M.whiteCable, { segLen: 0.045, radial: 8, part: part });
+    K.tube(root, [[0.046, -0.110, coverZ], [0.056, -0.138, coverZ + zf(0.010)], [0.050, -0.168, coverZ + zf(0.020)], [0.044, -0.195, leadZ - zf(0.004)]], 0.0030, M.rubber, { segLen: 0.045, radial: 8, part: part });
+    // small white cable tie gathering the leads just below the gland
+    K.pbox(root, 0.020, 0.008, 0.046, M.whiteCable, 0.056, -0.140, coverZ + zf(0.006), { r: 0.002, b: 0.001, part: part, cast: false });
 
     /* ---------- hinge open/close metadata for app.js ---------- */
     root.userData.isCdaHeater = true;
