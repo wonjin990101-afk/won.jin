@@ -139,9 +139,11 @@
         K.cyl(root, 0.0062, 0.0062, 0.006, M.deep, -0.33 + i * 0.066, 0.036, z, { seg: 12, cast: false, part: part });
       }
     });
-    K.pbox(root, 0.060, 0.052, 0.040, M.alu, 0.05, 0.030, HD + 0.008, { r: 0.006, b: 0.003, part: part });
-    K.cyl(root, 0.013, 0.013, 0.058, M.steel, 0.05, 0.028, HD + 0.022, { rx: Math.PI / 2, seg: 16, part: part });
-    K.bolt(root, 0.05, 0.028, HD + 0.052, 0.0075, { part: part });
+    if (!doorStyle) {   // v24: the full-width door carries its own bottom-centre latch
+      K.pbox(root, 0.060, 0.052, 0.040, M.alu, 0.05, 0.030, HD + 0.008, { r: 0.006, b: 0.003, part: part });
+      K.cyl(root, 0.013, 0.013, 0.058, M.steel, 0.05, 0.028, HD + 0.022, { rx: Math.PI / 2, seg: 16, part: part });
+      K.bolt(root, 0.05, 0.028, HD + 0.052, 0.0075, { part: part });
+    }
     K.pbox(root, 0.010, 0.055, D, M.alu, HW - 0.005, 0.038, 0, { r: 0.003, b: 0.002, part: part });
     K.pbox(root, 0.010, 0.055, D, M.alu, -HW + 0.005, 0.038, 0, { r: 0.003, b: 0.002, part: part });
 
@@ -223,21 +225,22 @@
       K.torus(root, 0.040, 0.012, M.brass, 0.376, Y, zc, { ry: Math.PI / 2, part: part, seg: 26, tub: 10 });
       K.torus(root, 0.047, 0.0055, M.steel, 0.372, Y, zc, { ry: Math.PI / 2, part: part, seg: 26, tub: 8 });
       // water fitting (white body + red ring + black clip) → translucent flow-indicator block with IN / OUT label → tube
-      cylZ(0.0115, 0.030, M.whiteCable, 0.140, 0.134, zc + dir * 0.070, { part: part });
-      K.torus(root, 0.0118, 0.0028, M.red, 0.140, 0.134, zc + dir * 0.079, { rx: Math.PI / 2, part: part, seg: 16, tub: 6 });
-      K.pbox(root, 0.020, 0.030, 0.012, M.black, 0.140, 0.134, zc + dir * 0.080, { r: 0.003, b: 0.0015, part: part });
+      // (v24: offsets tightened so every fitting stays inside the 0.40 m drawer depth behind the door)
+      cylZ(0.0115, 0.030, M.whiteCable, 0.140, 0.134, zc + dir * 0.056, { part: part });
+      K.torus(root, 0.0118, 0.0028, M.red, 0.140, 0.134, zc + dir * 0.065, { rx: Math.PI / 2, part: part, seg: 16, tub: 6 });
+      K.pbox(root, 0.020, 0.030, 0.012, M.black, 0.140, 0.134, zc + dir * 0.066, { r: 0.003, b: 0.0015, part: part });
       // translucent rectangular flow sensor / indicator block with red insert + black cap
-      K.pbox(root, 0.032, 0.026, 0.030, M.clearTube, 0.140, 0.134, zc + dir * 0.091, { r: 0.004, b: 0.002, part: part });
-      K.cyl(root, 0.0065, 0.0065, 0.026, M.red, 0.140, 0.134, zc + dir * 0.092, { rx: Math.PI / 2, seg: 12, part: part });
-      K.pbox(root, 0.014, 0.014, 0.012, M.black, 0.140, 0.134, zc + dir * 0.108, { r: 0.003, b: 0.0015, part: part });
-      K.decal(root, K.dynText(row === 1 ? 'IN' : 'OUT', { w: 128, h: 96, color: '#30343a', size: 62, weight: '800' }), 0.024, 0.017, 0.140, 0.1475, zc + dir * 0.091, { part: part, rx: -Math.PI / 2 });
+      K.pbox(root, 0.032, 0.026, 0.030, M.clearTube, 0.140, 0.134, zc + dir * 0.070, { r: 0.004, b: 0.002, part: part });
+      K.cyl(root, 0.0065, 0.0065, 0.026, M.red, 0.140, 0.134, zc + dir * 0.071, { rx: Math.PI / 2, seg: 12, part: part });
+      K.pbox(root, 0.014, 0.014, 0.012, M.black, 0.140, 0.134, zc + dir * 0.080, { r: 0.003, b: 0.0015, part: part });
+      K.decal(root, K.dynText(row === 1 ? 'IN' : 'OUT', { w: 128, h: 96, color: '#30343a', size: 62, weight: '800' }), 0.024, 0.017, 0.140, 0.1475, zc + dir * 0.070, { part: part, rx: -Math.PI / 2 });
       // translucent water-cooling tube running along the side rail to the right end
-      const zt = dir * 0.183;
-      K.tube(root, [[0.140, 0.134, zc + dir * 0.108], [0.170, 0.128, zc + dir * 0.140], [0.225, 0.125, zt], [0.310, 0.125, zt],
-        [0.352, 0.140, dir * 0.170], [0.366, 0.185, dir * 0.150], [0.366, 0.232, dir * 0.120]], 0.0078, M.clearTube, { segLen: 0.045, radial: 10, part: part });
+      const zt = dir * 0.162;
+      K.tube(root, [[0.140, 0.134, zc + dir * 0.080], [0.170, 0.128, dir * 0.150], [0.225, 0.125, zt], [0.310, 0.125, zt],
+        [0.352, 0.140, dir * 0.158], [0.366, 0.185, dir * 0.138], [0.366, 0.232, dir * 0.112]], 0.0078, M.clearTube, { segLen: 0.045, radial: 10, part: part });
       // brass hard line bent from the VVC block to the front
-      K.tube(root, [[0.120, 0.228, zc + dir * 0.056], [0.105, 0.245, zc + dir * 0.095], [0.070, 0.248, zc + dir * 0.125],
-        [0.040, 0.215, dir * 0.165], [0.040, 0.165, dir * 0.165], [0.075, 0.150, dir * 0.175]], 0.0058, M.brass, { segLen: 0.035, radial: 8, part: part });
+      K.tube(root, [[0.120, 0.228, zc + dir * 0.040], [0.105, 0.245, zc + dir * 0.064], [0.070, 0.248, dir * 0.132],
+        [0.040, 0.215, dir * 0.158], [0.040, 0.165, dir * 0.160], [0.075, 0.150, dir * 0.166]], 0.0058, M.brass, { segLen: 0.035, radial: 8, part: part });
       cylZ(0.011, 0.030, M.brass, 0.366, 0.246, dir * 0.114, { part: part });
     });
 
