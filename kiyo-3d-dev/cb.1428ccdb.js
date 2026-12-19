@@ -501,9 +501,7 @@
     K.pbox(hvbp, 0.090, 0.070, 0.020, M.steelDark, -0.220, 0.320, 1.126, { r: 0.010, b: 0.005, part: 'hvbp' });
 
     // ---- visible GEN interior through the stepped cutout ----
-    // dark interior liner (back + inner left) so the cutout reads deep like the drawing
-    K.b(genRoot, 0.520, 0.420, 0.014, M.innerDark, -0.250, 0.360, 0.566, { cast: false, part: 'genCover' });
-    K.b(genRoot, 0.014, 0.420, 0.620, M.innerDark, -0.660, 0.340, 0.880, { cast: false, part: 'genCover' });
+    // dark interior liner plates are part of the detachable cover shell (added below)
     // black generator body (front top block) + small label
     K.pbox(genRoot, 0.290, 0.270, 0.210, M.black, -0.170, 0.335, 1.020, { r: 0.012, b: 0.006, part: 'genCover' });
     K.pbox(genRoot, 0.230, 0.020, 0.160, M.innerDark, -0.175, 0.482, 1.030, { r: 0.006, b: 0.003, part: 'genCover' });
@@ -552,6 +550,9 @@
     const CT = 0.560;
     const CX0 = -0.680, CX1 = 0.000, CZ0 = 0.540, CZ1 = 1.320;
     const TH = 0.018;
+    // dark interior liner (back + inner left) so the cutout reads deep like the drawing
+    K.b(cover, 0.520, 0.420, 0.014, M.innerDark, -0.250, 0.360, 0.566, { cast: false, part: 'genCover' });
+    K.b(cover, 0.014, 0.420, 0.620, M.innerDark, -0.660, 0.340, 0.880, { cast: false, part: 'genCover' });
     // back wall
     K.pbox(cover, 0.680, 0.500, TH, CW, -0.340, 0.310, CZ0 + TH / 2, { r: 0.010, b: 0.004, part: 'genCover' });
     // left wall (x -0.68) full height to lid
