@@ -745,14 +745,14 @@
   /* ---------- 32. v23 : fine micro-perforated panel + blue note label ---------- */
   T.perfFine = function () {
     const c = mk(256, 256), x = c.getContext('2d');
-    x.fillStyle = '#d9dad5'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#cfd1cc'; x.fillRect(0, 0, 256, 256);
     x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(0, 0, 256, 2);
-    x.fillStyle = '#565c62';
+    x.fillStyle = '#3b4147';
     for (let j = 0; j < 22; j++) {
       for (let i = 0; i < 23; i++) {
         const cx = i * 12 + (j % 2 ? 6 : 0) + 2, cy = j * 12 + 5;
         if (cx > 254) continue;
-        x.beginPath(); x.arc(cx, cy, 2.35, 0, Math.PI * 2); x.fill();
+        x.beginPath(); x.arc(cx, cy, 2.85, 0, Math.PI * 2); x.fill();
       }
     }
     return tex(c, { repeat: [1, 1] });
