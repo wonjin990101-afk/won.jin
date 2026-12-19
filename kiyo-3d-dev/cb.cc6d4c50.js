@@ -154,7 +154,7 @@
 
     /* ================= RIGHT LIFT PILLAR ================= */
     const rail = new THREE.Group(); g.add(rail); rail.name = 'LiftRail';
-    const RX = 0.68;
+    const RX = 0.645;
     K.pbox(rail, 0.24, 2.12, 0.64, paint, RX, 1.80, -0.08, { r: 0.02, b: 0.012, part: 'liftRail' });       // y 0.74 .. 2.86
     K.pbox(rail, 0.20, 2.08, 0.03, paint, RX, 1.80, 0.235, { r: 0.012, b: 0.008, part: 'liftRail' });
     K.pbox(rail, 0.26, 0.035, 0.66, paint, RX, 2.86, -0.08, { r: 0.012, b: 0.008, part: 'liftRail' });
@@ -179,7 +179,7 @@
 
     // lower thick white pedestal column (y 0.05 .. 0.95) in front-right
     const lc = new THREE.Group(); rail.add(lc); lc.name = 'LowerLiftColumn';
-    const LCX = 0.60;
+    const LCX = 0.585;
     K.pbox(lc, 0.30, 0.46, 0.46, paint, LCX, 0.69, 0.33, { r: 0.025, b: 0.014, part: 'liftRail' });   // 0.46..0.92
     K.pbox(lc, 0.32, 0.03, 0.48, paint, LCX, 0.935, 0.33, { r: 0.01, b: 0.008, part: 'liftRail' });
     const lv = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.26), K.perfMat('ventSlit', 1, 1));
@@ -213,7 +213,7 @@
 
     /* ---- Bias Match (black drum + maroon band cylinder) ---- */
     const core = new THREE.Group(); g.add(core); out.core = core;
-    const BX = 0.02, BZ = -0.08;
+    const BX = 0.04, BZ = -0.02;
     K.lathe(core, [[0.001, 0.62], [0.225, 0.62], [0.225, 0.64], [0.255, 0.66], [0.255, 0.88], [0.24, 0.90], [0.001, 0.90]], 40, M.black, BX, 0, BZ, { part: 'biasMatch' });
     K.lathe(core, [[0.222, 0.42], [0.245, 0.445], [0.245, 0.595], [0.222, 0.62]], 40, M.maroon, BX, 0, BZ, { part: 'biasMatch' });
     K.lathe(core, [[0.001, 0.20], [0.185, 0.20], [0.185, 0.42], [0.001, 0.42]], 36, M.innerDark, BX, 0, BZ, { part: 'biasMatch' });
@@ -279,57 +279,65 @@
     const topCab = [
       [[-0.50, 0.44, 0.66], [-0.44, 0.50, 0.86], [-0.28, 0.54, 1.02], [-0.10, 0.52, 1.16], [-0.02, 0.46, 1.22]],
       [[-0.46, 0.42, 0.62], [-0.36, 0.48, 0.84], [-0.18, 0.50, 1.06], [-0.06, 0.50, 1.20]],
-      [[-0.38, 0.43, 0.60], [-0.26, 0.52, 0.80], [-0.14, 0.56, 1.00], [-0.04, 0.54, 1.14], [0.0, 0.46, 1.18]]
+      [[-0.38, 0.43, 0.60], [-0.26, 0.52, 0.80], [-0.14, 0.56, 1.00], [-0.04, 0.54, 1.14], [0.0, 0.46, 1.18]],
+      [[-0.27, 0.50, 0.84], [-0.22, 0.56, 1.00], [-0.12, 0.58, 1.14], [-0.04, 0.52, 1.24]],
+      [[-0.25, 0.48, 0.82], [-0.16, 0.54, 1.00], [-0.06, 0.54, 1.16], [0.0, 0.48, 1.22]]
     ];
-    topCab.forEach(function (pts, i) { K.tube(genRoot, pts, i === 1 ? 0.026 : 0.020, i === 1 ? M.rubber : M.greyPanel, { segLen: 0.06, radial: 10 }); });
-    K.pbox(genRoot, 0.10, 0.06, 0.07, M.redCable, -0.14, 0.49, 1.10, { r: 0.012, b: 0.006 });
-    K.pbox(genRoot, 0.09, 0.055, 0.06, M.copper, -0.05, 0.47, 1.14, { r: 0.012, b: 0.006 });
-    K.pbox(genRoot, 0.08, 0.05, 0.06, M.redCable, -0.24, 0.51, 1.05, { r: 0.012, b: 0.006 });
+    topCab.forEach(function (pts, i) { K.tube(genRoot, pts, i === 1 || i === 3 ? 0.028 : 0.020, i === 1 || i === 4 ? M.rubber : M.greyPanel, { segLen: 0.06, radial: 10 }); });
+    K.pbox(genRoot, 0.11, 0.065, 0.075, M.redCable, -0.18, 0.52, 1.08, { r: 0.012, b: 0.006 });
+    K.pbox(genRoot, 0.10, 0.055, 0.065, M.copper, -0.07, 0.50, 1.17, { r: 0.012, b: 0.006 });
+    K.pbox(genRoot, 0.09, 0.055, 0.065, M.redCable, -0.14, 0.49, 1.10, { r: 0.012, b: 0.006 });
+    K.pbox(genRoot, 0.08, 0.05, 0.06, M.redCable, -0.24, 0.51, 1.00, { r: 0.012, b: 0.006 });
     K.tube(genRoot, [[0.02, 0.43, 1.16], [0.08, 0.40, 1.00], [0.14, 0.34, 0.82], [0.16, 0.30, 0.60]], 0.034, M.greyPanel, { segLen: 0.07, radial: 12 });
     K.tube(genRoot, [[-0.02, 0.42, 1.20], [0.04, 0.38, 1.04], [0.10, 0.32, 0.86], [0.12, 0.28, 0.64]], 0.024, M.rubber, { segLen: 0.07, radial: 10 });
     K.tube(genRoot, [[-0.56, 0.20, 1.04], [-0.63, 0.24, 0.84], [-0.58, 0.34, 0.66], [-0.46, 0.38, 0.55]], 0.016, M.copper, { segLen: 0.07, radial: 10 });
 
     // ---- detachable GEN cover: asymmetric stepped open housing ----
+    // (lid top 0.60; front-right quadrant cut open down into the dark cavity)
     const cover = new THREE.Group(); cover.name = 'GENCover'; genRoot.add(cover); out.cover = cover;
     const CW = paint;
+    const CT = 0.60;                       // cover top height
+    // dark cavity filler under the open corner (reads as the black interior of the drawing)
+    K.b(genRoot, 0.28, 0.34, 0.42, M.innerDark, -0.15, 0.30, 1.04);
+    K.b(genRoot, 0.30, 0.03, 0.46, M.black, -0.15, 0.47, 1.04);
     // back wall (faces chamber), z 0.54..0.57
-    K.pbox(cover, 0.68, 0.54, 0.025, CW, -0.34, 0.33, 0.555, { r: 0.02, b: 0.008, part: 'genCover' });
+    K.pbox(cover, 0.68, CT - 0.06, 0.025, CW, -0.34, 0.06 + (CT - 0.06) / 2, 0.555, { r: 0.02, b: 0.008, part: 'genCover' });
     // left wall, x -0.68
-    K.pbox(cover, 0.025, 0.54, 0.78, CW, -0.6675, 0.33, 0.93, { r: 0.02, b: 0.008, part: 'genCover' });
+    K.pbox(cover, 0.025, CT - 0.06, 0.78, CW, -0.6675, 0.06 + (CT - 0.06) / 2, 0.93, { r: 0.02, b: 0.008, part: 'genCover' });
     // inner front wall (creates the narrow tall open-top pocket in front-left)
-    K.pbox(cover, 0.68, 0.52, 0.02, CW, -0.34, 0.32, 1.15, { r: 0.012, b: 0.006, part: 'genCover' });
-    // front wall with zig-zag (sawtooth) top on the right half
+    K.pbox(cover, 0.38, 0.50, 0.02, CW, -0.49, 0.31, 1.15, { r: 0.012, b: 0.006, part: 'genCover' });
+    // front wall with zig-zag (sawtooth) top on the right half, low cut between prongs and pocket
     plateXY(cover, [
-      [-0.68, 0.06], [0.0, 0.06], [0.0, 0.46], [-0.05, 0.46], [-0.065, 0.40], [-0.08, 0.54], [-0.10, 0.39],
-      [-0.115, 0.38], [-0.13, 0.58], [-0.68, 0.58]
+      [-0.68, 0.06], [0.0, 0.06], [0.0, 0.42], [-0.06, 0.42], [-0.08, 0.32], [-0.10, 0.50], [-0.12, 0.34],
+      [-0.14, 0.52], [-0.17, 0.30], [-0.30, 0.30], [-0.30, 0.56], [-0.68, 0.56]
     ], 0.025, CW, 1.3075, { part: 'genCover', b: 0.006 });
     // right wall with sawtooth top (rear half only -> deep step cut on the front-right)
     (function () {
-      const pts = [[0.54, 0.06], [1.00, 0.06], [1.00, 0.42], [0.965, 0.42], [0.945, 0.30], [0.915, 0.46], [0.885, 0.32], [0.855, 0.56], [0.54, 0.58]];
+      const pts = [[0.54, 0.06], [0.95, 0.06], [0.95, 0.40], [0.925, 0.40], [0.905, 0.30], [0.875, 0.48], [0.845, 0.32], [0.815, 0.52], [0.54, 0.54]];
       const geo = K.plate(K.shapeFromPts(pts), 0.025, { b: 0.006, seg: 2 });
       const m = new THREE.Mesh(geo, CW);
       m.rotation.y = -Math.PI / 2; m.position.x = 0.0; m.castShadow = true; m.userData.part = 'genCover';
       cover.add(m);
     })();
-    // L-shaped (stepped) top lid — covers left half at full depth and rear-right stub; front-right stays open
+    // L-shaped (stepped) top lid — full depth on the left, rear-right stub; front-right stays open
     (function () {
-      const pts = [[-0.68, -0.54], [0.0, -0.54], [0.0, -0.98], [-0.22, -0.98], [-0.22, -1.17], [-0.68, -1.17]];
+      const pts = [[-0.68, -0.54], [0.0, -0.54], [0.0, -0.82], [-0.30, -0.82], [-0.30, -1.17], [-0.68, -1.17]];
       const geo = K.plate(K.shapeFromPts(pts), 0.03, { b: 0.008, seg: 2 });
       const m = new THREE.Mesh(geo, CW);
-      m.rotation.x = -Math.PI / 2; m.position.y = 0.615; m.castShadow = true; m.receiveShadow = true; m.userData.part = 'genCover';
+      m.rotation.x = -Math.PI / 2; m.position.y = CT - 0.015; m.castShadow = true; m.receiveShadow = true; m.userData.part = 'genCover';
       cover.add(m);
     })();
     // dark pocket floor (the narrow open-top slot in front-left)
-    K.b(cover, 0.66, 0.02, 0.12, M.black, -0.34, 0.075, 1.225);
+    K.b(cover, 0.36, 0.02, 0.12, M.black, -0.49, 0.075, 1.225);
     // white ear bracket with bolt hole at the lid's step corner
-    K.pbox(cover, 0.10, 0.055, 0.028, CW, -0.215, 0.647, 0.975, { r: 0.018, b: 0.008, part: 'genCover' });
-    K.mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 12).rotateX(Math.PI / 2), M.dark, -0.205, 0.647, 0.992, { parent: cover, cast: false, part: 'genCover' });
+    K.pbox(cover, 0.10, 0.055, 0.028, CW, -0.30, CT + 0.032, 0.82, { r: 0.018, b: 0.008, part: 'genCover' });
+    K.mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 12).rotateX(Math.PI / 2), M.dark, -0.29, CT + 0.032, 0.837, { parent: cover, cast: false, part: 'genCover' });
     // silver U handles: left wall + front face
-    K.handle(cover, [-0.70, 0.14, 0.80], [-0.70, 0.42, 0.80], [-1, 0, 0], 0.052, 0.012, M.steel);
-    K.handle(cover, [-0.095, 0.13, 1.335], [-0.095, 0.42, 1.335], [0, 0, 1], 0.055, 0.012, M.steel);
+    K.handle(cover, [-0.70, 0.14, 0.80], [-0.70, 0.40, 0.80], [-1, 0, 0], 0.052, 0.012, M.steel);
+    K.handle(cover, [-0.095, 0.13, 1.335], [-0.095, 0.40, 1.335], [0, 0, 1], 0.055, 0.012, M.steel);
     // bolts along the front wall / left wall
     [-0.60, -0.45, -0.30, -0.18].forEach(function (x) {
-      K.screw(cover, x, 0.50, 1.322, 0.008); K.screw(cover, x, 0.10, 1.322, 0.008);
+      K.screw(cover, x, 0.48, 1.322, 0.008); K.screw(cover, x, 0.10, 1.322, 0.008);
     });
 
     /* ---- neck to VTM (slit valve) at the back ---- */
