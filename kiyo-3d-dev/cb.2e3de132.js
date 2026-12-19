@@ -159,7 +159,7 @@
     /* ================= GEN cover + LVBP / HVBP generators ================= */
     const genRoot = new THREE.Group(); g.add(genRoot);
     K.b(genRoot, 0.66, 0.04, 0.80, M.black, -0.30, 0.02, 0.89);
-    K.b(genRoot, 0.66, 0.58, 0.02, M.innerDark, -0.30, 0.31, 0.505);
+    K.b(genRoot, 0.66, 0.44, 0.02, M.innerDark, -0.30, 0.24, 0.505);
 
     // ---- LVBP : Advanced Energy Apex 1513 (dark 3U rack) ----
     const lv = new THREE.Group(); lv.name = 'GEN_LVBP'; genRoot.add(lv); out.genLvbp = lv;

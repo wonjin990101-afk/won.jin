@@ -322,7 +322,7 @@
     const g = new THREE.Group(); g.name = 'Floor';
     const tex = K.tex('floorTile').clone(); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(64, 64); tex.needsUpdate = true;
     const rt = K.tex('floorRough').clone(); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(22, 22); rt.needsUpdate = true;
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, roughnessMap: rt, roughness: 0.85, metalness: 0.05, envMapIntensity: 0.7 });
+    const mat = new THREE.MeshStandardMaterial({ color: 0xcdd1d5, map: tex, roughnessMap: rt, roughness: 0.85, metalness: 0.05, envMapIntensity: 0.6 });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(38.4, 38.4), mat);
     m.rotation.x = -Math.PI / 2; m.position.y = 0; m.receiveShadow = true; m.name = 'CleanroomFloor';
     g.add(m);
