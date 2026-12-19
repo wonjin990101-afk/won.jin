@@ -174,16 +174,16 @@
 
     // ---- HVBP : Lam 853-800838-010 RF generator (silver sheet-metal) ----
     const hv = new THREE.Group(); hv.name = 'GEN_HVBP'; genRoot.add(hv); out.genHvbp = hv;
-    K.pbox(hv, 0.46, 0.25, 0.56, M.alu, -0.21, 0.165, 0.795, { r: 0.02, b: 0.012, part: 'hvbp' });
-    K.decal(hv, K.tex('lamRfFace'), 0.46, 0.25, -0.21, 0.165, 1.077, { part: 'hvbp' });
+    K.pbox(hv, 0.46, 0.25, 0.56, M.alu, -0.21, 0.165, 0.805, { r: 0.02, b: 0.012, part: 'hvbp' });
+    K.decal(hv, K.tex('lamRfFace'), 0.46, 0.25, -0.21, 0.165, 1.087, { part: 'hvbp' });
     [-0.42, 0.0].forEach(function (x) {
       [0.56, 1.05].forEach(function (z) {
         K.torus(hv, 0.024, 0.007, M.steel, x, 0.315, z, { part: 'hvbp', ry: Math.PI / 4 });
       });
     });
-    K.cyl(hv, 0.034, 0.034, 0.05, M.steel, -0.21, 0.17, 1.105, { rx: Math.PI / 2, seg: 18, part: 'hvbp' });
-    K.cyl(hv, 0.02, 0.02, 0.06, M.brass, -0.21, 0.17, 1.11, { rx: Math.PI / 2, seg: 14, part: 'hvbp' });
-    K.pbox(hv, 0.09, 0.07, 0.02, M.steelDark, -0.10, 0.19, 1.085, { r: 0.01, b: 0.005, part: 'hvbp' });
+    K.cyl(hv, 0.034, 0.034, 0.05, M.steel, -0.21, 0.17, 1.115, { rx: Math.PI / 2, seg: 18, part: 'hvbp' });
+    K.cyl(hv, 0.02, 0.02, 0.06, M.brass, -0.21, 0.17, 1.12, { rx: Math.PI / 2, seg: 14, part: 'hvbp' });
+    K.pbox(hv, 0.09, 0.07, 0.02, M.steelDark, -0.10, 0.19, 1.095, { r: 0.01, b: 0.005, part: 'hvbp' });
 
     // cavity cables
     K.tube(genRoot, [[-0.42, 0.16, 1.0], [-0.52, 0.2, 0.82], [-0.48, 0.33, 0.62], [-0.36, 0.36, 0.5]], 0.014, M.copper, { segLen: 0.08 });
@@ -194,6 +194,7 @@
 
     // ---- detachable GEN cover (L-shaped, slim double front wall, ear bracket) ----
     const cover = new THREE.Group(); cover.name = 'GENCover'; genRoot.add(cover); out.cover = cover;
+    K.pbox(cover, 0.66, 0.54, 0.02, paint, -0.30, 0.29, 0.512, { r: 0.02, b: 0.008, part: 'genCover' });   // back wall (faces chamber frame)
     K.pbox(cover, 0.68, 0.56, 0.035, paint, -0.30, 0.30, 1.283, { r: 0.03, b: 0.012, part: 'genCover' });
     K.pbox(cover, 0.56, 0.46, 0.024, paint, -0.30, 0.29, 1.31, { r: 0.025, b: 0.011, part: 'genCover' });  // slim double-wall pocket
     K.pbox(cover, 0.035, 0.56, 0.80, paint, -0.635, 0.30, 0.885, { r: 0.03, b: 0.012, part: 'genCover' });

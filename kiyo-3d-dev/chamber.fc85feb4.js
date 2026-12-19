@@ -69,11 +69,11 @@
     const L5 = new THREE.Group(); root.add(L5); out.layers.esc = L5;
     K.lathe(L5, [[0.001, 0.56], [0.13, 0.56], [0.13, 0.74], [0.09, 0.76], [0.09, 0.84], [0.30, 0.86], [0.36, 0.885], [0.36, 0.925], [0.33, 0.94], [0.001, 0.94]], 48, M.aluDark, 0, 0, 0, { part: 'esc' });
     K.lathe(L5, [[0.001, 0.94], [0.33, 0.94], [0.33, 0.962], [0.001, 0.962]], 48, M.ceramic, 0, 0, 0, { part: 'esc' });
-    // 4-zone heater rings (colour coded)
-    [[0.065, 0x35d6f5], [0.145, 0x3ee07f], [0.225, 0xffb020], [0.30, 0xff5a4d]].forEach(function (z) {
+    // 4-zone heater rings (colour coded, around the wafer edge)
+    [[0.185, 0x35d6f5], [0.225, 0x3ee07f], [0.265, 0xffb020], [0.305, 0xff5a4d]].forEach(function (z) {
       const zm = new THREE.MeshStandardMaterial({ color: z[1], emissive: z[1], emissiveIntensity: 0.35, roughness: 0.4 });
-      const r = new THREE.Mesh(new THREE.TorusGeometry(z[0], 0.011, 8, 48), zm);
-      r.rotation.x = Math.PI / 2; r.position.y = 0.964; r.userData.part = 'esc'; L5.add(r);
+      const r = new THREE.Mesh(new THREE.TorusGeometry(z[0], 0.009, 8, 48), zm);
+      r.rotation.x = Math.PI / 2; r.position.y = 0.956; r.userData.part = 'esc'; L5.add(r);
     });
     // heater / He lines down the shaft
     K.tube(L5, [[0.12, 0.90, 0.05], [0.16, 0.72, 0.10], [0.24, 0.60, 0.16], [0.34, 0.55, 0.2]], 0.012, M.ruby || M.redCable, { segLen: 0.08 });
@@ -85,7 +85,7 @@
     edge.userData.part = 'edgering'; edge.castShadow = true; L4.add(edge);
     const wm = new THREE.MeshStandardMaterial({ map: K.tex('wafer'), roughness: 0.22, metalness: 0.75, envMapIntensity: 1.4 });
     const wafer = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.008, 56), wm);
-    wafer.position.y = 0.972; wafer.userData.part = 'wafer'; wafer.castShadow = true; L4.add(wafer);
+    wafer.position.y = 0.978; wafer.userData.part = 'wafer'; wafer.castShadow = true; L4.add(wafer);
     // lift pins (3) — rise with explode
     out.pins = [];
     [90, 210, 330].forEach(function (deg) {
@@ -111,7 +111,7 @@
 
     /* ---------- layer 2 : dielectric window + gas injector ---------- */
     const L2 = new THREE.Group(); root.add(L2); out.layers.window = L2;
-    const win = new THREE.Mesh(K.latheGeo([[0.001, 1.415], [0.36, 1.415], [0.44, 1.428], [0.485, 1.452], [0.485, 1.478], [0.44, 1.478], [0.36, 1.462], [0.001, 1.462]], 56), M.quartz);
+    const win = new THREE.Mesh(K.latheGeo([[0.001, 1.40], [0.40, 1.40], [0.47, 1.42], [0.505, 1.452], [0.505, 1.478], [0.47, 1.482], [0.40, 1.465], [0.001, 1.465]], 56), M.quartz);
     win.userData.part = 'window'; win.castShadow = false; L2.add(win);
     K.torus(L2, 0.485, 0.022, M.steel, 0, 1.475, 0, { rx: Math.PI / 2, part: 'window' });
     // centre gas injector (passes through window centre)
@@ -132,7 +132,7 @@
     K.tube(L1, spiralPts(0.085, 0.235, 2.4, 1.545), 0.017, M.copper, { radial: 12, segLen: 0.03, part: 'tcpCoil' });
     K.tube(L1, spiralPts(0.285, 0.405, 1.9, 1.545), 0.017, M.copper, { radial: 12, segLen: 0.03, part: 'tcpCoil' });
     // coil support plate
-    K.lathe(L1, [[0.001, 1.49], [0.43, 1.49], [0.43, 1.505], [0.001, 1.505]], 56, M.ceramic, 0, 0, 0, { part: 'tcpCoil', cast: false });
+    K.lathe(L1, [[0.001, 1.49], [0.42, 1.49], [0.42, 1.505], [0.001, 1.505]], 56, M.ceramic, 0, 0, 0, { part: 'tcpCoil', cast: false });
     // bus bars to match
     K.pbox(L1, 0.035, 0.012, 0.40, M.copper, 0.20, 1.575, -0.26, { r: 0.006, b: 0.004, part: 'tcpCoil' });
     K.pbox(L1, 0.035, 0.012, 0.34, M.copper, -0.16, 1.575, -0.29, { r: 0.006, b: 0.004, part: 'tcpCoil' });
