@@ -483,21 +483,22 @@
     /* ============================================================
        TIER 3 — Cb lower (y 0.93 .. 1.51) — two real door panels
        ============================================================ */
-    const lo = K.pbox(g, TIER.w3, TIER.h3, 0.98, paint, 0, Y3, -0.02, { r: 0.028, b: 0.012, part: 'cb' });
+    // tier 3 protrudes ~5 cm forward of tier 2 (kiyo-cx-p4.png field step)
+    const lo = K.pbox(g, TIER.w3, TIER.h3, 1.04, paint, 0, Y3, 0.01, { r: 0.028, b: 0.012, part: 'cb' });
     lo.name = 'CbLower';
     // dark seam backing (shows through the door gaps and the step notch)
-    K.b(g, 0.944, 0.552, 0.008, M.seam, 0, 1.221, 0.469, { cast: false, part: 'cb' });
+    K.b(g, 0.944, 0.552, 0.008, M.seam, 0, 1.221, 0.529, { cast: false, part: 'cb' });
     // LEFT door: 40% wide at top, with lower-right step extension (L-shape)
     plateXY(g, [
       [-0.472, 0.946], [-0.028, 0.946], [-0.028, 1.047], [-0.095, 1.047],
       [-0.095, 1.494], [-0.472, 1.494]
-    ], 0.024, paint, 0.479, { part: 'cb', b: 0.006 });
+    ], 0.024, paint, 0.539, { part: 'cb', b: 0.006 });
     // RIGHT door: 60% wide, bottom-left stepped notch (계단식 노치), sits 4 mm proud (단차)
     plateXY(g, [
       [-0.020, 0.946], [0.470, 0.946], [0.470, 1.494], [-0.087, 1.494],
       [-0.087, 1.055], [-0.020, 1.055]
-    ], 0.024, paint, 0.483, { part: 'cb', b: 0.006 });
-    const LZ = 0.492, RZ = 0.496;
+    ], 0.024, paint, 0.543, { part: 'cb', b: 0.006 });
+    const LZ = 0.552, RZ = 0.556;
 
     /* ---- left door details : large perforated vent + EMO button ---- */
     const lmesh = new THREE.Mesh(new THREE.PlaneGeometry(0.280, 0.300), K.perfMat('perfDiamond', 2.9, 3.2));
@@ -546,16 +547,16 @@
     K.bolt(g, 0.405, 1.290, RZ + 0.023, 0.0068, { part: 'cb' });
     // right side top corner bracket (trapezoid, wraps the corner)
     plateXY(g, [[0.385, 1.492], [0.478, 1.492], [0.478, 1.462], [0.452, 1.438], [0.400, 1.454]],
-      0.030, M.steelDark, 0.490, { part: 'cb', b: 0.006 });
-    K.bolt(g, 0.428, 1.468, 0.508, 0.009, { part: 'cb' });
+      0.030, M.steelDark, 0.536, { part: 'cb', b: 0.006 });
+    K.bolt(g, 0.428, 1.468, 0.554, 0.009, { part: 'cb' });
     // right door bolts
     [
       [0.060, 1.470], [0.430, 1.470], [0.455, 1.350], [0.455, 1.190],
       [0.455, 1.110], [0.455, 0.965], [0.300, 0.964], [0.100, 0.964], [0.034, 0.966], [0.250, 1.420]
     ].forEach(function (b) { K.bolt(g, b[0], b[1], RZ + 0.0005, 0.0078, { part: 'cb' }); });
     // right side-face latch bracket near the top-front corner
-    K.pbox(g, 0.014, 0.060, 0.070, M.steelDark, 0.482, 1.445, 0.400, { r: 0.005, b: 0.003, part: 'cb' });
-    K.bolt(g, 0.490, 1.445, 0.400, 0.0065, { axis: 'x', part: 'cb' });
+    K.pbox(g, 0.014, 0.060, 0.070, M.steelDark, 0.482, 1.445, 0.462, { r: 0.005, b: 0.003, part: 'cb' });
+    K.bolt(g, 0.490, 1.445, 0.462, 0.0065, { axis: 'x', part: 'cb' });
 
     /* ============================================================
        SIDE HEATERS & UTILITY BLOCKS  (part 'heaters')
@@ -1147,6 +1148,14 @@
       const exDuct = [[SCRX, SCRY + 0.420, SCRZ], [SCRX, 2.760, SCRZ - 0.025], [0.615, 2.990, SCRZ - 0.095], [0.520, 3.210, SCRZ - 0.225], [0.430, 3.400, SCRZ - 0.395]];
       K.tube(cab, exDuct, 0.098, M.ductSilver, { segLen: 0.045, radial: 18, part: 'tcpMatch' });
       ribs(cab, exDuct, 0.103, 0.012, M.alu, 13, { seg: 24, part: 'tcpMatch' });
+      // main black cable harness arching across the TCP top front edge from the hoist
+      // to the right column (field photo 1000012863-...jpg)
+      const frontHose = [[-0.560, 2.760, 0.180], [-0.470, 2.700, 0.380], [-0.280, 2.560, 0.520], [-0.020, 2.470, 0.580],
+        [0.250, 2.460, 0.585], [0.460, 2.430, 0.560], [0.560, 2.380, 0.520]];
+      K.tube(cab, frontHose, 0.028, M.rubber, { segLen: 0.06, radial: 12, part: 'cb' });
+      K.tube(cab, frontHose.map(function (p, i) { return [p[0] + 0.012, p[1] - (i < 2 || i > 5 ? 0.005 : 0.040), p[2] - 0.024]; }), 0.020, M.rubber, { segLen: 0.06, radial: 12, part: 'cb' });
+      clampBand(cab, frontHose, 0.030, 0.34, 'cb');
+      clampBand(cab, frontHose, 0.030, 0.68, 'cb');
       // slim hose bundle hugging the TCP right-front corner down into the lift drive box
       [
         { r: 0.021, mat: M.rubber, off: [0.000, 0.000] },
