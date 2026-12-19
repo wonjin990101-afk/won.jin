@@ -86,6 +86,9 @@
   lightRig.add(key); lightRig.add(key.target); key.target.position.set(0, 1.0, 0.5);
   const fill = new THREE.DirectionalLight(0xdbe9ff, 0.15); fill.position.set(-7, 5, 4.5); lightRig.add(fill);
   const rim = new THREE.DirectionalLight(0xffffff, 0.13); rim.position.set(0.5, 4, 8.5); lightRig.add(rim);
+  // v24: small interior fill lights for the open Bias Match drawer (Cb bay + chamber cutaway)
+  const bmLight = new THREE.PointLight(0xfff0dc, 0, 2.2, 2.0); bmLight.position.set(0.02, 1.82, 0.74);
+  const chBmLight = new THREE.PointLight(0xfff0dc, 0, 2.2, 2.0); chBmLight.position.set(0.86, 1.86, 0.78);
   if (window.innerWidth < 700) { key.shadow.mapSize.set(1024, 1024); }
 
   /* ---------- procedural cleanroom environment (PMREM) ---------- */
@@ -131,6 +134,7 @@
   const clusterRoot = new THREE.Group(); scene.add(clusterRoot);
   const cbRoot = new THREE.Group(); scene.add(cbRoot);
   const chamberRoot = new THREE.Group(); scene.add(chamberRoot);
+  cbRoot.add(bmLight); chamberRoot.add(chBmLight);
 
   let clusterState = null, cbState = null, chamberState = null;
   let tween = null;
@@ -194,6 +198,12 @@
     if (cbState && cbState.bmHood) cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch';
     if (cbState && cbState.genRoot) cbState.genRoot.visible = true;
     applyInspect();
+    // v24: hide callouts while a part is selected (Bias Match open focus) or in inspect views
+    const cl = $('callouts');
+    if (cl) cl.style.display = (state.mode === 'cb' && state.callouts && !state.inspect && state.selected !== 'biasMatch') ? '' : 'none';
+    // v24: gentle interior fill light so the open Bias Match drawer internals read clearly
+    if (bmLight) bmLight.intensity = (cbState && cbState.bmHood && !cbState.bmHood.visible && state.mode === 'cb') ? 0.85 : 0;
+    if (chBmLight) chBmLight.intensity = (state.mode === 'chamber') ? 0.55 : 0;
     controls.autoRotate = state.autoRotate;
     document.querySelectorAll('[data-tgl]').forEach(function (b) {
       const k = b.getAttribute('data-tgl');
@@ -385,7 +395,7 @@
       const b = document.createElement('button'); b.textContent = c[1]; b.setAttribute('data-cam', c[0]);
       b.addEventListener('click', function () {
         state.autoRotate = false;
-        if (state.inspect) { state.inspect = null; state.inspectHood = false; state.callouts = true; $('callouts').style.display = (state.mode === 'cb') ? '' : 'none'; }
+        if (state.inspect) { state.inspect = null; state.inspectHood = false; state.callouts = true; $('callouts').style.display = (state.mode === 'cb' && state.selected !== 'biasMatch') ? '' : 'none'; }
         applyToggles(); framePreset(c[0]);
       });
       bar.appendChild(b);
@@ -589,7 +599,7 @@
       else if (k === 'lvbp') state.gen = 'lvbp';
       else if (k === 'hvbp') state.gen = 'hvbp';
       applyToggles();
-      $('callouts').style.display = (state.mode === 'cb' && state.callouts) ? '' : 'none';
+      $('callouts').style.display = (state.mode === 'cb' && state.callouts && !state.inspect && state.selected !== 'biasMatch') ? '' : 'none';
     });
   });
   const ex = $('explode');
