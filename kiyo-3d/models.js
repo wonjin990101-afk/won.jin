@@ -995,23 +995,15 @@
       addLabel(sc, ctx, rn + '_lbl', 'rfpp', 'rfpp' + (i + 1), { w: 256, h: 90, lines: [{ text: 'RFPP ' + (i + 1), font: '700 46px "Barlow Condensed", sans-serif', color: '#232c36' }], bg: '#dde1e5', radius: 6 },
         [0, 1.42, 0.251], [0, 0, 0], 0.18, 0.063, { parent: rn });
       addShadow(rxf, rfZ, 0.40, 0.38, 0.45);
-      // coax cable from cabinet top to chamber top (approx path toward matching chamber)
-      const pmT = pmInfo[i % pmInfo.length];
-      addN(sc, rn + '_coax', 'rfpp', M.rubber, (g) => {
-        const pts = [];
-        const x0 = rxf, z0 = rfZ + 0.18, x1 = pmT.x - Math.sin(pmT.yaw) * 0.30, z1 = pmT.z - Math.cos(pmT.yaw) * 0.30;
-        for (let k = 0; k <= 8; k++) {
-          const t = k / 8;
-          const arc = Math.sin(t * Math.PI) * 0.75;
-          pts.push([lerp(x0, x1, t), lerp(1.72, 1.62, t) + arc, lerp(z0, z1, t)]);
-        }
-        g.color(P.rubber); g.tube(pts, 0.022, 8, false);
-        g.color(P.steel); g.cyl(0.035, 0.04, 12).translate(0, 0, 0);
-      }, { pos: [0, 0, 0], part: 'rfpp' });
+      // short top cable gland only — no overhead arch cable reaching across the Cb tops
+      addN(sc, rn + '_gland', 'rfpp', M.metalDark, (g) => {
+        g.color(P.steelDark); g.cyl(0.032, 0.045, 12).translate(0, 1.815, 0.02);
+        g.color(P.steel); g.cyl(0.038, 0.016, 12).translate(0, 1.80, 0.02);
+      }, { parent: rn, part: 'rfpp' });
     }
 
     /* ---------- Gas tower / rack (version specific) ---------- */
-    buildGasTower(sc, ctx, M, ver, pmInfo, { x: Wefem / 2 + 0.44, z: 0.55 });
+    buildGasTower(sc, ctx, M, ver, pmInfo, { x: Wefem / 2 + 1.20, z: 0.55 }); // beside the Cb right side — clear of the PM1 GEN cover/tray
 
     /* ---------- Chiller pipes (maroon) along top rear ---------- */
     addN(sc, 'chiller_pipes', null, M.rubber, (g) => {
@@ -1104,53 +1096,110 @@
     return sc;
   }
 
-  /* ---------- Kiyo Process Module tower exterior (cleanroom skin, NNFC / Cb field-photo style) ---------- */
+  /* ---------- Kiyo Process Module tower exterior — Cb 3-stack (kiyo-cb-gen-2d.png) ----------
+     Local +Z = radial outward = Cb front (maintenance face).
+       y 0.85 .. 2.05 : Cb 3-stack — bottom chamber box (0.85..1.36) / middle boards box (1.36..1.75)
+                        / top TCP Match box (1.75..2.05, clean flat rectangle, no fan or hoses)
+       y 0.00 .. 0.85 : open-front lower frame — white perforated column cabinets left & right,
+                        dark chamber lower + turbo pump + Bias Match visible inside, no front panel
+       right side     : twin-rail vertical lift column (floor .. 2.10) + white carriage blocks
+       floor in front : pull-out GEN on slide tray, rear wall 5.5 cm ahead of the Cb front plane
+                        (stays below y 0.60 → can never intersect the 3-stack). */
   function addPmTower(sc, ctx, M, ver, rn, pidx, opt) {
     const isStrip = ver.strip === pidx;
     const num = pidx + 1;
     const isGx = ver.id === 'gx';
     const accent = isStrip ? P.orange : ver.accent;
-    const metal = isGx ? P.white : P.lightGrey;
-    const metal2 = isGx ? P.white2 : P.aluLight;
+    const OFF = P.white, OFF2 = P.white2;
 
-    /* (1) open base frame + silver vacuum chamber lower body + Adixen pump + wrapped pipes */
+    /* 3-stack vertical bands (brief: y 0.85 .. 2.05 only) */
+    const Y0 = 0.85, Y1 = 1.36, Y2 = 1.75, Y3 = 2.05;
+    const FW = 0.76, FD = 0.72;      // bottom chamber box (front face z = 0.36)
+    const MW = 0.80, MD = 0.78;      // middle box          (front face z = 0.39)
+    const TW = 0.68, TD = 0.68;      // TCP Match box       (front face z = 0.34)
+
+    const lamText = isStrip ? 'Lam STRIP 45 Series' : ('Lam Kiyo ' + (ver.id === 'gx' ? 'GX Series' : (ver.id === 'e' ? 'E Series' : (ver.id === 'f' ? 'F Series' : (ver.id === 'c' ? 'C Series' : (ver.id === 'k45' ? '45 Series' : 'Series'))))));
+
+    /* ---------- (1) lower open frame  y 0 .. 0.85 ---------- */
     addN(sc, 'skin_' + rn + '_base', 'kiyo', M.metalDark, (g) => {
-      g.color(P.darkGrey);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.box(0.06, 0.78, 0.06, 0.008).translate(sx * 0.31, 0.39, sz * 0.31);
+      /* rear posts + under-frame steel — the front stays completely open */
       g.color(P.steelDark);
-      g.box(0.68, 0.045, 0.06, 0.008).translate(0, 0.76, 0.31); g.box(0.68, 0.045, 0.06, 0.008).translate(0, 0.76, -0.31);
-      g.box(0.06, 0.045, 0.68, 0.008).translate(0.31, 0.76, 0); g.box(0.06, 0.045, 0.68, 0.008).translate(-0.31, 0.76, 0);
-      g.box(0.68, 0.045, 0.06, 0.008).translate(0, 0.07, 0.31); g.box(0.68, 0.045, 0.06, 0.008).translate(0, 0.07, -0.31);
-      g.box(0.06, 0.045, 0.68, 0.008).translate(0.31, 0.07, 0); g.box(0.06, 0.045, 0.68, 0.008).translate(-0.31, 0.07, 0);
-      // silver vacuum chamber lower body + pump throat
-      g.color(P.alu); g.cyl(0.24, 0.36, 32).translate(0, 0.38, 0);
-      g.color(P.aluDark); g.annulus(0.27, 0.23, 0.03, 32).translate(0, 0.37, 0);
-      g.color(P.steelDark); g.cyl(0.12, 0.12, 20).translate(0, 0.20, 0);
-      // Adixen dry pump
-      g.color(P.white2); g.box(0.30, 0.20, 0.30, 0.025).translate(0.14, 0.14, 0.12);
-      g.color(P.darkGrey); g.box(0.32, 0.025, 0.32, 0.006).translate(0.14, 0.035, 0.12);
-      g.color(P.steelDark); g.cyl(0.045, 0.05, 12).translate(0.28, 0.20, 0.12);
-      // thick grey insulated-jacket pipes
+      for (const sx of [-1, 1]) g.box(0.055, 0.80, 0.055, 0.008).translate(sx * 0.30, 0.40, -0.29);
+      g.box(0.72, 0.055, 0.06, 0.01).translate(0, 0.815, -0.30);
+      g.box(0.06, 0.055, 0.38, 0.01).translate(0.30, 0.815, -0.14);
+      g.box(0.06, 0.055, 0.38, 0.01).translate(-0.30, 0.815, -0.14);
+      g.color(P.darkGrey); g.box(0.76, 0.035, 0.70, 0.008).translate(0, 0.832, 0);  // ceiling plate under the 3-stack
+      g.color(P.steelDark);
+      for (const sx of [-1, 1]) g.box(0.05, 0.04, 0.62, 0.008).translate(sx * 0.30, 0.03, -0.02);
+      g.box(0.66, 0.04, 0.05, 0.008).translate(0, 0.03, -0.30);
+
+      /* dark chamber lower body (seen through the open front) + teal collar */
+      g.color('#2a2f36'); g.cyl(0.22, 0.27, 32).translate(0, 0.57, 0);
+      g.color('#35635c'); g.annulus(0.232, 0.205, 0.035, 32).translate(0, 0.795, 0);
+      g.color(P.graphite); g.cyl(0.165, 0.04, 24).translate(0, 0.545, 0);
+
+      /* grey insulated jacket pipes (left inside) */
       g.color('#8a9098');
-      g.tube([[-0.16, 0.34, 0.20], [-0.24, 0.24, 0.26], [-0.20, 0.10, 0.30], [-0.04, 0.08, 0.32]], 0.034, 10, false);
-      g.tube([[-0.22, 0.60, -0.10], [-0.30, 0.46, 0.04], [-0.32, 0.22, 0.12], [-0.26, 0.10, 0.22]], 0.030, 10, false);
+      g.tube([[-0.19, 0.80, 0.05], [-0.245, 0.62, 0.10], [-0.255, 0.36, 0.12], [-0.225, 0.09, 0.18]], 0.036, 10, false);
+      g.tube([[-0.14, 0.79, -0.05], [-0.205, 0.55, 0.00], [-0.215, 0.28, 0.06], [-0.19, 0.08, 0.13]], 0.030, 10, false);
       g.color('#6f767e');
-      for (let k = 0; k < 3; k++) g.annulus(0.037, 0.030, 0.02, 12).translate(-0.30, 0.40 - k * 0.09, 0.06 + k * 0.07);
+      for (let k = 0; k < 3; k++) g.annulus(0.039, 0.031, 0.022, 12).translate(-0.245, 0.52 - k * 0.10, 0.115 + k * 0.018);
+
+      /* black harness bundle from pump / Bias Match out toward the GEN */
+      g.color(P.rubber);
+      g.tube([[0.05, 0.30, 0.16], [0.02, 0.17, 0.26], [-0.02, 0.10, 0.34], [-0.06, 0.09, 0.42]], 0.022, 8, false);
+      g.tube([[0.10, 0.22, 0.20], [0.08, 0.12, 0.30], [0.05, 0.08, 0.38], [0.02, 0.08, 0.42]], 0.016, 6, false);
     }, { parent: rn, part: 'kiyo' });
 
-    /* (2) lower white skin box 0.64 x 0.42 x 0.68 (y 0.76 .. 1.18) — "Lam Kiyo ... Series" */
-    addN(sc, 'skin_' + rn + '_lower', 'kiyo', M.paint, (g) => {
-      g.color(P.white); g.box(0.64, 0.42, 0.68, 0.03).translate(0, 0.97, 0);
-      g.color(hex(metal2)); g.box(0.65, 0.03, 0.69, 0.006).translate(0, 0.775, 0);
-      g.color(P.grey); g.box(0.008, 0.36, 0.008, 0.002).translate(-0.20, 0.97, 0.342);
+    /* white perforated lower column cabinets — right & left of the open frame */
+    addN(sc, 'skin_' + rn + '_colR', 'kiyo', M.paint, (g) => {
+      const x = 0.335, w = 0.16, h = 0.80, d = 0.24, zc = 0.20, yc = 0.04 + h / 2;
+      g.color(OFF); g.box(w, h, d, 0.018).translate(x, yc, zc);
+      g.color(P.lightGrey); g.box(w + 0.008, 0.022, d + 0.008, 0.006).translate(x, 0.826, zc);
+      g.color(P.grey); g.box(0.008, h - 0.06, 0.008, 0.002).translate(x + 0.04, yc, zc + d / 2 + 0.002);
+      // perforated vent slots (upper front)
       g.color(P.midGrey);
-      for (let k = 0; k < 3; k++) g.box(0.22, 0.012, 0.008, 0.002).translate(0.16, 1.10 - k * 0.026, 0.342);
-      g.color(accent); g.box(0.645, 0.026, 0.012, 0.003).translate(0, 0.815, 0.342);
+      for (let k = 0; k < 7; k++) g.box(w - 0.045, 0.008, 0.010, 0.001).translate(x, 0.745 - k * 0.026, zc + d / 2 + 0.002);
+      // small dark service panel + LEDs
+      g.color(P.graphite); g.box(0.085, 0.12, 0.012, 0.003).translate(x, 0.42, zc + d / 2 + 0.002);
+      g.color(P.ledGreen); g.cyl(0.006, 0.006, 8).translate(x - 0.02, 0.455, zc + d / 2 + 0.010);
+      g.color(P.ledAmber); g.cyl(0.006, 0.006, 8).translate(x + 0.015, 0.455, zc + d / 2 + 0.010);
+      g.color(P.steelDark); g.box(w + 0.03, 0.035, d + 0.05, 0.006).translate(x, 0.022, zc + 0.015);
+    }, { parent: rn, part: 'kiyo' });
+    addN(sc, 'skin_' + rn + '_colL', 'kiyo', M.paint, (g) => {
+      const x = -0.335, w = 0.16, h = 0.80, d = 0.24, zc = 0.20, yc = 0.04 + h / 2;
+      g.color(OFF); g.box(w, h, d, 0.018).translate(x, yc, zc);
+      g.color(P.lightGrey); g.box(w + 0.008, 0.022, d + 0.008, 0.006).translate(x, 0.826, zc);
+      g.color(P.grey); g.box(0.008, h - 0.06, 0.008, 0.002).translate(x - 0.042, yc, zc + d / 2 + 0.002);
+      // perforated slots (lower front) + hinge + latch
+      g.color(P.midGrey);
+      for (let k = 0; k < 5; k++) g.box(w - 0.05, 0.008, 0.010, 0.001).translate(x, 0.30 - k * 0.026, zc + d / 2 + 0.002);
+      g.color(P.steelDark); g.box(0.016, 0.09, 0.022, 0.004).translate(x + 0.085, yc, zc + d / 2 - 0.02);
+      g.color(P.steel); g.box(0.030, 0.020, 0.018, 0.004).translate(x + 0.02, 0.50, zc + d / 2 + 0.012);
+      g.color(P.steelDark); g.box(w + 0.03, 0.035, d + 0.05, 0.006).translate(x, 0.022, zc + 0.015);
+    }, { parent: rn, part: 'kiyo' });
+
+    /* ---------- (2) 3-stack: bottom chamber box  y 0.85 .. 1.36 ---------- */
+    addN(sc, 'skin_' + rn + '_lower', 'kiyo', M.paint, (g) => {
+      g.color(OFF); g.box(FW, Y1 - Y0, FD, 0.028).translate(0, (Y0 + Y1) / 2, 0);
+      g.color(P.lightGrey); g.box(FW + 0.008, 0.024, FD + 0.008, 0.006).translate(0, Y1 - 0.012, 0);
+      g.color(P.grey); g.box(0.012, (Y1 - Y0) - 0.05, 0.010, 0.002).translate(0.17, (Y0 + Y1) / 2, FD / 2 + 0.001);
+      g.color(P.grey); g.box(0.010, 0.30, 0.010, 0.002).translate(-0.33, 1.05, FD / 2 + 0.001);
+      // mesh vent patch (left-centre)
+      g.color('#b0b7bf'); g.box(0.24, 0.13, 0.008, 0.002).translate(-0.15, 1.16, FD / 2 + 0.001);
+      g.color(P.midGrey);
+      for (let r = 0; r < 5; r++) g.box(0.22, 0.007, 0.010, 0.001).translate(-0.15, 1.205 - r * 0.022, FD / 2 + 0.004);
+      // corner gusset brackets with bolts (top-left / top-right / bottom-right)
+      for (const [bx, by] of [[-0.325, Y1 - 0.052], [0.325, Y1 - 0.052], [0.325, Y0 + 0.052]]) {
+        g.color(P.lightGrey); g.box(0.075, 0.075, 0.016, 0.004).translate(bx, by, FD / 2 + 0.004);
+        g.color(P.steelDark); g.cyl(0.010, 0.012, 8).translate(bx, by, FD / 2 + 0.012);
+      }
+      g.color(P.steel); g.box(0.020, 0.13, 0.022, 0.004).translate(FW / 2 - 0.012, 1.10, FD / 2 + 0.008);
     }, { parent: rn, part: 'kiyo' });
     addLabel(sc, ctx, 'skin_' + rn + '_lamlbl', 'kiyo', 'lamkiyo_lbl_' + (isStrip ? 'strip' : ver.id), {
       w: 560, h: 84, align: 'left', padX: 6,
-      lines: [{ text: isStrip ? 'Lam STRIP 45 Series' : ('Lam Kiyo ' + (ver.id === 'gx' ? 'GX Series' : (ver.id === 'e' ? 'E Series' : (ver.id === 'f' ? 'F Series' : (ver.id === 'c' ? 'C Series' : (ver.id === 'k45' ? '45 Series' : 'Series')))))), font: '600 48px "Barlow Condensed", sans-serif', color: '#6a7480', align: 'left' }]
-    }, [-0.235, 0.88, 0.343], [0, 0, 0], 0.34, 0.05, { parent: rn });
+      lines: [{ text: lamText, font: '600 48px "Barlow Condensed", sans-serif', color: '#5f6975', align: 'left' }]
+    }, [-0.19, 0.925, FD / 2 + 0.006], [0, 0, 0], 0.34, 0.05, { parent: rn });
     addLabel(sc, ctx, 'skin_' + rn + '_warnA', 'kiyo', 'warn_danger', {
       w: 300, h: 170, bg: '#f4f4f2', border: '#222', borderW: 4, radius: 4,
       lines: [
@@ -1158,190 +1207,184 @@
         { text: 'HIGH VOLTAGE', font: '700 30px "Barlow Condensed", sans-serif', color: '#161616', size: 0.42 },
         { text: 'RF RADIATION', font: '600 24px "Barlow Condensed", sans-serif', color: '#161616', size: 0.34 }
       ]
-    }, [0.19, 0.93, 0.343], [0, 0, 0], 0.13, 0.075, { parent: rn });
-
-    /* (3) mid white skin box 0.74 x 0.54 x 0.74 (y 1.18 .. 1.72) — warning stickers + perforated patch */
-    addN(sc, 'skin_' + rn + '_mid', 'kiyo', M.paint, (g) => {
-      g.color(P.white); g.box(0.74, 0.54, 0.74, 0.035).translate(0, 1.45, 0);
-      g.color(hex(metal2)); g.box(0.75, 0.035, 0.75, 0.008).translate(0, 1.19, 0);
-      g.color(P.lightGrey); g.box(0.75, 0.035, 0.75, 0.008).translate(0, 1.71, 0);
-      g.color(P.grey); g.box(0.008, 0.46, 0.008, 0.002).translate(0.06, 1.45, 0.372);
-      g.color(P.grey); g.box(0.008, 0.46, 0.008, 0.002).translate(-0.24, 1.45, 0.372);
-      g.color(P.steelDark); g.box(0.02, 0.14, 0.03, 0.006).translate(0.30, 1.32, 0.382);
-      // grey perforated patch (mesh vent) bottom-left
-      g.color('#b9bfc5'); g.box(0.24, 0.12, 0.008, 0.002).translate(-0.12, 1.26, 0.372);
-      g.color(P.midGrey);
-      for (let r = 0; r < 5; r++) g.box(0.22, 0.006, 0.010, 0.001).translate(-0.12, 1.305 - r * 0.022, 0.374);
-    }, { parent: rn, part: 'kiyo' });
-    addLabel(sc, ctx, 'skin_' + rn + '_warnB', 'kiyo', 'warn_sticker', {
+    }, [0.075, 1.20, FD / 2 + 0.006], [0, 0, 0], 0.16, 0.105, { parent: rn });
+    addLabel(sc, ctx, 'skin_' + rn + '_warnA2', 'kiyo', 'warn_sticker', {
       w: 340, h: 190, bg: '#f2c21a', border: '#1a1a1a', borderW: 6, radius: 6,
       lines: [
         { text: '▲ CAUTION', font: '700 46px "Barlow Condensed", sans-serif', color: '#161616', size: 0.5 },
         { text: 'HOT SURFACE · RF', font: '700 28px "Barlow Condensed", sans-serif', color: '#161616', size: 0.34 },
         { text: 'READ MANUAL', font: '600 24px "Barlow Condensed", sans-serif', color: '#161616', size: 0.3 }
       ]
-    }, [-0.02, 1.56, 0.373], [0, 0, 0], 0.16, 0.09, { parent: rn });
-    addLabel(sc, ctx, 'skin_' + rn + '_warnC', 'kiyo', 'warn_danger', null, [0.2, 1.30, 0.373], [0, 0, 0], 0.13, 0.075, { parent: rn });
+    }, [0.075, 1.10, FD / 2 + 0.006], [0, 0, 0], 0.15, 0.085, { parent: rn });
 
-    /* (4) upper box 0.68 x 0.34 x 0.68 (y 1.72 .. 2.06) */
-    addN(sc, 'skin_' + rn + '_upper', 'kiyo', M.paint, (g) => {
-      g.color(P.white); g.box(0.68, 0.34, 0.68, 0.03).translate(0, 1.89, 0);
-      g.color(hex(metal2)); g.box(0.66, 0.02, 0.66, 0.006).translate(0, 2.06, 0);
-      g.color(P.grey); g.box(0.44, 0.008, 0.008, 0.002).translate(0, 1.89, 0.342);
-      g.color(P.midGrey);
-      for (let k = 0; k < 4; k++) g.box(0.30, 0.012, 0.008, 0.002).translate(0.10, 1.99 - k * 0.026, 0.342);
-      for (let k = 0; k < 5; k++) g.box(0.008, 0.012, 0.30, 0.002).translate(-0.342, 1.97 - k * 0.026, 0);
-    }, { parent: rn, part: 'kiyo' });
-
-    /* (5) top match / power box with round cooling fan + labels */
-    const tw = ver.matchSize === 'tall' ? [0.60, 0.36, 0.56] : (ver.matchSize === 'presto' ? [0.62, 0.32, 0.58] : [0.58, 0.30, 0.54]);
-    const tH = tw[1], tY = 2.06 + tH / 2, tTop = 2.06 + tH;
-    const topPart = isStrip ? 'kiyo' : 'matchbox';
-    addN(sc, 'skin_' + rn + '_top', topPart, M.metal, (g) => {
-      g.color(P.alu); g.box(tw[0], tH, tw[2], 0.025).translate(0, tY, 0);
-      g.color(P.aluDark); g.box(tw[0] + 0.01, 0.03, tw[2] + 0.01, 0.008).translate(0, 2.075, 0);
-      // cooling fan on top centre
-      g.color(P.darkGrey); g.cyl(0.155, 0.03, 28).translate(0, tTop, 0);
-      g.color(P.midGrey); g.annulus(0.155, 0.128, 0.035, 28).translate(0, tTop, 0);
-      g.color(P.aluDark); g.cyl(0.042, 0.025, 14).translate(0, tTop + 0.01, 0);
-      g.color(P.graphite);
-      for (let b = 0; b < 5; b++) { g.place([0, tTop + 0.045, 0], [0, b * Math.PI * 2 / 5, 0]); g.box(0.10, 0.008, 0.03, 0.002).translate(0.066, 0, 0); g.pop(); }
-      // front panel: dark display strip + LEDs + warning sticker
-      g.color(P.graphite); g.box(0.34, 0.10, 0.02, 0.006).translate(-0.02, tY + 0.03, tw[2] / 2 + 0.008);
-      g.color(P.ledGreen); g.cyl(0.010, 0.012, 8).translate(tw[0] / 2 - 0.08, tY - 0.06, tw[2] / 2 + 0.016);
-      g.color(P.ledAmber); g.cyl(0.010, 0.012, 8).translate(tw[0] / 2 - 0.115, tY - 0.06, tw[2] / 2 + 0.016);
-      g.color(P.yellow); g.box(0.085, 0.085, 0.012, 0.003).translate(-tw[0] / 2 + 0.09, tY - 0.06, tw[2] / 2 + 0.006);
-      if (isGx) {
-        g.color(P.aluDark);
-        for (let k = 0; k < 6; k++) g.box(0.02, 0.02, tw[2] - 0.06, 0.004).translate(tw[0] / 2 + 0.012, tY - 0.10 + k * 0.045, 0);
-        g.color(P.orange); g.box(tw[0] + 0.005, 0.028, 0.012, 0.003).translate(0, tY + 0.11, tw[2] / 2 + 0.006);
+    /* ---------- (3) 3-stack: middle box  y 1.36 .. 1.75 ---------- */
+    addN(sc, 'skin_' + rn + '_mid', 'kiyo', M.paint, (g) => {
+      g.color(OFF); g.box(MW, Y2 - Y1, MD, 0.030).translate(0, (Y1 + Y2) / 2, 0);
+      g.color(P.lightGrey); g.box(MW + 0.008, 0.024, MD + 0.008, 0.006).translate(0, Y1 + 0.012, 0);
+      g.color(P.grey); g.box(0.012, (Y2 - Y1) - 0.045, 0.010, 0.002).translate(0.10, (Y1 + Y2) / 2, MD / 2 + 0.001);
+      g.color(P.grey); g.box(MW - 0.06, 0.010, 0.010, 0.002).translate(0, Y2 - 0.035, MD / 2 + 0.001);
+      // right-edge latch handle
+      g.color(P.steelDark); g.box(0.024, 0.14, 0.032, 0.006).translate(MW / 2 - 0.006, 1.50, MD / 2 + 0.012);
+      g.color(P.steel); g.box(0.012, 0.10, 0.016, 0.003).translate(MW / 2 + 0.008, 1.50, MD / 2 + 0.016);
+      // corner gusset plates with bolts
+      for (const [bx, by] of [[-0.355, Y2 - 0.055], [0.355, Y2 - 0.055], [0.355, Y1 + 0.055], [-0.355, Y1 + 0.055]]) {
+        g.color(P.lightGrey); g.box(0.075, 0.075, 0.016, 0.004).translate(bx, by, MD / 2 + 0.004);
+        g.color(P.steelDark); g.cyl(0.010, 0.012, 8).translate(bx, by, MD / 2 + 0.012);
       }
-    }, { parent: rn, part: topPart });
-    addLabel(sc, ctx, 'skin_' + rn + '_toplbl', topPart, 'toptag_' + (isStrip ? 'strip' : (isGx ? 'aria' : ver.matchSize)), {
-      w: 420, h: 96, bg: '#1a2029', radius: 5,
-      lines: [{ text: isStrip ? 'STRIP 45 · PLASMA SOURCE' : (isGx ? 'ARIA PRESTO · TCP MATCH' : 'RF MATCH · 13.56 MHz'), font: '700 34px "Barlow Condensed", sans-serif', color: '#e7eef7' }]
-    }, [-0.02, tY + 0.03, tw[2] / 2 + 0.019], [0, 0, 0], 0.30, 0.068, { parent: rn });
-
-    /* (6) flat front warning sticker + small EMO on the mid/lower front (no protruding cover) */
-    addN(sc, 'skin_' + rn + '_emo', 'kiyo', M.paint, (g) => {
-      g.color(P.ledRed); g.cyl(0.030, 0.03, 16).translate(0.27, 1.30, 0.372);
-      g.color(P.yellow); g.box(0.075, 0.075, 0.012, 0.005).translate(0.27, 1.30, 0.365);
+      // small EMO button (lower right)
+      g.color(P.yellow); g.box(0.085, 0.085, 0.012, 0.005).translate(0.285, 1.44, MD / 2 + 0.001);
+      g.color(P.ledRed); g.cyl(0.030, 0.030, 16).translate(0.285, 1.44, MD / 2 + 0.004);
     }, { parent: rn, part: 'kiyo' });
-
-    /* (7) blue PM label */
+    addLabel(sc, ctx, 'skin_' + rn + '_warnB', 'kiyo', 'warn_sticker', null, [-0.285, 1.60, MD / 2 + 0.006], [0, 0, 0], 0.125, 0.11, { parent: rn });
+    addLabel(sc, ctx, 'skin_' + rn + '_warnC', 'kiyo', 'warn_danger', null, [-0.03, 1.61, MD / 2 + 0.006], [0, 0, 0], 0.17, 0.105, { parent: rn });
+    addLabel(sc, ctx, 'skin_' + rn + '_warnC2', 'kiyo', 'warn_amber', {
+      w: 340, h: 150, bg: '#f2c21a', border: '#1a1a1a', borderW: 6, radius: 6,
+      lines: [
+        { text: '⚠ WARNING', font: '700 48px "Barlow Condensed", sans-serif', color: '#161616', size: 0.55 },
+        { text: 'RF POWER · HOT SURFACE', font: '700 26px "Barlow Condensed", sans-serif', color: '#161616', size: 0.42 }
+      ]
+    }, [-0.03, 1.475, MD / 2 + 0.006], [0, 0, 0], 0.17, 0.075, { parent: rn });
+    addLabel(sc, ctx, 'skin_' + rn + '_warnC3', 'kiyo', 'warn_small', {
+      w: 300, h: 160, bg: '#f4f4f2', border: '#222', borderW: 4, radius: 4,
+      lines: [
+        { text: 'NOTICE', font: '700 44px "Barlow Condensed", sans-serif', color: '#161616', size: 0.5 },
+        { text: 'INTERLOCK · GROUND', font: '600 24px "Barlow Condensed", sans-serif', color: '#161616', size: 0.4 }
+      ]
+    }, [-0.165, 1.545, MD / 2 + 0.006], [0, 0, 0], 0.11, 0.06, { parent: rn });
     addLabel(sc, ctx, 'skin_' + rn + '_pm', 'kiyo', 'pmblue_' + (isStrip ? 'strip' : num), {
       w: 256, h: 96, bg: isStrip ? '#d77a1e' : '#1f5fa8', radius: 8,
       lines: [{ text: isStrip ? 'STRIP 45' : ('PM ' + num), font: '700 50px "Barlow Condensed", sans-serif', color: '#ffffff' }]
-    }, [0.27, 1.63, 0.375], [0, 0, 0], 0.17, 0.065, { parent: rn });
-
+    }, [0.28, 1.70, MD / 2 + 0.006], [0, 0, 0], 0.15, 0.056, { parent: rn });
     if (isGx) {
       addLabel(sc, ctx, 'skin_' + rn + '_corvus', 'corvus', 'corvus_tag', {
         w: 460, h: 84, bg: '#2a2140', radius: 6, border: '#7a5cff', borderW: 4,
         lines: [{ text: 'CORVUS T · EDGE SHEATH', font: '700 36px "Barlow Condensed", sans-serif', color: '#d9ccff' }]
-      }, [0.09, 1.775, 0.346], [0, 0, 0], 0.30, 0.055, { parent: rn });
+      }, [0.03, 1.722, MD / 2 + 0.006], [0, 0, 0], 0.30, 0.054, { parent: rn });
     }
 
-    /* (8) right-side twin vertical lift rails (Z-axis hoist) + corrugated grey hoses */
-    const colX = 0.475;
-    addN(sc, 'skin_' + rn + '_col', 'kiyo', M.paint, (g) => {
-      g.color(P.white); g.box(0.11, 2.30, 0.13, 0.02).translate(colX, 1.25, 0);
-      // twin dark vertical rails
-      for (const rx of [-0.030, 0.030]) {
-        g.color(P.graphite); g.box(0.018, 2.06, 0.022, 0.003).translate(colX + rx, 1.27, 0.066);
+    /* ---------- (4) 3-stack: TCP Match box  y 1.75 .. 2.05  (clean flat top) ---------- */
+    const topPart = isStrip ? 'kiyo' : 'matchbox';
+    addN(sc, 'skin_' + rn + '_top', topPart, M.metal, (g) => {
+      g.color(OFF); g.box(TW, Y3 - Y2, TD, 0.024).translate(0, (Y2 + Y3) / 2, 0);
+      g.color(P.lightGrey); g.box(TW + 0.008, 0.022, TD + 0.008, 0.006).translate(0, Y2 + 0.011, 0);
+      g.color(OFF2); g.box(TW - 0.03, 0.016, TD - 0.03, 0.005).translate(0, Y3 + 0.006, 0);  // flat lid
+      g.color(P.grey); g.box(TW - 0.05, 0.008, 0.008, 0.002).translate(0, Y2 + 0.045, TD / 2 + 0.001);
+      // top corner latch plates with bolts
+      for (const bx of [-0.235, 0.235]) {
+        g.color(P.lightGrey); g.box(0.09, 0.016, 0.07, 0.004).translate(bx, Y3 + 0.016, TD / 2 - 0.05);
+        g.color(P.steelDark); g.cyl(0.009, 0.012, 8).translate(bx, Y3 + 0.024, TD / 2 - 0.05);
       }
-      // white carriage blocks on the rails
-      g.color(P.lightGrey); g.box(0.095, 0.16, 0.035, 0.008).translate(colX, 1.30, 0.078);
-      g.box(0.095, 0.16, 0.035, 0.008).translate(colX, 2.02, 0.078);
-      g.color(P.aluDark); g.box(0.13, 0.06, 0.15, 0.01).translate(colX, 2.41, 0);
-      g.box(0.13, 0.05, 0.15, 0.01).translate(colX, 0.12, 0);
-      g.color(accent); g.box(0.115, 0.03, 0.135, 0.004).translate(colX, 0.78, 0);
-      g.color(P.steelDark); g.box(0.085, 0.10, 0.04, 0.008).translate(colX, 2.18, 0.078);
+      // front bottom corner gussets
+      for (const bx of [-0.30, 0.30]) {
+        g.color(P.lightGrey); g.box(0.065, 0.065, 0.014, 0.004).translate(bx, Y2 + 0.048, TD / 2 + 0.004);
+        g.color(P.steelDark); g.cyl(0.009, 0.012, 8).translate(bx, Y2 + 0.048, TD / 2 + 0.012);
+      }
+      if (isGx) { g.color(P.orange); g.box(TW + 0.004, 0.026, 0.012, 0.003).translate(0, Y2 + 0.10, TD / 2 + 0.006); }
+    }, { parent: rn, part: topPart });
+    addLabel(sc, ctx, 'skin_' + rn + '_warnT', 'kiyo', 'warn_danger', null, [-0.02, 1.90, TD / 2 + 0.006], [0, 0, 0], 0.17, 0.105, { parent: rn });
+
+    /* ---------- (5) right-side twin vertical lift rail column (floor .. 2.10) ---------- */
+    const colX = 0.492;
+    addN(sc, 'skin_' + rn + '_col', 'kiyo', M.paint, (g) => {
+      g.color(OFF); g.box(0.095, 1.99, 0.12, 0.016).translate(colX, 1.08, 0);
+      // twin dark vertical lift rails
+      for (const rx of [-0.027, 0.027]) { g.color(P.graphite); g.box(0.016, 1.86, 0.020, 0.003).translate(colX + rx, 1.08, 0.062); }
+      // white carriage blocks riding on the rails
+      g.color(P.lightGrey); g.box(0.125, 0.30, 0.055, 0.010).translate(colX, 1.45, 0.078);
+      g.box(0.125, 0.11, 0.055, 0.010).translate(colX, 1.97, 0.078);
+      // top cap + floor plinth + accent band
+      g.color(P.aluDark); g.box(0.115, 0.05, 0.14, 0.010).translate(colX, 2.10, 0);
+      g.box(0.115, 0.05, 0.14, 0.010).translate(colX, 0.045, 0);
+      g.color(accent); g.box(0.099, 0.026, 0.124, 0.004).translate(colX, 0.86, 0);
     }, { parent: rn, part: 'kiyo' });
 
-    /* (9) pull-out Bias RF / ESC Generator on floor slide rail (LVBP / HVBP variants) */
+    /* ---------- (6) pull-out Bias RF / ESC Generator on floor slide tray (LVBP / HVBP) ---------- */
     addGenerator(sc, ctx, M, ver, rn);
   }
 
   /* ---------- Cb front-bottom pull-out generator: LVBP vs HVBP ----------
-     The white housing with side U-handles that sits on the floor slide-rail bracket is a
-     removable protective COVER (skin). With the cleanroom cover OFF the cover comes away and
-     the real metallic generator chassis is revealed: LVBP = compact single-deck bias RF module
+     The white housing with side U-handles that sits on the floor slide tray is a removable
+     protective COVER with an L-shaped open cut-out on top. With the cover OFF the real
+     metallic generator chassis is revealed: LVBP = compact single-deck bias RF module
      (AE Apex style) vs HVBP = tall HV-insulated chassis with cooling fins, bypass capacitors,
-     HV DIN connector and dual water-cooling lines. */
+     HV DIN connector and dual water-cooling lines. The cover's rear wall sits 5.5 cm ahead of
+     the Cb front plane and everything stays under y 0.60, inside the open-frame height band,
+     so the GEN never intersects the 3-stack or the open frame. */
   function addGenerator(sc, ctx, M, ver, rn) {
-    const gx = -0.14;       // left-of-centre on the tower front
-    const gz0 = 0.37;       // tower front face (local +Z = radial outward)
+    const gx = -0.14;             // left-of-centre on the tower front
+    const gz0 = 0.36;             // Cb front plane (local +Z = radial outward)
     const genOf = (o) => (o.state && o.state.gen) || 'lvbp';
     const coverOn = (o) => !o.state || o.state.genCover === undefined ? true : !!o.state.genCover;
 
     for (const kind of ['lvbp', 'hvbp']) {
       const isH = kind === 'hvbp';
-      const W = isH ? 0.58 : 0.50, H = isH ? 0.46 : 0.36, D = isH ? 0.64 : 0.56;
-      const zc = gz0 + 0.10 + D / 2;            // protrudes forward on its slide tray
-      const yTray = 0.075, yBase = yTray + 0.035;
+      const W = isH ? 0.56 : 0.50, H = isH ? 0.44 : 0.38, D = isH ? 0.62 : 0.54;
+      const zBack = gz0 + 0.055;        // rear wall of the cover — 5.5 cm clear of the Cb front
+      const zc = zBack + D / 2;         // cover centre z
+      const zF = zc + D / 2;            // cover front face z
+      const yTray = 0.07, yBase = yTray + 0.032;
       const nm = 'gen_' + kind + '_' + rn + '_';
       const part = 'biasgen';
       const coverPart = 'gencover';
       const visCover = (t, o) => genOf(o) === kind && coverOn(o);
       const visCore = (t, o) => genOf(o) === kind && !coverOn(o);
+      const xL = gx - W / 2, xR = gx + W / 2;
 
-      /* (a) floor telescoping slide rail + L-brackets + pull-out tray (always present) */
+      /* (a) floor telescoping slide rails + L-brackets + pull-out tray (always present) */
       addN(sc, nm + 'rail', part, M.metal, (g) => {
+        const zRail0 = gz0 + 0.01, zRail1 = zF + 0.06, zLen = zRail1 - zRail0, zMid = (zRail0 + zRail1) / 2;
         g.color(P.steelDark);
-        g.box(0.05, 0.035, 0.86, 0.008).translate(gx - W / 2 + 0.05, 0.03, gz0 + 0.36);
-        g.box(0.05, 0.035, 0.86, 0.008).translate(gx + W / 2 - 0.05, 0.03, gz0 + 0.36);
-        g.color(P.steel); g.box(0.035, 0.02, 0.62, 0.004).translate(gx - W / 2 + 0.05, 0.055, gz0 + 0.44);
-        g.box(0.035, 0.02, 0.62, 0.004).translate(gx + W / 2 - 0.05, 0.055, gz0 + 0.44);
-        // L-brackets up from rail to tray
+        for (const sx of [-1, 1]) g.box(0.045, 0.030, zLen, 0.008).translate(gx + sx * (W / 2 - 0.05), 0.022, zMid);
+        g.color(P.steel);
+        for (const sx of [-1, 1]) g.box(0.030, 0.018, zLen - 0.10, 0.004).translate(gx + sx * (W / 2 - 0.05), 0.045, zMid);
         g.color(P.steelDark);
-        for (const sx of [-1, 1]) {
-          g.box(0.02, 0.06, 0.04, 0.004).translate(gx + sx * (W / 2 - 0.05), 0.065, zc + D / 2 - 0.10);
-          g.box(0.02, 0.06, 0.04, 0.004).translate(gx + sx * (W / 2 - 0.05), 0.065, zc - D / 2 + 0.10);
-        }
-        g.color(P.aluLight); g.box(W + 0.05, 0.03, D + 0.08, 0.008).translate(gx, yTray, zc + 0.01);
-        g.color(P.steelDark); g.box(W + 0.02, 0.02, 0.05, 0.006).translate(gx, yTray + 0.02, gz0 + 0.05);
+        for (const sx of [-1, 1]) for (const dz of [-0.18, 0.16]) g.box(0.020, 0.05, 0.035, 0.004).translate(gx + sx * (W / 2 - 0.05), 0.062, zc + dz);
+        g.color(P.aluLight); g.box(W + 0.05, 0.030, D + 0.07, 0.008).translate(gx, yTray, zc + 0.005);
+        g.color(P.steelDark); g.box(W + 0.02, 0.020, 0.04, 0.006).translate(gx, yTray + 0.02, zBack - 0.01);
       }, { parent: rn, part });
 
-      /* (b) removable white protective COVER with side U-handles (skin ON) — L-shaped cut-out top */
+      /* (b) removable white protective COVER — L-shaped top cut-out + side U-handles */
       addN(sc, nm + 'cover', part, M.paint, (g) => {
+        const t = 0.014, topY = yBase + H + t / 2;
         g.color(P.white);
-        const t = 0.014;
-        // side walls
-        g.box(t, H, D, 0.004).translate(gx - W / 2, yBase + H / 2, zc);
-        g.box(t, H, D, 0.004).translate(gx + W / 2, yBase + H / 2, zc);
-        // front wall (full height) + rear wall (half height -> cut-out at the back top)
-        g.box(W, H, t, 0.004).translate(gx, yBase + H / 2, zc + D / 2);
-        g.box(W, H * 0.52, t, 0.004).translate(gx, yBase + H * 0.26, zc - D / 2);
-        // top deck covers front 62 % of the depth; the rear-top is the open cut-out
-        g.color(P.white2); g.box(W + 0.012, t, D * 0.62, 0.004).translate(gx, yBase + H + t / 2, zc + D * 0.19);
-        g.color(P.lightGrey); g.box(W + 0.012, 0.012, 0.03, 0.003).translate(gx, yBase + H + 0.002, zc - D * 0.12);
+        g.box(t, H, D, 0.004).translate(xL, yBase + H / 2, zc);
+        g.box(t, H, D, 0.004).translate(xR, yBase + H / 2, zc);
+        g.box(W, H, t, 0.004).translate(gx, yBase + H / 2, zF);
+        g.box(W, H, t, 0.004).translate(gx, yBase + H / 2, zBack);
+        // L-shaped top deck: full-width rear strip + left strip → open cut-out at the front-right
+        g.color(P.white2);
+        const rearD = D * 0.46, leftW = W * 0.52, frontD = D - rearD;
+        g.box(W + 0.012, t, rearD, 0.004).translate(gx, topY, zBack + rearD / 2);
+        g.box(leftW, t, frontD, 0.004).translate(xL + leftW / 2, topY, zF - frontD / 2);
+        // folded rim around the cut-out
+        g.color(P.grey);
+        g.box(0.012, t + 0.006, frontD, 0.003).translate(xL + leftW, topY + 0.002, zF - frontD / 2);
+        g.box(leftW, t + 0.006, 0.012, 0.003).translate(xL + leftW / 2, topY + 0.002, zF - frontD);
         // inner dark lining (visible through the top cut-out)
-        g.color(P.graphite); g.box(W - 0.03, 0.012, D - 0.05, 0.002).translate(gx, yBase + 0.012, zc);
-        // folded lip + front seam
-        g.color(P.grey); g.box(W - 0.06, 0.008, 0.008, 0.002).translate(gx, yBase + H * 0.55, zc + D / 2 + 0.008);
-        // U-shaped silver handles on both sides
+        g.color('#171a20'); g.box(W - 0.03, 0.012, D - 0.05, 0.002).translate(gx, yBase + 0.016, zc);
+        // front folded seam
+        g.color(P.grey); g.box(W - 0.06, 0.008, 0.008, 0.002).translate(gx, yBase + H * 0.58, zF + 0.008);
+        // silver U-handles on both sides (vertical loops sticking out sideways)
         g.color(P.steel);
         for (const sd of [-1, 1]) {
-          const hx = gx + sd * (W / 2);
-          const z1 = zc + D / 2 - 0.10, z2 = zc + D / 2 - 0.26;
-          const hx2 = hx + sd * (isH ? 0.06 : 0.055);
-          const hy = yBase + H * 0.34;
-          g.tube([[hx, hy + 0.045, z1], [hx2, hy + 0.045, z1], [hx2, hy - 0.045, (z1 + z2) / 2], [hx2, hy - 0.045, z2], [hx, hy - 0.045, z2]], 0.013, 8, false);
+          const hx = sd < 0 ? xL : xR;
+          const hx2 = hx + sd * (isH ? 0.065 : 0.058);
+          const hy = yBase + H * 0.42, hz = zc + D * 0.16, hh = 0.065;
+          g.tube([[hx, hy + hh, hz], [hx2, hy + hh, hz], [hx2, hy - hh, hz], [hx, hy - hh, hz]], 0.013, 8, false);
         }
       }, { parent: rn, part: coverPart, visibleFn: visCover });
       addLabel(sc, ctx, nm + 'cover_lbl', coverPart, 'gen_cover_lbl', {
         w: 360, h: 96, bg: '#eef0f2', border: '#c2c8ce', borderW: 4, radius: 6,
         lines: [{ text: 'RF GENERATOR · PULL-OUT', font: '600 26px "Barlow Condensed", sans-serif', color: '#5a6572' }]
-      }, [gx, yBase + H * 0.72, zc + D / 2 + 0.010], [0, 0, 0], 0.24, 0.06, { parent: rn, visibleFn: visCover });
+      }, [gx, yBase + H * 0.74, zF + 0.010], [0, 0, 0], 0.24, 0.06, { parent: rn, visibleFn: visCover });
 
-      /* (c) internals: the actual metallic generator chassis (skin OFF) */
+      /* (c) internals: the actual metallic generator chassis (cover OFF) */
       if (!isH) {
         /* ---- LVBP: compact single-deck bias RF module (AE Apex style) ---- */
         addN(sc, nm + 'core', part, M.metal, (g) => {
           const chH = 0.115, yc = yBase + 0.02 + chH / 2;
           g.color(P.aluLight); g.box(W - 0.05, chH, D - 0.08, 0.012).translate(gx, yc, zc);
           g.color(P.aluDark); g.box(W - 0.03, 0.018, D - 0.06, 0.005).translate(gx, yBase + 0.012, zc); // skid plate
-          // front panel (dark) with breaker / LEDs / LCD / 208V inlet / RF DIN / water fittings
           const zf = zc + (D - 0.08) / 2;
           g.color(P.graphite); g.box(W - 0.08, chH - 0.02, 0.014, 0.004).translate(gx, yc, zf + 0.004);
           // breaker
@@ -1374,19 +1417,19 @@
         }, [gx - W / 2 + 0.10, yBase + 0.02 + 0.115 + 0.035, zc - 0.02], [-Math.PI / 2, 0, 0], 0.24, 0.06, { parent: rn, visibleFn: visCore });
         addN(sc, nm + 'cables', part, M.rubber, (g) => {
           const chH = 0.115, yc = yBase + 0.02 + chH / 2, zf = zc + (D - 0.08) / 2;
-          // standard RF coax: DIN -> tower
+          // standard RF coax: DIN -> into the Cb open frame
           g.color(P.rubber);
-          g.tube([[gx + W / 2 - 0.10, yc + 0.012, zf + 0.06], [gx + W / 2 - 0.06, 0.30, gz0 + 0.14], [gx + W / 2 - 0.04, 0.62, gz0 + 0.06], [gx + W / 2 - 0.02, 0.96, gz0 - 0.02]], 0.024, 8, false);
+          g.tube([[gx + W / 2 - 0.10, yc + 0.012, zf + 0.06], [gx + W / 2 - 0.06, 0.30, gz0 + 0.10], [gx + W / 2 - 0.04, 0.60, gz0 + 0.04], [gx + W / 2 - 0.02, 0.78, gz0 - 0.08]], 0.024, 8, false);
           // 208V power cable + control lead
           g.color(P.darkGrey);
-          g.tube([[gx - 0.02, yc - 0.028, zf + 0.04], [gx - 0.04, 0.26, gz0 + 0.12], [gx - 0.05, 0.52, gz0 + 0.04]], 0.019, 6, false);
+          g.tube([[gx - 0.02, yc - 0.028, zf + 0.04], [gx - 0.04, 0.26, gz0 + 0.10], [gx - 0.05, 0.50, gz0 + 0.03], [gx - 0.05, 0.72, gz0 - 0.06]], 0.019, 6, false);
           g.color(P.steelDark);
-          g.tube([[gx + 0.10, yc + 0.04, zc - (D - 0.08) / 2], [gx + 0.12, 0.34, gz0 + 0.02], [gx + 0.12, 0.62, gz0 - 0.04]], 0.011, 6, false);
+          g.tube([[gx + 0.10, yc + 0.04, zc - (D - 0.08) / 2], [gx + 0.12, 0.34, gz0 + 0.02], [gx + 0.12, 0.60, gz0 - 0.04], [gx + 0.12, 0.78, gz0 - 0.10]], 0.011, 6, false);
           // slim water hoses
           g.color('#2b8fa8');
-          g.tube([[gx + W / 2 - 0.17, yc - 0.025, zf + 0.05], [gx + W / 2 - 0.20, 0.28, gz0 + 0.16], [gx + W / 2 - 0.22, 0.5, gz0 + 0.05]], 0.012, 6, false);
+          g.tube([[gx + W / 2 - 0.17, yc - 0.025, zf + 0.05], [gx + W / 2 - 0.20, 0.28, gz0 + 0.12], [gx + W / 2 - 0.22, 0.48, gz0 + 0.03], [gx + W / 2 - 0.22, 0.66, gz0 - 0.06]], 0.012, 6, false);
           g.color('#a2463b');
-          g.tube([[gx + W / 2 - 0.21, yc - 0.025, zf + 0.05], [gx + W / 2 - 0.25, 0.27, gz0 + 0.12], [gx + W / 2 - 0.27, 0.5, gz0 + 0.02]], 0.012, 6, false);
+          g.tube([[gx + W / 2 - 0.21, yc - 0.025, zf + 0.05], [gx + W / 2 - 0.25, 0.27, gz0 + 0.09], [gx + W / 2 - 0.27, 0.46, gz0 + 0.01], [gx + W / 2 - 0.27, 0.64, gz0 - 0.08]], 0.012, 6, false);
         }, { parent: rn, part, visibleFn: visCore });
       } else {
         /* ---- HVBP: tall HV-insulated chassis + fins + bypass capacitors + HV DIN + dual water lines ---- */
@@ -1421,9 +1464,9 @@
           g.color(P.steelDark); g.box(W - 0.18, 0.012, D - 0.24, 0.004).translate(gx, yc + chH / 2 + 0.032, zc - 0.01);
           // bypass capacitors ×2 (blue cans) at the rear, rising through the cover cut-out
           for (const cx of [-0.12, 0.06]) {
-            g.color(P.ledBlue); g.cyl(0.038, 0.15, 16).translate(gx + cx, yc + chH / 2 + 0.045, zc - D / 2 + 0.10);
-            g.color(P.aluLight); g.cyl(0.042, 0.02, 16).translate(gx + cx, yc + chH / 2 + 0.20, zc - D / 2 + 0.10);
-            g.color(P.copper); g.tube([[gx + cx, yc + chH / 2 + 0.22, zc - D / 2 + 0.10], [gx + cx, yc + chH / 2 + 0.26, zc - D / 2 + 0.03], [gx + cx * 0.4, yc + chH / 2 + 0.15, zc - D / 2 - 0.01]], 0.008, 6, false);
+            g.color(P.ledBlue); g.cyl(0.038, 0.13, 16).translate(gx + cx, yc + chH / 2 + 0.045, zc - D / 2 + 0.10);
+            g.color(P.aluLight); g.cyl(0.042, 0.02, 16).translate(gx + cx, yc + chH / 2 + 0.175, zc - D / 2 + 0.10);
+            g.color(P.copper); g.tube([[gx + cx, yc + chH / 2 + 0.19, zc - D / 2 + 0.10], [gx + cx, yc + chH / 2 + 0.22, zc - D / 2 + 0.03], [gx + cx * 0.4, yc + chH / 2 + 0.13, zc - D / 2 - 0.01]], 0.008, 6, false);
           }
           // HV DIN block at the rear-top
           g.color(P.graphite); g.box(0.13, 0.10, 0.10, 0.015).translate(gx + 0.17, yc + chH / 2 + 0.06, zc - D / 2 + 0.09);
@@ -1444,17 +1487,17 @@
           }
         }, [gx + W / 2 - 0.08, yc + chH / 2 - 0.085, zf + 0.016], [0, 0, 0], 0.085, 0.085, { parent: rn, visibleFn: visCore });
         addN(sc, nm + 'cables', part, M.rubber, (g) => {
-          // thick HV output cable from HV DIN to tower
+          // thick HV output cable from HV DIN into the Cb open frame
           g.color('#3a1f1f');
-          g.tube([[gx + 0.17, yc + chH / 2 + 0.06, zc - D / 2 + 0.02], [gx + 0.18, 0.56, gz0 + 0.10], [gx + 0.18, 0.82, gz0 + 0.02], [gx + 0.20, 1.04, gz0 - 0.04]], 0.034, 10, false);
+          g.tube([[gx + 0.17, yc + chH / 2 + 0.06, zc - D / 2 + 0.02], [gx + 0.18, 0.52, gz0 + 0.08], [gx + 0.18, 0.72, gz0 + 0.02], [gx + 0.20, 0.82, gz0 - 0.06]], 0.034, 10, false);
           // second HV lead
           g.color(P.darkGrey);
-          g.tube([[gx + 0.09, yc + chH / 2 + 0.04, zc - D / 2 + 0.02], [gx + 0.06, 0.54, gz0 + 0.12], [gx + 0.04, 0.80, gz0 + 0.03], [gx + 0.02, 1.0, gz0 - 0.03]], 0.028, 8, false);
+          g.tube([[gx + 0.09, yc + chH / 2 + 0.04, zc - D / 2 + 0.02], [gx + 0.06, 0.50, gz0 + 0.10], [gx + 0.04, 0.70, gz0 + 0.03], [gx + 0.02, 0.80, gz0 - 0.06]], 0.028, 8, false);
           // dual reinforced water lines (teal supply / red return) with couplings
           g.color('#1e8f9c');
-          g.tube([[gx + W / 2 - 0.20, yc - 0.05, zf + 0.06], [gx + W / 2 - 0.26, 0.40, gz0 + 0.18], [gx + W / 2 - 0.32, 0.66, gz0 + 0.08], [gx + W / 2 - 0.34, 0.92, gz0 - 0.02]], 0.030, 8, false);
+          g.tube([[gx + W / 2 - 0.20, yc - 0.05, zf + 0.06], [gx + W / 2 - 0.26, 0.40, gz0 + 0.12], [gx + W / 2 - 0.32, 0.60, gz0 + 0.04], [gx + W / 2 - 0.34, 0.76, gz0 - 0.06]], 0.030, 8, false);
           g.color('#9b3a2f');
-          g.tube([[gx + W / 2 - 0.25, yc - 0.05, zf + 0.06], [gx + W / 2 - 0.32, 0.38, gz0 + 0.14], [gx + W / 2 - 0.38, 0.64, gz0 + 0.04], [gx + W / 2 - 0.40, 0.90, gz0 - 0.06]], 0.030, 8, false);
+          g.tube([[gx + W / 2 - 0.25, yc - 0.05, zf + 0.06], [gx + W / 2 - 0.32, 0.38, gz0 + 0.09], [gx + W / 2 - 0.38, 0.58, gz0 + 0.01], [gx + W / 2 - 0.40, 0.74, gz0 - 0.08]], 0.030, 8, false);
           g.color(P.steel);
           g.cyl(0.038, 0.05, 12).translate(gx + W / 2 - 0.20, yc - 0.05, zf + 0.05);
           g.cyl(0.038, 0.05, 12).translate(gx + W / 2 - 0.25, yc - 0.05, zf + 0.05);
