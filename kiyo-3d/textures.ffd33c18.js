@@ -798,5 +798,73 @@
     return tex(c);
   };
 
+  /* ================= 33. v24 : tier-2 Bias Match door label set ================= */
+  /* top-left yellow CAUTION sticker : yellow header + pictogram box + dark text + yellow triangle */
+  T.cautionDoorTop = function () {
+    const c = mk(512, 192), x = c.getContext('2d');
+    x.fillStyle = '#f4f3ee'; x.fillRect(0, 0, 512, 192);
+    x.strokeStyle = '#161616'; x.lineWidth = 7; x.strokeRect(4, 4, 504, 184);
+    x.fillStyle = '#f2c51d'; x.fillRect(8, 8, 496, 48);
+    x.fillStyle = '#141414'; x.font = '900 33px Arial, sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.fillText('\u25B2 CAUTION', 22, 33);
+    x.font = '700 16px Arial, sans-serif'; x.textAlign = 'right'; x.fillText('LAM RESEARCH', 496, 33); x.textAlign = 'left';
+    // left pictogram box (black hazard pictogram on light box)
+    x.fillStyle = '#f7f6f1'; x.fillRect(14, 66, 116, 112); x.strokeStyle = '#161616'; x.lineWidth = 4; x.strokeRect(14, 66, 116, 112);
+    x.fillStyle = '#161616'; x.beginPath(); x.moveTo(72, 76); x.lineTo(94, 116); x.lineTo(80, 116); x.lineTo(98, 160); x.lineTo(52, 160); x.lineTo(70, 116); x.lineTo(56, 116); x.closePath(); x.fill();
+    // dark text block
+    x.fillStyle = '#141414'; x.fillRect(140, 66, 256, 112);
+    x.fillStyle = '#f1f0ea'; x.font = '700 15px Arial, sans-serif';
+    const lines = ['Hazardous energy inside.', 'Turn OFF and lock out', 'power before servicing.', 'Authorized personnel only.'];
+    lines.forEach(function (t, i) { x.fillText(t, 150, 86 + i * 25); });
+    hazardTriangle(x, 452, 122, 98, '#f2c51d');
+    return tex(c);
+  };
+  /* centre-top orange WARNING label : orange header + two yellow triangles around a dark text block */
+  T.warnDoorTop = function () {
+    const c = mk(512, 232), x = c.getContext('2d');
+    x.fillStyle = '#f4f3ee'; x.fillRect(0, 0, 512, 232);
+    x.strokeStyle = '#161616'; x.lineWidth = 7; x.strokeRect(4, 4, 504, 224);
+    x.fillStyle = '#d2541c'; x.fillRect(8, 8, 496, 52);
+    x.fillStyle = '#ffffff'; x.font = '900 35px Arial, sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.fillText('\u25B2 WARNING', 22, 35);
+    x.font = '700 17px Arial, sans-serif'; x.textAlign = 'right'; x.fillText('LAM RESEARCH', 496, 35); x.textAlign = 'left';
+    hazardTriangle(x, 78, 142, 104, '#f2c51d');
+    hazardTriangle(x, 434, 142, 104, '#f2c51d');
+    x.fillStyle = '#141414'; x.fillRect(150, 72, 212, 144);
+    x.fillStyle = '#f1f0ea'; x.font = '700 15px Arial, sans-serif';
+    const wl = ['13.56 MHz RF power is', 'present inside this cover.', 'Turn OFF and lock out', 'power before opening.', 'Authorized personnel only.'];
+    wl.forEach(function (t, i) { x.fillText(t, 160, 92 + i * 25); });
+    return tex(c);
+  };
+  /* centre-lower compact yellow CAUTION sticker */
+  T.cautionDoorLow = function () {
+    const c = mk(448, 168), x = c.getContext('2d');
+    x.fillStyle = '#f4f3ee'; x.fillRect(0, 0, 448, 168);
+    x.strokeStyle = '#161616'; x.lineWidth = 6; x.strokeRect(3, 3, 442, 162);
+    x.fillStyle = '#f2c51d'; x.fillRect(8, 8, 432, 46);
+    x.fillStyle = '#141414'; x.font = '900 31px Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('\u25B2 CAUTION', 20, 32);
+    x.font = '700 15px Arial, sans-serif'; x.fillStyle = '#1a1a1a';
+    x.fillText('Bias RF match \u00B7 high voltage / RF hazard', 20, 76);
+    x.font = '600 14px Arial, sans-serif'; x.fillStyle = '#333';
+    x.fillText('Turn OFF power and allow capacitors to', 20, 104);
+    x.fillText('discharge before opening this hatch.', 20, 128);
+    x.fillText('Part 832-038915-101  \u00B7  Lam Kiyo', 20, 150);
+    return tex(c);
+  };
+  /* left-lower white nameplate / service notice */
+  T.bmNameplate = function () {
+    const c = mk(384, 168), x = c.getContext('2d');
+    x.fillStyle = '#eef0ec'; x.fillRect(0, 0, 384, 168);
+    x.strokeStyle = '#5d646b'; x.lineWidth = 5; x.strokeRect(3, 3, 378, 162);
+    x.fillStyle = '#2c3136'; x.font = '800 19px Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('BIAS MATCH', 16, 28);
+    x.fillStyle = '#4a5158'; x.font = '700 13px Arial, sans-serif';
+    x.fillText('P/N 832-038915-101   REV C', 16, 54);
+    x.fillRect(16, 70, 352, 2);
+    x.fillStyle = '#3a4046'; x.font = '600 12px Arial, sans-serif';
+    const nl = ['Vacuum variable capacitor match \u00B7 2 x COMET VVC', 'Water cooled IN / OUT \u00B7 slide-out service drawer', 'Disconnect AC, RF and coolant before service.', 'Only Lam certified personnel may open.'];
+    nl.forEach(function (t, i) { x.fillText(t, 16, 88 + i * 20); });
+    return tex(c);
+  };
+
   global.KiyoTex = T;
 })(window);

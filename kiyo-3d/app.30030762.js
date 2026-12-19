@@ -19,9 +19,9 @@
     emo: { ko: 'EMO (비상정지)', en: 'Emergency Off — yellow box / red mushroom', role: '비상 시 즉시 RF·전원을 차단하는 머시룸 버튼. 노란 하우징으로 눈에 띄게 표시한다.', specs: [['형식', 'Mushroom push-lock'], ['위치', 'EFEM 좌측 상단'], ['회로', 'Safety relay']], tag: 'Safety' },
     loadlock: { ko: 'Load Lock A / B', en: '진공 로드락 챔버 ×2', role: '대기압 EFEM과 진공 VTM 사이에서 웨이퍼를 중계하는 진공 챔버. 전·후면 슬릿 밸브로 격리하고 벤트/펌핑을 반복한다.', specs: [['수량', '2기 (A/B)'], ['압력', '대기압 ↔ 고진공'], ['밸브', 'VAT 슬릿 밸브'], ['재질', '양극산화 알루미늄']], tag: 'Cluster' },
     vtm: { ko: 'VTM (Vacuum Transfer Module)', en: '넓은 팔각형 진공 이송 챔버', role: '듀얼 암 진공 로봇이 로드락과 PM 챔버 사이로 웨이퍼를 옮기는 중심 챔버. 주변에 PM 챔버가 방사형으로 붙고, 챔버 사이로 정비 통로가 확보되어 있다.', specs: [['형상', '팔각형 (apothem 1.35 m)'], ['이송', '듀얼 암 진공 로봇'], ['포트', 'LL 2면 + PM 4~6면'], ['압력', '< 10⁻⁶ Torr']], tag: 'Cluster' },
-    cb: { ko: 'Cb (3-Stack Chamber)', en: 'Kiyo 프로세스 챔버 커버 스택', role: 'TCP 식각 챔버의 3단 적층 구조. 1단 컴팩트 TCP Match(뒤로 들어간 박스), 2단 TCP Coil 상자(앞쪽 Bias Match 해치 + 양옆 수평 원통형 CDA 히터), 3단 Cb 하단 커버(양쪽 미세 타공 패널 + 중앙 어두운 관측창 + 좌상단 EMO + 좌하단 Lam 로고)로 구성된다. 왼쪽 호이스트 타워는 없고, 왼쪽 하부는 3단 아래까지만 오는 작은 프레임/박스만 있다. 하부는 앞이 뚫린 오픈 프레임으로 ESC 하부·TMP·포라인이 들어가고, 전면 바닥에 L자형 GEN Cover가 있다.', specs: [['구성', 'TCP Match + TCP Coil 상자 + Cb 하단 커버 + 오픈 프레임'], ['1단', '컴팩트 후퇴형 TCP Match · 쿨링 팬 · 리프팅 클램프'], ['2단', 'TCP Coil 내장 · Bias Match 해치 · 양옆 수평 CDA 히터'], ['3단', '미세 타공 패널 ×2 · 중앙 관측창 · EMO · Lam 로고'], ['하부', 'ESC 하부 · TMP · 포라인 · GEN Cover']], tag: 'Cb' },
+    cb: { ko: 'Cb (3-Stack Chamber)', en: 'Kiyo 프로세스 챔버 커버 스택', role: 'TCP 식각 챔버의 3단 적층 구조. 1단 컴팩트 TCP Match(뒤로 들어간 박스), 2단 TCP Coil 상자(앞쪽 Bias Match 해치 + 양옆 수평 원통형 CDA 히터), 3단 Cb 하단 커버(양쪽 미세 타공 패널 + 중앙 어두운 관측창 + 좌상단 EMO + 좌하단 Lam 로고)로 구성된다. 왼쪽 호이스트 타워는 없고, 왼쪽 하부는 3단 아래까지만 오는 작은 프레임/박스만 있다. 하부는 앞이 뚫린 오픈 프레임으로 ESC 하부·TMP·포라인이 들어가고, 전면 바닥에 L자형 GEN Cover가 있다. 좌측 2~3단 모서리에는 굵은 검은 RF/전원 케이블과 회색·검정·노란 제어선 번들이 클램프·케이블 타이로 정돈되어 바닥까지 내려가고, 우측 사이드 박스 아래에는 반원형 리브 케이블 가드와 굵은 검은 케이블 2가닥·U자 루프 신호선이 달려 있다.', specs: [['구성', 'TCP Match + TCP Coil 상자 + Cb 하단 커버 + 오픈 프레임'], ['1단', '컴팩트 후퇴형 TCP Match · 쿨링 팬 · 리프팅 클램프'], ['2단', 'TCP Coil 내장 · Bias Match 해치 · 양옆 수평 CDA 히터'], ['3단', '미세 타공 패널 ×2 · 중앙 관측창 · EMO · Lam 로고'], ['하부', 'ESC 하부 · TMP · 포라인 · GEN Cover']], tag: 'Cb' },
     tcpMatch: { ko: 'TCP Match', en: 'Top RF Match Network — 13.56 MHz 컴팩트 후퇴형 박스', role: 'TCP 소스 RF의 임피던스를 자동 정합하는 최상단 매처. v23 실물 사진과 2D 도면처럼 2단 TCP Coil 상자보다 앞뒤 깊이가 얇고 뒤쪽으로 한 단 들어가(recessed) 있는 컴팩트한 회백색 판금 박스다. 전면은 깔끔한 회백색 판금에 작고 단정한 2×2 경고 스티커 클러스터, 우측 전면에는 원형 쿨링 팬(그릴), 상단 좌우에는 리프팅 클램프/래치가 있고, 상단 우측에서 검은 주름 호스(스크러버 배기 덕트)가 위·뒤쪽으로 꺾여 올라간다.', specs: [['주파수', '13.56 MHz'], ['형상', '컴팩트 후퇴형 (2단보다 26 cm 뒤)'], ['쿨링', '우측 전면 원형 쿨링 팬'], ['리프팅', '상단 좌우 리프팅 클램프 ×2'], ['배기', '검은 주름 스크러버 배기 호스 (상단→뒤)']], tag: 'Cb' },
-    biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: '2단 전면 매처 모듈 — 서비스 해치 뒤 슬라이드식', role: 'TCP Coil 상자(2단) 전면 베이에 내장된 바이어스 RF 매처. GEN 커버 ON일 때는 주변 커버와 같은 화이트 도장의 일체형 서비스 해치(명판·볼트)로 마감되어 돌출이나 이질감이 없고, Bias Match 포커스 또는 GEN 커버 OFF·분해 시에만 해치가 벗겨지며 황동·니켈 도금 원통에 흰색 COMET 밴드가 감긴 진공 가변 커패시터(VVC) 2개, 구리·황동 스파이럴 인덕터 코일과 출력 버스바, 반투명 수냉 IN/OUT 튜브, 알루미늄 격벽 너머 녹색 Lam 제어 PCB와 하얀 세라믹 구동 샤프트·은색 플렉시블 커플링 2조가 드러난다. 하부 척(ESC)으로 바이어스 RF를 정합해 공급한다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['구성', 'COMET VVC ×2 + 스파이럴 코일'], ['구동', 'PCB + 샤프트/커플링 ×2'], ['냉각', '수냉 IN / OUT 튜브'], ['위치', '2단 TCP Coil 상자 전면 베이']], tag: 'Cb' },
+    biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: '2단 전면 매처 모듈 — 직사각 판금 도어 뒤 슬라이드식', role: 'TCP Coil 상자(2단) 전면 베이에 내장된 바이어스 RF 매처. 도어가 닫혀 있을 때는 도면(kiyo-cb-clean-tier2-crop.png) 그대로 수직으로 반듯한 직사각형 화이트 판금 도어로 마감된다 — 좌상단 노란 CAUTION 스티커, 중앙 상단 주황 WARNING + 노란 삼각 2개, 중앙 하단 노란 CAUTION 스티커, 좌하단 흰색 명판, 세로 볼트 3개, 상단 경첩 줄, 하단 좌우 사선 고정 브래킷 2개, 하단 중앙 잠금 래치, 우측 옆면 U자 손잡이. Bias Match 포커스 또는 GEN 커버 OFF·분해 시에만 도어가 벗겨지며, 은색 알루미늄 서랍 프레임과 좌측 세로 격벽 너머 녹색 Lam 제어 PCB(IC·커넥터·회색 리본 케이블), 흰 세라믹 구동 샤프트 2개와 은색 슬롯 플렉시블 커플링 4개, 갈색 PEEK 절연 블록, 흰색 COMET 밴드가 감긴 황동·니켈 진공 가변 커패시터(VVC) 2개(빨간 절연 부싱), 3회 감긴 황동 스파이럴 인덕터와 우측 보조 코일, 반투명 IN/OUT 수냉 튜브가 드러난다. 하부 척(ESC)으로 바이어스 RF를 정합해 공급한다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['구성', 'COMET VVC ×2 + 스파이럴 코일'], ['구동', 'PCB + 샤프트/커플링 ×2'], ['냉각', '수냉 IN / OUT 튜브'], ['위치', '2단 TCP Coil 상자 전면 베이']], tag: 'Cb' },
     heaters: { ko: 'CDA 히터 커버 · 히터 조립 (Heater Cover Assembly)', en: 'D-shaped sheet-metal heater cover + cylindrical CDA heater barrel', role: '2단 TCP Coil 상자(앞쪽 Bias Match 베이 뒤쪽) 좌·우 옆면의 회색 볼트 패널 위에 장착된 실물 히터 커버 조립체. 반원형 아치의 D자형 회색 판금 히터 커버 전면에는 고온 화상 WARNING 라벨과 양옆 노란 삼각 경고 스티커가 붙고, 한쪽 가장자리에 경첩 힌지, 윗면 중앙에 작은 둥근 캡/래치가 있다. 커버 앞쪽 패널 면에는 사각 타공 그릴이 있고, 커버 바로 아래에는 브래킷으로 연결된 컴팩트한 은색 원통형 CDA 히터 배럴(클램프 링·소형 엔드캡·황동 피팅·케이블 글랜드)과 가는 케이블이 붙어 코일/윈도우 플레넘으로 뜨거운 공기를 공급한다. 우측 하단에는 SSR 회로차단기 박스가 있다.', specs: [['구성', 'D자형 회색 히터 커버 ×2 (좌·우) + 수평 원통형 히터 배럴'], ['커버 전면', '고온 화상 WARNING 라벨 + 노란 삼각 스티커 ×2'], ['부속', '경첩 힌지 · 상단 둥근 캡/래치 · 사각 타공 그릴'], ['배럴', '은색 스테인리스 원통 + 클램프 링 · 소형 피팅 · 케이블'], ['위치', '2단 TCP Coil 상자 좌·우 옆면 (Bias Match 베이 뒤쪽)']], tag: 'Cb' },
     genCover: { ko: 'GEN Cover (탈착형)', en: 'L자형 제너레이터 보호 커버', role: 'Cb 바닥 정면의 L자형 흰 커버. 양쪽 은색 U자 손잡이로 들어내면 안쪽의 LVBP / HVBP 제너레이터 본체와 케이블이 드러난다.', specs: [['형상', 'L자 단차 커버'], ['손잡이', '은색 U자 손잡이 ×2'], ['탈착', '커버 ON/OFF 토글'], ['재질', '분체도장 강판']], tag: 'GEN' },
     lvbp: { ko: 'GEN · LVBP (Low Voltage Bias Power)', en: 'Advanced Energy Apex 1513', role: '저전압 바이어스용 RF 제너레이터. 다크그레이 3U 랙형으로 전면 팬 그릴, 상태 LED(AC On/RF On/Interlock…), RF OUT 커넥터가 있다.', specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['전원', '208 V'], ['냉각', '수냉 (Water Control)'], ['표시', '6 LED 상태열']], tag: 'GEN' },
@@ -86,6 +86,9 @@
   lightRig.add(key); lightRig.add(key.target); key.target.position.set(0, 1.0, 0.5);
   const fill = new THREE.DirectionalLight(0xdbe9ff, 0.15); fill.position.set(-7, 5, 4.5); lightRig.add(fill);
   const rim = new THREE.DirectionalLight(0xffffff, 0.13); rim.position.set(0.5, 4, 8.5); lightRig.add(rim);
+  // v24: small interior fill lights for the open Bias Match drawer (Cb bay + chamber cutaway)
+  const bmLight = new THREE.PointLight(0xfff0dc, 0, 2.2, 2.0); bmLight.position.set(0.02, 1.82, 0.74);
+  const chBmLight = new THREE.PointLight(0xfff0dc, 0, 2.2, 2.0); chBmLight.position.set(0.86, 1.86, 0.78);
   if (window.innerWidth < 700) { key.shadow.mapSize.set(1024, 1024); }
 
   /* ---------- procedural cleanroom environment (PMREM) ---------- */
@@ -131,6 +134,7 @@
   const clusterRoot = new THREE.Group(); scene.add(clusterRoot);
   const cbRoot = new THREE.Group(); scene.add(cbRoot);
   const chamberRoot = new THREE.Group(); scene.add(chamberRoot);
+  cbRoot.add(bmLight); chamberRoot.add(chBmLight);
 
   let clusterState = null, cbState = null, chamberState = null;
   let tween = null;
@@ -194,6 +198,12 @@
     if (cbState && cbState.bmHood) cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch';
     if (cbState && cbState.genRoot) cbState.genRoot.visible = true;
     applyInspect();
+    // v24: hide callouts while a part is selected (Bias Match open focus) or in inspect views
+    const cl = $('callouts');
+    if (cl) cl.style.display = (state.mode === 'cb' && state.callouts && !state.inspect && state.selected !== 'biasMatch') ? '' : 'none';
+    // v24: gentle interior fill light so the open Bias Match drawer internals read clearly
+    if (bmLight) bmLight.intensity = (cbState && cbState.bmHood && !cbState.bmHood.visible && state.mode === 'cb') ? 0.85 : 0;
+    if (chBmLight) chBmLight.intensity = (state.mode === 'chamber') ? 0.55 : 0;
     controls.autoRotate = state.autoRotate;
     document.querySelectorAll('[data-tgl]').forEach(function (b) {
       const k = b.getAttribute('data-tgl');
@@ -385,7 +395,7 @@
       const b = document.createElement('button'); b.textContent = c[1]; b.setAttribute('data-cam', c[0]);
       b.addEventListener('click', function () {
         state.autoRotate = false;
-        if (state.inspect) { state.inspect = null; state.inspectHood = false; state.callouts = true; $('callouts').style.display = (state.mode === 'cb') ? '' : 'none'; }
+        if (state.inspect) { state.inspect = null; state.inspectHood = false; state.callouts = true; $('callouts').style.display = (state.mode === 'cb' && state.selected !== 'biasMatch') ? '' : 'none'; }
         applyToggles(); framePreset(c[0]);
       });
       bar.appendChild(b);
@@ -589,7 +599,7 @@
       else if (k === 'lvbp') state.gen = 'lvbp';
       else if (k === 'hvbp') state.gen = 'hvbp';
       applyToggles();
-      $('callouts').style.display = (state.mode === 'cb' && state.callouts) ? '' : 'none';
+      $('callouts').style.display = (state.mode === 'cb' && state.callouts && !state.inspect && state.selected !== 'biasMatch') ? '' : 'none';
     });
   });
   const ex = $('explode');

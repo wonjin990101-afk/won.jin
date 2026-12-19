@@ -173,7 +173,7 @@
        v23 (jinwon-heater-zoom.png): stainless barrels plugged horizontally through the
        coil-box side walls, feeding hot CDA air into a plenum ring around the window/coil. */
     global.KiyoCb.buildCdaHeater(L0, { x: -0.460, y: 1.790, z: -0.200, side: -1, name: 'CDAHeaterCH', panelSpan: 0.22, coverOff: -0.04, grilleOff: 0.16 });
-    global.KiyoCb.buildCdaHeater(L0, { x: 0.460, y: 1.790, z: -0.200, side: 1, name: 'CDAHeaterCH', panelSpan: 0.22, coverOff: -0.04, grilleOff: 0.16 });
+    // v24: right-side CDA heater cover removed in the cutaway (it floated behind the exposed Bias Match drawer)
     // hot-air plenum ring inside the cutaway + two feed ducts from the heater barrel ports
     K.torus(L0, 0.395, 0.022, M.steelDark, 0, 1.668, 0.000, { rx: Math.PI / 2, seg: 40, tub: 10, part: 'heaters' });
     K.tube(L0, [[-0.440, 1.646, -0.240], [-0.425, 1.652, -0.180], [-0.405, 1.660, -0.070], [-0.395, 1.668, 0.000]], 0.022, M.ductSilver, { segLen: 0.05, radial: 12, part: 'heaters' });
