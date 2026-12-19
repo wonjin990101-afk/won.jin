@@ -180,9 +180,9 @@
     K.pbox(root, 0.20, 0.040, 0.10, M.steelDark, 0.520, 1.540, 0.330, { r: 0.008, b: 0.004, ry: 0.70, part: 'biasMatch' });
     // copper RF feed from the Bias Match output down to the ESC shaft under the chamber
     K.tube(root, [[0.950, 1.700, 0.250], [0.880, 1.420, 0.300], [0.640, 1.040, 0.300], [0.280, 0.760, 0.200], [0.000, 0.640, 0.020]], 0.020, M.copper, { segLen: 0.08, part: 'biasMatch' });
-    // coolant IN/OUT lines from the drawer to the plinth edge
-    K.tube(root, [[0.450, 1.660, 0.660], [0.460, 1.050, 0.760], [0.450, 0.180, 0.820]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
-    K.tube(root, [[0.520, 1.640, 0.420], [0.560, 0.900, 0.180], [0.620, 0.170, 0.040]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
+    // short coolant IN/OUT stubs from the drawer back into the coil-box wall (no floor legs)
+    K.tube(root, [[0.520, 1.640, 0.560], [0.470, 1.680, 0.480], [0.440, 1.720, 0.400]], 0.010, M.clearTube, { segLen: 0.05, radial: 8, part: 'biasMatch' });
+    K.tube(root, [[0.560, 1.620, 0.400], [0.500, 1.650, 0.330], [0.450, 1.680, 0.280]], 0.010, M.clearTube, { segLen: 0.05, radial: 8, part: 'biasMatch' });
     // RF generator on the plinth (rated LVBP Apex 1513 face)
     const gen = new THREE.Group(); gen.position.set(-0.70, 0.225, 0.46); gen.rotation.y = 0.42; root.add(gen);
     K.pbox(gen, 0.42, 0.20, 0.50, M.dark, 0, 0, 0, { r: 0.02, b: 0.01, part: 'lvbp' });

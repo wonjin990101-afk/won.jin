@@ -1150,12 +1150,12 @@
       ribs(cab, exDuct, 0.103, 0.012, M.alu, 13, { seg: 24, part: 'tcpMatch' });
       // main black cable harness arching across the TCP top front edge from the hoist
       // to the right column (field photo 1000012863-...jpg)
-      const frontHose = [[-0.560, 2.760, 0.180], [-0.470, 2.700, 0.380], [-0.280, 2.560, 0.520], [-0.020, 2.470, 0.580],
-        [0.250, 2.460, 0.585], [0.460, 2.430, 0.560], [0.560, 2.380, 0.520]];
-      K.tube(cab, frontHose, 0.028, M.rubber, { segLen: 0.06, radial: 12, part: 'cb' });
-      K.tube(cab, frontHose.map(function (p, i) { return [p[0] + 0.012, p[1] - (i < 2 || i > 5 ? 0.005 : 0.040), p[2] - 0.024]; }), 0.020, M.rubber, { segLen: 0.06, radial: 12, part: 'cb' });
-      clampBand(cab, frontHose, 0.030, 0.34, 'cb');
-      clampBand(cab, frontHose, 0.030, 0.68, 'cb');
+      const frontHose = [[-0.560, 2.800, 0.180], [-0.470, 2.760, 0.360], [-0.300, 2.680, 0.500], [-0.040, 2.610, 0.560],
+        [0.220, 2.580, 0.570], [0.430, 2.520, 0.560], [0.545, 2.430, 0.530]];
+      K.tube(cab, frontHose, 0.018, M.rubber, { segLen: 0.06, radial: 12, part: 'cb' });
+      K.tube(cab, frontHose.map(function (p, i) { return [p[0] + 0.010, p[1] - (i < 2 || i > 5 ? 0.004 : 0.030), p[2] - 0.018]; }), 0.012, M.rubber, { segLen: 0.06, radial: 12, part: 'cb' });
+      clampBand(cab, frontHose, 0.020, 0.42, 'cb');
+      clampBand(cab, frontHose, 0.020, 0.80, 'cb');
       // slim hose bundle hugging the TCP right-front corner down into the lift drive box
       [
         { r: 0.021, mat: M.rubber, off: [0.000, 0.000] },
