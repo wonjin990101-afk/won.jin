@@ -476,7 +476,7 @@
     [-0.550, -0.250, 0.050].forEach(function (x) { K.bolt(genRoot, x, 0.0325, 1.440, 0.0082, { axis: 'y', part: 'genCover' }); });
     // dark inner floor of the cover footprint
     K.b(genRoot, 0.64, 0.014, 0.74, M.deep, -0.34, 0.080, 0.93, { cast: false, part: 'genCover' });
-    K.b(genRoot, 0.66, 0.50, 0.02, M.innerDark, -0.34, 0.33, 0.545);
+    K.b(genRoot, 0.660, 0.450, 0.020, M.innerDark, -0.340, 0.305, 0.545);
 
     // ---- LVBP : Advanced Energy Apex 1513 (dark 3U rack) ----
     const lvbp = new THREE.Group(); lvbp.name = 'GEN_LVBP'; genRoot.add(lvbp); out.genLvbp = lvbp;
