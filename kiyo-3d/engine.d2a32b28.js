@@ -893,16 +893,31 @@
     }
   `;
 
-  function compile(gl, type, src) {
+  function _tryCompile(gl, type, src) {
     const sh = gl.createShader(type);
+    if (!sh) return { sh: null, log: 'createShader returned null' };
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      const log = gl.getShaderInfoLog(sh);
-      console.error('[KiyoEngine] shader compile failed:', log, '\n', src.slice(0, 400));
-      throw new Error('Shader compile failed: ' + log);
+    if (gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return { sh, log: '' };
+    const log = gl.getShaderInfoLog(sh) || '(no log)';
+    try { gl.deleteShader(sh); } catch (e) { /* ignore */ }
+    return { sh: null, log };
+  }
+  function compile(gl, type, src) {
+    let r = _tryCompile(gl, type, src);
+    if (r.sh) return r.sh;
+    let log = r.log;
+    /* Mobile GPUs (Mali / Adreno WebView): retry fragment shaders with mediump when highp failed */
+    if (/highp/.test(src)) {
+      const src2 = src
+        .replace(/#ifdef GL_FRAGMENT_PRECISION_HIGH[\s\S]*?#endif/g, 'precision mediump float;')
+        .replace(/precision\s+highp\s+float\s*;/g, 'precision mediump float;');
+      const r2 = _tryCompile(gl, type, src2);
+      if (r2.sh) { console.warn('[KiyoEngine] shader compiled with mediump fallback:', log); return r2.sh; }
+      log = r2.log || log;
     }
-    return sh;
+    console.error('[KiyoEngine] shader compile failed:', log, '\n', src.slice(0, 400));
+    throw new Error('Shader compile failed: ' + log);
   }
   function program(gl, vs, fs, attribs, uniforms) {
     const p = gl.createProgram();
@@ -922,20 +937,55 @@
 
   function Renderer(canvas) {
     this.canvas = canvas;
-    const opts = {
-      antialias: true, alpha: false, depth: true, stencil: false,
-      premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance'
+    let ctxErr = '';
+    const onCtxErr = (e) => { if (e && e.statusMessage) ctxErr = e.statusMessage; };
+    try { canvas.addEventListener('webglcontextcreationerror', onCtxErr, false); } catch (e) { /* ignore */ }
+    /* preserveDrawingBuffer: true — required on several Android WebViews for the canvas to composite / be captured */
+    const base = {
+      alpha: false, depth: true, stencil: false, premultipliedAlpha: false,
+      preserveDrawingBuffer: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false
     };
+    const attempts = [
+      ['webgl2', Object.assign({}, base, { antialias: true })],
+      ['webgl2', Object.assign({}, base, { antialias: false, powerPreference: 'default' })],
+      ['webgl', Object.assign({}, base, { antialias: true })],
+      ['webgl', Object.assign({}, base, { antialias: false, powerPreference: 'default' })],
+      ['experimental-webgl', Object.assign({}, base, { antialias: false, powerPreference: 'default' })]
+    ];
     let gl = null, version = 0;
-    try { gl = canvas.getContext('webgl2', opts); if (gl) version = 2; } catch (e) { /* ignore */ }
-    if (!gl) {
-      try { gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts); if (gl) version = 1; } catch (e) { /* ignore */ }
+    for (const [name, opts] of attempts) {
+      try {
+        const c = canvas.getContext(name, opts);
+        if (c) { gl = c; version = name === 'webgl2' ? 2 : 1; break; }
+      } catch (e) { if (!ctxErr && e && e.message) ctxErr = e.message; }
     }
-    if (!gl) { throw new Error('WebGL is not available on this device/browser.'); }
+    if (!gl) {
+      const supported = (typeof global.WebGLRenderingContext !== 'undefined') || (typeof global.WebGL2RenderingContext !== 'undefined');
+      const reason = ctxErr ? (' (' + ctxErr + ')') : '';
+      const msg = supported
+        ? ('WebGL 컨텍스트를 만들지 못했습니다' + reason + ' — 하드웨어 가속(GPU)이 꺼져 있거나 메모리가 부족한 상태일 수 있습니다.')
+        : ('이 브라우저/웹뷰는 WebGL을 지원하지 않습니다' + reason + ' — Chrome 최신 버전으로 열거나 Pickle 앱을 최신 버전으로 업데이트해 주세요.');
+      const err = new Error(msg);
+      err.kiyoCause = ctxErr || (supported ? 'context_creation_failed' : 'webgl_unsupported');
+      throw err;
+    }
     this.gl = gl;
     this.version = version;
     this.extUint = version === 2 || !!gl.getExtension('OES_element_index_uint');
     this.dprCap = 2;
+    this.contextLost = false;
+    const self = this;
+    try {
+      canvas.addEventListener('webglcontextlost', (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        self.contextLost = true;
+        if (typeof self.onContextLost === 'function') self.onContextLost();
+      }, false);
+      canvas.addEventListener('webglcontextrestored', () => {
+        self.contextLost = false;
+        if (typeof self.onContextRestored === 'function') self.onContextRestored();
+      }, false);
+    } catch (e) { /* ignore */ }
     this._init();
   }
 
@@ -1193,7 +1243,8 @@
   Renderer.prototype.render = function (time, opts) {
     const gl = this.gl;
     const scene = this.scene;
-    if (!scene) return;
+    if (!scene || this.contextLost) return;
+    if (gl.isContextLost && gl.isContextLost()) return;
     opts = opts || {};
     this.resize();
     const W = this.canvas.width, H = this.canvas.height;

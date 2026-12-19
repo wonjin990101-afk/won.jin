@@ -191,6 +191,9 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
   position: absolute; inset: 0; z-index: 99; display: grid; place-items: center; padding: 24px; text-align: center;
   background: #06090f; color: var(--ink); font: 500 14px/1.6 var(--f-body);
 }
+.fatal-box { max-width: 420px; display: grid; gap: 14px; justify-items: center; }
+.fatal-box p { margin: 0; word-break: keep-all; }
+.fatal-box .btn { min-height: 44px; padding: 0 18px; }
 
 /* ---------- wide screens ---------- */
 @media (min-width: 860px) {

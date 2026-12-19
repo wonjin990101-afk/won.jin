@@ -15,18 +15,29 @@
 
   function showFatal(msg) {
     fatalEl.hidden = false;
-    fatalEl.textContent = msg;
+    fatalEl.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'fatal-box';
+    const p = document.createElement('p');
+    p.textContent = msg;
+    const btn = document.createElement('button');
+    btn.className = 'btn primary';
+    btn.textContent = '다시 시도';
+    btn.addEventListener('click', () => { try { location.reload(); } catch (e) { /* ignore */ } });
+    box.appendChild(p); box.appendChild(btn);
+    fatalEl.appendChild(box);
   }
 
   let R, M, ctx;
   try {
     R = new E.Renderer(canvas);
+    R.onContextLost = () => showFatal('그래픽(WebGL) 컨텍스트가 유실되었습니다. 다시 시도 버튼을 눌러 새로고침해 주세요.');
     M = KM.makeMaterials();
     ctx = { makeLabel: (spec) => R.makeLabel(spec) };
     ctx.labels = KM.makeLabels(ctx);
   } catch (err) {
     console.error('[Kiyo] init failed', err);
-    showFatal('이 브라우저에서 WebGL을 시작할 수 없습니다. (' + (err && err.message ? err.message : err) + ')');
+    showFatal('3D 뷰어를 시작할 수 없습니다. ' + (err && err.message ? err.message : err));
     return;
   }
 
@@ -340,7 +351,7 @@
   const touchHint = () => hintEl.classList.add('fade');
 
   canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    try { if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); } catch (err) { /* some webviews refuse capture */ }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
       downInfo = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };

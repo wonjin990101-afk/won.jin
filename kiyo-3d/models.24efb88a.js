@@ -1110,7 +1110,7 @@
     const num = pidx + 1;
     const isGx = ver.id === 'gx';
     const accent = isStrip ? P.orange : ver.accent;
-    const OFF = P.white, OFF2 = P.white2;
+    const OFF = ver.panels === 'ivory' ? P.ivory : P.white, OFF2 = ver.panels === 'ivory' ? P.beige : P.white2;
 
     /* 3-stack vertical bands (brief: y 0.85 .. 2.05 only) */
     const Y0 = 0.85, Y1 = 1.36, Y2 = 1.75, Y3 = 2.05;
