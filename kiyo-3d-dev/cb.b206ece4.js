@@ -647,7 +647,7 @@
     const LPX = -0.625, LPW = 0.22, LPZ = -0.05;
     const LFZ = LPZ + 0.27;                       // 0.22 pillar front
     K.pbox(lp, LPW, 2.50, 0.54, paint, LPX, 1.25, LPZ, { r: 0.020, b: 0.010, part: 'cb' });
-    K.pbox(lp, LPW + 0.016, 0.034, 0.556, paint, LPX, 2.500, LPZ, { r: 0.012, b: 0.006, part: 'cb' });
+    K.pbox(lp, LPW + 0.016, 0.040, 0.556, paint, LPX, 2.500, LPZ, { r: 0.010, b: 0.003, part: 'cb' });
     // subtle vertical seam lines on the front face
     K.b(lp, 0.004, 2.26, 0.004, M.seam, LPX - 0.088, 1.24, LFZ + 0.0015, { cast: false, part: 'cb' });
     K.b(lp, 0.004, 2.26, 0.004, M.seam, LPX + 0.088, 1.24, LFZ + 0.0015, { cast: false, part: 'cb' });
