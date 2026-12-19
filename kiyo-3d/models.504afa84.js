@@ -1005,14 +1005,7 @@
     /* ---------- Gas tower / rack (version specific) ---------- */
     buildGasTower(sc, ctx, M, ver, pmInfo, { x: Wefem / 2 + 0.48, z: 1.80 }); // right-front beside EFEM — outside every Cb outward view cone and clear of the PM1 GEN tray
 
-    /* ---------- Chiller pipes (maroon) along top rear ---------- */
-    addN(sc, 'chiller_pipes', null, M.rubber, (g) => {
-      g.color(P.maroon);
-      const x0 = -Wefem / 2 + 0.2, x1 = Wefem / 2 - 0.1;
-      g.tube([[x0, 1.58, 0.95], [x0, 1.80, 0.60], [x0 + 0.3, 1.86, -0.2], [x1 - 0.3, 1.86, -0.2], [x1, 1.80, 0.60], [x1, 1.58, 0.95]], 0.035, 8, false);
-      g.color(P.redPipe);
-      g.tube([[x0 + 0.10, 1.56, 0.90], [x0 + 0.10, 1.74, 0.58], [x0 + 0.36, 1.80, -0.28], [x1 - 0.36, 1.80, -0.28], [x1 - 0.10, 1.74, 0.58], [x1 - 0.10, 1.56, 0.90]], 0.028, 8, false);
-    }, { pick: false });
+    /* ---------- Chiller pipes: removed — no overhead tubes reaching across the TCP Match tops (kiyo-cb-gen-2d.png) ---------- */
 
     /* ---------- Transfer Arm (VTM robot) ---------- */
     addN(sc, 'tm_base', 'tmRobot', M.metalDark, (g) => {

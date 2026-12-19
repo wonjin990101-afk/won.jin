@@ -4,6 +4,11 @@
 (function () {
   'use strict';
 
+  /* runtime error collector — lets verification scripts read console-level errors */
+  window.__kiyoErrors = window.__kiyoErrors || [];
+  window.addEventListener('error', (e) => { try { window.__kiyoErrors.push(String((e && (e.message || e.error)) || 'error')); } catch (x) { /* ignore */ } });
+  window.addEventListener('unhandledrejection', (e) => { try { window.__kiyoErrors.push('unhandledrejection: ' + String(e && e.reason)); } catch (x) { /* ignore */ } });
+
   const E = window.KiyoEngine;
   const KM = window.KiyoModels;
   const KC = window.KiyoChamber;
