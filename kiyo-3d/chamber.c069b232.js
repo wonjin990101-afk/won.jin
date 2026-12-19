@@ -148,22 +148,36 @@
     K.pbox(L0, 0.03, 0.34, 0.86, paint, -0.445, 1.78, 0, { r: 0.01, b: 0.008, part: 'tcpMatch' });
     K.pbox(L0, 0.03, 0.34, 0.86, paint, 0.445, 1.78, 0, { r: 0.01, b: 0.008, part: 'tcpMatch' });
     [-0.42, 0.42].forEach(function (x) { K.pbox(L0, 0.07, 0.34, 0.07, paint, x, 1.78, 0.42, { r: 0.015, b: 0.01, part: 'tcpMatch' }); });
-    // tier-1 TCP Match box — full-width (0.92) so it matches the coil box below
-    K.pbox(L0, 0.92, 0.32, 0.90, paint, 0, 2.13, 0, { r: 0.030, b: 0.014, part: 'tcpMatch' });
-    K.pbox(L0, 0.88, 0.26, 0.02, paint, 0, 2.13, 0.455, { r: 0.016, b: 0.006, part: 'tcpMatch' });
-    K.decal(L0, K.tex('warnRF'), 0.28, 0.116, 0.02, 2.125, 0.468, { part: 'tcpMatch' });
-    K.decal(L0, K.tex('lamKiyo'), 0.20, 0.045, -0.30, 2.04, 0.468, { part: 'tcpMatch' });
-    // top lifting lugs ×2 + LSR module (top-left) + scrubber exhaust elbow (right)
-    [-0.42, 0.42].forEach(function (x) {
-      K.torus(L0, 0.022, 0.007, M.steel, x, 2.325, 0.36, { part: 'tcpMatch', seg: 18, tub: 8 });
-      K.pbox(L0, 0.07, 0.010, 0.10, M.alu, x, 2.30, 0.38, { r: 0.003, b: 0.002, part: 'tcpMatch' });
+    // tier-1 TCP Match box — v23 compact box recessed behind the coil-box front
+    K.pbox(L0, 0.86, 0.30, 0.62, paint, 0, 2.13, -0.08, { r: 0.024, b: 0.010, part: 'tcpMatch' });
+    K.pbox(L0, 0.86, 0.26, 0.02, paint, 0, 2.13, 0.243, { r: 0.014, b: 0.006, part: 'tcpMatch' });
+    // small 2×2 warning stickers (left-centre) + round cooling fan (right-front)
+    K.decal(L0, K.tex('warnLabelA'), 0.086, 0.034, -0.250, 2.168, 0.255, { part: 'tcpMatch' });
+    K.decal(L0, K.tex('warnSmallC'), 0.110, 0.036, -0.136, 2.168, 0.255, { part: 'tcpMatch' });
+    K.decal(L0, K.tex('dangerLabelB'), 0.088, 0.040, -0.250, 2.112, 0.255, { part: 'tcpMatch' });
+    K.decal(L0, K.tex('warnSmallC'), 0.096, 0.032, -0.140, 2.108, 0.255, { part: 'tcpMatch' });
+    K.cyl(L0, 0.068, 0.068, 0.012, M.deep, 0.250, 2.150, 0.252, { rx: Math.PI / 2, seg: 24, part: 'tcpMatch' });
+    K.torus(L0, 0.068, 0.008, M.steelDark, 0.250, 2.150, 0.260, { seg: 26, tub: 8, part: 'tcpMatch' });
+    K.cyl(L0, 0.018, 0.018, 0.014, M.steelDark, 0.250, 2.150, 0.258, { rx: Math.PI / 2, seg: 14, part: 'tcpMatch' });
+    // top lifting clamps ×2
+    [-0.38, 0.34].forEach(function (x) {
+      K.torus(L0, 0.022, 0.007, M.steel, x, 2.320, 0.150, { part: 'tcpMatch', seg: 18, tub: 8 });
+      K.pbox(L0, 0.07, 0.010, 0.10, M.alu, x, 2.292, 0.150, { r: 0.003, b: 0.002, part: 'tcpMatch' });
     });
-    K.pbox(L0, 0.38, 0.150, 0.48, paint, -0.250, 2.370, 0.070, { r: 0.014, b: 0.006, part: 'tcpMatch' });
-    K.pbox(L0, 0.394, 0.014, 0.494, paint, -0.250, 2.452, 0.070, { r: 0.007, b: 0.003, part: 'tcpMatch' });
-    K.tube(L0, [[0.450, 2.13, 0.30], [0.560, 2.13, 0.30], [0.580, 2.16, 0.30], [0.580, 2.27, 0.30], [0.580, 2.43, 0.30]], 0.082, M.ductSilver, { segLen: 0.04, radial: 16, part: 'tcpMatch' });
-    K.torus(L0, 0.084, 0.009, M.alu, 0.580, 2.43, 0.30, { rx: Math.PI / 2, seg: 20, tub: 8, part: 'tcpMatch' });
+    // black corrugated scrubber exhaust hose bending up & back from the top-right
+    K.tube(L0, [[0.290, 2.282, -0.100], [0.330, 2.400, -0.160], [0.330, 2.560, -0.290], [0.270, 2.740, -0.400], [0.170, 2.880, -0.470]], 0.052, M.rubber, { segLen: 0.05, radial: 14, part: 'tcpMatch' });
     // RF coax arch from match to side RFPP
-    K.tube(L0, [[0.44, 2.12, -0.20], [0.62, 2.30, -0.10], [0.78, 1.90, 0.0], [0.76, 1.45, 0.0]], 0.032, M.rubber, { segLen: 0.15, radial: 12, part: 'tcpMatch' });
+    K.tube(L0, [[0.36, 2.06, -0.34], [0.60, 2.30, -0.12], [0.78, 1.90, 0.0], [0.76, 1.45, 0.0]], 0.032, M.rubber, { segLen: 0.15, radial: 12, part: 'tcpMatch' });
+
+    /* ---------- horizontal cylindrical CDA heaters on the tier-2 coil-box sides ----------
+       v23 (jinwon-heater-zoom.png): stainless barrels plugged horizontally through the
+       coil-box side walls, feeding hot CDA air into a plenum ring around the window/coil. */
+    global.KiyoCb.buildCdaHeater(L0, { x: -0.460, y: 1.790, z: -0.200, side: -1, name: 'CDAHeaterCH', panelSpan: 0.22, coverOff: -0.04, grilleOff: 0.16 });
+    global.KiyoCb.buildCdaHeater(L0, { x: 0.460, y: 1.790, z: -0.200, side: 1, name: 'CDAHeaterCH', panelSpan: 0.22, coverOff: -0.04, grilleOff: 0.16 });
+    // hot-air plenum ring inside the cutaway + two feed ducts from the heater barrel ports
+    K.torus(L0, 0.395, 0.022, M.steelDark, 0, 1.668, 0.000, { rx: Math.PI / 2, seg: 40, tub: 10, part: 'heaters' });
+    K.tube(L0, [[-0.440, 1.646, -0.240], [-0.425, 1.652, -0.180], [-0.405, 1.660, -0.070], [-0.395, 1.668, 0.000]], 0.022, M.ductSilver, { segLen: 0.05, radial: 12, part: 'heaters' });
+    K.tube(L0, [[0.440, 1.646, -0.240], [0.425, 1.652, -0.180], [0.405, 1.660, -0.070], [0.395, 1.668, 0.000]], 0.022, M.ductSilver, { segLen: 0.05, radial: 12, part: 'heaters' });
 
     /* ---------- Bias Match (real Lam 832-038915-101 drawer) + RF gen ---------- */
     // Bias Match sits beside the upper chamber body (same logical position as the

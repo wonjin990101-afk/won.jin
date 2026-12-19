@@ -742,5 +742,61 @@
     return tex(c);
   };
 
+  /* ---------- 32. v23 : fine micro-perforated panel + blue note label ---------- */
+  T.perfFine = function () {
+    const c = mk(256, 256), x = c.getContext('2d');
+    x.fillStyle = '#cfd1cc'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(0, 0, 256, 2);
+    x.fillStyle = '#3b4147';
+    for (let j = 0; j < 22; j++) {
+      for (let i = 0; i < 23; i++) {
+        const cx = i * 12 + (j % 2 ? 6 : 0) + 2, cy = j * 12 + 5;
+        if (cx > 254) continue;
+        x.beginPath(); x.arc(cx, cy, 2.85, 0, Math.PI * 2); x.fill();
+      }
+    }
+    return tex(c, { repeat: [1, 1] });
+  };
+  T.blueNote = function () {
+    const c = mk(320, 288), x = c.getContext('2d');
+    x.fillStyle = '#1c3f78'; x.fillRect(0, 0, 320, 288);
+    x.strokeStyle = '#dfe7f2'; x.lineWidth = 6; x.strokeRect(6, 6, 308, 276);
+    x.fillStyle = '#eef3fa'; x.font = '900 34px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('CAUTION', 160, 50);
+    hazardTriangle(x, 78, 140, 74, '#f2c51d');
+    hazardTriangle(x, 242, 140, 74, '#f2c51d');
+    x.fillStyle = '#eef3fa'; x.font = '700 19px Arial, sans-serif';
+    x.fillText('HOT SURFACE', 160, 208);
+    x.fillText('CDA AIR HEATER', 160, 236);
+    return tex(c);
+  };
+
+  /* hot-surface WARNING label for the D-shaped heater cover (orange header + pictogram + text + triangle) */
+  T.warnHot = function () {
+    const c = mk(512, 256), x = c.getContext('2d');
+    x.fillStyle = '#f4f3ee'; x.fillRect(0, 0, 512, 256);
+    x.strokeStyle = '#161616'; x.lineWidth = 6; x.strokeRect(3, 3, 506, 250);
+    x.fillStyle = '#e2571b'; x.fillRect(10, 10, 492, 54);
+    hazardTriangle(x, 46, 38, 38, '#f4c51d');
+    x.fillStyle = '#ffffff'; x.font = '900 38px Arial, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('WARNING', 80, 38);
+    x.font = '700 19px Arial, sans-serif'; x.textAlign = 'right'; x.fillText('HOT SURFACE', 494, 38);
+    // left pictogram box : hand over hot surface
+    x.fillStyle = '#ffffff'; x.fillRect(14, 74, 140, 170); x.strokeStyle = '#161616'; x.lineWidth = 4; x.strokeRect(14, 74, 140, 170);
+    x.fillStyle = '#161616'; x.fillRect(26, 94, 116, 14);
+    x.strokeStyle = '#c9241b'; x.lineWidth = 5;
+    for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(40 + i * 36, 120); x.lineTo(52 + i * 36, 138); x.lineTo(40 + i * 36, 156); x.stroke(); }
+    x.fillStyle = '#161616'; x.beginPath(); x.ellipse(88, 206, 34, 20, -0.2, 0, Math.PI * 2); x.fill();
+    x.fillRect(60, 170, 14, 48); x.fillRect(78, 160, 14, 56); x.fillRect(96, 166, 14, 50);
+    // dark text block
+    x.fillStyle = '#141414'; x.fillRect(160, 74, 218, 170);
+    x.fillStyle = '#f1f0ea'; x.font = '700 16px Arial, sans-serif'; x.textAlign = 'left';
+    const wl = ['Hot surface. Do not touch.', 'Turn off and allow to cool', 'before servicing.', 'Burn hazard. Authorized', 'personnel only.'];
+    wl.forEach(function (t, i) { x.fillText(t, 170, 98 + i * 30); });
+    // right yellow triangle
+    hazardTriangle(x, 446, 152, 104);
+    return tex(c);
+  };
+
   global.KiyoTex = T;
 })(window);

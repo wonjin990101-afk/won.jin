@@ -6,7 +6,8 @@
   const K = window.KiyoKit, M = K.M;
   const $ = function (id) { return document.getElementById(id); };
   const state = {
-    mode: 'cluster', verIndex: 3, gen: 'lvbp', cover: true, plasma: false, explode: 0, callouts: true, autoRotate: false, selected: null
+    mode: 'cluster', verIndex: 3, gen: 'lvbp', cover: true, plasma: false, explode: 0, callouts: true, autoRotate: false, selected: null,
+    inspect: null, inspectHood: false
   };
 
   /* ---------- part info ---------- */
@@ -18,10 +19,10 @@
     emo: { ko: 'EMO (비상정지)', en: 'Emergency Off — yellow box / red mushroom', role: '비상 시 즉시 RF·전원을 차단하는 머시룸 버튼. 노란 하우징으로 눈에 띄게 표시한다.', specs: [['형식', 'Mushroom push-lock'], ['위치', 'EFEM 좌측 상단'], ['회로', 'Safety relay']], tag: 'Safety' },
     loadlock: { ko: 'Load Lock A / B', en: '진공 로드락 챔버 ×2', role: '대기압 EFEM과 진공 VTM 사이에서 웨이퍼를 중계하는 진공 챔버. 전·후면 슬릿 밸브로 격리하고 벤트/펌핑을 반복한다.', specs: [['수량', '2기 (A/B)'], ['압력', '대기압 ↔ 고진공'], ['밸브', 'VAT 슬릿 밸브'], ['재질', '양극산화 알루미늄']], tag: 'Cluster' },
     vtm: { ko: 'VTM (Vacuum Transfer Module)', en: '넓은 팔각형 진공 이송 챔버', role: '듀얼 암 진공 로봇이 로드락과 PM 챔버 사이로 웨이퍼를 옮기는 중심 챔버. 주변에 PM 챔버가 방사형으로 붙고, 챔버 사이로 정비 통로가 확보되어 있다.', specs: [['형상', '팔각형 (apothem 1.35 m)'], ['이송', '듀얼 암 진공 로봇'], ['포트', 'LL 2면 + PM 4~6면'], ['압력', '< 10⁻⁶ Torr']], tag: 'Cluster' },
-    cb: { ko: 'Cb (3-Stack Chamber)', en: 'Kiyo 프로세스 챔버 커버 스택', role: 'TCP 식각 챔버의 3단 적층 구조. 1단 TCP Match, 2단 TCP Coil 상자(전면 Bias Match 해치 + 옆면 히터), 3단 양옆 타공 통풍구와 EMO 버튼이 있는 하단 커버로 구성된다. 하부는 앞이 뚫린 오픈 프레임으로 ESC 하부·TMP·포라인이 들어가고, 전면 바닥에 L자형 GEN Cover가 있다.', specs: [['구성', 'TCP Match + TCP Coil 상자 + 하단 커버 + 오픈 프레임'], ['2단', 'TCP Coil 내장 · 전면 Bias Match 해치 · 옆면 히터'], ['3단', '타공 통풍구 ×2 + EMO 버튼'], ['하부', 'ESC 하부 · TMP · 포라인 · GEN Cover']], tag: 'Cb' },
-    tcpMatch: { ko: 'TCP Match', en: 'Top RF Match Network — 13.56 MHz 와이드 박스', role: 'TCP 소스 RF의 임피던스를 자동 정합하는 최상단 매처. 공식 CAD(kiyo-cx-p3/p4.png)와 실물처럼 좌우 기둥 사이를 꽉 채우는 넓은 화이트/알루미늄 박스로 2단 TCP Coil 상자 위에 일체감 있게 놓인다. 상단 좌우 리프팅 러그 2개, 전면 WARNING 13.56 MHz 스티커, 상단 좌측 LSR(Lam Spectral Reflectometer) 옵션 모듈, 우측면에서 90° 꺾여 올라가는 Scrubber exhaust L자형 주조 배기 덕트가 있다.', specs: [['주파수', '13.56 MHz'], ['정합', '진공 가변 커패시터 자동 매칭'], ['파워', '최대 2 ~ 3 kW'], ['옵션', 'LSR 반사계 모듈 (상단 좌측)'], ['배기', 'Scrubber exhaust L자 덕트 (우측)']], tag: 'Cb' },
+    cb: { ko: 'Cb (3-Stack Chamber)', en: 'Kiyo 프로세스 챔버 커버 스택', role: 'TCP 식각 챔버의 3단 적층 구조. 1단 컴팩트 TCP Match(뒤로 들어간 박스), 2단 TCP Coil 상자(앞쪽 Bias Match 해치 + 양옆 수평 원통형 CDA 히터), 3단 Cb 하단 커버(양쪽 미세 타공 패널 + 중앙 어두운 관측창 + 좌상단 EMO + 좌하단 Lam 로고)로 구성된다. 왼쪽 호이스트 타워는 없고, 왼쪽 하부는 3단 아래까지만 오는 작은 프레임/박스만 있다. 하부는 앞이 뚫린 오픈 프레임으로 ESC 하부·TMP·포라인이 들어가고, 전면 바닥에 L자형 GEN Cover가 있다.', specs: [['구성', 'TCP Match + TCP Coil 상자 + Cb 하단 커버 + 오픈 프레임'], ['1단', '컴팩트 후퇴형 TCP Match · 쿨링 팬 · 리프팅 클램프'], ['2단', 'TCP Coil 내장 · Bias Match 해치 · 양옆 수평 CDA 히터'], ['3단', '미세 타공 패널 ×2 · 중앙 관측창 · EMO · Lam 로고'], ['하부', 'ESC 하부 · TMP · 포라인 · GEN Cover']], tag: 'Cb' },
+    tcpMatch: { ko: 'TCP Match', en: 'Top RF Match Network — 13.56 MHz 컴팩트 후퇴형 박스', role: 'TCP 소스 RF의 임피던스를 자동 정합하는 최상단 매처. v23 실물 사진과 2D 도면처럼 2단 TCP Coil 상자보다 앞뒤 깊이가 얇고 뒤쪽으로 한 단 들어가(recessed) 있는 컴팩트한 회백색 판금 박스다. 전면은 깔끔한 회백색 판금에 작고 단정한 2×2 경고 스티커 클러스터, 우측 전면에는 원형 쿨링 팬(그릴), 상단 좌우에는 리프팅 클램프/래치가 있고, 상단 우측에서 검은 주름 호스(스크러버 배기 덕트)가 위·뒤쪽으로 꺾여 올라간다.', specs: [['주파수', '13.56 MHz'], ['형상', '컴팩트 후퇴형 (2단보다 26 cm 뒤)'], ['쿨링', '우측 전면 원형 쿨링 팬'], ['리프팅', '상단 좌우 리프팅 클램프 ×2'], ['배기', '검은 주름 스크러버 배기 호스 (상단→뒤)']], tag: 'Cb' },
     biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: '2단 전면 매처 모듈 — 서비스 해치 뒤 슬라이드식', role: 'TCP Coil 상자(2단) 전면 베이에 내장된 바이어스 RF 매처. GEN 커버 ON일 때는 주변 커버와 같은 화이트 도장의 일체형 서비스 해치(명판·볼트)로 마감되어 돌출이나 이질감이 없고, Bias Match 포커스 또는 GEN 커버 OFF·분해 시에만 해치가 벗겨지며 황동·니켈 도금 원통에 흰색 COMET 밴드가 감긴 진공 가변 커패시터(VVC) 2개, 구리·황동 스파이럴 인덕터 코일과 출력 버스바, 반투명 수냉 IN/OUT 튜브, 알루미늄 격벽 너머 녹색 Lam 제어 PCB와 하얀 세라믹 구동 샤프트·은색 플렉시블 커플링 2조가 드러난다. 하부 척(ESC)으로 바이어스 RF를 정합해 공급한다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['구성', 'COMET VVC ×2 + 스파이럴 코일'], ['구동', 'PCB + 샤프트/커플링 ×2'], ['냉각', '수냉 IN / OUT 튜브'], ['위치', '2단 TCP Coil 상자 전면 베이']], tag: 'Cb' },
-    heaters: { ko: '히터 · 매니폴드 (Heaters / Manometer / SSR)', en: 'Chamber wall heaters · thermocouples · gas manifold · SSR breaker', role: '2·3단 스택 양쪽 옆면에 달린 챔버 벽면 히터/라인 히터 단자 블록들. 세라믹 단자대와 황동 단자 나사, 주황·적색 브레이드 히터 배선, 열전대(온도 센서)와 노란 커넥터가 달려 있고 회색 배선관으로 이어진다. 우측 전면에는 공정 매니폴드 게이지(Process manometer), 가스 밸브 블록, SSR 회로차단기 박스가 있다.', specs: [['구성', '히터 블록 ×6 + 열전대 ×4 + 배선관'], ['온도 측정', '열전대 센서 + 노란 커넥터'], ['매니폴드', '공정 압력 게이지 + 가스 밸브 ×2'], ['전장', 'SSR 회로차단기 (3레버)'], ['위치', '2·3단 스택 좌우 옆면']], tag: 'Cb' },
+    heaters: { ko: 'CDA 히터 커버 · 히터 조립 (Heater Cover Assembly)', en: 'D-shaped sheet-metal heater cover + cylindrical CDA heater barrel', role: '2단 TCP Coil 상자(앞쪽 Bias Match 베이 뒤쪽) 좌·우 옆면의 회색 볼트 패널 위에 장착된 실물 히터 커버 조립체. 반원형 아치의 D자형 회색 판금 히터 커버 전면에는 고온 화상 WARNING 라벨과 양옆 노란 삼각 경고 스티커가 붙고, 한쪽 가장자리에 경첩 힌지, 윗면 중앙에 작은 둥근 캡/래치가 있다. 커버 앞쪽 패널 면에는 사각 타공 그릴이 있고, 커버 바로 아래에는 브래킷으로 연결된 컴팩트한 은색 원통형 CDA 히터 배럴(클램프 링·소형 엔드캡·황동 피팅·케이블 글랜드)과 가는 케이블이 붙어 코일/윈도우 플레넘으로 뜨거운 공기를 공급한다. 우측 하단에는 SSR 회로차단기 박스가 있다.', specs: [['구성', 'D자형 회색 히터 커버 ×2 (좌·우) + 수평 원통형 히터 배럴'], ['커버 전면', '고온 화상 WARNING 라벨 + 노란 삼각 스티커 ×2'], ['부속', '경첩 힌지 · 상단 둥근 캡/래치 · 사각 타공 그릴'], ['배럴', '은색 스테인리스 원통 + 클램프 링 · 소형 피팅 · 케이블'], ['위치', '2단 TCP Coil 상자 좌·우 옆면 (Bias Match 베이 뒤쪽)']], tag: 'Cb' },
     genCover: { ko: 'GEN Cover (탈착형)', en: 'L자형 제너레이터 보호 커버', role: 'Cb 바닥 정면의 L자형 흰 커버. 양쪽 은색 U자 손잡이로 들어내면 안쪽의 LVBP / HVBP 제너레이터 본체와 케이블이 드러난다.', specs: [['형상', 'L자 단차 커버'], ['손잡이', '은색 U자 손잡이 ×2'], ['탈착', '커버 ON/OFF 토글'], ['재질', '분체도장 강판']], tag: 'GEN' },
     lvbp: { ko: 'GEN · LVBP (Low Voltage Bias Power)', en: 'Advanced Energy Apex 1513', role: '저전압 바이어스용 RF 제너레이터. 다크그레이 3U 랙형으로 전면 팬 그릴, 상태 LED(AC On/RF On/Interlock…), RF OUT 커넥터가 있다.', specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['전원', '208 V'], ['냉각', '수냉 (Water Control)'], ['표시', '6 LED 상태열']], tag: 'GEN' },
     hvbp: { ko: 'GEN · HVBP (High Voltage Bias Power)', en: 'Lam 853-800838-010 RF Generator', role: '고전압 바이어스용 RF 제너레이터. 은색 판금 하우징에 13.56 MHz 경고 라벨·ATTENTION·환기 타공·모서리 아이볼트가 있다.', specs: [['모델', 'Lam 853-800838-010'], ['주파수', '13.56 MHz'], ['형식', '판금 하우징 RF 제너레이터'], ['커넥터', 'RF OUT + 클램프']], tag: 'GEN' },
@@ -192,12 +193,133 @@
     // removed when GEN cover is OFF or Bias Match is focused (internals exposed in situ).
     if (cbState && cbState.bmHood) cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch';
     if (cbState && cbState.genRoot) cbState.genRoot.visible = true;
+    applyInspect();
     controls.autoRotate = state.autoRotate;
     document.querySelectorAll('[data-tgl]').forEach(function (b) {
       const k = b.getAttribute('data-tgl');
       const on = k === 'cover' ? state.cover : k === 'callouts' ? state.callouts : k === 'plasma' ? state.plasma : k === 'rotate' ? state.autoRotate : k === 'lvbp' ? state.gen === 'lvbp' : k === 'hvbp' ? state.gen === 'hvbp' : false;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+  }
+
+  /* ---------- v23: per-tier isolation / inspection (standalone part views) ---------- */
+  function applyInspect() {
+    if (!cbState || !cbState.group) return;
+    const ins = state.inspect;
+    const byName = function (n) { return cbState.group.getObjectByName(n); };
+    const vis = { Tier1_TCPMatch: true, Tier2_TCPCoil: true, Tier3_CbLower: true, LiftRail: true, LowerFrame: true, GEN: true, Neck: true };
+    const hide = function (arr) { arr.forEach(function (n) { vis[n] = false; }); };
+    if (ins === 'tier1') hide(['Tier2_TCPCoil', 'Tier3_CbLower', 'LiftRail', 'LowerFrame', 'GEN', 'Neck']);
+    else if (ins === 'tier2' || ins === 'tier2-cut' || ins === 'tier2-closed') hide(['Tier1_TCPMatch', 'Tier3_CbLower', 'LiftRail', 'LowerFrame', 'GEN', 'Neck']);
+    else if (ins === 'tier3') hide(['Tier1_TCPMatch', 'Tier2_TCPCoil', 'LiftRail', 'LowerFrame', 'GEN', 'Neck']);
+    else if (ins === 'upper') hide(['LowerFrame', 'GEN', 'Neck']);
+    Object.keys(vis).forEach(function (n) { const o = byName(n); if (o) o.visible = vis[n]; });
+    const sh = byName('T2_Shell'), fr = byName('T2_Frame'), co = byName('T2_Core');
+    if (sh && fr && co) {
+      const cut = ins === 'tier2-cut';
+      sh.visible = !cut; fr.visible = cut; co.visible = cut;
+    }
+    if (cbState.bmHood) {
+      if (ins === 'tier2' || ins === 'tier2-cut') cbState.bmHood.visible = !!state.inspectHood;
+      else if (ins === 'tier2-closed') cbState.bmHood.visible = true;
+      else if (ins === 'tier1' || ins === 'tier3' || ins === 'upper') cbState.bmHood.visible = state.cover;
+      else cbState.bmHood.visible = state.cover && state.selected !== 'biasMatch';
+    }
+    // cutaway: slide the Bias Match drawer forward to reveal the TCP coil core behind it
+    if (cbState.bmDrawer && cbState.bmDrawer.group) {
+      cbState.bmDrawer.group.position.z = (ins === 'tier2-cut') ? 0.80 : 0.30;
+      cbState.bmDrawer.group.position.x = (ins === 'tier2-cut') ? -0.10 : 0;
+    }
+    // upper-only view: drop the lower lift column / floor pedestal parts
+    const llc = cbState.group.getObjectByName('LowerLiftColumn');
+    if (llc) llc.visible = (ins !== 'upper');
+    // isolated part views float on the dark backdrop (no floor tile / contact-shadow blob)
+    if (typeof modeFloor !== 'undefined') modeFloor.visible = (state.mode !== 'cluster') && !ins;
+    if (cbRoot) cbRoot.children.forEach(function (ch) { if (ch.isMesh) ch.visible = !ins; });
+  }
+
+  const INSPECT_DIRS = {
+    tier1: [-0.50, 0.34, 1.0],
+    tier2: [-0.92, 0.42, 1.0],
+    'tier2-closed': [-0.60, 0.32, 1.0],
+    'tier2-cut': [-0.42, 0.72, 1.0],
+    tier3: [-0.34, 0.16, 1.0],
+    upper: [-0.70, 0.10, 1.0],
+    upperRight: [0.72, 0.18, 1.0]
+  };
+
+  const INSPECT_BOX = {
+    tier1: [-0.54, 1.95, -0.44, 0.44, 2.58, 0.29],
+    tier2: [-0.89, 1.49, -0.54, 0.57, 2.02, 0.53],
+    'tier2-closed': [-0.89, 1.49, -0.54, 0.57, 2.02, 0.53],
+    'tier2-cut': [-0.89, 1.49, -0.54, 0.57, 2.04, 1.04],
+    tier3: [-0.54, 0.92, -0.54, 0.66, 1.56, 0.59],
+    upper: [-0.90, 0.93, -0.58, 0.60, 2.42, 0.59],
+    upperRight: [-0.90, 0.93, -0.58, 0.78, 2.42, 0.59]
+  };
+
+  function frameInspect(name, instant) {
+    const box = new THREE.Box3();
+    const fb = INSPECT_BOX[name];
+    if (fb) {
+      box.set(new THREE.Vector3(fb[0], fb[1], fb[2]), new THREE.Vector3(fb[3], fb[4], fb[5]));
+    } else {
+      cbRoot.updateMatrixWorld(true);
+      cbState.group.traverse(function (o) {
+        if (o.isMesh && o.geometry) {
+          let p = o, vis = true;
+          while (p && p !== cbRoot) { if (!p.visible) { vis = false; break; } p = p.parent; }
+          if (vis) {
+            if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+            const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+            box.union(b);
+          }
+        }
+      });
+    }
+    if (box.isEmpty()) return;
+    const ctr = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const D = INSPECT_DIRS[name] || INSPECT_DIRS.upper;
+    const dir = new THREE.Vector3(D[0], D[1], D[2]).normalize();
+    if (camera.fov !== 30) { camera.fov = 30; camera.updateProjectionMatrix(); }
+    const aspect = camera.aspect || 1;
+    const vHalf = camera.fov * Math.PI / 360;
+    const hHalf = Math.atan(Math.tan(vHalf) * aspect);
+    const fwd = dir.clone().negate();
+    const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+    const upv = new THREE.Vector3().crossVectors(right, fwd).normalize();
+    let wEx = 0, hEx = 0, dEx = 0;
+    [[-1, -1, -1], [1, -1, -1], [-1, 1, -1], [1, 1, -1], [-1, -1, 1], [1, -1, 1], [-1, 1, 1], [1, 1, 1]].forEach(function (c) {
+      const v = new THREE.Vector3(size.x * c[0] / 2, size.y * c[1] / 2, size.z * c[2] / 2);
+      wEx = Math.max(wEx, Math.abs(v.dot(right)));
+      hEx = Math.max(hEx, Math.abs(v.dot(upv)));
+      dEx = Math.max(dEx, Math.abs(v.dot(dir)));
+    });
+    const dist = Math.max(hEx / Math.tan(vHalf), wEx / Math.tan(hHalf)) * 1.16 + dEx;
+    // shift the framing down a little so the part sits above the bottom dock
+    const shift = Math.tan(vHalf) * dist * (window.innerWidth < 1000 ? 0.26 : 0.20);
+    const toT = ctr.clone().add(upv.clone().multiplyScalar(-shift));
+    const toP = toT.clone().add(dir.clone().multiplyScalar(dist));
+    if (instant) { camera.position.copy(toP); controls.target.copy(toT); controls.update(); return; }
+    tween = { t0: performance.now(), dur: 420, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
+  }
+
+  function setInspect(name, opts) {
+    opts = opts || {};
+    if (name && state.mode !== 'cb') { state.inspect = null; setMode('cb', true); }
+    state.inspect = name || null;
+    state.inspectHood = !!opts.hood;
+    if (name) {
+      state.autoRotate = false;
+      state.callouts = false;
+      $('callouts').style.display = 'none';
+      applyToggles();
+      frameInspect(name, opts.instant !== false);
+    } else {
+      $('callouts').style.display = (state.mode === 'cb' && state.callouts) ? '' : 'none';
+      applyToggles();
+    }
   }
 
   /* ---------- explode ---------- */
@@ -261,7 +383,11 @@
     const bar = $('camBar'); bar.innerHTML = '';
     CAM_LABELS[state.mode].forEach(function (c) {
       const b = document.createElement('button'); b.textContent = c[1]; b.setAttribute('data-cam', c[0]);
-      b.addEventListener('click', function () { state.autoRotate = false; applyToggles(); framePreset(c[0]); });
+      b.addEventListener('click', function () {
+        state.autoRotate = false;
+        if (state.inspect) { state.inspect = null; state.inspectHood = false; state.callouts = true; $('callouts').style.display = (state.mode === 'cb') ? '' : 'none'; }
+        applyToggles(); framePreset(c[0]);
+      });
       bar.appendChild(b);
     });
     const r = document.createElement('button'); r.textContent = '⟳ 회전'; r.setAttribute('data-tgl', 'rotate');
@@ -272,6 +398,7 @@
   /* ---------- modes ---------- */
   function setMode(mode, instant) {
     state.mode = mode;
+    if (state.inspect) { state.inspect = null; state.inspectHood = false; }
     camera.fov = mode === 'cb' ? 34 : 42; camera.updateProjectionMatrix();
     clusterRoot.visible = mode === 'cluster';
     cbRoot.visible = mode === 'cb';
@@ -337,7 +464,7 @@
   /* ---------- part chips ---------- */
   const CHIPS = {
     cluster: [['efem', 'EFEM'], ['loadport', 'Load Port'], ['foup', 'FOUP'], ['loadlock', 'Load Lock'], ['vtm', 'VTM'], ['cb', 'Cb 챔버'], ['tcpMatch', 'TCP Match'], ['biasMatch', 'Bias Match'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일']],
-    cb: [['tcpMatch', 'TCP Match'], ['cb', 'Cb 3-Stack'], ['biasMatch', 'Bias Match'], ['heaters', '히터 · 매니폴드'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일'], ['turbopump', 'ESC + TMP']],
+    cb: [['tcpMatch', 'TCP Match'], ['cb', 'Cb 3-Stack'], ['biasMatch', 'Bias Match'], ['heaters', 'CDA 히터 커버'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일'], ['turbopump', 'ESC + TMP']],
     chamber: [['tcpCoil', 'TCP 코일'], ['window', '유전체 윈도우'], ['injector', '가스 인젝터'], ['plasma', '플라즈마'], ['esc', 'ESC'], ['edgering', '에지링'], ['wafer', '웨이퍼'], ['lifpin', 'Lift Pin'], ['apc', 'APC 밸브'], ['tmp', 'TMP'], ['biasMatch', 'Bias Match'], ['chamber', '챔버 바디']]
   };
   function buildChips() {
@@ -511,5 +638,11 @@
   setMode('cluster', true);
   applyExplode();
   animate();
-  window.__kiyo = { state: state, scene: scene, camera: camera, renderer: renderer, controls: controls, setMode: setMode, framePreset: framePreset, rebuild: rebuild, applyToggles: applyToggles, applyExplode: applyExplode, showPart: showPart, V: V };
+  window.__kiyo = { state: state, scene: scene, camera: camera, renderer: renderer, controls: controls, setMode: setMode, framePreset: framePreset, rebuild: rebuild, applyToggles: applyToggles, applyExplode: applyExplode, showPart: showPart, V: V, setInspect: setInspect, frameInspect: frameInspect };
+  // ?inspect=tier1 | tier2 | tier2-cut | tier2-closed | tier3 | upper (standalone part views)
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    const insp = qs.get('inspect');
+    if (insp) { setMode('cb', true); setInspect(insp, { hood: qs.get('hood') === '1', instant: true }); }
+  } catch (e) {}
 })();
