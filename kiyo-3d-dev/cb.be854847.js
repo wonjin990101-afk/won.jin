@@ -4,10 +4,11 @@
    Local frame: origin at floor, +Z = maintenance face (front), +X right
    Stack (matched to the 2D drawing):
      tier 3 (Cb lower)  h 0.58  w 0.96   y 0.93 .. 1.51
-     tier 2 (Cb upper)  h 0.42  w 1.00   y 1.51 .. 1.93  (protrudes +0.03)
-     tier 1 (TCP Match) h 0.38  w 0.90   y 1.93 .. 2.31  (recessed -0.07)
+     tier 2 (Cb upper)  h 0.45  w 1.06   y 1.51 .. 1.96  (widest cover + clear step)
+     tier 1 (TCP Match) h 0.32  w 0.84   y 1.96 .. 2.28  (slim, recessed back)
    Left pillar: full-height frame column, x -0.735..-0.515, y 0..2.50 (+top box)
    Right lift pillar: x 0.545..0.745, y 0.74..2.86 + lower pedestal 0..0.95
+   Lower frame: ESC+tmp stack (centre) + real Bias Match drawer 832-038915-101
    GEN cover: asymmetric stepped sheet-metal open housing x -0.68..0.00, z 0.54..1.32
    ===================================================================== */
 (function (global) {
@@ -86,6 +87,189 @@
     return K.b(parent, w, h, 0.004, M.seam, x, y, z, { cast: false, part: part });
   }
 
+  /* =====================================================================
+     Real Lam Kiyo Bias Match — 832-038915-101 (slide-out drawer matcher)
+     Rebuilt 1:1 from field photos bias-match-1.jpg / bias-match-2.jpg /
+     bias-match-ebay.jpg:
+       · silver aluminium slide-drawer chassis + removable outer housing
+       · 2 x COMET vacuum variable capacitors (nickel body, white COMET
+         band, brown PEEK/Ultem end blocks, red insulating bushings)
+       · copper/brass spiral coil inductor + output bus bar + brass loops
+       · translucent water-cooling IN/OUT tubes, white fittings, clips
+       · bulkhead with green Lam control PCB behind it, 2 white ceramic
+         drive shafts + silver flexible couplings
+     Local frame: origin at base-plate bottom centre, +X = long axis
+     (PCB bay at -X), +Z = front. Footprint 0.75 x 0.40 m, hood 0.30 m.
+     ===================================================================== */
+  function buildBiasMatchDrawer(parent, opts) {
+    opts = opts || {};
+    const root = new THREE.Group(); root.name = 'BiasMatchDrawer';
+    parent.add(root);
+    const part = 'biasMatch';
+    const S = opts.scale || 1;
+    root.scale.setScalar(S);
+    const out = { group: root, hood: null };
+
+    function latheX(profile, seg, mat, x, y, z) {
+      const m = K.lathe(root, profile, seg, mat, x, y, z, { part: part });
+      m.rotation.z = -Math.PI / 2;
+      return m;
+    }
+    function cylX(r, h, mat, xc, y, z, o) {
+      return K.cyl(root, r, r, h, mat, xc, y, z, Object.assign({ rz: Math.PI / 2, seg: 18, part: part }, o || {}));
+    }
+    function cylZ(r, h, mat, x, y, zc, o) {
+      return K.cyl(root, r, r, h, mat, x, y, zc, Object.assign({ rx: Math.PI / 2, seg: 18, part: part }, o || {}));
+    }
+
+    const W = 0.75, D = 0.40, HW = W / 2, HD = D / 2;
+
+    /* ---- chassis base plate + slide rails + front latch ---- */
+    K.pbox(root, W, 0.012, D, M.alu, 0, 0.006, 0, { r: 0.004, b: 0.002, part: part });
+    [HD - 0.016, -HD + 0.016].forEach(function (z) {
+      K.pbox(root, W, 0.028, 0.028, M.alu, 0, 0.020, z, { r: 0.004, b: 0.002, part: part });
+      for (let i = 0; i < 11; i++) {
+        K.cyl(root, 0.0062, 0.0062, 0.006, M.deep, -0.33 + i * 0.066, 0.036, z, { seg: 12, cast: false, part: part });
+      }
+    });
+    K.pbox(root, 0.060, 0.052, 0.040, M.alu, 0.05, 0.030, HD + 0.008, { r: 0.006, b: 0.003, part: part });
+    K.cyl(root, 0.013, 0.013, 0.058, M.steel, 0.05, 0.028, HD + 0.022, { rx: Math.PI / 2, seg: 16, part: part });
+    K.bolt(root, 0.05, 0.028, HD + 0.052, 0.0075, { part: part });
+    K.pbox(root, 0.010, 0.055, D, M.alu, HW - 0.005, 0.038, 0, { r: 0.003, b: 0.002, part: part });
+    K.pbox(root, 0.010, 0.055, D, M.alu, -HW + 0.005, 0.038, 0, { r: 0.003, b: 0.002, part: part });
+
+    /* ---- aluminium bulkhead between PCB bay and RF bay ---- */
+    const BX0 = -0.118;
+    K.pbox(root, 0.012, 0.250, D - 0.02, M.alu, BX0, 0.137, 0, { r: 0.004, b: 0.002, part: part });
+    [-0.145, -0.05, 0.05, 0.145].forEach(function (z) {
+      [0.040, 0.228].forEach(function (y) { K.bolt(root, BX0 + 0.0065, y, z, 0.0052, { axis: 'x', part: part }); });
+    });
+
+    /* ---- PCB bay : green Lam control board + components ---- */
+    const PCBX = -0.250, PCBY = 0.150;
+    K.pbox(root, 0.225, 0.009, 0.345, M.pcbGreen, PCBX, PCBY, 0, { r: 0.003, b: 0.002, part: part });
+    K.decal(root, K.tex('pcbTop'), 0.220, 0.340, PCBX, PCBY + 0.0048, 0, { rx: -Math.PI / 2, part: part });
+    [[-0.345, -0.14], [-0.345, 0.14], [-0.155, -0.14], [-0.155, 0.14]].forEach(function (p) {
+      K.cyl(root, 0.0065, 0.0065, 0.052, M.brass, p[0], 0.106, p[1], { seg: 12, part: part });
+    });
+    const TOPY = PCBY + 0.0055;
+    [[-0.300, -0.100, 0.055, 0.030], [-0.240, -0.100, 0.036, 0.036], [-0.185, -0.110, 0.030, 0.050],
+     [-0.300, 0.020, 0.042, 0.042], [-0.235, 0.030, 0.024, 0.056], [-0.185, 0.030, 0.034, 0.026],
+     [-0.295, 0.125, 0.050, 0.026], [-0.225, 0.125, 0.030, 0.040], [-0.175, 0.130, 0.022, 0.026]
+    ].forEach(function (c, i) {
+      const h = i % 3 === 0 ? 0.014 : 0.010;
+      K.pbox(root, c[2], h, c[3], M.black, c[0], TOPY + h / 2, c[1], { r: 0.0015, b: 0.001, part: part });
+      K.pbox(root, c[2] * 0.74, 0.0025, c[3] * 0.16, M.steel, c[0], TOPY + 0.0005, c[1] - c[3] * 0.40, { cast: false, part: part });
+    });
+    [[-0.162, -0.045, 0.009, 0.020], [-0.162, 0.075, 0.009, 0.020], [-0.270, 0.070, 0.011, 0.022]].forEach(function (c) {
+      K.cyl(root, c[2], c[2], c[3], M.steelDark, c[0], TOPY + c[3] / 2, c[1], { seg: 14, part: part });
+      K.cyl(root, c[2] * 0.82, c[2] * 0.82, 0.002, M.steel, c[0], TOPY + c[3] + 0.001, c[1], { seg: 14, cast: false, part: part });
+    });
+    [[0.020], [0.075], [0.130]].forEach(function (c) {
+      K.pbox(root, 0.030, 0.026, 0.040, M.whiteCable, -0.350, TOPY + 0.013, c[0], { r: 0.004, b: 0.002, part: part });
+      K.pbox(root, 0.008, 0.010, 0.030, M.redCable, -0.336, TOPY + 0.013, c[0], { r: 0.002, b: 0.001, part: part });
+    });
+    K.pbox(root, 0.026, 0.016, 0.095, M.greyPanel, -0.142, TOPY + 0.008, -0.075, { r: 0.003, b: 0.0015, part: part });
+    K.decal(root, K.dynText('Lam', { w: 256, h: 128, color: '#eef2ea', size: 88, weight: '800' }), 0.085, 0.042, -0.265, TOPY + 0.0012, 0.075, { rx: -Math.PI / 2, part: part });
+    K.decal(root, K.dynText('LAM 810-072145-001  REV C', { w: 512, h: 96, color: '#dfe6dc', size: 40, weight: '700' }), 0.150, 0.028, -0.250, TOPY + 0.0012, -0.145, { rx: -Math.PI / 2, part: part });
+    K.tube(root, [[-0.16, 0.155, -0.06], [-0.135, 0.175, -0.07], [-0.128, 0.20, -0.08], [-0.135, 0.205, -0.095]], 0.014, M.rubber, { segLen: 0.04, radial: 8, part: part });
+
+    /* ---- two VVC channels (COMET vacuum variable capacitors) ---- */
+    const ROWS = [-0.095, 0.095];
+    ROWS.forEach(function (zc, row) {
+      const Y = 0.175;
+      const dir = row === 1 ? 1 : -1;
+      // flexible silver coupling on the bulkhead side
+      latheX([[0.001, 0], [0.021, 0], [0.021, 0.006], [0.015, 0.008], [0.021, 0.010], [0.015, 0.012],
+        [0.021, 0.014], [0.015, 0.016], [0.021, 0.018], [0.021, 0.026], [0.001, 0.026]], 20, M.steel, BX0 + 0.007, Y, zc);
+      K.cyl(root, 0.006, 0.006, 0.004, M.maroonDeep, BX0 + 0.020, Y, zc + 0.021, { rx: Math.PI / 2, cast: false, part: part });
+      K.torus(root, 0.022, 0.0055, M.steelDark, BX0 + 0.007, Y, zc, { ry: Math.PI / 2, part: part, seg: 20, tub: 8 });
+      K.torus(root, 0.022, 0.0055, M.steelDark, BX0 - 0.007, Y, zc, { ry: Math.PI / 2, part: part, seg: 20, tub: 8 });
+      // white ceramic insulating drive shaft
+      cylX(0.0085, 0.150, M.ceramic, BX0 + 0.105, Y, zc, { part: part });
+      // grey ribbed collar near the VVC
+      latheX([[0.001, 0], [0.019, 0], [0.019, 0.004], [0.016, 0.006], [0.019, 0.008], [0.016, 0.010],
+        [0.019, 0.012], [0.016, 0.014], [0.019, 0.016], [0.019, 0.024], [0.001, 0.024]], 18, M.greyPanel, 0.045, Y, zc);
+      // red cylindrical insulating bushing
+      latheX([[0.001, 0], [0.023, 0], [0.027, 0.005], [0.027, 0.047], [0.023, 0.052], [0.001, 0.052]], 22, M.red, 0.070, Y, zc);
+      // input PEEK / Ultem brown square block
+      K.pbox(root, 0.034, 0.118, 0.118, M.peek, 0.129, Y, zc, { r: 0.006, b: 0.003, part: part });
+      [[-0.040, -0.040], [0.040, -0.040], [-0.040, 0.040], [0.040, 0.040]].forEach(function (b) {
+        K.bolt(root, 0.129 - 0.0175, Y + b[0], zc + b[1], 0.0052, { axis: 'x', part: part });
+      });
+      // COMET VVC body (nickel-plated brass cylinder)
+      latheX([[0.001, 0], [0.043, 0], [0.046, 0.005], [0.046, 0.150], [0.043, 0.156], [0.001, 0.156]], 26, M.nickel, 0.146, Y, zc);
+      K.torus(root, 0.0465, 0.0035, M.brass, 0.170, Y, zc, { ry: Math.PI / 2, part: part, seg: 24, tub: 8 });
+      // white COMET band label
+      cylX(0.0470, 0.062, M.whiteGloss, 0.232, Y, zc, { seg: 26, part: part, cast: false });
+      K.decal(root, K.tex('cometText'), 0.056, 0.030, 0.232, Y, zc + 0.0475, { part: part });
+      K.decal(root, K.tex('cometText'), 0.056, 0.030, 0.232, Y + 0.0475, zc, { rx: -Math.PI / 2, part: part });
+      // output PEEK / Ultem block
+      K.pbox(root, 0.034, 0.118, 0.118, M.peek, 0.318, Y, zc, { r: 0.006, b: 0.003, part: part });
+      // output brass end + round output loop (big brass ring as in the photo)
+      latheX([[0.001, 0], [0.031, 0], [0.034, 0.004], [0.034, 0.026], [0.030, 0.030], [0.001, 0.030]], 20, M.brass, 0.335, Y, zc);
+      K.torus(root, 0.036, 0.010, M.brass, 0.375, Y, zc, { ry: Math.PI / 2, part: part, seg: 26, tub: 10 });
+      // water fitting (white body + red ring + black clip) with IN / OUT tube
+      cylZ(0.0115, 0.040, M.whiteCable, 0.140, 0.134, zc + dir * 0.075, { part: part });
+      K.torus(root, 0.0118, 0.0028, M.red, 0.140, 0.134, zc + dir * 0.090, { rx: Math.PI / 2, part: part, seg: 16, tub: 6 });
+      K.pbox(root, 0.020, 0.030, 0.014, M.black, 0.140, 0.134, zc + dir * 0.083, { r: 0.003, b: 0.0015, part: part });
+      K.decal(root, K.dynText(row === 1 ? 'IN' : 'OUT', { w: 128, h: 96, color: '#30343a', size: 62, weight: '800' }), 0.022, 0.016, 0.140, 0.147, zc + dir * 0.0955, { part: part, ry: dir === 1 ? 0 : Math.PI });
+      // translucent water-cooling tube running along the side rail to the right end
+      const zt = dir * 0.183;
+      K.tube(root, [[0.140, 0.134, zc + dir * 0.095], [0.175, 0.128, zc + dir * 0.120], [0.225, 0.125, zt], [0.310, 0.125, zt],
+        [0.352, 0.140, dir * 0.170], [0.366, 0.185, dir * 0.150], [0.366, 0.232, dir * 0.120]], 0.0078, M.clearTube, { segLen: 0.045, radial: 10, part: part });
+      // brass hard line bent from the VVC block to the front
+      K.tube(root, [[0.120, 0.228, zc + dir * 0.056], [0.105, 0.245, zc + dir * 0.095], [0.070, 0.248, zc + dir * 0.125],
+        [0.040, 0.215, dir * 0.165], [0.040, 0.165, dir * 0.165], [0.075, 0.150, dir * 0.175]], 0.0058, M.brass, { segLen: 0.035, radial: 8, part: part });
+      cylZ(0.011, 0.030, M.brass, 0.366, 0.246, dir * 0.114, { part: part });
+    });
+
+    /* ---- centre brass spiral coil inductor (3.6 turns) between the VVCs ---- */
+    (function () {
+      const pts = [], n = 110, turns = 3.6, x0 = 0.016, x1 = 0.140, R = 0.032, Yc = 0.175;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, a = t * turns * Math.PI * 2;
+        pts.push(new THREE.Vector3(x0 + (x1 - x0) * t, Yc + Math.cos(a) * R, Math.sin(a) * R));
+      }
+      K.tube(root, pts, 0.0066, M.brass, { segLen: 0.018, radial: 10, part: part });
+      K.tube(root, [[0.016, Yc + R, 0], [0.008, 0.228, 0.045], [0.040, 0.238, 0.085], [0.090, 0.218, 0.092], [0.118, 0.195, 0.095]], 0.0066, M.brass, { segLen: 0.035, radial: 10, part: part });
+      K.tube(root, [[0.140, Yc + R, 0], [0.150, 0.228, -0.045], [0.120, 0.238, -0.088], [0.090, 0.218, -0.092], [0.118, 0.195, -0.095]], 0.0066, M.brass, { segLen: 0.035, radial: 10, part: part });
+      K.tube(root, [[0.130, 0.118, 0.105], [0.150, 0.108, 0.150], [0.220, 0.104, 0.168], [0.310, 0.104, 0.168], [0.350, 0.110, 0.150]], 0.0090, M.brass, { segLen: 0.05, radial: 10, part: part });
+    })();
+
+    /* ---- RF output connector bar at the right end ---- */
+    K.pbox(root, 0.014, 0.200, 0.026, M.brass, 0.366, 0.175, 0, { r: 0.004, b: 0.002, part: part });
+    cylX(0.026, 0.030, M.brass, 0.388, 0.175, 0, { part: part });
+    cylX(0.014, 0.026, M.steel, 0.410, 0.175, 0, { part: part });
+
+    /* ---- removable outer aluminium housing (hood) ---- */
+    const hood = new THREE.Group(); hood.name = 'BiasMatchHood'; root.add(hood); out.hood = hood;
+    const HH = 0.300, HT = 0.015;
+    K.pbox(hood, W, HT, D, M.alu, 0, HH - HT / 2, 0, { r: 0.008, b: 0.004, part: part });
+    K.pbox(hood, W, HH, 0.012, M.alu, 0, HH / 2, HD - 0.006, { r: 0.006, b: 0.003, part: part });
+    K.pbox(hood, W, HH, 0.012, M.alu, 0, HH / 2, -HD + 0.006, { r: 0.006, b: 0.003, part: part });
+    K.pbox(hood, 0.012, HH, D, M.alu, HW - 0.006, HH / 2, 0, { r: 0.006, b: 0.003, part: part });
+    K.pbox(hood, 0.012, HH, D, M.alu, -HW + 0.006, HH / 2, 0, { r: 0.006, b: 0.003, part: part });
+    K.b(hood, W - 0.04, 0.005, 0.004, M.seam, 0, 0.196, HD + 0.001, { cast: false, part: part });
+    [-0.32, -0.16, 0.0, 0.16, 0.30].forEach(function (x) {
+      K.bolt(hood, x, 0.270, HD + 0.001, 0.0064, { part: part });
+      K.bolt(hood, x, 0.036, HD + 0.001, 0.0064, { part: part });
+    });
+    K.decal(hood, K.tex('bmPlate'), 0.230, 0.048, -0.150, 0.236, HD + 0.0015, { part: part });
+    K.decal(hood, K.tex('warnSmallC'), 0.110, 0.036, -0.245, 0.120, HD + 0.0015, { part: part });
+    K.decal(hood, K.tex('triSticker'), 0.036, 0.036, -0.115, 0.120, HD + 0.0015, { part: part });
+    K.handle(hood, [0.135, 0.150, HD + 0.002], [0.135, 0.240, HD + 0.002], [0, 0, 1], 0.046, 0.0085, M.steel);
+    K.pbox(hood, 0.070, 0.060, 0.010, M.steelDark, 0.135, 0.132, HD + 0.002, { r: 0.004, b: 0.002, part: part });
+    K.pbox(hood, 0.070, 0.060, 0.010, M.steelDark, 0.135, 0.258, HD + 0.002, { r: 0.004, b: 0.002, part: part });
+    for (let i = 0; i < 5; i++) {
+      K.pbox(hood, 0.004, 0.018, 0.140, M.deep, HW + 0.001, 0.085 + i * 0.030, -0.040, { cast: false, part: part });
+    }
+    K.b(hood, W - 0.05, 0.004, 0.005, M.seam, 0, HH + 0.0005, 0.080, { cast: false, part: part });
+    [-0.32, 0.32].forEach(function (x) { [-0.16, 0.0, 0.16].forEach(function (z) { K.bolt(hood, x, HH + 0.0005, z, 0.0062, { axis: 'y', part: part }); }); });
+
+    return out;
+  }
+
   function build(version, opts) {
     const V = version;
     opts = opts || {};
@@ -95,105 +279,108 @@
     g.name = 'CbTower';
     const out = { group: g };
 
-    const TOP = 2.31;
-    const TIER = { h1: 0.38, h2: 0.42, h3: 0.58, w1: 0.90, w2: 1.00, w3: 0.96 };
-    const Y1 = TOP - TIER.h1 / 2;                 // 2.12 TCP Match
-    const Y2 = TOP - TIER.h1 - TIER.h2 / 2;       // 1.72 Cb upper
+    const TOP = 2.28;
+    const TIER = { h1: 0.32, h2: 0.45, h3: 0.58, w1: 0.84, w2: 1.06, w3: 0.96 };
+    const Y1 = TOP - TIER.h1 / 2;                 // 2.12  TCP Match (slim upper match)
+    const Y2 = TOP - TIER.h1 - TIER.h2 / 2;       // 1.735 Cb upper (widest cover)
     const Y3 = TOP - TIER.h1 - TIER.h2 - TIER.h3 / 2; // 1.22 Cb lower
-    const F1 = 0.43, F2 = 0.50, F3 = 0.47;        // nominal front face z of each tier
+    const F1 = 0.385, F2 = 0.50, F3 = 0.47;       // nominal front face z of each tier
     const STACK_BOT = TOP - TIER.h1 - TIER.h2 - TIER.h3; // 0.93
 
     /* ============================================================
-       TIER 1 — TCP Match  (y 1.93 .. 2.31)
+       TIER 1 — TCP Match  (y 1.96 .. 2.28, slim + recessed back)
        ============================================================ */
-    const tcp = K.pbox(g, TIER.w1, TIER.h1, 0.94, paint, 0, Y1, -0.04, { r: 0.026, b: 0.012, part: 'tcpMatch' });
+    const tcp = K.pbox(g, TIER.w1, TIER.h1, 0.86, paint, 0, Y1, -0.045, { r: 0.024, b: 0.010, part: 'tcpMatch' });
     tcp.name = 'TCPMatch';
     // top lid plate
-    K.pbox(g, 0.86, 0.020, 0.88, paint, 0, TOP + 0.006, -0.045, { r: 0.012, b: 0.005, part: 'tcpMatch' });
+    K.pbox(g, 0.80, 0.018, 0.82, paint, 0, TOP + 0.005, -0.045, { r: 0.010, b: 0.004, part: 'tcpMatch' });
     // front top rim ledge (protruding lip)
-    K.pbox(g, 0.888, 0.028, 0.052, paint, 0, TOP - 0.016, F1 - 0.004, { r: 0.009, b: 0.004, part: 'tcpMatch' });
-    [-0.38, -0.25, -0.12, 0.01, 0.14, 0.27, 0.38].forEach(function (x) {
-      K.bolt(g, x, TOP - 0.001, F1 - 0.006, 0.0072, { axis: 'y', part: 'tcpMatch' });
+    K.pbox(g, 0.826, 0.024, 0.046, paint, 0, TOP - 0.014, F1 - 0.002, { r: 0.008, b: 0.004, part: 'tcpMatch' });
+    [-0.34, -0.22, -0.10, 0.02, 0.14, 0.26, 0.34].forEach(function (x) {
+      K.bolt(g, x, TOP + 0.001, F1 - 0.004, 0.0070, { axis: 'y', part: 'tcpMatch' });
     });
     // front door: dark seam backing + beveled door panel
-    K.b(g, 0.874, 0.330, 0.006, M.seam, 0, 2.118, F1 + 0.002, { cast: false, part: 'tcpMatch' });
-    K.pbox(g, 0.852, 0.310, 0.020, paint, 0, 2.118, F1 + 0.012, { r: 0.012, b: 0.005, part: 'tcpMatch' });
-    const TZ = F1 + 0.0232;                       // door front 0.453
+    K.b(g, 0.812, 0.268, 0.006, M.seam, 0, 2.108, F1 + 0.002, { cast: false, part: 'tcpMatch' });
+    K.pbox(g, 0.792, 0.252, 0.018, paint, 0, 2.108, F1 + 0.010, { r: 0.012, b: 0.005, part: 'tcpMatch' });
+    const TZ = F1 + 0.0192;                       // door front 0.404
     // bottom rail band with bolt row
-    K.pbox(g, 0.860, 0.032, 0.046, paint, 0, 1.952, F1 + 0.008, { r: 0.008, b: 0.004, part: 'tcpMatch' });
-    seamZ(g, 0.860, 0.005, 0, 1.971, F1 + 0.0315, 'tcpMatch');
-    [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36].forEach(function (x) {
-      K.bolt(g, x, 1.950, F1 + 0.0325, 0.008, { part: 'tcpMatch' });
+    K.pbox(g, 0.800, 0.028, 0.040, paint, 0, 1.978, F1 + 0.008, { r: 0.008, b: 0.004, part: 'tcpMatch' });
+    seamZ(g, 0.800, 0.005, 0, 1.994, F1 + 0.0285, 'tcpMatch');
+    [-0.33, -0.22, -0.11, 0, 0.11, 0.22, 0.33].forEach(function (x) {
+      K.bolt(g, x, 1.976, F1 + 0.030, 0.0078, { part: 'tcpMatch' });
     });
     // labels: centre warning label + small plate top-left
-    K.decal(g, K.tex('warnLabelA'), 0.250, 0.100, -0.045, 2.140, TZ, { part: 'tcpMatch' });
-    K.decal(g, K.tex('labelStrip'), 0.090, 0.022, -0.330, 2.255, TZ, { part: 'tcpMatch' });
+    K.decal(g, K.tex('warnLabelA'), 0.225, 0.090, -0.035, 2.126, TZ, { part: 'tcpMatch' });
+    K.decal(g, K.tex('labelStrip'), 0.085, 0.021, -0.310, 2.232, TZ, { part: 'tcpMatch' });
     // top corner eye-loop brackets (both corners)
     function eyeBracket(x) {
       const y0 = TOP - 0.012;
       plateXY(g, [
-        [x - 0.034, y0 - 0.046], [x + 0.034, y0 - 0.046], [x + 0.030, y0 - 0.004],
-        [x + 0.016, y0 + 0.020], [x - 0.016, y0 + 0.020], [x - 0.030, y0 - 0.004]
-      ], 0.012, M.alu, F1 + 0.030, { part: 'tcpMatch', b: 0.004 });
-      K.pbox(g, 0.066, 0.010, 0.075, M.alu, x, TOP + 0.014, F1 - 0.020, { r: 0.003, b: 0.002, part: 'tcpMatch' });
-      K.torus(g, 0.024, 0.0075, M.steel, x, y0 + 0.043, F1 + 0.030, { part: 'tcpMatch', seg: 22, tub: 8 });
-      K.bolt(g, x - 0.019, y0 - 0.026, F1 + 0.0385, 0.0066, { part: 'tcpMatch' });
-      K.bolt(g, x + 0.019, y0 - 0.026, F1 + 0.0385, 0.0066, { part: 'tcpMatch' });
+        [x - 0.032, y0 - 0.044], [x + 0.032, y0 - 0.044], [x + 0.028, y0 - 0.004],
+        [x + 0.015, y0 + 0.018], [x - 0.015, y0 + 0.018], [x - 0.028, y0 - 0.004]
+      ], 0.012, M.alu, F1 + 0.026, { part: 'tcpMatch', b: 0.004 });
+      K.pbox(g, 0.062, 0.010, 0.070, M.alu, x, TOP + 0.013, F1 - 0.020, { r: 0.003, b: 0.002, part: 'tcpMatch' });
+      K.torus(g, 0.022, 0.0072, M.steel, x, y0 + 0.040, F1 + 0.026, { part: 'tcpMatch', seg: 22, tub: 8 });
+      K.bolt(g, x - 0.018, y0 - 0.025, F1 + 0.0345, 0.0064, { part: 'tcpMatch' });
+      K.bolt(g, x + 0.018, y0 - 0.025, F1 + 0.0345, 0.0064, { part: 'tcpMatch' });
     }
-    eyeBracket(-0.372); eyeBracket(0.352);
-    // seam accent at TCP / Cb joint
-    K.b(g, 0.88, 0.014, 0.012, M.seam, 0, 1.934, 0.452, { cast: false, part: 'tcpMatch' });
+    eyeBracket(-0.345); eyeBracket(0.330);
+    // dark shadow gap where the slim TCP box meets the wider tier-2 ledge
+    K.b(g, 0.83, 0.010, 0.030, M.deep, 0, 1.964, F1 + 0.012, { cast: false, part: 'tcpMatch' });
 
     /* ============================================================
-       TIER 2 — Cb upper  (y 1.51 .. 1.93)
+       TIER 2 — Cb upper / Upper Chamber Cover  (y 1.51 .. 1.96, w 1.06)
        ============================================================ */
-    const up = K.pbox(g, TIER.w2, TIER.h2, 1.00, paint, 0, Y2, 0.00, { r: 0.028, b: 0.012, part: 'cb' });
+    const up = K.pbox(g, TIER.w2, TIER.h2, 1.00, paint, 0, Y2, 0.00, { r: 0.030, b: 0.012, part: 'cb' });
     up.name = 'CbUpper';
-    // protruding top lip + bolts on top
-    K.pbox(g, 1.018, 0.034, 0.100, paint, 0, 1.942, 0.468, { r: 0.011, b: 0.005, part: 'cb' });
-    [-0.44, -0.30, -0.16, 0.02, 0.16, 0.30, 0.44].forEach(function (x) {
-      K.bolt(g, x, 1.960, 0.492, 0.008, { axis: 'y', part: 'cb' });
+    // protruding top lip / step ledge under the TCP box + bolts on top
+    K.pbox(g, 1.078, 0.030, 0.115, paint, 0, 1.946, 0.458, { r: 0.010, b: 0.005, part: 'cb' });
+    [-0.46, -0.32, -0.18, 0.18, 0.32, 0.46].forEach(function (x) {
+      K.bolt(g, x, 1.962, 0.483, 0.0078, { axis: 'y', part: 'cb' });
     });
-    seamZ(g, 1.00, 0.006, 0, 1.911, 0.501, 'cb');
+    [-0.465, 0.465].forEach(function (x) {
+      [0.30, 0.12, -0.06].forEach(function (z) { K.bolt(g, x, 1.962, z, 0.0078, { axis: 'y', part: 'cb' }); });
+    });
+    seamZ(g, 1.06, 0.006, 0, 1.935, 0.501, 'cb');
     // door: seam backing + panel
-    K.b(g, 0.966, 0.372, 0.006, M.seam, 0, 1.720, F2 + 0.002, { cast: false, part: 'cb' });
-    K.pbox(g, 0.946, 0.352, 0.020, paint, 0, 1.720, F2 + 0.012, { r: 0.012, b: 0.005, part: 'cb' });
+    K.b(g, 1.026, 0.398, 0.006, M.seam, 0, 1.735, F2 + 0.002, { cast: false, part: 'cb' });
+    K.pbox(g, 1.006, 0.378, 0.020, paint, 0, 1.735, F2 + 0.012, { r: 0.012, b: 0.005, part: 'cb' });
     const UZ = F2 + 0.0232;                      // door front 0.523
     // labels: left yellow + white note; centre red + yellow small
-    K.decal(g, K.tex('warnLabelA'), 0.215, 0.086, -0.305, 1.796, UZ, { part: 'cb' });
-    K.decal(g, K.tex('whiteNote'), 0.190, 0.084, -0.305, 1.694, UZ, { part: 'cb' });
-    K.decal(g, K.tex('dangerLabelB'), 0.235, 0.106, 0.075, 1.798, UZ, { part: 'cb' });
-    K.decal(g, K.tex('warnSmallC'), 0.180, 0.058, 0.075, 1.694, UZ, { part: 'cb' });
+    K.decal(g, K.tex('warnLabelA'), 0.215, 0.086, -0.325, 1.812, UZ, { part: 'cb' });
+    K.decal(g, K.tex('whiteNote'), 0.190, 0.084, -0.325, 1.710, UZ, { part: 'cb' });
+    K.decal(g, K.tex('dangerLabelB'), 0.235, 0.106, 0.085, 1.814, UZ, { part: 'cb' });
+    K.decal(g, K.tex('warnSmallC'), 0.180, 0.058, 0.085, 1.710, UZ, { part: 'cb' });
     // bolts on the door
     [
-      [-0.415, 1.875], [-0.415, 1.775], [-0.415, 1.665], [-0.415, 1.575],
-      [-0.115, 1.875], [-0.115, 1.775], [-0.115, 1.600], [-0.115, 1.565],
-      [0.420, 1.875], [0.420, 1.775], [0.420, 1.655], [0.420, 1.575],
-      [-0.330, 1.555], [-0.200, 1.555], [0.000, 1.555], [0.120, 1.555], [0.250, 1.555], [0.340, 1.555],
-      [-0.390, 1.888], [-0.220, 1.888], [0.020, 1.888], [0.290, 1.888]
+      [-0.445, 1.890], [-0.445, 1.790], [-0.445, 1.680], [-0.445, 1.592],
+      [-0.125, 1.890], [-0.125, 1.790], [-0.125, 1.615], [-0.125, 1.580],
+      [0.448, 1.890], [0.448, 1.790], [0.448, 1.670], [0.448, 1.592],
+      [-0.345, 1.570], [-0.215, 1.570], [0.000, 1.570], [0.125, 1.570], [0.255, 1.570], [0.345, 1.570],
+      [-0.420, 1.903], [-0.240, 1.903], [0.020, 1.903], [0.300, 1.903]
     ].forEach(function (b) { K.bolt(g, b[0], b[1], UZ + 0.0005, 0.0078, { part: 'cb' }); });
     // bottom-left hinge bracket (trapezoid plate + bolt)
-    plateXY(g, [[-0.442, 1.490], [-0.358, 1.490], [-0.364, 1.528], [-0.386, 1.548], [-0.420, 1.548], [-0.436, 1.528]],
+    plateXY(g, [[-0.472, 1.492], [-0.386, 1.492], [-0.392, 1.532], [-0.414, 1.552], [-0.448, 1.552], [-0.464, 1.532]],
       0.030, M.steelDark, F2 + 0.020, { part: 'cb', b: 0.006 });
-    K.bolt(g, -0.400, 1.514, F2 + 0.039, 0.0095, { part: 'cb' });
+    K.bolt(g, -0.428, 1.517, F2 + 0.039, 0.0095, { part: 'cb' });
     // bottom-right corner bracket
-    plateXY(g, [[0.355, 1.486], [0.478, 1.486], [0.478, 1.524], [0.452, 1.552], [0.400, 1.530]],
+    plateXY(g, [[0.382, 1.490], [0.506, 1.490], [0.506, 1.528], [0.480, 1.556], [0.428, 1.534]],
       0.032, M.steelDark, F2 + 0.018, { part: 'cb', b: 0.006 });
-    K.bolt(g, 0.428, 1.510, F2 + 0.038, 0.010, { part: 'cb' });
-    // top-right latch catch on the lip
-    K.pbox(g, 0.080, 0.022, 0.050, M.steelDark, 0.300, 1.965, 0.470, { r: 0.006, b: 0.003, part: 'cb' });
-    K.bolt(g, 0.300, 1.965, 0.497, 0.0058, { part: 'cb' });
+    K.bolt(g, 0.456, 1.514, F2 + 0.038, 0.010, { part: 'cb' });
+    // top-right latch catch on the step ledge
+    K.pbox(g, 0.080, 0.022, 0.050, M.steelDark, 0.300, 1.974, 0.470, { r: 0.006, b: 0.003, part: 'cb' });
+    K.bolt(g, 0.300, 1.974, 0.4975, 0.0058, { part: 'cb' });
     // right side small D-handle on a mount plate (front corner of the side face)
-    K.pbox(g, 0.014, 0.130, 0.070, M.steelDark, 0.504, 1.720, 0.468, { r: 0.006, b: 0.003, part: 'cb' });
-    K.handle(g, [0.512, 1.675, 0.468], [0.512, 1.765, 0.468], [1, 0, 0], 0.050, 0.0085, M.steel);
-    K.bolt(g, 0.5125, 1.660, 0.468, 0.0058, { axis: 'x', part: 'cb' });
-    K.bolt(g, 0.5125, 1.780, 0.468, 0.0058, { axis: 'x', part: 'cb' });
+    K.pbox(g, 0.014, 0.130, 0.070, M.steelDark, 0.532, 1.735, 0.468, { r: 0.006, b: 0.003, part: 'cb' });
+    K.handle(g, [0.540, 1.690, 0.468], [0.540, 1.780, 0.468], [1, 0, 0], 0.050, 0.0085, M.steel);
+    K.bolt(g, 0.5405, 1.675, 0.468, 0.0058, { axis: 'x', part: 'cb' });
+    K.bolt(g, 0.5405, 1.795, 0.468, 0.0058, { axis: 'x', part: 'cb' });
     // bottom overhanging lip + centre latch + seam shadow
-    K.pbox(g, 1.006, 0.030, 0.055, paint, 0, 1.505, 0.492, { r: 0.010, b: 0.004, part: 'cb' });
-    K.b(g, 0.980, 0.024, 0.026, M.deep, 0, 1.492, 0.486, { cast: false, part: 'cb' });
-    K.pbox(g, 0.100, 0.026, 0.030, M.steelDark, 0.080, 1.504, 0.523, { r: 0.006, b: 0.003, part: 'cb' });
-    K.bolt(g, 0.080, 1.504, 0.539, 0.0058, { part: 'cb' });
-    [-0.380, -0.130, 0.250, 0.400].forEach(function (x) { K.bolt(g, x, 1.504, 0.521, 0.007, { part: 'cb' }); });
+    K.pbox(g, 1.072, 0.030, 0.055, paint, 0, 1.505, 0.492, { r: 0.010, b: 0.004, part: 'cb' });
+    K.b(g, 1.040, 0.024, 0.026, M.deep, 0, 1.492, 0.486, { cast: false, part: 'cb' });
+    K.pbox(g, 0.100, 0.026, 0.030, M.steelDark, 0.080, 1.503, 0.523, { r: 0.006, b: 0.003, part: 'cb' });
+    K.bolt(g, 0.080, 1.503, 0.539, 0.0058, { part: 'cb' });
+    [-0.420, -0.140, 0.270, 0.430].forEach(function (x) { K.bolt(g, x, 1.504, 0.521, 0.007, { part: 'cb' }); });
 
     /* ============================================================
        TIER 3 — Cb lower (y 0.93 .. 1.51) — two real door panels
@@ -295,16 +482,24 @@
     });
     // top box (grey) with rivets, label — sits proud at the pillar front
     K.pbox(lp, 0.200, 0.360, 0.440, M.greyPanel, LPX, 2.690, -0.010, { r: 0.016, b: 0.008, part: 'cb' });
-    K.pbox(lp, 0.212, 0.022, 0.452, paint, LPX, 2.872, -0.010, { r: 0.008, b: 0.004, part: 'cb' });
+    // finished top cap over the pillar box + alum trim plate + top bolts
+    K.pbox(lp, 0.214, 0.030, 0.456, paint, LPX, 2.886, -0.010, { r: 0.012, b: 0.006, part: 'cb' });
+    K.pbox(lp, 0.228, 0.012, 0.470, M.alu, LPX, 2.904, -0.010, { r: 0.006, b: 0.003, part: 'cb' });
+    [-0.060, 0.060].forEach(function (dx) {
+      [0.070, -0.090].forEach(function (dz) { K.bolt(lp, LPX + dx, 2.911, dz, 0.006, { axis: 'y', part: 'cb' }); });
+    });
+    // angled gusset brackets tying the pillar top to the top box / cross beam
+    plateXY(lp, [[LPX + 0.060, 2.518], [LPX + 0.108, 2.518], [LPX + 0.108, 2.556], [LPX + 0.086, 2.584], [LPX + 0.060, 2.570]], 0.020, M.steelDark, 0.170, { part: 'cb', b: 0.005 });
+    K.bolt(lp, LPX + 0.086, 2.548, 0.181, 0.0064, { part: 'cb' });
     [-0.070, -0.024, 0.022, 0.068].forEach(function (dx) { K.bolt(lp, LPX + dx, 2.532, 0.212, 0.0056, { part: 'cb' }); });
     K.decal(lp, K.tex('labelStrip'), 0.070, 0.018, LPX, 2.610, 0.2125, { part: 'cb' });
     // brass fitting + vertical brass pipe + thin copper cap + thin black cable
-    K.cyl(lp, 0.022, 0.022, 0.020, M.brass, LPX - 0.055, 2.892, -0.010, { seg: 16, part: 'cb' });
-    K.cyl(lp, 0.015, 0.015, 0.150, M.brass, LPX - 0.055, 2.978, -0.010, { seg: 16, part: 'cb' });
-    K.cyl(lp, 0.021, 0.021, 0.014, M.brass, LPX - 0.055, 2.940, -0.010, { seg: 16, part: 'cb' });
-    K.cyl(lp, 0.010, 0.010, 0.022, M.copper, LPX - 0.055, 3.062, -0.010, { seg: 12, part: 'cb' });
-    K.tube(lp, [[LPX - 0.042, 3.040, -0.010], [LPX - 0.010, 3.058, 0.010], [LPX + 0.036, 2.990, 0.030],
-      [LPX + 0.072, 2.905, 0.040], [LPX + 0.080, 2.840, 0.080]], 0.007, M.rubber, { segLen: 0.05, radial: 8, part: 'cb' });
+    K.cyl(lp, 0.022, 0.022, 0.020, M.brass, LPX - 0.055, 2.920, -0.010, { seg: 16, part: 'cb' });
+    K.cyl(lp, 0.015, 0.015, 0.150, M.brass, LPX - 0.055, 3.005, -0.010, { seg: 16, part: 'cb' });
+    K.cyl(lp, 0.021, 0.021, 0.014, M.brass, LPX - 0.055, 2.968, -0.010, { seg: 16, part: 'cb' });
+    K.cyl(lp, 0.010, 0.010, 0.022, M.copper, LPX - 0.055, 3.088, -0.010, { seg: 12, part: 'cb' });
+    K.tube(lp, [[LPX - 0.042, 3.066, -0.010], [LPX - 0.010, 3.084, 0.010], [LPX + 0.036, 3.016, 0.030],
+      [LPX + 0.072, 2.931, 0.040], [LPX + 0.080, 2.866, 0.080]], 0.007, M.rubber, { segLen: 0.05, radial: 8, part: 'cb' });
     // small label on pillar left side face
     K.decal(lp, K.tex('warnSmallC'), 0.070, 0.050, LPX - LPW / 2 - 0.002, 2.360, 0.030, { ry: -Math.PI / 2, part: 'cb' });
     // base plate
@@ -318,6 +513,16 @@
     K.pbox(rail, 0.190, 2.120, 0.560, paint, RX, 1.800, -0.040, { r: 0.018, b: 0.010, part: 'liftRail' });
     K.pbox(rail, 0.190, 2.080, 0.028, paint, RX, 1.800, 0.240, { r: 0.010, b: 0.005, part: 'liftRail' });
     K.pbox(rail, 0.212, 0.034, 0.580, paint, RX, 2.860, -0.040, { r: 0.010, b: 0.005, part: 'liftRail' });
+    // finished top cap housing + trim plate + bolts (no cut-off top)
+    K.pbox(rail, 0.228, 0.050, 0.596, paint, RX, 2.900, -0.040, { r: 0.016, b: 0.006, part: 'liftRail' });
+    K.pbox(rail, 0.180, 0.060, 0.440, paint, RX, 2.952, -0.060, { r: 0.020, b: 0.008, part: 'liftRail' });
+    K.pbox(rail, 0.192, 0.012, 0.452, M.alu, RX, 2.986, -0.060, { r: 0.005, b: 0.003, part: 'liftRail' });
+    [-0.060, 0.060].forEach(function (dx) {
+      [0.080, -0.160].forEach(function (dz) { K.bolt(rail, RX + dx, 2.993, dz, 0.006, { axis: 'y', part: 'liftRail' }); });
+    });
+    // side bracket arm tying the lift pillar to the upper cross beam
+    K.pbox(rail, 0.024, 0.100, 0.150, M.alu, 0.556, 2.465, -0.135, { r: 0.006, b: 0.003, part: 'liftRail' });
+    K.bolt(rail, 0.568, 2.465, -0.135, 0.0064, { axis: 'x', part: 'liftRail' });
     // 2-row dark vertical rail slots + metallic rail lines
     [-0.042, 0.042].forEach(function (dx) {
       K.pbox(rail, 0.022, 1.900, 0.012, M.black, RX + dx, 1.770, 0.256, { r: 0.004, b: 0.003, part: 'liftRail', cast: false });
@@ -399,43 +604,61 @@
     });
     K.pbox(ped, 0.190, 0.036, 0.320, M.brownMount, PX, 0.018, 0.300, { r: 0.010, b: 0.005, part: 'cb' });
 
-    /* ---- Bias Match core: black upper body + maroon band cylinder ---- */
+    /* ---- Lower ESC assembly + TMP (centre stack under the chamber) ----
+       NOTE: the black upper drum + maroon band cylinder is the lower ESC
+       assembly / turbomolecular pump stack — NOT the Bias Match.          */
     const core = new THREE.Group(); g.add(core); out.core = core;
     const BX = 0.04, BZ = -0.02;
     // black upper drum (0.62 .. 0.905) with thick top flange ring
     K.lathe(core, [[0.001, 0.620], [0.205, 0.620], [0.212, 0.635], [0.212, 0.862], [0.238, 0.872], [0.240, 0.900], [0.226, 0.906], [0.001, 0.906]],
-      40, M.black, BX, 0, BZ, { part: 'biasMatch' });
-    K.torus(core, 0.2135, 0.0075, M.steelDark, BX, 0.700, BZ, { rx: Math.PI / 2, cast: false, part: 'biasMatch' });
-    K.torus(core, 0.2405, 0.007, M.steelDark, BX, 0.886, BZ, { rx: Math.PI / 2, cast: false, seg: 40, part: 'biasMatch' });
+      40, M.black, BX, 0, BZ, { part: 'turbopump' });
+    K.torus(core, 0.2135, 0.0075, M.steelDark, BX, 0.700, BZ, { rx: Math.PI / 2, cast: false, part: 'turbopump' });
+    K.torus(core, 0.2405, 0.007, M.steelDark, BX, 0.886, BZ, { rx: Math.PI / 2, cast: false, seg: 40, part: 'turbopump' });
     // bolts on the top flange ring (front arc)
     [-0.14, -0.07, 0.0, 0.07, 0.14].forEach(function (dx) {
-      K.bolt(core, BX + dx, 0.888, BZ + Math.sqrt(Math.max(0.01, 0.240 * 0.240 - dx * dx)), 0.0065, { part: 'biasMatch' });
+      K.bolt(core, BX + dx, 0.888, BZ + Math.sqrt(Math.max(0.01, 0.240 * 0.240 - dx * dx)), 0.0065, { part: 'turbopump' });
     });
-    // maroon double-band cylinder (0.40 .. 0.62)
-    K.lathe(core, [[0.196, 0.400], [0.216, 0.415], [0.218, 0.500], [0.204, 0.505], [0.204, 0.515], [0.218, 0.520],
-      [0.218, 0.605], [0.198, 0.620]], 40, M.maroon, BX, 0, BZ, { part: 'biasMatch' });
+    // maroon double-band cylinder (0.44 .. 0.62) — TMP banded section
+    K.lathe(core, [[0.196, 0.440], [0.216, 0.452], [0.218, 0.500], [0.204, 0.505], [0.204, 0.515], [0.218, 0.520],
+      [0.218, 0.605], [0.198, 0.620]], 40, M.maroon, BX, 0, BZ, { part: 'turbopump' });
     // silver clamp bands on the maroon cylinder + front lugs with bolt
-    [0.418, 0.510, 0.602].forEach(function (y) {
-      K.torus(core, 0.221, 0.0105, M.steel, BX, y, BZ, { rx: Math.PI / 2, cast: false, seg: 40, part: 'biasMatch' });
-      K.pbox(core, 0.040, 0.026, 0.018, M.steel, BX + 0.055, y, BZ + 0.214, { r: 0.003, b: 0.002, part: 'biasMatch' });
-      K.bolt(core, BX + 0.055, y, BZ + 0.2235, 0.0055, { part: 'biasMatch' });
-      K.pbox(core, 0.036, 0.022, 0.016, M.steel, BX - 0.135, y, BZ + 0.180, { r: 0.003, b: 0.002, part: 'biasMatch' });
+    [0.456, 0.510, 0.602].forEach(function (y) {
+      K.torus(core, 0.221, 0.0105, M.steel, BX, y, BZ, { rx: Math.PI / 2, cast: false, seg: 40, part: 'turbopump' });
+      K.pbox(core, 0.040, 0.026, 0.018, M.steel, BX + 0.055, y, BZ + 0.214, { r: 0.003, b: 0.002, part: 'turbopump' });
+      K.bolt(core, BX + 0.055, y, BZ + 0.2235, 0.0055, { part: 'turbopump' });
+      K.pbox(core, 0.036, 0.022, 0.016, M.steel, BX - 0.135, y, BZ + 0.180, { r: 0.003, b: 0.002, part: 'turbopump' });
     });
-    // lower dark cylinder (0.18 .. 0.40)
-    K.lathe(core, [[0.001, 0.180], [0.165, 0.180], [0.175, 0.200], [0.175, 0.395], [0.190, 0.410], [0.190, 0.420], [0.001, 0.420]],
-      36, M.innerDark, BX, 0, BZ, { part: 'biasMatch' });
-    K.torus(core, 0.192, 0.0065, M.steelDark, BX, 0.225, BZ, { rx: Math.PI / 2, cast: false, part: 'biasMatch' });
+    // lower dark TMP intake section (0.402 .. 0.445) — clears the Bias Match drawer below
+    K.lathe(core, [[0.001, 0.402], [0.150, 0.402], [0.165, 0.418], [0.175, 0.432], [0.175, 0.445], [0.001, 0.445]],
+      36, M.innerDark, BX, 0, BZ, { part: 'turbopump' });
+    K.torus(core, 0.177, 0.0065, M.steelDark, BX, 0.430, BZ, { rx: Math.PI / 2, cast: false, part: 'turbopump' });
     // labels on the black drum (front face)
     const BF = BZ + 0.2145;
-    K.decal(core, K.tex('triSticker'), 0.042, 0.042, BX - 0.082, 0.812, BF, { part: 'biasMatch' });
-    K.decal(core, K.tex('goldLabel'), 0.048, 0.040, BX - 0.008, 0.812, BF, { part: 'biasMatch' });
-    K.decal(core, K.tex('warnLabelA'), 0.110, 0.042, BX + 0.070, 0.800, BF, { part: 'biasMatch' });
-    K.decal(core, K.tex('dangerLabelB'), 0.096, 0.044, BX - 0.045, 0.752, BF, { part: 'biasMatch' });
-    K.decal(core, K.tex('triSticker'), 0.040, 0.040, BX + 0.068, 0.742, BF, { part: 'biasMatch' });
+    K.decal(core, K.tex('triSticker'), 0.042, 0.042, BX - 0.082, 0.812, BF, { part: 'turbopump' });
+    K.decal(core, K.tex('goldLabel'), 0.048, 0.040, BX - 0.008, 0.812, BF, { part: 'turbopump' });
+    K.decal(core, K.tex('warnLabelA'), 0.110, 0.042, BX + 0.070, 0.800, BF, { part: 'turbopump' });
+    K.decal(core, K.tex('dangerLabelB'), 0.096, 0.044, BX - 0.045, 0.752, BF, { part: 'turbopump' });
+    K.decal(core, K.tex('triSticker'), 0.040, 0.040, BX + 0.068, 0.742, BF, { part: 'turbopump' });
+
+    /* ---- REAL Bias Match (Lam 832-038915-101) — horizontal slide-drawer
+       matcher in the lower frame front slot between the lower ESC and the
+       GEN cover RF output. Hood is removable (app.js hides it when GEN
+       cover is OFF or Bias Match is focused).                                   ---- */
+    const bmDrawer = buildBiasMatchDrawer(g, { scale: 1 });
+    bmDrawer.group.position.set(0.075, 0.060, 0.255);
+    out.bmDrawer = bmDrawer; out.bmHood = bmDrawer.hood;
+    // slide-out support rails fixed to the frame under the drawer
+    K.pbox(g, 0.760, 0.016, 0.030, M.steelDark, 0.075, 0.046, 0.440, { r: 0.004, b: 0.002, part: 'cb' });
+    K.pbox(g, 0.760, 0.016, 0.030, M.steelDark, 0.075, 0.046, 0.070, { r: 0.004, b: 0.002, part: 'cb' });
+    // copper RF feed from the drawer output back up to the ESC/TMP stack
+    K.tube(g, [[0.400, 0.235, 0.255], [0.345, 0.300, 0.180], [0.240, 0.390, 0.090], [0.150, 0.450, 0.020]], 0.017, M.copper, { segLen: 0.06, radial: 10, part: 'biasMatch' });
+    // water / coolant lines leaving the drawer right end down to the floor tray
+    K.tube(g, [[0.440, 0.230, 0.315], [0.455, 0.190, 0.380], [0.470, 0.140, 0.440], [0.500, 0.095, 0.520]], 0.011, M.clearTube, { segLen: 0.05, radial: 8, part: 'biasMatch' });
+    K.tube(g, [[0.440, 0.230, 0.195], [0.455, 0.190, 0.130], [0.470, 0.140, 0.060], [0.500, 0.095, -0.040]], 0.011, M.clearTube, { segLen: 0.05, radial: 8, part: 'biasMatch' });
 
     /* ---- thick grey insulated pipe descending on the left (+ black tape rings) ---- */
-    const pipePts = [[-0.355, 0.930, 0.195], [-0.345, 0.780, 0.295], [-0.310, 0.600, 0.338], [-0.262, 0.430, 0.330],
-      [-0.200, 0.290, 0.320], [-0.128, 0.200, 0.352], [-0.088, 0.155, 0.420]];
+    const pipePts = [[-0.355, 0.930, 0.195], [-0.345, 0.780, 0.295], [-0.310, 0.600, 0.338], [-0.262, 0.450, 0.330],
+      [-0.200, 0.400, 0.250], [-0.128, 0.395, 0.180], [-0.060, 0.410, 0.110]];
     K.tube(core, pipePts, 0.076, M.greySleeve, { segLen: 0.045, radial: 16, part: 'pipe' });
     ribs(core, pipePts, 0.078, 0.0075, M.greySleeve, 9, { part: 'pipe', seg: 22 });
     ringsAt(core, pipePts, 0.0785, 0.0145, M.rubber, [0.16, 0.50, 0.82], { part: 'pipe', seg: 22 });
@@ -444,20 +667,20 @@
     K.tube(core, pipe2, 0.028, M.greySleeve, { segLen: 0.05, radial: 10, part: 'pipe' });
     ribs(core, pipe2, 0.0295, 0.0065, M.greySleeve, 7, { part: 'pipe', seg: 16 });
 
-    /* ---- interior cable bundle of the lower frame ---- */
+    /* ---- interior cable bundle of the lower frame (routed above the drawer) ---- */
     [
-      [[BX + 0.05, 0.22, BZ + 0.14], [0.12, 0.24, 0.26], [0.16, 0.33, 0.46], [0.10, 0.40, 0.66]],
-      [[BX + 0.11, 0.16, BZ + 0.12], [0.19, 0.19, 0.28], [0.20, 0.30, 0.50], [0.13, 0.37, 0.70]],
-      [[BX - 0.03, 0.18, BZ + 0.16], [0.07, 0.21, 0.32], [0.05, 0.31, 0.56], [-0.02, 0.35, 0.74]],
-      [[BX - 0.11, 0.21, BZ + 0.16], [-0.03, 0.25, 0.30], [0.01, 0.37, 0.55], [0.03, 0.43, 0.78]],
-      [[BX - 0.15, 0.28, BZ + 0.15], [-0.08, 0.31, 0.28], [-0.05, 0.40, 0.50], [-0.06, 0.46, 0.76]],
-      [[BX + 0.15, 0.30, BZ + 0.14], [0.18, 0.34, 0.28], [0.18, 0.42, 0.42]]
+      [[BX + 0.05, 0.420, BZ + 0.14], [0.12, 0.425, 0.26], [0.16, 0.445, 0.46], [0.10, 0.470, 0.66]],
+      [[BX + 0.11, 0.420, BZ + 0.12], [0.24, 0.425, 0.24], [0.28, 0.455, 0.42], [0.18, 0.470, 0.66]],
+      [[BX - 0.03, 0.420, BZ + 0.16], [0.02, 0.435, 0.34], [0.04, 0.475, 0.52], [0.02, 0.500, 0.66]],
+      [[BX - 0.11, 0.420, BZ + 0.12], [-0.12, 0.440, 0.22], [-0.08, 0.490, 0.36], [-0.06, 0.520, 0.56]],
+      [[BX - 0.15, 0.430, BZ + 0.15], [-0.20, 0.460, 0.24], [-0.24, 0.500, 0.36], [-0.28, 0.540, 0.46]],
+      [[BX + 0.15, 0.420, BZ + 0.14], [0.32, 0.440, 0.20], [0.36, 0.470, 0.32]]
     ].forEach(function (pts, i) {
-      K.tube(core, pts, i < 2 ? 0.028 : (i === 4 ? 0.018 : 0.021), i === 5 ? M.redCable : (i < 2 ? M.greyPanel : M.rubber),
+      K.tube(core, pts, i < 2 ? 0.026 : (i === 4 ? 0.018 : 0.020), i === 5 ? M.redCable : (i < 2 ? M.greyPanel : M.rubber),
         { segLen: 0.07, radial: 10 });
     });
     // black/red loose cables looping inside the frame
-    K.tube(core, [[-0.30, 0.86, -0.09], [-0.24, 0.60, -0.04], [-0.10, 0.40, 0.00], [0.00, 0.34, -0.06]], 0.028, M.insulation, { segLen: 0.05, radial: 10, part: 'pipe' });
+    K.tube(core, [[-0.30, 0.86, -0.09], [-0.24, 0.60, -0.04], [-0.10, 0.44, 0.00], [0.00, 0.41, -0.06]], 0.028, M.insulation, { segLen: 0.05, radial: 10, part: 'pipe' });
 
     /* ============================================================
        GEN base slide rail + LVBP / HVBP + detachable sheet-metal cover
@@ -638,34 +861,107 @@
     K.pbox(neck, 0.06, 0.22, 0.16, M.steelDark, 0.22, 1.30, -0.90, { r: 0.012, b: 0.008 });
     K.cyl(neck, 0.045, 0.045, 0.14, M.aluDark, 0.30, 1.30, -0.90, { seg: 18 });
 
-    /* ---- overhead ducts & cable loops (drawing hero view) ---- */
+    /* ============================================================
+       UPPER TOP FINISH — lifted cross bracket frame, attached rear
+       corrugated exhaust duct, gas / cooling line feeds
+       (always built so cluster + Cb modes both look finished)
+       ============================================================ */
+    const topFrame = new THREE.Group(); g.add(topFrame); topFrame.name = 'UpperTopFrame';
+    // horizontal lift cross beam spanning left pillar → right lift rail over the TCP top
+    K.pbox(topFrame, 1.080, 0.075, 0.110, paint, 0.020, 2.465, -0.135, { r: 0.012, b: 0.005, part: 'cb' });
+    K.b(topFrame, 1.060, 0.010, 0.116, M.seam, 0.020, 2.425, -0.135, { cast: false, part: 'cb' });
+    // end flanges bolted to the left pillar and right lift rail
+    K.pbox(topFrame, 0.024, 0.112, 0.164, M.alu, -0.520, 2.465, -0.135, { r: 0.006, b: 0.003, part: 'cb' });
+    [-0.055, 0.055].forEach(function (dy) {
+      [-0.050, 0.050].forEach(function (dz) { K.bolt(topFrame, -0.533, 2.465 + dy, -0.135 + dz, 0.0062, { axis: 'x', part: 'cb' }); });
+    });
+    // two drop posts + foot plates onto the TCP top lid
+    [-0.26, 0.26].forEach(function (x) {
+      K.pbox(topFrame, 0.055, 0.140, 0.070, paint, x, 2.360, -0.135, { r: 0.010, b: 0.004, part: 'cb' });
+      K.pbox(topFrame, 0.100, 0.014, 0.110, M.alu, x, 2.296, -0.135, { r: 0.005, b: 0.003, part: 'cb' });
+      K.bolt(topFrame, x - 0.034, 2.304, -0.076, 0.0060, { axis: 'y', part: 'cb' });
+      K.bolt(topFrame, x + 0.034, 2.304, -0.076, 0.0060, { axis: 'y', part: 'cb' });
+      K.bolt(topFrame, x - 0.034, 2.304, -0.190, 0.0060, { axis: 'y', part: 'cb' });
+      K.bolt(topFrame, x + 0.034, 2.304, -0.190, 0.0060, { axis: 'y', part: 'cb' });
+    });
+    // central lifting lug + eye ring
+    plateXY(topFrame, [[-0.020, 2.502], [0.060, 2.502], [0.060, 2.568], [0.042, 2.592], [0.000, 2.592], [-0.020, 2.568]],
+      0.018, M.alu, -0.135, { part: 'cb', b: 0.004 });
+    K.torus(topFrame, 0.019, 0.0068, M.steel, 0.020, 2.556, -0.135, { part: 'cb', seg: 20, tub: 8 });
+    K.bolt(topFrame, 0.020, 2.520, -0.125, 0.0062, { part: 'cb' });
+    // top gas / cooling line feeds: brass fittings on TCP top → braided lines → beam ports
+    [0.150, -0.100].forEach(function (fx, i) {
+      K.cyl(topFrame, 0.027, 0.027, 0.016, M.steel, fx, 2.302, -0.255, { seg: 16, part: 'tcpMatch' });
+      K.cyl(topFrame, 0.014, 0.014, 0.032, M.brass, fx, 2.324, -0.255, { seg: 14, part: 'tcpMatch' });
+      K.tube(topFrame, [[fx, 2.336, -0.255], [fx, 2.378, -0.240], [fx + 0.004, 2.418, -0.198], [fx + 0.004, 2.432, -0.150]],
+        0.0085, i === 0 ? M.steel : M.copper, { segLen: 0.04, radial: 10, part: 'tcpMatch' });
+      K.cyl(topFrame, 0.020, 0.020, 0.016, M.brass, fx + 0.004, 2.427, -0.135, { seg: 14, part: 'cb' });
+    });
+    // slim white coolant line from the beam to the left pillar top box
+    K.tube(topFrame, [[-0.280, 2.458, -0.115], [-0.400, 2.462, -0.100], [-0.480, 2.470, -0.070], [-0.522, 2.506, -0.030]],
+      0.0095, M.whiteCable, { segLen: 0.06, radial: 8, part: 'cb' });
+    [-0.42, -0.50].forEach(function (x) {
+      K.pbox(topFrame, 0.040, 0.018, 0.026, M.steelDark, x, 2.462, -0.100, { r: 0.004, b: 0.002, part: 'cb' });
+    });
+    // rear corrugated exhaust duct — anchored to a top-rear flange on the TCP lid
+    K.pbox(topFrame, 0.280, 0.016, 0.200, M.alu, 0.020, TOP + 0.010, -0.300, { r: 0.006, b: 0.003, part: 'tcpMatch' });
+    K.cyl(topFrame, 0.118, 0.128, 0.045, M.ductSilver, 0.020, TOP + 0.040, -0.300, { seg: 24, part: 'tcpMatch' });
+    K.torus(topFrame, 0.124, 0.012, M.alu, 0.020, TOP + 0.062, -0.300, { rx: Math.PI / 2, seg: 26, part: 'tcpMatch' });
+    [-0.100, 0.000, 0.100].forEach(function (dx) {
+      [-0.370, -0.230].forEach(function (z) { K.bolt(topFrame, 0.020 + dx, TOP + 0.018, z, 0.0066, { axis: 'y', part: 'tcpMatch' }); });
+    });
+    const ductPts = opts.overheadCables
+      ? [[0.020, TOP + 0.062, -0.300], [0.020, 2.400, -0.380], [0.060, 2.560, -0.470], [0.160, 2.740, -0.510], [0.270, 2.980, -0.480], [0.320, 3.220, -0.430]]
+      : [[0.020, TOP + 0.062, -0.300], [0.020, 2.400, -0.380], [0.070, 2.550, -0.470], [0.170, 2.680, -0.520]];
+    K.tube(topFrame, ductPts, 0.105, M.ductSilver, { segLen: 0.045, radial: 18, part: 'tcpMatch' });
+    ribs(topFrame, ductPts, 0.110, 0.013, M.alu, opts.overheadCables ? 14 : 7, { seg: 24, part: 'tcpMatch' });
+
+    /* ---- overhead slim cable / hose bundle (drawing hero view) ---- */
     if (opts.overheadCables) {
-      const cab = new THREE.Group(); g.add(cab);
-      // big silver corrugated exhaust duct rising behind the TCP box
-      const duct = [[-0.10, 2.24, -0.60], [-0.02, 2.48, -0.58], [0.14, 2.64, -0.54], [0.28, 2.82, -0.50], [0.34, 3.04, -0.46], [0.33, 3.26, -0.42]];
-      K.tube(cab, duct, 0.125, M.ductSilver, { segLen: 0.05, radial: 18 });
-      ribs(cab, duct, 0.130, 0.015, M.alu, 12, { seg: 26 });
-      // thick black rubber hoses dropping from overhead to the lift drive box
-      K.tube(cab, [[0.30, 3.40, 0.06], [0.34, 3.02, 0.22], [0.46, 2.60, 0.40], [0.58, 2.24, 0.50], [0.665, 2.00, 0.50]], 0.044, M.rubber, { segLen: 0.08, radial: 12 });
-      K.tube(cab, [[0.06, 3.42, -0.08], [0.26, 3.06, 0.08], [0.50, 2.68, 0.32], [0.66, 2.34, 0.44], [0.70, 2.02, 0.47]], 0.052, M.rubber, { segLen: 0.08, radial: 12 });
-      K.tube(cab, [[-0.10, 3.34, -0.22], [0.10, 3.00, 0.00], [0.38, 2.66, 0.26], [0.56, 2.40, 0.40]], 0.032, M.greyPanel, { segLen: 0.08, radial: 12 });
-      K.tube(cab, [[0.52, 3.38, 0.10], [0.54, 3.00, 0.26], [0.62, 2.64, 0.42], [0.72, 2.30, 0.48], [0.76, 2.04, 0.46]], 0.036, M.rubber, { segLen: 0.08, radial: 12 });
-      // signature diagonal black hose sweeping across the TCP front into the drive box + SILVER CLAMP BANDS
-      const diag = [[0.10, 3.30, 0.22], [0.12, 2.86, 0.40], [0.14, 2.52, 0.48], [0.30, 2.22, 0.52], [0.52, 2.04, 0.50], [0.645, 1.94, 0.48]];
-      K.tube(cab, diag, 0.038, M.rubber, { segLen: 0.07, radial: 14 });
-      clampBand(cab, diag, 0.038, 0.30, 'tcpMatch');
-      clampBand(cab, diag, 0.038, 0.62, 'tcpMatch');
-      clampBand(cab, diag, 0.038, 0.86, 'liftRail');
-      // left top black hose loop landing on the pillar-top box
-      K.tube(cab, [[-0.98, 3.05, 0.02], [-0.88, 2.80, 0.12], [-0.72, 2.66, 0.18], [-0.58, 2.72, 0.16], [-0.55, 2.94, 0.08]], 0.040, M.rubber, { segLen: 0.08, radial: 12 });
-      clampBand(cab, [[-0.98, 3.05, 0.02], [-0.88, 2.80, 0.12], [-0.72, 2.66, 0.18], [-0.58, 2.72, 0.16], [-0.55, 2.94, 0.08]], 0.040, 0.42, 'cb');
+      const cab = new THREE.Group(); g.add(cab); cab.name = 'UpperHoseBundle';
+      // slim hose bundle hugging the TCP right-front corner down into the lift drive box
+      [
+        { r: 0.023, mat: M.rubber, off: [0.000, 0.000] },
+        { r: 0.018, mat: M.rubber, off: [0.030, 0.018] },
+        { r: 0.016, mat: M.greyPanel, off: [-0.028, 0.022] },
+        { r: 0.014, mat: M.rubber, off: [0.024, -0.012] }
+      ].forEach(function (h, i) {
+        const o = h.off;
+        const pts = [
+          [0.500 + o[0], 3.360, -0.020 + o[1]],
+          [0.500 + o[0], 3.020, 0.120 + o[1]],
+          [0.485 + o[0], 2.660, 0.260 + o[1]],
+          [0.452 + o[0], 2.380, 0.335 + o[1]],
+          [0.438 + o[0], 2.180, 0.365 + o[1]],
+          [0.455 + o[0], 2.030, 0.392 + o[1]],
+          [0.520 + o[0], 1.935, 0.418 + o[1]],
+          [0.598 + o[0], 1.880, 0.415 + o[1]],
+          [0.640 + o[0], 1.840, 0.400 + o[1]]
+        ];
+        K.tube(cab, pts, h.r, h.mat, { segLen: 0.06, radial: 12, part: i === 2 ? 'tcpMatch' : 'liftRail' });
+      });
+      // silver clamp bands around the bundle + saddle bracket on the TCP right edge
+      const bandPts = [[0.452, 2.380, 0.335], [0.438, 2.180, 0.365], [0.455, 2.030, 0.392], [0.520, 1.935, 0.418]];
+      clampBand(cab, bandPts, 0.034, 0.06, 'tcpMatch');
+      clampBand(cab, bandPts, 0.034, 0.44, 'tcpMatch');
+      clampBand(cab, bandPts, 0.034, 0.74, 'liftRail');
+      K.pbox(cab, 0.026, 0.060, 0.052, M.steelDark, 0.425, 2.200, 0.330, { r: 0.006, b: 0.003, part: 'tcpMatch' });
+      K.bolt(cab, 0.425, 2.200, 0.357, 0.0056, { part: 'tcpMatch' });
+      // thin white signal cable following the bundle
+      K.tube(cab, [[0.560, 3.300, -0.060], [0.550, 2.960, 0.100], [0.520, 2.620, 0.240], [0.475, 2.360, 0.320],
+        [0.462, 2.160, 0.350], [0.500, 2.000, 0.380], [0.610, 1.900, 0.400]], 0.008, M.whiteCable, { segLen: 0.07, radial: 8, part: 'liftRail' });
+      // left top slim black hose loop landing on the pillar-top box
+      const lpLoop = [[-0.960, 3.020, 0.000], [-0.860, 2.800, 0.100], [-0.700, 2.680, 0.150], [-0.570, 2.740, 0.130], [-0.545, 2.930, 0.060]];
+      K.tube(cab, lpLoop, 0.028, M.rubber, { segLen: 0.07, radial: 12, part: 'cb' });
+      clampBand(cab, lpLoop, 0.028, 0.46, 'cb');
     }
 
     /* ---- callouts (same labels as the approved 2D drawing) ---- */
     out.callouts = [
-      { p: [-0.30, 2.14, 0.455], t: 'TCP Match', s: 'Top RF match — 0.38 H box', left: true },
+      { p: [-0.30, 2.12, 0.405], t: 'TCP Match', s: 'Top RF match — 0.32 H slim box', left: true },
       { p: [-0.34, 1.18, 0.495], t: 'Cb (3-Stack Chamber)', s: '3단 오프화이트 챔버 커버', left: true },
-      { p: [-0.24, 0.62, 0.30], t: 'Bias Match', s: 'Inner Lower Frame', left: true },
+      { p: [-0.06, 0.26, 0.455], t: 'Bias Match', s: 'Inner Lower Frame · Lam 832-038915-101', left: true },
+      { p: [0.05, 0.56, 0.20], t: 'ESC + TMP', s: '하부 척 어셈블리 · 터보펌프' },
       { p: [0.0, 0.34, 1.335], t: 'GEN Cover', s: 'LVBP / HVBP' }
     ];
 
@@ -673,5 +969,5 @@
     return out;
   }
 
-  global.KiyoCb = { build: build };
+  global.KiyoCb = { build: build, buildBiasMatchDrawer: buildBiasMatchDrawer };
 })(window);
