@@ -549,7 +549,7 @@
     }
 
     // outer D face plate (front skin of the cover)
-    const dface = new THREE.Mesh(K.plate(dShape(CW / 2, CH_BASE, CR, false), FT, { b: 0.003, seg: 2 }), M.greyHeater);
+    const dface = new THREE.Mesh(K.plate(dShape(CW / 2, CH_BASE, CR, false), FT, { b: 0.003, seg: 2, curveSeg: 24 }), M.greyHeater);
     dface.rotation.y = -Math.PI / 2;              // outline (z,y) → local, depth centered
     dface.position.set(hx(X_FRONT - FT / 2), 0, hz(coverZ));
     dface.castShadow = true; dface.userData.part = part; hood.add(dface);
@@ -557,7 +557,7 @@
     // perimeter skirt wall (D ring; open at the back against the side panel)
     const ringShape = dShape(CW / 2, CH_BASE, CR, false);
     ringShape.holes.push(dShape(CW / 2 - SK, CH_BASE + SK, CR - SK, true));
-    const skirt = new THREE.Mesh(K.plate(ringShape, CDEPTH - FT, { b: 0.002, seg: 2 }), M.greyHeater);
+    const skirt = new THREE.Mesh(K.plate(ringShape, CDEPTH - FT, { b: 0.002, seg: 2, curveSeg: 24 }), M.greyHeater);
     skirt.rotation.y = -Math.PI / 2;
     skirt.position.set(hx(X_BACK + (CDEPTH - FT) / 2), 0, hz(coverZ));
     skirt.castShadow = true; skirt.userData.part = part; hood.add(skirt);
@@ -586,7 +586,7 @@
     //  completely hidden behind the closed hood)
     const inner = new THREE.Group(); inner.name = 'CdaHeaterCore'; root.add(inner);
     // dark steel reflector liner on the panel behind the heater (depth contrast in the cavity)
-    const liner = new THREE.Mesh(K.plate(dShape(CW / 2 - 0.010, CH_BASE + 0.010, CR - 0.010, false), 0.005, { b: 0.001, seg: 2 }), M.aluDark);
+    const liner = new THREE.Mesh(K.plate(dShape(CW / 2 - 0.010, CH_BASE + 0.010, CR - 0.010, false), 0.005, { b: 0.001, seg: 2, curveSeg: 24 }), M.aluDark);
     liner.rotation.y = -Math.PI / 2; liner.position.set(X_BACK + 0.004, 0, coverZ);
     liner.castShadow = false; liner.userData.part = part; inner.add(liner);
 
