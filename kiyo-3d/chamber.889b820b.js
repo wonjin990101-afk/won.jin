@@ -749,13 +749,13 @@
         p.ko = 'Bias Generator · HVBP (고전압)';
         p.en = 'High Voltage Bias Power Generator — HV Chassis (cover removed)';
         p.role = '고전압 바이어스 제너레이터. 흰색 U자 손잡이 하우징은 탈착식 보호 커버이고, 그 안에 더 크고 높은 고전압 절연 섀시(HV 데크) · 상단 냉각 핀 · 바이패스 캐패시터 ×2 · 고압 DIN 커넥터 · 이중 수냉 라인(teal/red)이 들어 있다. 고종횡비(HAR) 3D NAND/DRAM 펄스 바이어스용. 클린룸 커버 OFF 시 내부 본체가 드러난다.';
-        p.specs = [['종류', 'HVBP — High Voltage Bias Power'], ['전력 흐름', 'GEN(HVBP) → Bias Match → ESC 하부 전극'], ['하우징', '탈착식 흰색 커버(양옆 U자 손잡이) → 고전압 절연 섀시 (0.54×0.42×0.60 m)'], ['내부 본체', 'HV 절연 데크 · 냉각 핀 스택 · 바이패스 캐패시터 ×2'], ['커넥터', '고압 DIN 커넥터 + 굵은 HV 케이블 (r 34 mm) · 208V 입력 · 브레이커'], ['냉각', '이중 수냉 라인 (teal 공급 / red 리턴) + 커플링'], ['위치', '각 Cb 외곽 정면(VTM 반대 방향) 하부 바닥 레일 · 인출식'], ['용도', 'HAR 3D NAND / DRAM 펄스 바이어스']];
+        p.specs = [['종류', 'HVBP — High Voltage Bias Power'], ['전력 흐름', 'GEN(HVBP) → Bias Match → ESC 하부 전극'], ['하우징', '탈착식 흰색 L자형 컷아웃 커버(0.56×0.44×0.62 m, 양옆 U자 손잡이) → 고전압 절연 섀시'], ['내부 본체', 'HV 절연 데크 · 냉각 핀 스택 · 바이패스 캐패시터 ×2'], ['커넥터', '고압 DIN 커넥터 + 굵은 HV 케이블 (r 34 mm) · 208V 입력 · 브레이커'], ['냉각', '이중 수냉 라인 (teal 공급 / red 리턴) + 커플링'], ['위치', '각 Cb 외곽 정면(VTM 반대 방향) 하부 바닥 레일 · 인출식'], ['용도', 'HAR 3D NAND / DRAM 펄스 바이어스']];
         p.tag = 'RF / Bias · HVBP';
       } else {
         p.ko = 'Bias Generator · LVBP (저전압)';
         p.en = 'Low Voltage Bias Power Generator — Compact Single-Deck Module (cover removed)';
         p.role = '저전압 바이어스 제너레이터. 흰색 U자 손잡이 하우징은 탈착식 보호 커버이고, 그 안에 콤팩트한 단층형 편평 금속 섀시(AE Apex 스타일 Bias RF 모듈)가 들어 있다: 전면 브레이커 · 상태 LED · 208V 입력 · RF DIN 커넥터 · 수냉 피팅과 표준 동축 케이블. 일반 Logic/Conductor 식각용. 클린룸 커버 OFF 시 내부 본체가 드러난다.';
-        p.specs = [['종류', 'LVBP — Low Voltage Bias Power'], ['전력 흐름', 'GEN(LVBP) → Bias Match → ESC 하부 전극'], ['하우징', '탈착식 흰색 커버(양옆 U자 손잡이) → 콤팩트 단층형 금속 모듈 (0.46×0.30×0.52 m)'], ['내부 본체', '단층 편평 섀시 · 전면 브레이커 · 상태 LED · LCD · 208V 입력'], ['커넥터', 'RF OUT DIN 커넥터 + 표준 동축 케이블 · 수냉 퀵피팅 2개'], ['위치', '각 Cb 외곽 정면(VTM 반대 방향) 하부 바닥 레일 · 인출식'], ['용도', '일반 Logic / Conductor 식각 바이어스']];
+        p.specs = [['종류', 'LVBP — Low Voltage Bias Power'], ['전력 흐름', 'GEN(LVBP) → Bias Match → ESC 하부 전극'], ['하우징', '탈착식 흰색 L자형 컷아웃 커버(0.50×0.38×0.54 m, 양옆 U자 손잡이) → 콤팩트 단층형 금속 모듈'], ['내부 본체', '단층 편평 섀시 · 전면 브레이커 · 상태 LED · LCD · 208V 입력'], ['커넥터', 'RF OUT DIN 커넥터 + 표준 동축 케이블 · 수냉 퀵피팅 2개'], ['위치', '각 Cb 외곽 정면(VTM 반대 방향) 하부 바닥 레일 · 인출식'], ['용도', '일반 Logic / Conductor 식각 바이어스']];
         p.tag = 'RF / Bias · LVBP';
       }
     }
