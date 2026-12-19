@@ -172,14 +172,14 @@
     /* ---------- horizontal cylindrical CDA heaters on the tier-2 coil-box sides ----------
        v23 (jinwon-heater-zoom.png): stainless barrels plugged horizontally through the
        coil-box side walls, feeding hot CDA air into a plenum ring around the window/coil. */
-    global.KiyoCb.buildCdaHeater(L0, { x: -0.460, y: 1.830, z: 0.120, side: -1, name: 'CDAHeaterCH' });
-    global.KiyoCb.buildCdaHeater(L0, { x: 0.460, y: 1.830, z: 0.120, side: 1, name: 'CDAHeaterCH' });
+    global.KiyoCb.buildCdaHeater(L0, { x: -0.460, y: 1.790, z: -0.200, side: -1, name: 'CDAHeaterCH' });
+    global.KiyoCb.buildCdaHeater(L0, { x: 0.460, y: 1.790, z: -0.200, side: 1, name: 'CDAHeaterCH' });
     // hot-air plenum ring inside the cutaway + two feed ducts from the heater ports
-    K.torus(L0, 0.395, 0.024, M.steelDark, 0, 1.668, 0.000, { rx: Math.PI / 2, seg: 40, tub: 10, part: 'heaters' });
-    K.tube(L0, [[-0.440, 1.830, 0.120], [-0.425, 1.760, 0.090], [-0.405, 1.700, 0.030], [-0.395, 1.668, 0.000]], 0.030, M.ductSilver, { segLen: 0.05, radial: 12, part: 'heaters' });
-    K.tube(L0, [[0.440, 1.830, 0.120], [0.425, 1.760, 0.090], [0.405, 1.700, 0.030], [0.395, 1.668, 0.000]], 0.030, M.ductSilver, { segLen: 0.05, radial: 12, part: 'heaters' });
-    // black hoses + cables from the heaters dropping along the coil box
-    K.tube(L0, [[-0.520, 1.800, 0.260], [-0.530, 1.700, 0.300], [-0.510, 1.560, 0.300], [-0.470, 1.440, 0.260]], 0.012, M.rubber, { segLen: 0.05, radial: 8, part: 'heaters' });
+    K.torus(L0, 0.395, 0.022, M.steelDark, 0, 1.668, 0.000, { rx: Math.PI / 2, seg: 40, tub: 10, part: 'heaters' });
+    K.tube(L0, [[-0.440, 1.790, -0.200], [-0.425, 1.752, -0.150], [-0.405, 1.700, -0.060], [-0.395, 1.668, 0.000]], 0.022, M.ductSilver, { segLen: 0.05, radial: 12, part: 'heaters' });
+    K.tube(L0, [[0.440, 1.790, -0.200], [0.425, 1.752, -0.150], [0.405, 1.700, -0.060], [0.395, 1.668, 0.000]], 0.022, M.ductSilver, { segLen: 0.05, radial: 12, part: 'heaters' });
+    // black cable from the heater cable gland dropping along the coil box
+    K.tube(L0, [[-0.520, 1.780, -0.070], [-0.530, 1.680, -0.040], [-0.510, 1.540, -0.040], [-0.470, 1.430, -0.060]], 0.008, M.rubber, { segLen: 0.05, radial: 8, part: 'heaters' });
 
     /* ---------- Bias Match (real Lam 832-038915-101 drawer) + RF gen ---------- */
     // Bias Match sits beside the upper chamber body (same logical position as the
