@@ -103,6 +103,7 @@
      ===================================================================== */
   function buildBiasMatchDrawer(parent, opts) {
     opts = opts || {};
+    const lod = !!opts.lod;
     const root = new THREE.Group(); root.name = 'BiasMatchDrawer';
     parent.add(root);
     const part = 'biasMatch';
@@ -300,7 +301,22 @@
     K.b(hood, W - 0.05, 0.004, 0.005, M.seam, 0, HH + 0.0005, 0.080, { cast: false, part: part });
     [-0.32, 0.32].forEach(function (x) { [-0.16, 0.0, 0.16].forEach(function (z) { K.bolt(hood, x, HH + 0.0005, z, 0.0062, { axis: 'y', part: part }); }); });
 
+    // LOD used by the cluster view (tower repeated x4~x6): drop the tiny bolt/fitting meshes
+    if (lod) pruneSmall(root, 0.045);
     return out;
+  }
+
+  /* remove tiny detail meshes from a group (perf LOD for repeated cluster towers) */
+  function pruneSmall(group, rMin) {
+    const kill = [];
+    group.traverse(function (o) {
+      if (o.isMesh && o.geometry) {
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        if (o.geometry.boundingSphere && o.geometry.boundingSphere.radius < rMin) kill.push(o);
+      }
+    });
+    kill.forEach(function (o) { if (o.parent) o.parent.remove(o); });
+    return kill.length;
   }
 
   function build(version, opts) {
@@ -689,7 +705,7 @@
        matcher in the lower frame front slot between the lower ESC and the
        GEN cover RF output. Hood is removable (app.js hides it when GEN
        cover is OFF or Bias Match is focused).                                   ---- */
-    const bmDrawer = buildBiasMatchDrawer(g, { scale: 1 });
+    const bmDrawer = buildBiasMatchDrawer(g, { scale: 1, lod: !opts.overheadCables });
     bmDrawer.group.position.set(0.075, 0.060, 0.255);
     out.bmDrawer = bmDrawer; out.bmHood = bmDrawer.hood;
     // slide-out support rails fixed to the frame under the drawer
@@ -961,6 +977,7 @@
       : [[0.020, TOP + 0.062, -0.300], [0.020, 2.400, -0.380], [0.070, 2.550, -0.470], [0.170, 2.680, -0.520]];
     K.tube(topFrame, ductPts, 0.105, M.ductSilver, { segLen: 0.045, radial: 18, part: 'tcpMatch' });
     ribs(topFrame, ductPts, 0.110, 0.013, M.alu, opts.overheadCables ? 14 : 7, { seg: 24, part: 'tcpMatch' });
+    if (!opts.overheadCables) pruneSmall(topFrame, 0.035);
 
     /* ---- overhead slim cable / hose bundle (drawing hero view) ---- */
     if (opts.overheadCables) {
