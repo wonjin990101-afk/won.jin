@@ -190,7 +190,7 @@
     K.bolt(g, 0.5125, 1.780, 0.468, 0.0058, { axis: 'x', part: 'cb' });
     // bottom overhanging lip + centre latch + seam shadow
     K.pbox(g, 1.006, 0.030, 0.055, paint, 0, 1.505, 0.492, { r: 0.010, b: 0.004, part: 'cb' });
-    K.b(g, 0.980, 0.016, 0.020, M.seam, 0, 1.487, 0.482, { cast: false, part: 'cb' });
+    K.b(g, 0.980, 0.024, 0.026, M.deep, 0, 1.492, 0.486, { cast: false, part: 'cb' });
     K.pbox(g, 0.100, 0.026, 0.030, M.steelDark, 0.080, 1.504, 0.523, { r: 0.006, b: 0.003, part: 'cb' });
     K.bolt(g, 0.080, 1.504, 0.539, 0.0058, { part: 'cb' });
     [-0.380, -0.130, 0.250, 0.400].forEach(function (x) { K.bolt(g, x, 1.504, 0.521, 0.007, { part: 'cb' }); });
@@ -293,18 +293,18 @@
     [2.226, 1.88, 1.52, 1.16, 0.90].forEach(function (y) {
       K.pbox(lp, 0.052, 0.020, 0.034, M.greyPanel, -0.548, y, 0.224, { r: 0.005, b: 0.003, cast: false, part: 'cb' });
     });
-    // top box (grey) with rivets, label
-    K.pbox(lp, 0.200, 0.360, 0.420, M.greyPanel, LPX, 2.690, -0.070, { r: 0.016, b: 0.008, part: 'cb' });
-    K.pbox(lp, 0.212, 0.022, 0.432, paint, LPX, 2.872, -0.070, { r: 0.008, b: 0.004, part: 'cb' });
-    [-0.070, -0.024, 0.022, 0.068].forEach(function (dx) { K.bolt(lp, LPX + dx, 2.532, 0.141, 0.0056, { part: 'cb' }); });
-    K.decal(lp, K.tex('labelStrip'), 0.070, 0.018, LPX, 2.610, 0.1415, { part: 'cb' });
+    // top box (grey) with rivets, label — sits proud at the pillar front
+    K.pbox(lp, 0.200, 0.360, 0.440, M.greyPanel, LPX, 2.690, -0.010, { r: 0.016, b: 0.008, part: 'cb' });
+    K.pbox(lp, 0.212, 0.022, 0.452, paint, LPX, 2.872, -0.010, { r: 0.008, b: 0.004, part: 'cb' });
+    [-0.070, -0.024, 0.022, 0.068].forEach(function (dx) { K.bolt(lp, LPX + dx, 2.532, 0.212, 0.0056, { part: 'cb' }); });
+    K.decal(lp, K.tex('labelStrip'), 0.070, 0.018, LPX, 2.610, 0.2125, { part: 'cb' });
     // brass fitting + vertical brass pipe + thin copper cap + thin black cable
-    K.cyl(lp, 0.022, 0.022, 0.020, M.brass, LPX - 0.055, 2.892, -0.070, { seg: 16, part: 'cb' });
-    K.cyl(lp, 0.015, 0.015, 0.150, M.brass, LPX - 0.055, 2.978, -0.070, { seg: 16, part: 'cb' });
-    K.cyl(lp, 0.021, 0.021, 0.014, M.brass, LPX - 0.055, 2.940, -0.070, { seg: 16, part: 'cb' });
-    K.cyl(lp, 0.010, 0.010, 0.022, M.copper, LPX - 0.055, 3.062, -0.070, { seg: 12, part: 'cb' });
-    K.tube(lp, [[LPX - 0.042, 3.040, -0.070], [LPX - 0.010, 3.058, -0.050], [LPX + 0.036, 2.990, -0.030],
-      [LPX + 0.072, 2.905, -0.020], [LPX + 0.080, 2.840, 0.020]], 0.007, M.rubber, { segLen: 0.05, radial: 8, part: 'cb' });
+    K.cyl(lp, 0.022, 0.022, 0.020, M.brass, LPX - 0.055, 2.892, -0.010, { seg: 16, part: 'cb' });
+    K.cyl(lp, 0.015, 0.015, 0.150, M.brass, LPX - 0.055, 2.978, -0.010, { seg: 16, part: 'cb' });
+    K.cyl(lp, 0.021, 0.021, 0.014, M.brass, LPX - 0.055, 2.940, -0.010, { seg: 16, part: 'cb' });
+    K.cyl(lp, 0.010, 0.010, 0.022, M.copper, LPX - 0.055, 3.062, -0.010, { seg: 12, part: 'cb' });
+    K.tube(lp, [[LPX - 0.042, 3.040, -0.010], [LPX - 0.010, 3.058, 0.010], [LPX + 0.036, 2.990, 0.030],
+      [LPX + 0.072, 2.905, 0.040], [LPX + 0.080, 2.840, 0.080]], 0.007, M.rubber, { segLen: 0.05, radial: 8, part: 'cb' });
     // small label on pillar left side face
     K.decal(lp, K.tex('warnSmallC'), 0.070, 0.050, LPX - LPW / 2 - 0.002, 2.360, 0.030, { ry: -Math.PI / 2, part: 'cb' });
     // base plate
@@ -402,19 +402,24 @@
     /* ---- Bias Match core: black upper body + maroon band cylinder ---- */
     const core = new THREE.Group(); g.add(core); out.core = core;
     const BX = 0.04, BZ = -0.02;
-    // black upper drum (0.62 .. 0.905) with top flange
-    K.lathe(core, [[0.001, 0.620], [0.205, 0.620], [0.212, 0.635], [0.212, 0.872], [0.232, 0.884], [0.232, 0.905], [0.001, 0.905]],
+    // black upper drum (0.62 .. 0.905) with thick top flange ring
+    K.lathe(core, [[0.001, 0.620], [0.205, 0.620], [0.212, 0.635], [0.212, 0.862], [0.238, 0.872], [0.240, 0.900], [0.226, 0.906], [0.001, 0.906]],
       40, M.black, BX, 0, BZ, { part: 'biasMatch' });
     K.torus(core, 0.2135, 0.0075, M.steelDark, BX, 0.700, BZ, { rx: Math.PI / 2, cast: false, part: 'biasMatch' });
-    K.torus(core, 0.2335, 0.006, M.steelDark, BX, 0.905, BZ, { rx: Math.PI / 2, cast: false, part: 'biasMatch' });
+    K.torus(core, 0.2405, 0.007, M.steelDark, BX, 0.886, BZ, { rx: Math.PI / 2, cast: false, seg: 40, part: 'biasMatch' });
+    // bolts on the top flange ring (front arc)
+    [-0.14, -0.07, 0.0, 0.07, 0.14].forEach(function (dx) {
+      K.bolt(core, BX + dx, 0.888, BZ + Math.sqrt(Math.max(0.01, 0.240 * 0.240 - dx * dx)), 0.0065, { part: 'biasMatch' });
+    });
     // maroon double-band cylinder (0.40 .. 0.62)
     K.lathe(core, [[0.196, 0.400], [0.216, 0.415], [0.218, 0.500], [0.204, 0.505], [0.204, 0.515], [0.218, 0.520],
       [0.218, 0.605], [0.198, 0.620]], 40, M.maroon, BX, 0, BZ, { part: 'biasMatch' });
-    // silver clamp bands on the maroon cylinder + front lugs
+    // silver clamp bands on the maroon cylinder + front lugs with bolt
     [0.418, 0.510, 0.602].forEach(function (y) {
-      K.torus(core, 0.220, 0.0085, M.steel, BX, y, BZ, { rx: Math.PI / 2, cast: false, seg: 36, part: 'biasMatch' });
-      K.pbox(core, 0.036, 0.020, 0.016, M.steel, BX + 0.055, y, BZ + 0.212, { r: 0.003, b: 0.002, part: 'biasMatch' });
-      K.pbox(core, 0.036, 0.020, 0.016, M.steel, BX - 0.135, y, BZ + 0.180, { r: 0.003, b: 0.002, part: 'biasMatch' });
+      K.torus(core, 0.221, 0.0105, M.steel, BX, y, BZ, { rx: Math.PI / 2, cast: false, seg: 40, part: 'biasMatch' });
+      K.pbox(core, 0.040, 0.026, 0.018, M.steel, BX + 0.055, y, BZ + 0.214, { r: 0.003, b: 0.002, part: 'biasMatch' });
+      K.bolt(core, BX + 0.055, y, BZ + 0.2235, 0.0055, { part: 'biasMatch' });
+      K.pbox(core, 0.036, 0.022, 0.016, M.steel, BX - 0.135, y, BZ + 0.180, { r: 0.003, b: 0.002, part: 'biasMatch' });
     });
     // lower dark cylinder (0.18 .. 0.40)
     K.lathe(core, [[0.001, 0.180], [0.165, 0.180], [0.175, 0.200], [0.175, 0.395], [0.190, 0.410], [0.190, 0.420], [0.001, 0.420]],
@@ -428,12 +433,12 @@
     K.decal(core, K.tex('dangerLabelB'), 0.096, 0.044, BX - 0.045, 0.752, BF, { part: 'biasMatch' });
     K.decal(core, K.tex('triSticker'), 0.040, 0.040, BX + 0.068, 0.742, BF, { part: 'biasMatch' });
 
-    /* ---- thick grey corrugated insulated pipe descending on the left (+ black tape rings) ---- */
-    const pipePts = [[-0.345, 0.930, 0.185], [-0.335, 0.780, 0.285], [-0.305, 0.600, 0.330], [-0.262, 0.430, 0.325],
-      [-0.205, 0.290, 0.315], [-0.135, 0.200, 0.345], [-0.095, 0.155, 0.415]];
-    K.tube(core, pipePts, 0.070, M.greySleeve, { segLen: 0.045, radial: 16, part: 'pipe' });
-    ribs(core, pipePts, 0.0725, 0.0105, M.greySleeve, 13, { part: 'pipe', seg: 22 });
-    ringsAt(core, pipePts, 0.073, 0.014, M.rubber, [0.16, 0.50, 0.82], { part: 'pipe', seg: 22 });
+    /* ---- thick grey insulated pipe descending on the left (+ black tape rings) ---- */
+    const pipePts = [[-0.355, 0.930, 0.195], [-0.345, 0.780, 0.295], [-0.310, 0.600, 0.338], [-0.262, 0.430, 0.330],
+      [-0.200, 0.290, 0.320], [-0.128, 0.200, 0.352], [-0.088, 0.155, 0.420]];
+    K.tube(core, pipePts, 0.076, M.greySleeve, { segLen: 0.045, radial: 16, part: 'pipe' });
+    ribs(core, pipePts, 0.078, 0.0075, M.greySleeve, 9, { part: 'pipe', seg: 22 });
+    ringsAt(core, pipePts, 0.0785, 0.0145, M.rubber, [0.16, 0.50, 0.82], { part: 'pipe', seg: 22 });
     // secondary thinner insulated line behind
     const pipe2 = [[-0.450, 0.900, 0.080], [-0.430, 0.700, 0.140], [-0.385, 0.450, 0.130], [-0.345, 0.210, 0.060]];
     K.tube(core, pipe2, 0.028, M.greySleeve, { segLen: 0.05, radial: 10, part: 'pipe' });
@@ -602,9 +607,9 @@
     [[0.238, 0.772], [0.238, 0.828], [0.382, 0.772], [0.382, 0.828]].forEach(function (b) {
       K.bolt(cover, CX0 - 0.0125, b[0], b[1], 0.0058, { axis: 'x', part: 'genCover' });
     });
-    K.pbox(cover, 0.012, 0.200, 0.076, M.alu, CX1 + 0.005, 0.300, 1.255, { r: 0.005, b: 0.003, part: 'genCover' });
-    K.handle(cover, [CX1 + 0.012, 0.212, 1.255], [CX1 + 0.012, 0.388, 1.255], [1, 0, 0], 0.072, 0.0135, M.steel);
-    [[0.228, 1.227], [0.228, 1.283], [0.372, 1.227], [0.372, 1.283]].forEach(function (b) {
+    K.pbox(cover, 0.012, 0.200, 0.076, M.alu, CX1 + 0.005, 0.300, 1.270, { r: 0.005, b: 0.003, part: 'genCover' });
+    K.handle(cover, [CX1 + 0.012, 0.212, 1.270], [CX1 + 0.012, 0.388, 1.270], [1, 0, 0], 0.072, 0.0135, M.steel);
+    [[0.228, 1.242], [0.228, 1.298], [0.372, 1.242], [0.372, 1.298]].forEach(function (b) {
       K.bolt(cover, CX1 + 0.0125, b[0], b[1], 0.0058, { axis: 'x', part: 'genCover' });
     });
     // bolts along front wall (pocket section) + low right section
@@ -640,9 +645,10 @@
       K.tube(cab, duct, 0.125, M.ductSilver, { segLen: 0.05, radial: 18 });
       ribs(cab, duct, 0.130, 0.015, M.alu, 12, { seg: 26 });
       // thick black rubber hoses dropping from overhead to the lift drive box
-      K.tube(cab, [[0.30, 3.40, 0.06], [0.34, 3.02, 0.22], [0.46, 2.60, 0.40], [0.58, 2.24, 0.50], [0.665, 2.00, 0.50]], 0.040, M.rubber, { segLen: 0.08, radial: 12 });
-      K.tube(cab, [[0.06, 3.42, -0.08], [0.26, 3.06, 0.08], [0.50, 2.68, 0.32], [0.66, 2.34, 0.44], [0.70, 2.02, 0.47]], 0.048, M.rubber, { segLen: 0.08, radial: 12 });
-      K.tube(cab, [[-0.10, 3.34, -0.22], [0.10, 3.00, 0.00], [0.38, 2.66, 0.26], [0.56, 2.40, 0.40]], 0.030, M.greyPanel, { segLen: 0.08, radial: 12 });
+      K.tube(cab, [[0.30, 3.40, 0.06], [0.34, 3.02, 0.22], [0.46, 2.60, 0.40], [0.58, 2.24, 0.50], [0.665, 2.00, 0.50]], 0.044, M.rubber, { segLen: 0.08, radial: 12 });
+      K.tube(cab, [[0.06, 3.42, -0.08], [0.26, 3.06, 0.08], [0.50, 2.68, 0.32], [0.66, 2.34, 0.44], [0.70, 2.02, 0.47]], 0.052, M.rubber, { segLen: 0.08, radial: 12 });
+      K.tube(cab, [[-0.10, 3.34, -0.22], [0.10, 3.00, 0.00], [0.38, 2.66, 0.26], [0.56, 2.40, 0.40]], 0.032, M.greyPanel, { segLen: 0.08, radial: 12 });
+      K.tube(cab, [[0.52, 3.38, 0.10], [0.54, 3.00, 0.26], [0.62, 2.64, 0.42], [0.72, 2.30, 0.48], [0.76, 2.04, 0.46]], 0.036, M.rubber, { segLen: 0.08, radial: 12 });
       // signature diagonal black hose sweeping across the TCP front into the drive box + SILVER CLAMP BANDS
       const diag = [[0.10, 3.30, 0.22], [0.12, 2.86, 0.40], [0.14, 2.52, 0.48], [0.30, 2.22, 0.52], [0.52, 2.04, 0.50], [0.645, 1.94, 0.48]];
       K.tube(cab, diag, 0.038, M.rubber, { segLen: 0.07, radial: 14 });
