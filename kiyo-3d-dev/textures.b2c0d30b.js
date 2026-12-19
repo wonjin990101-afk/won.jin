@@ -400,5 +400,14 @@
   T.llPlate = function () { return T.nameplate('LOAD LOCK', 'A / B'); };
   T.efemPlate = function () { return T.nameplate('EFEM', 'Equipment Front End Module'); };
 
+  /* ---------- 18. contact AO blob ---------- */
+  T.ao = function () {
+    const c = mk(256, 256), x = c.getContext('2d');
+    const g = x.createRadialGradient(128, 128, 8, 128, 128, 128);
+    g.addColorStop(0, 'rgba(0,0,0,0.82)'); g.addColorStop(0.55, 'rgba(0,0,0,0.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    return tex(c);
+  };
+
   global.KiyoTex = T;
 })(window);

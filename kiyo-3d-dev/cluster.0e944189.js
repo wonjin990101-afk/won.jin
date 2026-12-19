@@ -78,7 +78,7 @@
     });
 
     /* --- top perforated grille (wide, centered) --- */
-    const Wg = W * 0.46, Hg = 0.62, gx = -W * 0.06, gy = H - 0.66;
+    const Wg = W * 0.46, Hg = 0.52, gx = -W * 0.06, gy = H - 0.50;
     const gr = new THREE.Mesh(new THREE.PlaneGeometry(Wg, Hg), K.perfMat('perfGrille', +(Wg * 6.5).toFixed(1), +(Hg * 6.5).toFixed(1)));
     gr.position.set(gx, gy, z0 + 0.006); g.add(gr);
     [[0, Hg / 2 + 0.012, Wg + 0.05, 0.024], [0, -Hg / 2 - 0.012, Wg + 0.05, 0.024]].forEach(function (s) {
@@ -89,7 +89,7 @@
     });
 
     /* --- Lam RESEARCH logo + model badge + accent stripe --- */
-    K.decal(g, K.tex('lamLogo'), 0.70, 0.31, -W / 2 + 0.60, H - 0.28, z0 + 0.012);
+    K.decal(g, K.tex('lamLogo'), 0.70, 0.31, -W / 2 + 0.60, H - 0.24, z0 + 0.012);
     const badge = K.dynText(V.model, { w: 512, h: 120, color: '#4b5056', align: 'left', size: 80, weight: '700', pad: 14 });
     K.decal(g, badge, 0.58, 0.135, -W / 2 + 1.00, 1.69, z0 + 0.012);
     K.pbox(g, W - 0.14, 0.032, 0.014, M[V.accentMat], 0, 1.845, z0 + 0.004, { r: 0.005, b: 0.004, cast: false });
@@ -295,6 +295,10 @@
       K.decal(r, K.tex('warnYellow'), 0.24, 0.095, 0.22, 1.2, 0.215);
       K.decal(r, K.tex('labelStrip'), 0.22, 0.05, 0.22, 1.04, 0.215);
       K.tube(r, [[-0.3, 1.45, 0], [-0.3, 1.72, 0.1], [0.3, 1.72, 0.1], [0.3, 1.45, 0]], 0.028, M.steel, { segLen: 0.2 });
+      // floor cable tray + conduits running inward toward the cluster
+      K.pbox(r, 0.26, 0.05, 1.5, M.steelDark, 0, 0.03, 0.96, { r: 0.01, b: 0.008 });
+      K.tube(r, [[-0.14, 0.55, -0.16], [-0.14, 0.14, 0.42], [-0.12, 0.085, 1.0], [-0.10, 0.085, 1.70]], 0.024, M.rubber, { segLen: 0.2 });
+      K.tube(r, [[0.06, 0.55, -0.16], [0.06, 0.14, 0.42], [0.07, 0.085, 1.0], [0.08, 0.085, 1.70]], 0.02, M.steel, { segLen: 0.2 });
     });
     // RFPP racks (side outer, ±112.5°)
     [112.5, -112.5].forEach(function (deg) {
@@ -311,6 +315,9 @@
       K.handle(r, [-0.12, 0.30, 0.462], [-0.12, 0.42, 0.462], [0, 0, 1], 0.04, 0.01, M.steelDark);
       K.decal(r, K.dynText('RFPP', { w: 256, h: 96, color: '#4b5056', size: 68, weight: '800' }), 0.30, 0.11, 0, 1.40, 0.464);
       K.tube(r, [[-0.2, 1.58, 0.2], [-0.2, 1.95, 0.5], [0.2, 1.95, 0.5], [0.2, 1.58, 0.2]], 0.03, M.steelDark, { segLen: 0.2 });
+      // floor cable tray + conduits inward
+      K.pbox(r, 0.24, 0.05, 1.5, M.steelDark, 0, 0.03, 0.94, { r: 0.01, b: 0.008 });
+      K.tube(r, [[-0.12, 0.60, -0.2], [-0.12, 0.14, 0.30], [-0.10, 0.085, 0.9], [-0.09, 0.085, 1.68]], 0.024, M.rubber, { segLen: 0.2 });
     });
     return g;
   }

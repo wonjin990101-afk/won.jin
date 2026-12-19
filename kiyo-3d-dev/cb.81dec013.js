@@ -10,8 +10,9 @@
   const K = global.KiyoKit;
   const M = K.M;
 
-  function build(version) {
+  function build(version, opts) {
     const V = version;
+    opts = opts || {};
     K.init();
     const paint = M[V.paint] || M.white;
     const g = new THREE.Group();
@@ -33,8 +34,8 @@
       K.screw(g, x, TOP + 0.05, 0.33, 0.011);
     });
     K.pbox(g, 0.88, tcpH - 0.06, 0.022, paint, 0, tcpY, 0.462, { r: 0.02, b: 0.008, part: 'tcpMatch' });
-    K.decal(g, K.tex('warnYellow'), 0.30, 0.115, -0.26, tcpY + 0.08, 0.476, { part: 'tcpMatch' });
-    K.decal(g, K.tex('danger'), 0.30, 0.15, 0.02, tcpY + 0.04, 0.476, { part: 'tcpMatch' });
+    K.decal(g, K.tex('warnYellow'), 0.23, 0.088, -0.27, tcpY + 0.09, 0.476, { part: 'tcpMatch' });
+    K.decal(g, K.tex('danger'), 0.23, 0.115, 0.02, tcpY + 0.04, 0.476, { part: 'tcpMatch' });
     K.pbox(g, 0.035, 0.09, 0.02, M.dark, 0.405, tcpY, 0.472, { r: 0.008, b: 0.004, part: 'tcpMatch' });
     [-0.40, 0.40].forEach(function (x) { K.screw(g, x, TOP - 0.05, 0.476, 0.008); K.screw(g, x, UP_TOP + 0.03, 0.476, 0.008); });
     // generation accent stripe at the TCP/Cb seam
@@ -49,10 +50,10 @@
         K.cyl(g, 0.016, 0.016, 0.07, M.steelDark, x, y, 0.452, { seg: 12, cast: false });
       });
     });
-    K.decal(g, K.tex('warnWhite'), 0.31, 0.14, 0.06, UP_Y + 0.055, 0.476, { part: 'cb' });
-    K.decal(g, K.tex('warnYellow'), 0.26, 0.10, 0.06, UP_Y - 0.085, 0.476, { part: 'cb' });
-    K.decal(g, K.tex('labelStrip'), 0.17, 0.042, -0.29, UP_Y - 0.075, 0.476, { part: 'cb' });
-    K.decal(g, K.tex('warnYellow'), 0.23, 0.088, -0.30, UP_Y + 0.09, 0.476, { part: 'cb' });
+    K.decal(g, K.tex('warnWhite'), 0.24, 0.108, 0.06, UP_Y + 0.06, 0.476, { part: 'cb' });
+    K.decal(g, K.tex('warnYellow'), 0.20, 0.077, 0.06, UP_Y - 0.07, 0.476, { part: 'cb' });
+    K.decal(g, K.tex('labelStrip'), 0.14, 0.036, -0.28, UP_Y - 0.07, 0.476, { part: 'cb' });
+    K.decal(g, K.tex('warnYellow'), 0.185, 0.07, -0.30, UP_Y + 0.09, 0.476, { part: 'cb' });
     // right-edge D handle + latch
     K.handle(g, [0.425, UP_Y - 0.085, 0.478], [0.425, UP_Y + 0.075, 0.478], [0, 0, 1], 0.034, 0.009, M.dark);
     K.pbox(g, 0.03, 0.07, 0.02, M.dark, 0.40, UP_Y, 0.472, { r: 0.006, b: 0.004, part: 'cb', cast: false });
@@ -67,12 +68,12 @@
     [-0.452, 0.452].forEach(function (x) {
       [LO_Y - 0.17, LO_Y + 0.17].forEach(function (y) { K.cyl(g, 0.016, 0.016, 0.07, M.steelDark, x, y, 0.452, { seg: 12, cast: false }); });
     });
-    const vent = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.15), K.perfMat('perfGrille', 5, 3));
+    const vent = new THREE.Mesh(new THREE.PlaneGeometry(0.20, 0.12), K.perfMat('perfGrille', 4, 2.5));
     vent.position.set(-0.30, LO_Y + 0.10, 0.474); vent.userData.part = 'cb'; g.add(vent);
-    K.decal(g, K.tex('labelStrip'), 0.16, 0.04, -0.30, LO_Y + 0.245, 0.476, { part: 'cb' });
-    K.decal(g, K.tex('danger'), 0.31, 0.155, 0.13, LO_Y + 0.10, 0.476, { part: 'cb' });
-    K.decal(g, K.tex('warnYellow'), 0.26, 0.10, 0.13, LO_Y - 0.05, 0.476, { part: 'cb' });
-    K.decal(g, K.tex('lamKiyo'), 0.34, 0.075, -0.24, LO_Y - 0.19, 0.476, { part: 'cb' });
+    K.decal(g, K.tex('labelStrip'), 0.13, 0.034, -0.28, LO_Y + 0.245, 0.476, { part: 'cb' });
+    K.decal(g, K.tex('danger'), 0.24, 0.12, 0.13, LO_Y + 0.10, 0.476, { part: 'cb' });
+    K.decal(g, K.tex('warnYellow'), 0.20, 0.077, 0.13, LO_Y - 0.05, 0.476, { part: 'cb' });
+    K.decal(g, K.tex('lamKiyo'), 0.30, 0.066, -0.24, LO_Y - 0.19, 0.476, { part: 'cb' });
     [-0.40, 0.0, 0.40].forEach(function (x) { K.screw(g, x, LO_Y + 0.255, 0.476, 0.008); K.screw(g, x, LO_Y - 0.26, 0.476, 0.008); });
     K.pbox(g, 0.03, 0.08, 0.02, M.dark, 0.41, LO_Y, 0.472, { r: 0.006, b: 0.004, part: 'cb', cast: false });
 
@@ -92,11 +93,11 @@
     ctl.name = 'RailControlBox';
     const cv = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 0.15), K.perfMat('perfGrille', 5, 3));
     cv.position.set(0.60, 0.80, 0.503); g.add(cv);
-    K.decal(g, K.tex('plateRail'), 0.20, 0.062, 0.60, 0.64, 0.505);
+    K.decal(g, K.tex('plateRail'), 0.17, 0.053, 0.60, 0.64, 0.505);
     K.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 12).rotateX(Math.PI / 2), M.ledGreen, 0.53, 0.545, 0.505, { parent: g, cast: false });
     K.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 12).rotateX(Math.PI / 2), M.ledAmber, 0.57, 0.545, 0.505, { parent: g, cast: false });
     K.pbox(g, 0.14, 0.05, 0.02, M.greyPanel, 0.60, 0.40, 0.503, { r: 0.008, b: 0.005, cast: false });
-    K.decal(g, K.tex('cautionGen'), 0.20, 0.10, 0.60, 0.30, 0.505);
+    K.decal(g, K.tex('cautionGen'), 0.16, 0.08, 0.60, 0.30, 0.505);
     K.pbox(g, 0.24, 0.05, 0.36, M.steelDark, 0.60, 0.035, 0.42, { r: 0.01, b: 0.008 });
     K.lathe(g, [[0.001, 0.0], [0.045, 0.0], [0.045, 0.03], [0.028, 0.03], [0.028, 0.07], [0.001, 0.07]], 20, M.steel, 0.60, 0.06, 0.585);
     K.lathe(g, [[0.001, 0.0], [0.036, 0.0], [0.036, 0.022], [0.001, 0.022]], 20, M.red, 0.60, 0.13, 0.585);
@@ -144,7 +145,7 @@
     });
 
     // ===== Bias Match (round stack, inner lower frame, Ø ~55~60% of stack) =====
-    const bm = new THREE.Group(); bm.position.set(0.10, 0, -0.04); bm.name = 'BiasMatch'; core.add(bm); out.biasMatch = bm;
+    const bm = new THREE.Group(); bm.position.set(0.08, 0.06, -0.10); bm.name = 'BiasMatch'; core.add(bm); out.biasMatch = bm;
     K.lathe(bm, [[0.001, 0.29], [0.19, 0.29], [0.19, 0.32], [0.235, 0.335], [0.235, 0.372], [0.001, 0.372]], 44, M.black, 0, 0, 0, { part: 'biasMatch' });
     K.lathe(bm, [[0.232, 0.372], [0.25, 0.378], [0.25, 0.488], [0.232, 0.494]], 44, M.maroon, 0, 0, 0, { part: 'biasMatch' });
     K.lathe(bm, [[0.001, 0.49], [0.22, 0.49], [0.22, 0.64], [0.19, 0.662], [0.19, 0.72], [0.001, 0.72]], 44, M.innerDark, 0, 0, 0, { part: 'biasMatch' });
@@ -153,13 +154,19 @@
     K.torus(bm, 0.195, 0.008, M.steelDark, 0, 0.665, 0, { rx: Math.PI / 2 });
     K.decal(bm, K.tex('warnYellow'), 0.19, 0.075, 0, 0.60, 0.223, { part: 'biasMatch' });
     K.decal(bm, K.tex('labelStrip'), 0.20, 0.05, 0, 0.435, 0.254, { part: 'biasMatch' });
-    K.tube(core, [[0.10, 0.71, -0.04], [0.06, 0.78, -0.10], [0.02, 0.81, -0.16]], 0.02, M.redCable, { segLen: 0.08 });
+    // thick grey insulated pipe descending on the left of the lower frame (signature of the drawing)
+    K.tube(core, [[-0.385, 0.82, 0.30], [-0.38, 0.68, 0.40], [-0.35, 0.52, 0.36], [-0.31, 0.34, 0.24], [-0.26, 0.16, 0.12]], 0.05, M.insulation, { segLen: 0.05, radial: 12, part: 'pipe' });
+    [-0.42, 0.0, 0.42].forEach(function (dx) {
+      K.torus(core, 0.052, 0.008, M.greyPanel, -0.38 + dx * 0.05, 0.62, 0.39, { cast: false });
+    });
+    K.tube(core, [[0.10, 0.77, -0.08], [0.06, 0.80, -0.12], [0.02, 0.81, -0.18]], 0.02, M.redCable, { segLen: 0.08 });
     K.tube(core, [[0.10, 0.36, 0.12], [0.04, 0.20, 0.26], [-0.10, 0.10, 0.46], [-0.20, 0.12, 0.66], [-0.22, 0.16, 0.86]], 0.016, M.copper, { segLen: 0.08, radial: 10 });
 
     /* ================= GEN cover + LVBP / HVBP generators ================= */
     const genRoot = new THREE.Group(); g.add(genRoot);
     K.b(genRoot, 0.66, 0.04, 0.80, M.black, -0.30, 0.02, 0.89);
     K.b(genRoot, 0.66, 0.44, 0.02, M.innerDark, -0.30, 0.24, 0.505);
+    K.b(genRoot, 0.02, 0.5, 0.78, M.innerDark, 0.04, 0.27, 0.89);
 
     // ---- LVBP : Advanced Energy Apex 1513 (dark 3U rack) ----
     const lv = new THREE.Group(); lv.name = 'GEN_LVBP'; genRoot.add(lv); out.genLvbp = lv;
@@ -198,9 +205,9 @@
     K.pbox(cover, 0.68, 0.56, 0.035, paint, -0.30, 0.30, 1.283, { r: 0.03, b: 0.012, part: 'genCover' });
     K.pbox(cover, 0.56, 0.46, 0.024, paint, -0.30, 0.29, 1.31, { r: 0.025, b: 0.011, part: 'genCover' });  // slim double-wall pocket
     K.pbox(cover, 0.035, 0.56, 0.80, paint, -0.635, 0.30, 0.885, { r: 0.03, b: 0.012, part: 'genCover' });
-    K.pbox(cover, 0.48, 0.032, 0.80, paint, -0.395, 0.605, 0.885, { r: 0.03, b: 0.012, part: 'genCover' });
-    K.pbox(cover, 0.19, 0.032, 0.40, paint, -0.06, 0.605, 1.085, { r: 0.03, b: 0.012, part: 'genCover' });
-    K.pbox(cover, 0.16, 0.05, 0.022, paint, -0.06, 0.61, 0.895, { r: 0.008, b: 0.006, part: 'genCover' });
+    K.pbox(cover, 0.40, 0.032, 0.80, paint, -0.435, 0.605, 0.885, { r: 0.03, b: 0.012, part: 'genCover' });
+    K.pbox(cover, 0.27, 0.032, 0.26, paint, -0.10, 0.605, 1.155, { r: 0.03, b: 0.012, part: 'genCover' });
+    K.pbox(cover, 0.25, 0.05, 0.022, paint, -0.10, 0.61, 1.02, { r: 0.008, b: 0.006, part: 'genCover' });
     K.pbox(cover, 0.02, 0.54, 0.05, paint, 0.028, 0.30, 1.26, { r: 0.006, b: 0.004, part: 'genCover' });
     // ear bracket at the top-right corner (mates with chamber frame)
     K.pbox(cover, 0.12, 0.06, 0.06, paint, -0.045, 0.623, 1.20, { r: 0.02, b: 0.012, part: 'genCover' });
@@ -217,6 +224,14 @@
     K.pbox(neck, 0.34, 0.16, 0.05, M.dark, 0, 1.30, -0.925, { r: 0.015, b: 0.008 });
     K.pbox(neck, 0.06, 0.22, 0.16, M.steelDark, 0.22, 1.30, -0.90, { r: 0.012, b: 0.008 });
     K.cyl(neck, 0.045, 0.045, 0.14, M.aluDark, 0.30, 1.30, -0.90, { seg: 18 });
+
+    /* ---- overhead cable loop (hero Cb precision view only, like the 2D drawing) ---- */
+    if (opts.overheadCables) {
+      const cab = new THREE.Group(); g.add(cab);
+      K.tube(cab, [[0.30, 3.25, -0.10], [0.42, 2.85, 0.18], [0.56, 2.42, 0.42], [0.64, 2.02, 0.52], [0.64, 1.90, 0.545]], 0.032, M.rubber, { segLen: 0.09, radial: 12 });
+      K.tube(cab, [[-0.05, 3.30, -0.20], [0.16, 2.92, 0.08], [0.44, 2.58, 0.36], [0.60, 2.30, 0.50]], 0.042, M.greyPanel, { segLen: 0.08, radial: 12 });
+      K.tube(cab, [[0.62, 2.10, 0.44], [0.66, 1.86, 0.60], [0.66, 1.62, 0.55], [0.64, 1.56, 0.50]], 0.02, M.steel, { segLen: 0.08, radial: 10 });
+    }
 
     /* ---- callouts (same labels as the approved 2D drawing) ---- */
     out.callouts = [

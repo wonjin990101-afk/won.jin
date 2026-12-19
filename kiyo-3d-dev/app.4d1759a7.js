@@ -148,8 +148,17 @@
     const v = V();
     clearGroup(clusterRoot); clearGroup(cbRoot); clearGroup(chamberRoot);
     clusterState = window.KiyoCluster.build(v); clusterRoot.add(clusterState.group);
-    cbState = window.KiyoCb.build(v); cbRoot.add(cbState.group);
+    cbState = window.KiyoCb.build(v, { overheadCables: true }); cbRoot.add(cbState.group);
     chamberState = window.KiyoChamber.build(v); chamberRoot.add(chamberState.group);
+    // soft contact shadows (AO blobs) so the machines sit firmly on the floor
+    if (!K._aoMat) K._aoMat = new THREE.MeshBasicMaterial({ map: K.tex('ao'), transparent: true, opacity: 0.72, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    function aoPlane(parent, w, d, x, z) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), K._aoMat);
+      m.rotation.x = -Math.PI / 2; m.position.set(x, 0.007, z); m.renderOrder = 1; parent.add(m); return m;
+    }
+    aoPlane(clusterRoot, 10.6, 10.6, 0, 0.7);
+    aoPlane(cbRoot, 1.95, 2.95, 0.05, 0.42);
+    aoPlane(chamberRoot, 2.35, 2.35, 0.0, 0.1);
     cbRoot.rotation.y = 0;
     // top-level part tags
     clusterState.group.traverse(function (c) { /* per-mesh userData set at build */ });

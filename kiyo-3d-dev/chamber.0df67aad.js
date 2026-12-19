@@ -114,12 +114,12 @@
     const win = new THREE.Mesh(K.latheGeo([[0.001, 1.40], [0.40, 1.40], [0.47, 1.42], [0.505, 1.452], [0.505, 1.478], [0.47, 1.482], [0.40, 1.465], [0.001, 1.465]], 56), M.quartz);
     win.userData.part = 'window'; win.castShadow = false; L2.add(win);
     K.torus(L2, 0.485, 0.022, M.steel, 0, 1.475, 0, { rx: Math.PI / 2, part: 'window' });
-    // centre gas injector (passes through window centre)
-    K.lathe(L2, [[0.001, 1.215], [0.028, 1.225], [0.045, 1.27], [0.055, 1.33], [0.062, 1.48], [0.10, 1.49], [0.10, 1.53], [0.001, 1.53]], 32, M.ceramic, 0, 0, 0, { part: 'injector' });
-    K.torus(L2, 0.06, 0.012, M.steel, 0, 1.50, 0, { rx: Math.PI / 2, part: 'injector' });
+    // centre gas injector (passes through window centre, pokes above the coil)
+    K.lathe(L2, [[0.001, 1.215], [0.028, 1.225], [0.045, 1.27], [0.055, 1.33], [0.06, 1.48], [0.085, 1.50], [0.085, 1.62], [0.115, 1.64], [0.115, 1.68], [0.001, 1.68]], 32, M.ceramic, 0, 0, 0, { part: 'injector' });
+    K.torus(L2, 0.088, 0.012, M.steel, 0, 1.615, 0, { rx: Math.PI / 2, part: 'injector' });
     // gas feed lines to injector
-    K.tube(L2, [[0.0, 1.50, 0.07], [0.05, 1.52, 0.20], [0.22, 1.52, 0.30], [0.40, 1.48, 0.30]], 0.014, M.steel, { segLen: 0.08, part: 'injector' });
-    K.tube(L2, [[0.0, 1.50, -0.07], [0.05, 1.52, -0.20], [0.22, 1.52, -0.30], [0.40, 1.48, -0.30]], 0.014, M.steel, { segLen: 0.08, part: 'injector' });
+    K.tube(L2, [[0.0, 1.66, 0.09], [0.05, 1.68, 0.22], [0.22, 1.68, 0.32], [0.40, 1.60, 0.32]], 0.014, M.steel, { segLen: 0.08, part: 'injector' });
+    K.tube(L2, [[0.0, 1.66, -0.09], [0.05, 1.68, -0.22], [0.22, 1.68, -0.32], [0.40, 1.60, -0.32]], 0.014, M.steel, { segLen: 0.08, part: 'injector' });
     // edge injector ring (inside upper wall)
     K.torus(L2, 0.385, 0.020, M.steel, 0, 1.30, 0, { rx: Math.PI / 2, part: 'injector' });
     for (let i = 0; i < 12; i++) {
@@ -142,8 +142,12 @@
 
     /* ---------- layer 0 : TCP Match box + upper housing ---------- */
     const L0 = new THREE.Group(); root.add(L0); out.layers.tcp = L0;
-    // chamber top cover (cutaway half-dome housing)
-    K.lathe(L0, [[0.50, 1.62], [0.50, 1.92], [0.46, 1.98], [0.30, 1.98], [0.30, 1.62]], 48, paint, 0, 0, 0, { phiStart: PH0, phiLength: PHL, part: 'tcpMatch' });
+    // angular upper housing (open-frame cutaway instead of dome)
+    K.pbox(L0, 0.92, 0.04, 0.92, paint, 0, 1.95, 0, { r: 0.02, b: 0.012, part: 'tcpMatch' });
+    K.pbox(L0, 0.92, 0.34, 0.03, paint, 0, 1.78, -0.445, { r: 0.01, b: 0.008, part: 'tcpMatch' });
+    K.pbox(L0, 0.03, 0.34, 0.86, paint, -0.445, 1.78, 0, { r: 0.01, b: 0.008, part: 'tcpMatch' });
+    K.pbox(L0, 0.03, 0.34, 0.86, paint, 0.445, 1.78, 0, { r: 0.01, b: 0.008, part: 'tcpMatch' });
+    [-0.42, 0.42].forEach(function (x) { K.pbox(L0, 0.07, 0.34, 0.07, paint, x, 1.78, 0.42, { r: 0.015, b: 0.01, part: 'tcpMatch' }); });
     K.pbox(L0, 0.66, 0.36, 0.66, paint, 0, 2.16, 0, { r: 0.035, b: 0.018, part: 'tcpMatch' });
     K.pbox(L0, 0.60, 0.28, 0.02, paint, 0, 2.16, 0.335, { r: 0.02, b: 0.008, part: 'tcpMatch' });
     K.decal(L0, K.tex('warnYellow'), 0.24, 0.095, -0.12, 2.20, 0.348, { part: 'tcpMatch' });
@@ -151,8 +155,8 @@
     // RF coax arch from match to side RFPP
     K.tube(L0, [[0.30, 2.12, -0.20], [0.62, 2.30, -0.10], [0.78, 1.90, 0.0], [0.76, 1.45, 0.0]], 0.032, M.rubber, { segLen: 0.15, radial: 12, part: 'tcpMatch' });
 
-    /* ---------- Bias Match + RF coax (static, right side) ---------- */
-    const bm = new THREE.Group(); bm.position.set(0.74, 0.0, 0.10); root.add(bm); out.bias = bm;
+    /* ---------- Bias Match (tucked beside the TMP under the chamber) + RF gen ---------- */
+    const bm = new THREE.Group(); bm.position.set(-0.44, 0.0, 0.02); bm.scale.set(0.8, 0.58, 0.8); root.add(bm); out.bias = bm;
     K.lathe(bm, [[0.001, 0.16], [0.18, 0.16], [0.18, 0.30], [0.001, 0.30]], 36, M.steelDark, 0, 0, 0, { part: 'biasMatch' });
     K.lathe(bm, [[0.001, 0.30], [0.17, 0.30], [0.17, 0.33], [0.21, 0.34], [0.21, 0.37], [0.001, 0.37]], 40, M.black, 0, 0, 0, { part: 'biasMatch' });
     K.lathe(bm, [[0.205, 0.37], [0.22, 0.378], [0.22, 0.50], [0.205, 0.508]], 40, M.maroon, 0, 0, 0, { part: 'biasMatch' });
@@ -162,9 +166,10 @@
     K.decal(bm, K.tex('labelStrip'), 0.20, 0.05, 0, 0.44, 0.226, { part: 'biasMatch' });
     // RF feed coax from Bias Match to ESC shaft (under chamber)
     K.tube(bm, [[-0.10, 0.30, -0.10], [-0.30, 0.42, -0.05], [-0.55, 0.50, 0.0], [-0.68, 0.56, 0.0]], 0.020, M.copper, { segLen: 0.08 });
-    // RF generator at floor right
-    K.pbox(bm, 0.42, 0.20, 0.5, M.dark, 0.10, 0.22, -0.1, { r: 0.02, b: 0.01, part: 'lvbp' });
-    K.decal(bm, K.tex('apexFace'), 0.42, 0.20, 0.10, 0.22, 0.153, { part: 'lvbp' });
+    // RF generator on the plinth (rated LVBP Apex 1513 face)
+    const gen = new THREE.Group(); gen.position.set(-0.70, 0.225, 0.46); gen.rotation.y = 0.42; root.add(gen);
+    K.pbox(gen, 0.42, 0.20, 0.50, M.dark, 0, 0, 0, { r: 0.02, b: 0.01, part: 'lvbp' });
+    K.decal(gen, K.tex('apexFace'), 0.42, 0.20, 0, 0, 0.252, { part: 'lvbp' });
 
     out.height = 2.4;
     return out;
