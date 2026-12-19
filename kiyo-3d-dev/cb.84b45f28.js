@@ -126,8 +126,8 @@
       K.bolt(g, x, 1.950, F1 + 0.0325, 0.008, { part: 'tcpMatch' });
     });
     // labels: centre warning label + small plate top-left
-    K.decal(g, K.tex('warnLabelA'), 0.225, 0.090, -0.045, 2.142, TZ, { part: 'tcpMatch' });
-    K.decal(g, K.tex('labelStrip'), 0.085, 0.021, -0.330, 2.255, TZ, { part: 'tcpMatch' });
+    K.decal(g, K.tex('warnLabelA'), 0.250, 0.100, -0.045, 2.140, TZ, { part: 'tcpMatch' });
+    K.decal(g, K.tex('labelStrip'), 0.090, 0.022, -0.330, 2.255, TZ, { part: 'tcpMatch' });
     // top corner eye-loop brackets (both corners)
     function eyeBracket(x) {
       const y0 = TOP - 0.012;
@@ -160,10 +160,10 @@
     K.pbox(g, 0.946, 0.352, 0.020, paint, 0, 1.720, F2 + 0.012, { r: 0.012, b: 0.005, part: 'cb' });
     const UZ = F2 + 0.0232;                      // door front 0.523
     // labels: left yellow + white note; centre red + yellow small
-    K.decal(g, K.tex('warnLabelA'), 0.205, 0.082, -0.305, 1.798, UZ, { part: 'cb' });
-    K.decal(g, K.tex('whiteNote'), 0.175, 0.078, -0.305, 1.700, UZ, { part: 'cb' });
-    K.decal(g, K.tex('dangerLabelB'), 0.215, 0.098, 0.075, 1.800, UZ, { part: 'cb' });
-    K.decal(g, K.tex('warnSmallC'), 0.165, 0.054, 0.075, 1.702, UZ, { part: 'cb' });
+    K.decal(g, K.tex('warnLabelA'), 0.215, 0.086, -0.305, 1.796, UZ, { part: 'cb' });
+    K.decal(g, K.tex('whiteNote'), 0.190, 0.084, -0.305, 1.694, UZ, { part: 'cb' });
+    K.decal(g, K.tex('dangerLabelB'), 0.235, 0.106, 0.075, 1.798, UZ, { part: 'cb' });
+    K.decal(g, K.tex('warnSmallC'), 0.180, 0.058, 0.075, 1.694, UZ, { part: 'cb' });
     // bolts on the door
     [
       [-0.415, 1.875], [-0.415, 1.775], [-0.415, 1.665], [-0.415, 1.575],
@@ -553,10 +553,10 @@
     K.pbox(cover, TH, 0.500, CZ1 - CZ0, CW, CX0 + TH / 2, 0.310, 0.930, { r: 0.010, b: 0.004, part: 'genCover' });
     // right wall (x = 0): stepped right-angle cutout with sawtooth teeth
     plateYZ(cover, [
-      [CZ0, 0.060], [CZ1, 0.060], [CZ1, 0.440], [1.200, 0.440], [1.200, 0.270], [1.140, 0.270],
-      [1.140, 0.480], [1.090, 0.480], [1.090, 0.280], [0.990, 0.280], [0.990, 0.520], [0.940, 0.520],
-      [0.940, 0.300], [0.840, 0.300], [0.840, 0.540], [0.790, 0.540], [0.790, 0.350], [0.700, 0.350],
-      [0.700, 0.550], [CZ0, 0.550]
+      [CZ0, 0.060], [CZ1, 0.060], [CZ1, 0.420], [1.210, 0.420], [1.210, 0.250], [1.150, 0.250],
+      [1.150, 0.450], [1.100, 0.450], [1.100, 0.260], [1.000, 0.260], [1.000, 0.480], [0.950, 0.480],
+      [0.950, 0.280], [0.850, 0.280], [0.850, 0.500], [0.800, 0.500], [0.800, 0.330], [0.710, 0.330],
+      [0.710, 0.540], [CZ0, 0.540]
     ], TH, CW, CX1 - TH / 2, { part: 'genCover', b: 0.004 });
     // front wall (z 1.31): pocket front (left, h 0.50) + low stepped right section
     plateXY(cover, [
@@ -564,21 +564,21 @@
       [-0.300, 0.300], [-0.300, 0.500], [CX0, 0.500]
     ], TH, CW, CZ1 - TH / 2, { part: 'genCover', b: 0.005 });
     // pocket: inner wall (lid front flange going deep down) + right return wall + dark floor
-    K.pbox(cover, 0.388, 0.445, TH, CW, -0.488, 0.3335, 1.140, { r: 0.008, b: 0.003, part: 'genCover' });
-    K.pbox(cover, TH, 0.445, 0.190, CW, -0.294, 0.3335, 1.235, { r: 0.008, b: 0.003, part: 'genCover' });
-    K.b(cover, 0.368, 0.400, 0.004, M.seam, -0.487, 0.330, 1.1515, { cast: false, part: 'genCover' });
-    K.b(cover, 0.004, 0.400, 0.170, M.seam, -0.3055, 0.330, 1.228, { cast: false, part: 'genCover' });
-    K.b(cover, 0.360, 0.016, 0.150, M.deep, -0.485, 0.116, 1.227, { cast: false, part: 'genCover' });
-    K.b(cover, 0.360, 0.014, 0.004, M.seam, -0.485, 0.160, 1.151, { cast: false, part: 'genCover' });
+    K.pbox(cover, 0.388, 0.445, TH, CW, -0.488, 0.3335, 1.200, { r: 0.008, b: 0.003, part: 'genCover' });
+    K.pbox(cover, TH, 0.445, 0.108, CW, -0.294, 0.3335, 1.255, { r: 0.008, b: 0.003, part: 'genCover' });
+    K.b(cover, 0.368, 0.400, 0.004, M.seam, -0.487, 0.330, 1.2115, { cast: false, part: 'genCover' });
+    K.b(cover, 0.004, 0.400, 0.100, M.seam, -0.3055, 0.330, 1.255, { cast: false, part: 'genCover' });
+    K.b(cover, 0.360, 0.016, 0.086, M.deep, -0.485, 0.116, 1.256, { cast: false, part: 'genCover' });
+    K.b(cover, 0.360, 0.014, 0.004, M.seam, -0.485, 0.160, 1.211, { cast: false, part: 'genCover' });
     // lid (top cover) — flat plate over the left part, rounded front-right corner
     (function () {
       const r = 0.055;
       const s = new THREE.Shape();
       s.moveTo(CX0, -CZ0);
       s.lineTo(-0.290, -CZ0);
-      s.lineTo(-0.290, -(1.140 - r));
-      s.quadraticCurveTo(-0.290, -1.140, -0.290 - r, -1.140);
-      s.lineTo(CX0, -1.140);
+      s.lineTo(-0.290, -(1.200 - r));
+      s.quadraticCurveTo(-0.290, -1.200, -0.290 - r, -1.200);
+      s.lineTo(CX0, -1.200);
       s.closePath();
       const geo = K.plate(s, 0.022, { b: 0.006, seg: 2 });
       const m = new THREE.Mesh(geo, CW);
@@ -588,14 +588,14 @@
       cover.add(m);
     })();
     // lid bend seam + fold-down lip at the lid's right cut edge
-    K.b(cover, 0.384, 0.003, 0.005, M.seam, -0.487, 0.5745, 1.070, { cast: false, part: 'genCover' });
-    K.b(cover, 0.005, 0.003, 0.590, M.seam, -0.292, 0.5745, 0.845, { cast: false, part: 'genCover' });
-    K.pbox(cover, TH, 0.075, 0.596, CW, -0.296, 0.5145, 0.840, { r: 0.005, b: 0.003, part: 'genCover' });
+    K.b(cover, 0.384, 0.003, 0.005, M.seam, -0.487, 0.5745, 1.130, { cast: false, part: 'genCover' });
+    K.b(cover, 0.005, 0.003, 0.650, M.seam, -0.292, 0.5745, 0.875, { cast: false, part: 'genCover' });
+    K.pbox(cover, TH, 0.075, 0.656, CW, -0.296, 0.5145, 0.870, { r: 0.005, b: 0.003, part: 'genCover' });
     // bolt-hole ear bracket (round tab) at the lid's rounded front-right corner
-    K.mesh(new THREE.CylinderGeometry(0.054, 0.054, 0.020, 24).rotateX(Math.PI / 2), CW, -0.345, 0.485, 1.100, { part: 'genCover' });
-    K.pbox(cover, 0.098, 0.050, 0.020, CW, -0.345, 0.527, 1.100, { r: 0.016, b: 0.006, part: 'genCover' });
-    K.mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.026, 16).rotateX(Math.PI / 2), M.deep, -0.350, 0.478, 1.100, { cast: false, part: 'genCover' });
-    K.torus(cover, 0.018, 0.003, M.steelDark, -0.350, 0.478, 1.111, { tub: 6, seg: 18, part: 'genCover' });
+    K.mesh(new THREE.CylinderGeometry(0.054, 0.054, 0.020, 24).rotateX(Math.PI / 2), CW, -0.345, 0.485, 1.160, { part: 'genCover' });
+    K.pbox(cover, 0.098, 0.050, 0.020, CW, -0.345, 0.527, 1.160, { r: 0.016, b: 0.006, part: 'genCover' });
+    K.mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.026, 16).rotateX(Math.PI / 2), M.deep, -0.350, 0.478, 1.160, { cast: false, part: 'genCover' });
+    K.torus(cover, 0.018, 0.003, M.steelDark, -0.350, 0.478, 1.171, { tub: 6, seg: 18, part: 'genCover' });
     // left / right vertical silver U handles on bolt mount plates
     K.pbox(cover, 0.012, 0.200, 0.076, M.alu, CX0 - 0.005, 0.310, 0.800, { r: 0.005, b: 0.003, part: 'genCover' });
     K.handle(cover, [CX0 - 0.012, 0.222, 0.800], [CX0 - 0.012, 0.398, 0.800], [-1, 0, 0], 0.072, 0.0135, M.steel);
@@ -618,7 +618,7 @@
       K.bolt(cover, CX0 + 0.0008, 0.500, z, 0.0064, { axis: 'x', part: 'genCover' });
       K.bolt(cover, CX0 + 0.0008, 0.095, z, 0.0064, { axis: 'x', part: 'genCover' });
     });
-    [[0.395, 1.262], [0.395, 1.150], [0.395, 0.900], [0.500, 0.620], [0.100, 1.262], [0.100, 1.050], [0.100, 0.760], [0.100, 0.600]].forEach(function (b) {
+    [[0.360, 1.262], [0.100, 1.262], [0.360, 1.225], [0.400, 1.125], [0.085, 1.125], [0.120, 1.050], [0.430, 0.975], [0.085, 0.975], [0.120, 0.900], [0.450, 0.825], [0.085, 0.825], [0.480, 0.620], [0.100, 0.620]].forEach(function (b) {
       K.bolt(cover, CX1 + 0.0008, b[0], b[1], 0.0064, { axis: 'x', part: 'genCover' });
     });
     // small bottom latch on the front pocket wall
