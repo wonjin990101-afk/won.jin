@@ -140,34 +140,49 @@
     K.pbox(L1, 0.20, 0.10, 0.18, M.aluDark, 0.0, 1.60, -0.40, { r: 0.02, b: 0.01, part: 'tcpCoil' });
     K.cyl(L1, 0.03, 0.03, 0.07, M.copper, 0.06, 1.66, -0.40, { seg: 16 });
 
-    /* ---------- layer 0 : TCP Match box + upper housing ---------- */
+    /* ---------- layer 0 : TCP Match box + TCP coil housing (open cutaway) ---------- */
     const L0 = new THREE.Group(); root.add(L0); out.layers.tcp = L0;
-    // angular upper housing (open-frame cutaway instead of dome)
+    // tier-2 coil box cutaway (open frame): roof + back + side walls + corner posts
     K.pbox(L0, 0.92, 0.04, 0.92, paint, 0, 1.95, 0, { r: 0.02, b: 0.012, part: 'tcpMatch' });
     K.pbox(L0, 0.92, 0.34, 0.03, paint, 0, 1.78, -0.445, { r: 0.01, b: 0.008, part: 'tcpMatch' });
     K.pbox(L0, 0.03, 0.34, 0.86, paint, -0.445, 1.78, 0, { r: 0.01, b: 0.008, part: 'tcpMatch' });
     K.pbox(L0, 0.03, 0.34, 0.86, paint, 0.445, 1.78, 0, { r: 0.01, b: 0.008, part: 'tcpMatch' });
     [-0.42, 0.42].forEach(function (x) { K.pbox(L0, 0.07, 0.34, 0.07, paint, x, 1.78, 0.42, { r: 0.015, b: 0.01, part: 'tcpMatch' }); });
-    K.pbox(L0, 0.66, 0.36, 0.66, paint, 0, 2.16, 0, { r: 0.035, b: 0.018, part: 'tcpMatch' });
-    K.pbox(L0, 0.60, 0.28, 0.02, paint, 0, 2.16, 0.335, { r: 0.02, b: 0.008, part: 'tcpMatch' });
-    K.decal(L0, K.tex('warnYellow'), 0.24, 0.095, -0.12, 2.20, 0.348, { part: 'tcpMatch' });
-    K.decal(L0, K.tex('lamKiyo'), 0.24, 0.055, 0.08, 2.06, 0.348, { part: 'tcpMatch' });
+    // tier-1 TCP Match box — full-width (0.92) so it matches the coil box below
+    K.pbox(L0, 0.92, 0.32, 0.90, paint, 0, 2.13, 0, { r: 0.030, b: 0.014, part: 'tcpMatch' });
+    K.pbox(L0, 0.88, 0.26, 0.02, paint, 0, 2.13, 0.455, { r: 0.016, b: 0.006, part: 'tcpMatch' });
+    K.decal(L0, K.tex('warnRF'), 0.28, 0.116, 0.02, 2.125, 0.468, { part: 'tcpMatch' });
+    K.decal(L0, K.tex('lamKiyo'), 0.20, 0.045, -0.30, 2.04, 0.468, { part: 'tcpMatch' });
+    // top lifting lugs ×2 + LSR module (top-left) + scrubber exhaust elbow (right)
+    [-0.42, 0.42].forEach(function (x) {
+      K.torus(L0, 0.022, 0.007, M.steel, x, 2.325, 0.36, { part: 'tcpMatch', seg: 18, tub: 8 });
+      K.pbox(L0, 0.07, 0.010, 0.10, M.alu, x, 2.30, 0.38, { r: 0.003, b: 0.002, part: 'tcpMatch' });
+    });
+    K.pbox(L0, 0.38, 0.150, 0.48, paint, -0.250, 2.370, 0.070, { r: 0.014, b: 0.006, part: 'tcpMatch' });
+    K.pbox(L0, 0.394, 0.014, 0.494, paint, -0.250, 2.452, 0.070, { r: 0.007, b: 0.003, part: 'tcpMatch' });
+    K.tube(L0, [[0.450, 2.13, 0.30], [0.560, 2.13, 0.30], [0.580, 2.16, 0.30], [0.580, 2.27, 0.30], [0.580, 2.43, 0.30]], 0.082, M.ductSilver, { segLen: 0.04, radial: 16, part: 'tcpMatch' });
+    K.torus(L0, 0.084, 0.009, M.alu, 0.580, 2.43, 0.30, { rx: Math.PI / 2, seg: 20, tub: 8, part: 'tcpMatch' });
     // RF coax arch from match to side RFPP
-    K.tube(L0, [[0.30, 2.12, -0.20], [0.62, 2.30, -0.10], [0.78, 1.90, 0.0], [0.76, 1.45, 0.0]], 0.032, M.rubber, { segLen: 0.15, radial: 12, part: 'tcpMatch' });
+    K.tube(L0, [[0.44, 2.12, -0.20], [0.62, 2.30, -0.10], [0.78, 1.90, 0.0], [0.76, 1.45, 0.0]], 0.032, M.rubber, { segLen: 0.15, radial: 12, part: 'tcpMatch' });
 
     /* ---------- Bias Match (real Lam 832-038915-101 drawer) + RF gen ---------- */
-    // true Bias Match slide-drawer matcher on the plinth in front of the TMP:
-    // dual COMET VVCs, brass spiral coil, water tubes, PCB bay, drive shafts.
+    // Bias Match sits beside the upper chamber body (same logical position as the
+    // Cb tier-2 front bay) on a shelf bracket at front-right, between coil & ESC level.
     // Hood removed so the internals stay visible in the cutaway / explode mode.
-    const bm = global.KiyoCb.buildBiasMatchDrawer(root, { scale: 0.86 });
-    bm.group.position.set(0.110, 0.118, 0.560);
+    const bm = global.KiyoCb.buildBiasMatchDrawer(root, { scale: 0.80 });
+    bm.group.position.set(0.700, 1.560, 0.460);
+    bm.group.rotation.y = 0.70;
     if (bm.hood) bm.hood.visible = false;
     out.bmDrawer = bm; out.bmHood = bm.hood;
-    // copper RF feed from the Bias Match output back to the ESC shaft under the chamber
-    K.tube(root, [[0.420, 0.250, 0.560], [0.340, 0.370, 0.400], [0.180, 0.520, 0.220], [0.040, 0.600, 0.100], [0.000, 0.640, 0.020]], 0.020, M.copper, { segLen: 0.08, part: 'biasMatch' });
-    // coolant IN/OUT lines from the drawer to the plinth edge
-    K.tube(root, [[0.340, 0.228, 0.650], [0.420, 0.165, 0.740], [0.480, 0.115, 0.820]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
-    K.tube(root, [[0.340, 0.228, 0.470], [0.430, 0.155, 0.390], [0.510, 0.115, 0.300]], 0.010, M.clearTube, { segLen: 0.06, radial: 8, part: 'biasMatch' });
+    // shelf bracket carrying the drawer + arm to the chamber wall (tier-2 coil-box level)
+    const shelf = K.pbox(root, 0.68, 0.030, 0.36, M.steelDark, 0.700, 1.540, 0.460, { r: 0.008, b: 0.004, part: 'biasMatch' });
+    shelf.rotation.y = 0.70;
+    K.pbox(root, 0.20, 0.040, 0.10, M.steelDark, 0.520, 1.540, 0.330, { r: 0.008, b: 0.004, ry: 0.70, part: 'biasMatch' });
+    // copper RF feed from the Bias Match output down to the ESC shaft under the chamber
+    K.tube(root, [[0.950, 1.700, 0.250], [0.880, 1.420, 0.300], [0.640, 1.040, 0.300], [0.280, 0.760, 0.200], [0.000, 0.640, 0.020]], 0.020, M.copper, { segLen: 0.08, part: 'biasMatch' });
+    // short coolant IN/OUT stubs from the drawer back into the coil-box wall (no floor legs)
+    K.tube(root, [[0.520, 1.640, 0.560], [0.470, 1.680, 0.480], [0.440, 1.720, 0.400]], 0.010, M.clearTube, { segLen: 0.05, radial: 8, part: 'biasMatch' });
+    K.tube(root, [[0.560, 1.620, 0.400], [0.500, 1.650, 0.330], [0.450, 1.680, 0.280]], 0.010, M.clearTube, { segLen: 0.05, radial: 8, part: 'biasMatch' });
     // RF generator on the plinth (rated LVBP Apex 1513 face)
     const gen = new THREE.Group(); gen.position.set(-0.70, 0.225, 0.46); gen.rotation.y = 0.42; root.add(gen);
     K.pbox(gen, 0.42, 0.20, 0.50, M.dark, 0, 0, 0, { r: 0.02, b: 0.01, part: 'lvbp' });

@@ -674,5 +674,73 @@
     return tex(c);
   };
 
+  /* ---------- 31. TCP Match 13.56 MHz warning sticker (tcp-match-box.jpg) ---------- */
+  T.warnRF = function () {
+    const c = mk(768, 320), x = c.getContext('2d');
+    x.fillStyle = '#f4f3ee'; x.fillRect(0, 0, 768, 320);
+    x.strokeStyle = '#161616'; x.lineWidth = 7; x.strokeRect(3, 3, 762, 314);
+    /* row 1 : orange WARNING header + 13.56 MHz block */
+    x.fillStyle = '#e8590c'; rr(x, 12, 12, 744, 146, 12); x.fill();
+    x.fillStyle = '#161616'; rr(x, 224, 22, 214, 46, 6); x.fill();
+    x.fillStyle = '#f4f3ee'; x.font = '900 32px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('13.56 MHz', 331, 46);
+    x.fillStyle = '#161616'; x.font = '900 34px Arial, sans-serif'; x.textAlign = 'left';
+    x.fillText('\u26A0 WARNING', 20, 44);
+    hazardTriangle(x, 82, 114, 82);
+    hazardTriangle(x, 686, 114, 82);
+    x.fillStyle = '#161616'; x.font = '700 14px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('Radio Frequency', 82, 150); x.fillText('Radiation Hazard', 686, 150);
+    x.textAlign = 'left'; x.fillStyle = '#161616'; x.font = '700 18px Arial, sans-serif';
+    x.fillText('Can cause serious injury.', 150, 86);
+    x.fillText('Turn power off before servicing.', 150, 110);
+    x.font = '600 15px Arial, sans-serif';
+    x.fillText('RF power present while equipment is energized.', 150, 136);
+    /* row 2 : yellow CAUTION sub-label */
+    x.fillStyle = '#f4f3ee'; x.fillRect(12, 166, 744, 142);
+    x.strokeStyle = '#161616'; x.lineWidth = 5; x.strokeRect(12, 166, 744, 142);
+    x.fillStyle = '#f2c51d'; x.fillRect(18, 172, 186, 130);
+    hazardTriangle(x, 60, 214, 54);
+    x.fillStyle = '#161616'; x.font = '900 22px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('CAUTION', 140, 222); x.font = '700 13px Arial, sans-serif'; x.fillText('13.56 MHz', 140, 248);
+    x.fillStyle = '#161616'; x.font = '700 20px Arial, sans-serif'; x.textAlign = 'left';
+    x.fillText('\u8acb\u5148\u95dc\u9589\u96fb\u6e90\u5f8c\u518d\u6253\u958b', 224, 204);
+    x.fillText('\u9ad8\u5468\u6ce2\u8f1b\u5c04\u5371\u96aa', 224, 234);
+    x.fillStyle = '#333'; x.font = '600 15px Arial, sans-serif';
+    x.fillText('Disconnect RF power before opening.', 224, 272);
+    x.fillText('Authorized service personnel only.', 224, 292);
+    hazardTriangle(x, 704, 240, 62);
+    return tex(c);
+  };
+  /* round process manometer gauge face */
+  T.manoGauge = function () {
+    const c = mk(256, 256), x = c.getContext('2d');
+    x.fillStyle = '#1e2226'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#eef0ee'; x.beginPath(); x.arc(128, 128, 108, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#2b3036'; x.lineWidth = 8; x.beginPath(); x.arc(128, 128, 108, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = '#22262a';
+    for (let i = 0; i < 21; i++) {
+      const a = Math.PI * (0.75 + i * 0.075);
+      const r0 = i % 5 === 0 ? 80 : 90;
+      x.lineWidth = i % 5 === 0 ? 4 : 2;
+      x.beginPath(); x.moveTo(128 + Math.cos(a) * r0, 128 + Math.sin(a) * r0); x.lineTo(128 + Math.cos(a) * 102, 128 + Math.sin(a) * 102); x.stroke();
+    }
+    x.fillStyle = '#2b3036'; x.font = '700 18px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('mTorr', 128, 168); x.fillText('0', 62, 158); x.fillText('10', 200, 158);
+    x.strokeStyle = '#c9241b'; x.lineWidth = 6; x.beginPath(); x.moveTo(128, 128); x.lineTo(168, 70); x.stroke();
+    x.fillStyle = '#2b3036'; x.beginPath(); x.arc(128, 128, 9, 0, Math.PI * 2); x.fill();
+    return tex(c);
+  };
+  /* yellow / black diagonal hazard stripe (LSR top edge) */
+  T.hazardStripe = function () {
+    const c = mk(512, 64), x = c.getContext('2d');
+    x.fillStyle = '#f2c51d'; x.fillRect(0, 0, 512, 64);
+    x.fillStyle = '#161616';
+    for (let i = -2; i < 12; i++) {
+      x.beginPath(); x.moveTo(i * 64, 64); x.lineTo(i * 64 + 32, 64); x.lineTo(i * 64 + 32 + 40, 0); x.lineTo(i * 64 + 40, 0); x.closePath(); x.fill();
+    }
+    x.strokeStyle = '#161616'; x.lineWidth = 4; x.strokeRect(2, 2, 508, 60);
+    return tex(c);
+  };
+
   global.KiyoTex = T;
 })(window);
