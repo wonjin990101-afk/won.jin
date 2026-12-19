@@ -1,0 +1,459 @@
+/* =====================================================================
+   Kiyo 3D — App (Three.js r128 PBR renderer, modes, UI, interaction)
+   ===================================================================== */
+(function () {
+  'use strict';
+  const K = window.KiyoKit, M = K.M;
+  const $ = function (id) { return document.getElementById(id); };
+  const state = {
+    mode: 'cluster', verIndex: 3, gen: 'lvbp', cover: true, plasma: false, explode: 0, callouts: true, autoRotate: false, selected: null
+  };
+
+  /* ---------- part info ---------- */
+  const PARTS = {
+    efem: { ko: 'EFEM (Equipment Front End Module)', en: '대기압 웨이퍼 반송 전면 캐비닛', role: 'FOUP에서 300mm 웨이퍼를 꺼내 정렬(Aligner) 후 로드락으로 이송하는 클린룸 전면 모듈. 상부 타공 그릴과 FFU로 하향 청정 기류를 유지한다.', specs: [['폭', '3.5 ~ 4.2 m'], ['높이', '2.75 m'], ['내부', 'ATM 로봇 + Aligner'], ['청정도', 'ISO Class 1~3']], tag: 'Cluster' },
+    loadport: { ko: 'Load Port (LP1~LP4)', en: 'FOUP 도킹 스테이션', role: 'FOUP을 도킹하고 도어를 열어 웨이퍼 슬롯을 스캔하는 스테이지. 상단 LED로 투입 상태를 표시한다.', specs: [['수량', '3 (Kiyo~F) / 4 (GX)'], ['인터페이스', 'SEMI E47.1 / E84'], ['도킹', '실버 스테이지 + 키네마틱 커플링'], ['표시', '3색 LED ×4']], tag: 'EFEM' },
+    foup: { ko: 'FOUP (300mm 웨이퍼 캐리어)', en: '1 Lot = 25 wafers', role: '25매 웨이퍼를 밀폐 반송하는 폴리카보네이트 캐리어. 상단 실버 캡에 핸들이 있고 전면 창으로 웨이퍼가 보인다.', specs: [['용량', '25매 = 1 Lot'], ['웨이퍼', '300 mm'], ['재질', '폴리카보네이트'], ['퍼지', 'N2 purge port']], tag: 'EFEM' },
+    gui: { ko: '터치스크린 GUI · 키보드', en: 'Operator HMI Console', role: '레시피 선택과 장비 상태 모니터링용 터치스크린. 좌측 암에 장착되어 전면으로 돌출된다.', specs: [['화면', '컬러 HMI'], ['위치', 'EFEM 좌측'], ['입력', '터치 + 키보드']], tag: 'Control' },
+    emo: { ko: 'EMO (비상정지)', en: 'Emergency Off — yellow box / red mushroom', role: '비상 시 즉시 RF·전원을 차단하는 머시룸 버튼. 노란 하우징으로 눈에 띄게 표시한다.', specs: [['형식', 'Mushroom push-lock'], ['위치', 'EFEM 좌측 상단'], ['회로', 'Safety relay']], tag: 'Safety' },
+    loadlock: { ko: 'Load Lock A / B', en: '진공 로드락 챔버 ×2', role: '대기압 EFEM과 진공 VTM 사이에서 웨이퍼를 중계하는 진공 챔버. 전·후면 슬릿 밸브로 격리하고 벤트/펌핑을 반복한다.', specs: [['수량', '2기 (A/B)'], ['압력', '대기압 ↔ 고진공'], ['밸브', 'VAT 슬릿 밸브'], ['재질', '양극산화 알루미늄']], tag: 'Cluster' },
+    vtm: { ko: 'VTM (Vacuum Transfer Module)', en: '넓은 팔각형 진공 이송 챔버', role: '듀얼 암 진공 로봇이 로드락과 PM 챔버 사이로 웨이퍼를 옮기는 중심 챔버. 주변에 PM 챔버가 방사형으로 붙고, 챔버 사이로 정비 통로가 확보되어 있다.', specs: [['형상', '팔각형 (apothem 1.35 m)'], ['이송', '듀얼 암 진공 로봇'], ['포트', 'LL 2면 + PM 4~6면'], ['압력', '< 10⁻⁶ Torr']], tag: 'Cluster' },
+    cb: { ko: 'Cb (3-Stack Chamber)', en: 'Kiyo 프로세스 챔버 커버 스택', role: 'TCP 식각 챔버의 전면 정비 커버. 상부·하부 2단 도어 패널로 구성되며 경고 라벨과 Lam Kiyo 마크가 인쇄되어 있다. 하부는 앞이 뚫린 오픈 프레임이다.', specs: [['구성', 'TCP Match + 커버 2단 + 오픈 프레임'], ['커버', '분체도장 강판'], ['상단', 'TCP Match (평면 박스)'], ['하부', 'y 0 ~ 0.85 m 오픈 프레임']], tag: 'Cb' },
+    tcpMatch: { ko: 'TCP Match', en: 'Top RF Match Network — 13.56 MHz', role: 'TCP 소스 RF의 임피던스를 자동 정합하는 상부 매처. 도면과 같이 위쪽이 평평한 박스형이며 상부에 팬·호스는 없다.', specs: [['주파수', '13.56 MHz'], ['정합', '가변 커패시터 자동 매칭'], ['파워', '최대 2 ~ 3 kW'], ['위치', 'Cb 최상단']], tag: 'Cb' },
+    biasMatch: { ko: 'Bias Match', en: 'Inner Lower Frame — 바이어스 정합기', role: 'Cb 하부 오픈 프레임 안쪽 깊은 곳의 원형 스택. 적갈색 밴드가 둘러진 원통형 정합기로 바이어스 RF를 ESC로 공급한다.', specs: [['위치', '하부 프레임 내측'], ['형상', '원통형 스택 (Lathe)'], ['바이어스', '13.56 MHz / 400 kHz'], ['연결', 'RF 코액시얼 → ESC']], tag: 'Cb' },
+    genCover: { ko: 'GEN Cover (탈착형)', en: 'L자형 제너레이터 보호 커버', role: 'Cb 바닥 정면의 L자형 흰 커버. 양쪽 은색 U자 손잡이로 들어내면 안쪽의 LVBP / HVBP 제너레이터 본체와 케이블이 드러난다.', specs: [['형상', 'L자 단차 커버'], ['손잡이', '은색 U자 손잡이 ×2'], ['탈착', '커버 ON/OFF 토글'], ['재질', '분체도장 강판']], tag: 'GEN' },
+    lvbp: { ko: 'GEN · LVBP (Low Voltage Bias Power)', en: 'Advanced Energy Apex 1513', role: '저전압 바이어스용 RF 제너레이터. 다크그레이 3U 랙형으로 전면 팬 그릴, 상태 LED(AC On/RF On/Interlock…), RF OUT 커넥터가 있다.', specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['전원', '208 V'], ['냉각', '수냉 (Water Control)'], ['표시', '6 LED 상태열']], tag: 'GEN' },
+    hvbp: { ko: 'GEN · HVBP (High Voltage Bias Power)', en: 'Lam 853-800838-010 RF Generator', role: '고전압 바이어스용 RF 제너레이터. 은색 판금 하우징에 13.56 MHz 경고 라벨·ATTENTION·환기 타공·모서리 아이볼트가 있다.', specs: [['모델', 'Lam 853-800838-010'], ['주파수', '13.56 MHz'], ['형식', '판금 하우징 RF 제너레이터'], ['커넥터', 'RF OUT + 클램프']], tag: 'GEN' },
+    liftRail: { ko: '수직 리프트 레일', en: '2-row vertical lift rail column', role: 'Cb 우측의 2줄 수직 슬롯이 있는 승강 레일 기둥. 상단 승강 모터 박스와 하단 제어 박스가 붙어 있다.', specs: [['슬롯', '2열 수직 가이드'], ['상단', '승강 모터 하우징'], ['하단', '제어 박스 + 발판'], ['위치', 'Cb 우측']], tag: 'Cb' },
+    tcpCoil: { ko: 'TCP 코일 (동심 이중 코일)', en: 'Dual Concentric Transformer-Coupled Plasma Coil', role: '유전체 윈도우 위에서 13.56MHz RF를 유도 결합해 고밀도 플라즈마를 만드는 구리 코일. 내외측 코일 전류비로 방사형 균일도를 튜닝한다.', specs: [['주파수', '13.56 MHz'], ['구조', '내측 + 외측 동심 코일'], ['파워', '2,000 ~ 3,000 W'], ['재질', '적동 (Copper)']], tag: 'Chamber' },
+    window: { ko: '유전체 윈도우', en: 'Dielectric Window (Al₂O₃ / Quartz)', role: 'TCP 코일과 플라즈마를 분리하는 고순도 유전체 창. RF 전력을 투과시키고 챔버 진공을 유지한다.', specs: [['재질', '알루미나 / 쿼츠'], ['두께', '~25 mm'], ['냉각', 'EPC 온도 제어'], ['위치', '코일 하부']], tag: 'Chamber' },
+    injector: { ko: '가스 인젝터 (Center + Edge)', en: 'Multi-zone Gas Injector', role: '중앙 노즐이 윈도우 중심을 관통해 웨이퍼 상면으로 가스를 분사하고, 벽면의 Edge 인젝터 링이 외곽 유량을 보정한다.', specs: [['가스', 'Cl₂ / HBr / SF₆ / CF₄ / O₂ / Ar'], ['제어', 'Horiba/Fujikin MFC (sccm)'], ['분배', 'Center / Edge 독립 제어'], ['재질', '세라믹 / 스테인리스']], tag: 'Chamber' },
+    plasma: { ko: '플라즈마 (ICP 방전)', en: 'Inductively Coupled Plasma — toroidal glow', role: 'TCP 코일 아래에서 형성되는 고밀도 유도 결합 플라즈마. 토로이달(도넛) 형태로 가장 밝게 발광한다.', specs: [['방전', 'ICP (유도 결합)'], ['밀도', '~10¹¹ cm⁻³'], ['압력', '2 ~ 100 mTorr'], ['발광', '토로이달 보라/시안']], tag: 'Chamber' },
+    esc: { ko: 'ESC (정전 척)', en: 'Electrostatic Chuck — 4-zone', role: '웨이퍼를 정전력으로 고정하는 세라믹 척. 4개 히터 존으로 웨이퍼 온도를 구역별로 제어하고 후면 He 가스로 열을 전달한다.', specs: [['존', '4-zone (동심 히터)'], ['척킹', 'Johnsen-Rahbek'], ['온도', '-20 ~ 80 °C'], ['냉각', '후면 He 열전도']], tag: 'Chamber' },
+    wafer: { ko: '300 mm 웨이퍼', en: 'Silicon Wafer — 300 mm', role: '식각 공정이 진행되는 실리콘 기판. ESC 위에 놓이며 Lift Pin으로 승하강한다.', specs: [['크기', '300 mm (Ø)'], ['두께', '775 µm'], ['노치', '하단 정렬']], tag: 'Chamber' },
+    edgering: { ko: '에지링 (포커스 링)', en: 'Top / Cover Edge Ring', role: '웨이퍼 외곽 3mm 영역의 플라즈마 시스를 평탄화해 이온 입사를 수직으로 유지하는 소모성 링.', specs: [['재질', '단결정 Si / 쿼츠'], ['역할', '시스 평탄화'], ['소모품', '두께 마모 관리'], ['교체', '로봇 자동 교체(GX)']], tag: 'Chamber' },
+    lifpin: { ko: 'Lift Pin ×3', en: 'Wafer Lift Pin', role: '웨이퍼를 ESC 위에서 들어올려 로봇 블레이드와 주고받게 하는 3개의 세라믹 핀.', specs: [['수량', '3개'], ['재질', '세라믹'], ['승강', '약 10 ~ 15 mm']], tag: 'Chamber' },
+    apc: { ko: 'APC 밸브', en: 'Automatic Pressure Control (pendulum valve)', role: '가스 유량과 함께 챔버 압력(mTorr)을 일정하게 유지하도록 개도율을 실시간 제어하는 진자형 스로틀 밸브.', specs: [['제어', '0 ~ 100 % 개도'], ['형식', '펜듈럼 밸브'], ['피드백', 'Baratron / CM 게이지'], ['압력', '2 ~ 100 mTorr']], tag: 'Chamber' },
+    tmp: { ko: 'TMP (터보분자펌프)', en: 'Turbomolecular Pump — Edwards STP', role: '챔버 하부에 수직 직결된 대용량 터보분자펌프. 다단 블레이드로 고진공을 형성하고 드라이 펌프로 배기한다.', specs: [['배기속도', '2,000 ~ 3,200 L/s'], ['모델', 'Edwards STP 시리즈'], ['베이스 압력', '< 10⁻⁶ Torr'], ['백킹', '드라이 펌프']], tag: 'Chamber' },
+    chamber: { ko: '프로세스 챔버 바디', en: 'Anodized Al Chamber + Y₂O₃ Liner', role: '양극산화 알루미늄 바디에 Y₂O₃ 세라믹 라이너를 입힌 진공 챔버. 내벽 온도를 60~80°C로 유지해 부산물 증착을 억제한다.', specs: [['재질', '양극산화 Al + Y₂O₃'], ['내벽온도', '60 ~ 80 °C'], ['압력', '2 ~ 100 mTorr'], ['슬릿밸브', 'VAT']], tag: 'Chamber' },
+    pipe: { ko: '보온 배관', en: 'Thermal-insulated process line', role: '챔버 하부로 연결되는 보온 처리된 공정 배관. 회색 단열재로 감싸여 있다.', specs: [['단열', '실리콘 폼 랩'], ['연결', '챔버 ↔ 펌프/밸브']], tag: 'Cb' },
+    turbopump: { ko: '터보펌프 (Cb 하부)', en: 'Lower turbo pump under chamber', role: 'Cb 오픈 프레임 안쪽, 챔버 하부 실린더 아래에 붙은 터보분자펌프.', specs: [['위치', '하부 프레임 내측'], ['연결', '챔버 하부 실린더'], ['배기', '백킹 라인으로 연결']], tag: 'Cb' }
+  };
+
+  /* ---------- renderer / scene ---------- */
+  const canvas = $('gl');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = (function () {
+    const c = document.createElement('canvas'); c.width = 16; c.height = 256;
+    const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, '#141b23'); g.addColorStop(0.55, '#202a34'); g.addColorStop(1, '#2c3742');
+    x.fillStyle = g; x.fillRect(0, 0, 16, 256);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+  })();
+
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 120);
+  camera.position.set(5.6, 4.6, -7.2);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.minDistance = 1.0; controls.maxDistance = 22;
+  controls.maxPolarAngle = Math.PI * 0.495;
+  controls.autoRotateSpeed = 1.1;
+  controls.target.set(0, 1.25, 0.8);
+  controls.addEventListener('start', function () { tween = null; });
+
+  /* ---------- lights (rig rotates 180° for Cb/Chamber modes) ---------- */
+  const lightRig = new THREE.Group(); scene.add(lightRig);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8b95a0, 0.5); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xfff6ea, 1.45);
+  key.position.set(5.0, 9.5, -5.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.near = 1; key.shadow.camera.far = 30;
+  key.shadow.camera.left = -6.2; key.shadow.camera.right = 6.2; key.shadow.camera.top = 6.2; key.shadow.camera.bottom = -6.2;
+  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.012; key.shadow.radius = 3;
+  lightRig.add(key); lightRig.add(key.target); key.target.position.set(0, 1.0, 0.5);
+  const fill = new THREE.DirectionalLight(0xdbe9ff, 0.62); fill.position.set(-7, 5, 4.5); lightRig.add(fill);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.5); rim.position.set(0.5, 4, 8.5); lightRig.add(rim);
+  if (window.innerWidth < 700) { key.shadow.mapSize.set(1024, 1024); }
+
+  /* ---------- procedural cleanroom environment (PMREM) ---------- */
+  (function buildEnv() {
+    const pm = new THREE.PMREMGenerator(renderer);
+    const es = new THREE.Scene();
+    const roomMat = new THREE.MeshBasicMaterial({ color: 0x8f99a3, side: THREE.BackSide });
+    const room = new THREE.Mesh(new THREE.BoxGeometry(40, 16, 40), roomMat); room.position.y = 6; es.add(room);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0xd7dbdf }));
+    fl.rotation.x = -Math.PI / 2; fl.position.y = 0.0; es.add(fl);
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0x9aa4ae }));
+    ceil.rotation.x = Math.PI / 2; ceil.position.y = 13.5; es.add(ceil);
+    const lm = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (let i = -4; i <= 4; i++) {
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 30), lm);
+      s.rotation.x = Math.PI / 2; s.position.set(i * 3.4, 13.2, 0); es.add(s);
+    }
+    for (let i = -2; i <= 2; i++) {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(26, 1.2), lm);
+      w.position.set(0, 5.5, -19.8); es.add(w);
+      const w2 = new THREE.Mesh(new THREE.PlaneGeometry(26, 1.2), lm);
+      w2.position.set(0, 5.5, 19.8); w2.rotation.y = Math.PI; es.add(w2);
+    }
+    // warm wall bounce
+    const wm = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), new THREE.MeshBasicMaterial({ color: 0xffe6c8 }));
+    wm.position.set(19.8, 5, 0); wm.rotation.y = -Math.PI / 2; es.add(wm);
+    const rt = pm.fromScene(es, 0.035);
+    scene.environment = rt.texture;
+    pm.dispose();
+  })();
+
+  /* ---------- roots ---------- */
+  K.init();
+  const bigFloor = window.KiyoCluster.buildFloor(); scene.add(bigFloor);
+  const modeFloor = new THREE.Group(); scene.add(modeFloor);
+  (function () {
+    const pf = new THREE.Mesh(K.bevelBox(2.3, 0.06, 2.9, { r: 0.05, b: 0.02, seg: 2 }), M.greyPanel);
+    pf.position.set(0, -0.03, 0.25); pf.receiveShadow = true; modeFloor.add(pf);
+    const tex = K.tex('floorTile').clone(); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 5); tex.needsUpdate = true;
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 2.84), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.7 }));
+    top.rotation.x = -Math.PI / 2; top.position.set(0, 0.002, 0.25); top.receiveShadow = true; modeFloor.add(top);
+  })();
+  const clusterRoot = new THREE.Group(); scene.add(clusterRoot);
+  const cbRoot = new THREE.Group(); scene.add(cbRoot);
+  const chamberRoot = new THREE.Group(); scene.add(chamberRoot);
+
+  let clusterState = null, cbState = null, chamberState = null;
+  let tween = null;
+
+  function disposeObj(o) {
+    o.traverse(function (c) {
+      if (c.geometry) c.geometry.dispose();
+    });
+  }
+  function clearGroup(g) {
+    for (let i = g.children.length - 1; i >= 0; i--) { const c = g.children[i]; g.remove(c); disposeObj(c); }
+  }
+
+  function V() { return window.KiyoCluster.VERSIONS[state.verIndex]; }
+
+  function rebuild() {
+    const v = V();
+    clearGroup(clusterRoot); clearGroup(cbRoot); clearGroup(chamberRoot);
+    clusterState = window.KiyoCluster.build(v); clusterRoot.add(clusterState.group);
+    cbState = window.KiyoCb.build(v); cbRoot.add(cbState.group);
+    chamberState = window.KiyoChamber.build(v); chamberRoot.add(chamberState.group);
+    cbRoot.rotation.y = 0;
+    // top-level part tags
+    clusterState.group.traverse(function (c) { /* per-mesh userData set at build */ });
+    applyToggles();
+    buildChips();
+    buildCallouts();
+    updateHeader();
+  }
+
+  /* ---------- toggles ---------- */
+  function allGen(objs) {
+    const arr = [];
+    clusterState.towers.forEach(function (t) { arr.push(t); });
+    arr.push(cbState);
+    return arr;
+  }
+  function applyToggles() {
+    if (!clusterState) return;
+    allGen().forEach(function (o) {
+      if (o.genLvbp) o.genLvbp.visible = state.gen === 'lvbp';
+      if (o.genHvbp) o.genHvbp.visible = state.gen === 'hvbp';
+      if (o.cover) o.cover.visible = state.cover;
+    });
+    if (chamberState) {
+      chamberState.plasma.visible = state.plasma;
+      if (chamberState.plasmaLight) chamberState.plasmaLight.intensity = state.plasma ? 1.4 : 0;
+    }
+    controls.autoRotate = state.autoRotate;
+    document.querySelectorAll('[data-tgl]').forEach(function (b) {
+      const k = b.getAttribute('data-tgl');
+      const on = k === 'cover' ? state.cover : k === 'callouts' ? state.callouts : k === 'plasma' ? state.plasma : k === 'rotate' ? state.autoRotate : k === 'lvbp' ? state.gen === 'lvbp' : k === 'hvbp' ? state.gen === 'hvbp' : false;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- explode ---------- */
+  function applyExplode() {
+    if (!chamberState) return;
+    const L = chamberState.layers, e = state.explode;
+    L.tcp.position.y = 1.05 * e;
+    L.coil.position.y = 0.74 * e;
+    L.window.position.y = 0.42 * e;
+    L.esc.position.y = -0.34 * e;
+    L.tmp.position.y = -0.62 * e;
+    if (chamberState.pins) chamberState.pins.forEach(function (p) { p.position.y = p.userData.baseY + 0.16 * e; });
+    const el = $('explodeVal'); if (el) el.textContent = Math.round(e * 100) + '%';
+  }
+
+  /* ---------- camera presets ---------- */
+  const PRESETS = {
+    cluster: {
+      front: { p: [0, 1.9, -10.2], t: [0, 1.35, 0.6] },
+      iso: { p: [5.8, 4.9, -7.4], t: [0, 1.2, 0.8] },
+      rear: { p: [-5.4, 4.6, 8.8], t: [0, 1.2, 1.2] },
+      top: { p: [0.02, 13.4, 0.8], t: [0, 0.4, 0.8] }
+    },
+    cb: {
+      front: { p: [0.05, 1.42, 4.9], t: [0.08, 1.2, 0.2] },
+      photo: { p: [-1.95, 1.52, 3.55], t: [0.02, 1.18, 0.18] },
+      iso: { p: [-2.45, 2.75, 4.25], t: [0.02, 1.12, 0.24] },
+      top: { p: [0.02, 5.8, 0.7], t: [0, 0.9, 0.25] }
+    },
+    chamber: {
+      iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
+      front: { p: [0.0, 1.62, 3.65], t: [0.05, 1.15, 0] },
+      top: { p: [0.02, 5.5, 0.75], t: [0, 1.0, 0] }
+    }
+  };
+  const CAM_LABELS = {
+    cluster: [['front', '정면'], ['iso', '등각'], ['rear', '후면'], ['top', '상단']],
+    cb: [['photo', '현장 각도'], ['front', '정면'], ['iso', '도면 각도'], ['top', '상단']],
+    chamber: [['iso', '등각'], ['front', '정면'], ['top', '상단']]
+  };
+
+  function framePreset(name, instant) {
+    const P = PRESETS[state.mode][name]; if (!P) return;
+    const aspect = camera.aspect || 1;
+    let k = 1;
+    if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;   // pull back on portrait phones
+    if (state.mode === 'cluster' && aspect < 0.9) k = 1 + (0.9 - aspect) * 1.65;
+    const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
+    const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
+    const off = toP.clone().sub(toT).multiplyScalar(k);
+    toP.copy(toT).add(off);
+    if (instant) { camera.position.copy(toP); controls.target.copy(toT); controls.update(); return; }
+    tween = { t0: performance.now(), dur: 650, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
+  }
+
+  function buildCamBar() {
+    const bar = $('camBar'); bar.innerHTML = '';
+    CAM_LABELS[state.mode].forEach(function (c) {
+      const b = document.createElement('button'); b.textContent = c[1]; b.setAttribute('data-cam', c[0]);
+      b.addEventListener('click', function () { state.autoRotate = false; applyToggles(); framePreset(c[0]); });
+      bar.appendChild(b);
+    });
+    const r = document.createElement('button'); r.textContent = '⟳ 회전'; r.setAttribute('data-tgl', 'rotate');
+    r.addEventListener('click', function () { state.autoRotate = !state.autoRotate; applyToggles(); });
+    bar.appendChild(r);
+  }
+
+  /* ---------- modes ---------- */
+  function setMode(mode, instant) {
+    state.mode = mode;
+    clusterRoot.visible = mode === 'cluster';
+    cbRoot.visible = mode === 'cb';
+    chamberRoot.visible = mode === 'chamber';
+    bigFloor.visible = mode === 'cluster';
+    modeFloor.visible = mode !== 'cluster';
+    document.querySelectorAll('[data-mode]').forEach(function (b) {
+      const on = b.getAttribute('data-mode') === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.ctrl-row').forEach(function (r) { r.hidden = r.getAttribute('data-formode') !== mode; });
+    $('callouts').style.display = (mode === 'cb' && state.callouts) ? '' : 'none';
+    lightRig.rotation.y = mode === 'cluster' ? 0 : Math.PI;
+    state.selected = null; hideSheet();
+    buildCamBar(); buildChips();
+    framePreset(mode === 'cluster' ? 'iso' : (mode === 'cb' ? 'photo' : 'iso'), instant);
+  }
+
+  /* ---------- version strip / header ---------- */
+  function buildVersionStrip() {
+    const strip = $('verStrip'); strip.innerHTML = '';
+    window.KiyoCluster.VERSIONS.forEach(function (v, i) {
+      const b = document.createElement('button'); b.className = 'ver' + (i === state.verIndex ? ' on' : '');
+      b.innerHTML = '<b>' + v.chip + '</b><span>' + v.sub + '</span>';
+      b.addEventListener('click', function () {
+        if (state.verIndex === i) return;
+        state.verIndex = i; rebuild(); buildVersionStrip();
+        if (!$('infoSheet').hidden) fillInfo();
+      });
+      strip.appendChild(b);
+    });
+  }
+  function updateHeader() {
+    const v = V();
+    $('verLine').textContent = v.name + ' · ' + v.era;
+  }
+
+  /* ---------- callouts (Cb precision mode) ---------- */
+  let calloutEls = [];
+  function buildCallouts() {
+    const box = $('callouts'); box.innerHTML = ''; calloutEls = [];
+    if (!cbState || !cbState.callouts) return;
+    cbState.callouts.forEach(function (c) {
+      const d = document.createElement('div'); d.className = 'callout';
+      d.innerHTML = '<em></em><div><b>' + c.t + '</b><span>' + c.s + '</span></div>';
+      box.appendChild(d);
+      calloutEls.push({ el: d, anchor: new THREE.Vector3(c.p[0], c.p[1], c.p[2]) });
+    });
+  }
+  const _v = new THREE.Vector3();
+  function updateCallouts() {
+    if (state.mode !== 'cb' || !state.callouts) return;
+    const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    calloutEls.forEach(function (c) {
+      _v.copy(c.anchor).project(camera);
+      const sx = (_v.x * 0.5 + 0.5) * w, sy = (-_v.y * 0.5 + 0.5) * h;
+      const vis = _v.z < 1 && sx > -40 && sx < w + 40 && sy > -20 && sy < h + 20;
+      c.el.style.display = vis ? '' : 'none';
+      c.el.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
+    });
+  }
+
+  /* ---------- part chips ---------- */
+  const CHIPS = {
+    cluster: [['efem', 'EFEM'], ['loadport', 'Load Port'], ['foup', 'FOUP'], ['loadlock', 'Load Lock'], ['vtm', 'VTM'], ['cb', 'Cb 챔버'], ['tcpMatch', 'TCP Match'], ['biasMatch', 'Bias Match'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일']],
+    cb: [['tcpMatch', 'TCP Match'], ['cb', 'Cb 3-Stack'], ['biasMatch', 'Bias Match'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일'], ['turbopump', '터보펌프']],
+    chamber: [['tcpCoil', 'TCP 코일'], ['window', '유전체 윈도우'], ['injector', '가스 인젝터'], ['plasma', '플라즈마'], ['esc', 'ESC'], ['edgering', '에지링'], ['wafer', '웨이퍼'], ['lifpin', 'Lift Pin'], ['apc', 'APC 밸브'], ['tmp', 'TMP'], ['biasMatch', 'Bias Match'], ['chamber', '챔버 바디']]
+  };
+  function buildChips() {
+    const box = $('partChips'); box.innerHTML = '';
+    (CHIPS[state.mode] || []).forEach(function (c) {
+      const b = document.createElement('button'); b.className = 'chip' + (state.selected === c[0] ? ' on' : ''); b.textContent = c[1];
+      b.addEventListener('click', function () { showPart(c[0]); });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- inspector sheet ---------- */
+  function showPart(id) {
+    const p = PARTS[id]; if (!p) return;
+    state.selected = id;
+    document.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', b.textContent === (CHIPS[state.mode] || []).filter(function (c) { return c[0] === id; }).map(function (c) { return c[1]; })[0]); });
+    $('sheetTag').textContent = p.tag || ''; $('sheetKo').textContent = p.ko; $('sheetEn').textContent = p.en;
+    $('sheetRole').textContent = p.role;
+    const sp = $('sheetSpecs'); sp.innerHTML = '';
+    (p.specs || []).forEach(function (s) { const d = document.createElement('div'); d.innerHTML = '<span>' + s[0] + '</span><b>' + s[1] + '</b>'; sp.appendChild(d); });
+    $('sheet').hidden = false;
+  }
+  function hideSheet() { $('sheet').hidden = true; }
+  $('sheetClose').addEventListener('click', hideSheet);
+  $('btnDeselect').addEventListener('click', hideSheet);
+  $('btnFocus').addEventListener('click', function () {
+    if (!state.selected) return;
+    // focus target at world position of the selected part's first mesh
+    const root = state.mode === 'cluster' ? clusterRoot : state.mode === 'cb' ? cbRoot : chamberRoot;
+    let target = null;
+    root.traverse(function (c) { if (!target && c.isMesh && c.userData.part === state.selected) target = c; });
+    if (!target) return;
+    const box = new THREE.Box3().setFromObject(target); const ctr = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3()).length();
+    const dist = Math.max(1.1, size * 2.1);
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    tween = { t0: performance.now(), dur: 600, fp: camera.position.clone(), tp: ctr.clone().add(dir.multiplyScalar(dist)), ft: controls.target.clone(), tt: ctr };
+  });
+
+  /* ---------- info sheet ---------- */
+  function fillInfo() {
+    const v = V();
+    $('infoEra').textContent = v.era; $('infoName').textContent = v.name; $('infoEn').textContent = v.chip + ' · ' + v.model;
+    $('infoSummary').textContent = v.blurb;
+    $('infoKv').innerHTML = '';
+    [['플랫폼', v.model], ['PM 챔버', '×' + v.pmAngles.length], ['로드포트', '×' + v.lp], ['시그널 타워', v.tower + '색'], ['대표 GEN', state.gen === 'lvbp' ? 'LVBP (AE Apex 1513)' : 'HVBP (Lam RF Gen)'], ['외관 포인트', v.accentHex]].forEach(function (kv) {
+      const d = document.createElement('div'); d.innerHTML = '<span>' + kv[0] + '</span><b>' + kv[1] + '</b>'; $('infoKv').appendChild(d);
+    });
+    $('infoTags').innerHTML = v.apps.map(function (a) { return '<span>' + a + '</span>'; }).join('');
+    $('infoSig').innerHTML = v.sig.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    $('infoSamsung').textContent = v.samsung;
+  }
+  $('btnInfo').addEventListener('click', function () { fillInfo(); $('infoSheet').hidden = false; });
+  $('infoClose').addEventListener('click', function () { $('infoSheet').hidden = true; });
+
+  /* ---------- pointer picking ---------- */
+  const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
+  let down = { x: 0, y: 0, t: 0 };
+  canvas.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  canvas.addEventListener('pointerup', function (e) {
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (dx * dx + dy * dy > 49 || performance.now() - down.t > 600) return;
+    const rect = canvas.getBoundingClientRect();
+    ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    ray.setFromCamera(ndc, camera);
+    const root = state.mode === 'cluster' ? clusterRoot : state.mode === 'cb' ? cbRoot : chamberRoot;
+    const hits = ray.intersectObjects(root.children, true);
+    for (let i = 0; i < hits.length; i++) {
+      const o = hits[i].object;
+      if (o.userData && o.userData.part && PARTS[o.userData.part]) {
+        // ignore hidden cover etc.
+        if (state.mode === 'cluster' && (o.userData.part === 'genCover' || o.userData.part === 'lvbp' || o.userData.part === 'hvbp') && !state.cover && o.userData.part === 'genCover') continue;
+        showPart(o.userData.part); return;
+      }
+    }
+  });
+
+  /* ---------- UI wiring ---------- */
+  document.querySelectorAll('[data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); }); });
+  document.querySelectorAll('[data-tgl]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const k = b.getAttribute('data-tgl');
+      if (k === 'cover') state.cover = !state.cover;
+      else if (k === 'callouts') state.callouts = !state.callouts;
+      else if (k === 'plasma') state.plasma = !state.plasma;
+      else if (k === 'rotate') state.autoRotate = !state.autoRotate;
+      else if (k === 'lvbp') state.gen = 'lvbp';
+      else if (k === 'hvbp') state.gen = 'hvbp';
+      applyToggles();
+      $('callouts').style.display = (state.mode === 'cb' && state.callouts) ? '' : 'none';
+    });
+  });
+  const ex = $('explode');
+  if (ex) ex.addEventListener('input', function () { state.explode = parseFloat(ex.value) / 100; applyExplode(); });
+
+  /* ---------- resize ---------- */
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+
+  /* ---------- loop ---------- */
+  const clock = new THREE.Clock();
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = clock.getDelta(), t = clock.elapsedTime;
+    if (tween) {
+      const k = Math.min(1, (performance.now() - tween.t0) / tween.dur), e = ease(k);
+      camera.position.lerpVectors(tween.fp, tween.tp, e);
+      controls.target.lerpVectors(tween.ft, tween.tt, e);
+      if (k >= 1) tween = null;
+    }
+    // plasma flicker
+    if (chamberState && chamberState.plasma.visible) {
+      const p = 0.82 + 0.18 * Math.sin(t * 9.0) * Math.sin(t * 3.1);
+      chamberState.plasmaMats[0].opacity = 0.5 * p;
+      chamberState.plasmaMats[1].opacity = 0.42 * (1.6 - p * 0.8);
+      chamberState.plasmaMats[2].opacity = 0.8 * p;
+      chamberState.plasmaMats[3].opacity = 0.72 * p;
+      chamberState.plasma.children[0].scale.setScalar(0.97 + 0.05 * p);
+      if (chamberState.plasmaLight) chamberState.plasmaLight.intensity = 1.3 * p;
+    }
+    controls.update();
+    updateCallouts();
+    renderer.render(scene, camera);
+  }
+
+  /* ---------- boot ---------- */
+  window.addEventListener('error', function (e) { const f = $('fatal'); if (f) { f.hidden = false; f.textContent = '오류: ' + (e.message || e.error); } });
+  resize();
+  rebuild();
+  buildVersionStrip();
+  setMode('cluster', true);
+  applyExplode();
+  animate();
+  window.__kiyo = { state: state, scene: scene, camera: camera, renderer: renderer, controls: controls, setMode: setMode, framePreset: framePreset, rebuild: rebuild, applyToggles: applyToggles, applyExplode: applyExplode, showPart: showPart, V: V };
+})();
