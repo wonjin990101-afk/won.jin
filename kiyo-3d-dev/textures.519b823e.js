@@ -742,5 +742,34 @@
     return tex(c);
   };
 
+  /* ---------- 32. v23 : fine micro-perforated panel + blue note label ---------- */
+  T.perfFine = function () {
+    const c = mk(256, 256), x = c.getContext('2d');
+    x.fillStyle = '#d9dad5'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(0, 0, 256, 2);
+    x.fillStyle = '#565c62';
+    for (let j = 0; j < 22; j++) {
+      for (let i = 0; i < 23; i++) {
+        const cx = i * 12 + (j % 2 ? 6 : 0) + 2, cy = j * 12 + 5;
+        if (cx > 254) continue;
+        x.beginPath(); x.arc(cx, cy, 2.35, 0, Math.PI * 2); x.fill();
+      }
+    }
+    return tex(c, { repeat: [1, 1] });
+  };
+  T.blueNote = function () {
+    const c = mk(320, 288), x = c.getContext('2d');
+    x.fillStyle = '#1c3f78'; x.fillRect(0, 0, 320, 288);
+    x.strokeStyle = '#dfe7f2'; x.lineWidth = 6; x.strokeRect(6, 6, 308, 276);
+    x.fillStyle = '#eef3fa'; x.font = '900 34px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('CAUTION', 160, 50);
+    hazardTriangle(x, 78, 140, 74, '#f2c51d');
+    hazardTriangle(x, 242, 140, 74, '#f2c51d');
+    x.fillStyle = '#eef3fa'; x.font = '700 19px Arial, sans-serif';
+    x.fillText('HOT SURFACE', 160, 208);
+    x.fillText('CDA AIR HEATER', 160, 236);
+    return tex(c);
+  };
+
   global.KiyoTex = T;
 })(window);
