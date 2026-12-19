@@ -183,11 +183,11 @@
     // top-right latch catch on the lip
     K.pbox(g, 0.080, 0.022, 0.050, M.steelDark, 0.300, 1.965, 0.470, { r: 0.006, b: 0.003, part: 'cb' });
     K.bolt(g, 0.300, 1.965, 0.497, 0.0058, { part: 'cb' });
-    // right side small D-handle on a mount plate
-    K.pbox(g, 0.016, 0.130, 0.080, M.steelDark, 0.504, 1.720, 0.345, { r: 0.006, b: 0.003, part: 'cb' });
-    K.handle(g, [0.512, 1.675, 0.345], [0.512, 1.765, 0.345], [1, 0, 0], 0.055, 0.0085, M.steel);
-    K.bolt(g, 0.5125, 1.660, 0.345, 0.0058, { axis: 'x', part: 'cb' });
-    K.bolt(g, 0.5125, 1.780, 0.345, 0.0058, { axis: 'x', part: 'cb' });
+    // right side small D-handle on a mount plate (front corner of the side face)
+    K.pbox(g, 0.014, 0.130, 0.070, M.steelDark, 0.504, 1.720, 0.468, { r: 0.006, b: 0.003, part: 'cb' });
+    K.handle(g, [0.512, 1.675, 0.468], [0.512, 1.765, 0.468], [1, 0, 0], 0.050, 0.0085, M.steel);
+    K.bolt(g, 0.5125, 1.660, 0.468, 0.0058, { axis: 'x', part: 'cb' });
+    K.bolt(g, 0.5125, 1.780, 0.468, 0.0058, { axis: 'x', part: 'cb' });
     // bottom overhanging lip + centre latch + seam shadow
     K.pbox(g, 1.006, 0.030, 0.055, paint, 0, 1.505, 0.492, { r: 0.010, b: 0.004, part: 'cb' });
     K.b(g, 0.980, 0.016, 0.020, M.seam, 0, 1.487, 0.482, { cast: false, part: 'cb' });
@@ -324,12 +324,12 @@
       K.b(rail, 0.008, 1.920, 0.008, M.steelDark, RX + dx - 0.020, 1.770, 0.2585, { cast: false, part: 'liftRail' });
       K.b(rail, 0.008, 1.920, 0.008, M.steelDark, RX + dx + 0.020, 1.770, 0.2585, { cast: false, part: 'liftRail' });
     });
-    // white square lift drive box + top knob
-    K.pbox(rail, 0.300, 0.340, 0.260, paint, RX, 1.730, 0.370, { r: 0.030, b: 0.014, part: 'liftRail' });
-    K.pbox(rail, 0.130, 0.090, 0.130, paint, RX + 0.055, 1.945, 0.420, { r: 0.022, b: 0.008, part: 'liftRail' });
-    K.decal(rail, K.tex('labelStrip'), 0.095, 0.024, RX, 1.618, 0.5015, { part: 'liftRail' });
+    // white square lift drive box + top knob (set back so the D-handle reads at the front corner)
+    K.pbox(rail, 0.300, 0.340, 0.230, paint, RX, 1.730, 0.345, { r: 0.030, b: 0.014, part: 'liftRail' });
+    K.pbox(rail, 0.130, 0.090, 0.130, paint, RX + 0.055, 1.945, 0.400, { r: 0.022, b: 0.008, part: 'liftRail' });
+    K.decal(rail, K.tex('labelStrip'), 0.095, 0.024, RX, 1.618, 0.4765, { part: 'liftRail' });
     [[RX - 0.115, 1.875], [RX + 0.115, 1.875], [RX - 0.115, 1.588], [RX + 0.115, 1.588]].forEach(function (b) {
-      K.bolt(rail, b[0], b[1], 0.5015, 0.0072, { part: 'liftRail' });
+      K.bolt(rail, b[0], b[1], 0.4765, 0.0072, { part: 'liftRail' });
     });
     // ribbed white block under the drive box
     K.pbox(rail, 0.180, 0.105, 0.130, paint, RX, 1.475, 0.325, { r: 0.018, b: 0.007, part: 'liftRail' });
@@ -430,7 +430,7 @@
 
     /* ---- thick grey corrugated insulated pipe descending on the left (+ black tape rings) ---- */
     const pipePts = [[-0.345, 0.930, 0.185], [-0.335, 0.780, 0.285], [-0.305, 0.600, 0.330], [-0.262, 0.430, 0.325],
-      [-0.205, 0.290, 0.315], [-0.130, 0.200, 0.355], [-0.075, 0.150, 0.445]];
+      [-0.205, 0.290, 0.315], [-0.135, 0.200, 0.345], [-0.095, 0.155, 0.415]];
     K.tube(core, pipePts, 0.070, M.greySleeve, { segLen: 0.045, radial: 16, part: 'pipe' });
     ribs(core, pipePts, 0.0725, 0.0105, M.greySleeve, 13, { part: 'pipe', seg: 22 });
     ringsAt(core, pipePts, 0.073, 0.014, M.rubber, [0.16, 0.50, 0.82], { part: 'pipe', seg: 22 });
@@ -496,26 +496,29 @@
     K.pbox(hvbp, 0.090, 0.070, 0.020, M.steelDark, -0.220, 0.320, 1.126, { r: 0.010, b: 0.005, part: 'hvbp' });
 
     // ---- visible GEN interior through the stepped cutout ----
+    // dark interior liner (back + inner left) so the cutout reads deep like the drawing
+    K.b(genRoot, 0.520, 0.420, 0.014, M.innerDark, -0.250, 0.360, 0.566, { cast: false, part: 'genCover' });
+    K.b(genRoot, 0.014, 0.420, 0.620, M.innerDark, -0.660, 0.340, 0.880, { cast: false, part: 'genCover' });
     // black generator body (front top block) + small label
-    K.pbox(genRoot, 0.300, 0.250, 0.180, M.black, -0.240, 0.320, 1.020, { r: 0.012, b: 0.006, part: 'genCover' });
-    K.pbox(genRoot, 0.240, 0.020, 0.140, M.innerDark, -0.250, 0.452, 1.020, { r: 0.006, b: 0.003, part: 'genCover' });
-    K.decal(genRoot, K.tex('warnSmallC'), 0.095, 0.032, -0.225, 0.385, 1.1115, { part: 'genCover' });
-    K.cyl(genRoot, 0.016, 0.016, 0.030, M.steel, -0.180, 0.475, 0.975, { seg: 14, part: 'genCover' });
-    K.cyl(genRoot, 0.016, 0.016, 0.030, M.steel, -0.300, 0.475, 0.975, { seg: 14, part: 'genCover' });
+    K.pbox(genRoot, 0.290, 0.270, 0.210, M.black, -0.170, 0.335, 1.020, { r: 0.012, b: 0.006, part: 'genCover' });
+    K.pbox(genRoot, 0.230, 0.020, 0.160, M.innerDark, -0.175, 0.482, 1.030, { r: 0.006, b: 0.003, part: 'genCover' });
+    K.decal(genRoot, K.tex('warnSmallC'), 0.095, 0.032, -0.175, 0.392, 1.1265, { part: 'genCover' });
+    K.cyl(genRoot, 0.017, 0.017, 0.032, M.steel, -0.105, 0.508, 0.985, { seg: 14, part: 'genCover' });
+    K.cyl(genRoot, 0.017, 0.017, 0.032, M.steel, -0.225, 0.508, 0.985, { seg: 14, part: 'genCover' });
 
     // thick braided grey-blue hose from the right curving down into the cutout,
     // ending in a WHITE protective sleeve + red connector
-    const hosePts = [[0.170, 0.640, 0.940], [0.110, 0.560, 1.060], [0.050, 0.480, 1.150], [-0.010, 0.435, 1.180],
-      [-0.080, 0.415, 1.170], [-0.145, 0.415, 1.135]];
-    K.tube(genRoot, hosePts, 0.044, M.hoseBlue, { segLen: 0.045, radial: 14, part: 'genCover' });
-    ribs(genRoot, hosePts, 0.0455, 0.0075, M.hoseBlue, 10, { part: 'genCover', seg: 20 });
-    K.tube(genRoot, [[-0.138, 0.415, 1.140], [-0.210, 0.418, 1.080]], 0.050, M.whiteCable, { segLen: 0.05, radial: 16, part: 'genCover' });
-    ringsAt(genRoot, [[-0.138, 0.415, 1.140], [-0.210, 0.418, 1.080]], 0.051, 0.007, M.steel, [0.10, 0.90], { part: 'genCover', seg: 20 });
-    // red connector blocks + copper elbow at the low end
-    K.pbox(genRoot, 0.050, 0.056, 0.056, M.redCable, -0.236, 0.418, 1.056, { r: 0.012, b: 0.005, part: 'genCover' });
-    K.pbox(genRoot, 0.060, 0.050, 0.050, M.redCable, -0.292, 0.470, 1.045, { r: 0.012, b: 0.005, part: 'genCover' });
-    K.cyl(genRoot, 0.014, 0.014, 0.050, M.copper, -0.262, 0.385, 1.020, { rx: 0.9, rz: 0.5, seg: 12, part: 'genCover' });
-    K.pbox(genRoot, 0.036, 0.036, 0.036, M.copper, -0.220, 0.560, 1.060, { r: 0.008, b: 0.004, part: 'genCover' });
+    const hosePts = [[0.180, 0.650, 0.950], [0.115, 0.575, 1.060], [0.050, 0.500, 1.150], [-0.020, 0.455, 1.185],
+      [-0.095, 0.448, 1.165]];
+    K.tube(genRoot, hosePts, 0.046, M.hoseBlue, { segLen: 0.045, radial: 14, part: 'genCover' });
+    ribs(genRoot, hosePts, 0.0475, 0.008, M.hoseBlue, 10, { part: 'genCover', seg: 20 });
+    K.tube(genRoot, [[-0.090, 0.448, 1.168], [-0.185, 0.438, 1.105]], 0.053, M.whiteCable, { segLen: 0.05, radial: 16, part: 'genCover' });
+    ringsAt(genRoot, [[-0.090, 0.448, 1.168], [-0.185, 0.438, 1.105]], 0.0545, 0.007, M.steel, [0.10, 0.90], { part: 'genCover', seg: 20 });
+    // red connector blocks + copper fitting at the low end
+    K.pbox(genRoot, 0.058, 0.060, 0.058, M.redCable, -0.220, 0.432, 1.078, { r: 0.012, b: 0.005, part: 'genCover' });
+    K.pbox(genRoot, 0.070, 0.052, 0.052, M.redCable, -0.285, 0.478, 1.040, { r: 0.012, b: 0.005, part: 'genCover' });
+    K.cyl(genRoot, 0.015, 0.015, 0.055, M.copper, -0.262, 0.392, 1.010, { rx: 0.9, rz: 0.5, seg: 12, part: 'genCover' });
+    K.pbox(genRoot, 0.038, 0.038, 0.038, M.copper, -0.120, 0.560, 1.060, { r: 0.008, b: 0.004, part: 'genCover' });
     // black cables arching over the generator top into the pocket
     const topCab = [
       [[-0.500, 0.450, 0.660], [-0.440, 0.500, 0.860], [-0.280, 0.530, 1.020], [-0.100, 0.520, 1.160], [-0.020, 0.470, 1.220]],
@@ -563,6 +566,8 @@
     // pocket: inner wall (lid front flange going deep down) + right return wall + dark floor
     K.pbox(cover, 0.388, 0.445, TH, CW, -0.488, 0.3335, 1.140, { r: 0.008, b: 0.003, part: 'genCover' });
     K.pbox(cover, TH, 0.445, 0.190, CW, -0.294, 0.3335, 1.235, { r: 0.008, b: 0.003, part: 'genCover' });
+    K.b(cover, 0.368, 0.400, 0.004, M.seam, -0.487, 0.330, 1.1515, { cast: false, part: 'genCover' });
+    K.b(cover, 0.004, 0.400, 0.170, M.seam, -0.3055, 0.330, 1.228, { cast: false, part: 'genCover' });
     K.b(cover, 0.360, 0.016, 0.150, M.deep, -0.485, 0.116, 1.227, { cast: false, part: 'genCover' });
     K.b(cover, 0.360, 0.014, 0.004, M.seam, -0.485, 0.160, 1.151, { cast: false, part: 'genCover' });
     // lid (top cover) — flat plate over the left part, rounded front-right corner
@@ -639,10 +644,10 @@
       K.tube(cab, [[0.06, 3.42, -0.08], [0.26, 3.06, 0.08], [0.50, 2.68, 0.32], [0.66, 2.34, 0.44], [0.70, 2.02, 0.47]], 0.048, M.rubber, { segLen: 0.08, radial: 12 });
       K.tube(cab, [[-0.10, 3.34, -0.22], [0.10, 3.00, 0.00], [0.38, 2.66, 0.26], [0.56, 2.40, 0.40]], 0.030, M.greyPanel, { segLen: 0.08, radial: 12 });
       // signature diagonal black hose sweeping across the TCP front into the drive box + SILVER CLAMP BANDS
-      const diag = [[0.34, 3.30, 0.20], [0.22, 2.86, 0.38], [0.20, 2.50, 0.48], [0.36, 2.20, 0.52], [0.56, 2.02, 0.50], [0.645, 1.94, 0.48]];
+      const diag = [[0.10, 3.30, 0.22], [0.12, 2.86, 0.40], [0.14, 2.52, 0.48], [0.30, 2.22, 0.52], [0.52, 2.04, 0.50], [0.645, 1.94, 0.48]];
       K.tube(cab, diag, 0.038, M.rubber, { segLen: 0.07, radial: 14 });
-      clampBand(cab, diag, 0.038, 0.33, 'tcpMatch');
-      clampBand(cab, diag, 0.038, 0.63, 'tcpMatch');
+      clampBand(cab, diag, 0.038, 0.30, 'tcpMatch');
+      clampBand(cab, diag, 0.038, 0.62, 'tcpMatch');
       clampBand(cab, diag, 0.038, 0.86, 'liftRail');
       // left top black hose loop landing on the pillar-top box
       K.tube(cab, [[-0.98, 3.05, 0.02], [-0.88, 2.80, 0.12], [-0.72, 2.66, 0.18], [-0.58, 2.72, 0.16], [-0.55, 2.94, 0.08]], 0.040, M.rubber, { segLen: 0.08, radial: 12 });
