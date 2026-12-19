@@ -711,10 +711,10 @@
       K.pbox(t2sh, 0.012, 0.010, 0.360, M.steelDark, x, 1.636, 0.295, { r: 0.002, b: 0.001, cast: false, part: 'biasMatch' });
     });
     // right side U-shaped handle on a mount plate (right side face, near the front edge)
-    K.pbox(t2sh, 0.014, 0.190, 0.066, M.steelDark, 0.534, 1.770, 0.436, { r: 0.006, b: 0.003, part: 'cb' });
-    K.handle(t2sh, [0.542, 1.700, 0.436], [0.542, 1.840, 0.436], [1, 0, 0], 0.050, 0.0085, M.steel);
-    K.bolt(t2sh, 0.5415, 1.686, 0.436, 0.0058, { axis: 'x', part: 'cb' });
-    K.bolt(t2sh, 0.5415, 1.854, 0.436, 0.0058, { axis: 'x', part: 'cb' });
+    K.pbox(t2sh, 0.014, 0.190, 0.066, M.steelDark, 0.535, 1.770, 0.470, { r: 0.006, b: 0.003, part: 'cb' });
+    K.handle(t2sh, [0.544, 1.700, 0.470], [0.544, 1.840, 0.470], [1, 0, 0], 0.050, 0.0085, M.steel);
+    K.bolt(t2sh, 0.5435, 1.686, 0.470, 0.0058, { axis: 'x', part: 'cb' });
+    K.bolt(t2sh, 0.5435, 1.854, 0.470, 0.0058, { axis: 'x', part: 'cb' });
     // top-right latch catch on the step edge
     K.pbox(t2sh, 0.072, 0.020, 0.048, M.steelDark, 0.300, 1.986, 0.478, { r: 0.006, b: 0.003, part: 'cb' });
     K.bolt(t2sh, 0.300, 1.996, 0.478, 0.0058, { axis: 'y', part: 'cb' });
@@ -848,11 +848,12 @@
       K.b(rail, 0.008, 1.920, 0.008, M.steelDark, RX + dx + 0.020, 1.770, 0.2585, { cast: false, part: 'liftRail' });
     });
     // white square lift drive / control box (tier-2 side box) + top knob
-    K.pbox(rail, 0.310, 0.400, 0.250, paint, RX, 1.760, 0.355, { r: 0.030, b: 0.014, part: 'liftRail' });
-    K.pbox(rail, 0.130, 0.090, 0.130, paint, RX + 0.055, 1.985, 0.400, { r: 0.022, b: 0.008, part: 'liftRail' });
-    K.decal(rail, K.tex('labelStrip'), 0.095, 0.024, RX, 1.602, 0.4815, { part: 'liftRail' });
+    // (v24: side box set back 3 cm so the tier-2 door's right side U-handle sits clear in front of it)
+    K.pbox(rail, 0.310, 0.400, 0.250, paint, RX, 1.760, 0.325, { r: 0.030, b: 0.014, part: 'liftRail' });
+    K.pbox(rail, 0.130, 0.090, 0.130, paint, RX + 0.055, 1.985, 0.370, { r: 0.022, b: 0.008, part: 'liftRail' });
+    K.decal(rail, K.tex('labelStrip'), 0.095, 0.024, RX, 1.602, 0.4515, { part: 'liftRail' });
     [[RX - 0.120, 1.912], [RX + 0.120, 1.912], [RX - 0.120, 1.606], [RX + 0.120, 1.606]].forEach(function (b) {
-      K.bolt(rail, b[0], b[1], 0.4815, 0.0072, { part: 'liftRail' });
+      K.bolt(rail, b[0], b[1], 0.4515, 0.0072, { part: 'liftRail' });
     });
     // hose gland fittings on the top of the drive box (hose bundle lands here)
     [[0.600, 0.410, 0.018], [0.634, 0.392, 0.014], [0.570, 0.398, 0.013]].forEach(function (gl) {
