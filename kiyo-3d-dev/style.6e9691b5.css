@@ -59,6 +59,7 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 .callout b { display: block; font-size: 12px; font-weight: 700; color: #fff; }
 .callout.left div { margin-left: 0; transform: translate(calc(-100% - 26px), -32px); }
 .callout.left { justify-content: flex-start; }
+.callout.left.rt div { transform: translate(26px, -32px); }
 .callout span { display: block; font-size: 10px; color: var(--tx2); }
 
 .dock {
@@ -126,7 +127,7 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
   .ver-strip { top: calc(104px + env(safe-area-inset-top)); left: 10px; max-width: calc(100% - 20px); }
   .cam-bar { top: calc(154px + env(safe-area-inset-top)); right: 10px; max-width: 72%; gap: 5px; }
   .cam-bar button { padding: 7px 9px; font-size: 11.5px; min-height: 34px; }
-  .hint { bottom: calc(122px + env(safe-area-inset-bottom)); font-size: 10px; }
+  .hint { display: none; }
   .dock { padding-left: 10px; padding-right: 10px; }
   .chip { padding: 8px 11px; font-size: 11.5px; }
   .specs, .kv { grid-template-columns: 1fr 1fr; }

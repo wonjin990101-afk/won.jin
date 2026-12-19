@@ -297,7 +297,7 @@
       const d = document.createElement('div'); d.className = 'callout' + (c.left ? ' left' : '');
       d.innerHTML = '<em></em><div><b>' + c.t + '</b><span>' + c.s + '</span></div>';
       box.appendChild(d);
-      calloutEls.push({ el: d, anchor: new THREE.Vector3(c.p[0], c.p[1], c.p[2]) });
+      calloutEls.push({ el: d, anchor: new THREE.Vector3(c.p[0], c.p[1], c.p[2]), left: !!c.left });
     });
   }
   const _v = new THREE.Vector3();
@@ -310,6 +310,7 @@
       const vis = _v.z < 1 && sx > -40 && sx < w + 40 && sy > -20 && sy < h + 20;
       c.el.style.display = vis ? '' : 'none';
       c.el.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
+      if (c.left) c.el.classList.toggle('rt', sx < Math.min(230, w * 0.46));
     });
   }
 
