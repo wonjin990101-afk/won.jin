@@ -147,6 +147,8 @@
     K.pbox(lp, 0.21, 0.20, 0.30, M.greyPanel, LPX, 2.66, LPZ - 0.02, { r: 0.02, b: 0.012, part: 'cb' });
     K.pbox(lp, 0.23, 0.03, 0.32, paint, LPX, 2.77, LPZ - 0.02, { r: 0.012, b: 0.008, part: 'cb' });
     K.decal(lp, K.tex('warnYellow'), 0.11, 0.043, LPX, 2.68, 0.135, { part: 'cb' });
+    K.pbox(lp, LPW + 0.01, 0.05, 0.045, paint, LPX, 2.45, LPZ + 0.285, { r: 0.016, b: 0.008, part: 'cb' });
+    K.decal(lp, K.tex('warnYellow'), 0.08, 0.06, LPX - LPW / 2 - 0.004, 2.36, LPZ + 0.05, { ry: -Math.PI / 2, part: 'cb' });
     K.pbox(lp, 0.30, 0.04, 0.62, M.steelDark, LPX, 0.02, LPZ, { r: 0.01, b: 0.006 });
     [-0.41, -0.53].forEach(function (x) {
       K.screw(lp, x, 1.05, LPZ + 0.272, 0.008); K.screw(lp, x, 2.40, LPZ + 0.272, 0.008);
@@ -305,11 +307,11 @@
     // left wall, x -0.68
     K.pbox(cover, 0.025, CT - 0.06, 0.78, CW, -0.6675, 0.06 + (CT - 0.06) / 2, 0.93, { r: 0.02, b: 0.008, part: 'genCover' });
     // inner front wall (creates the narrow tall open-top pocket in front-left)
-    K.pbox(cover, 0.34, 0.46, 0.02, CW, -0.51, 0.29, 1.12, { r: 0.012, b: 0.006, part: 'genCover' });
+    K.pbox(cover, 0.38, 0.50, 0.02, CW, -0.49, 0.31, 1.11, { r: 0.012, b: 0.006, part: 'genCover' });
     // front wall with zig-zag (sawtooth) top on the right half, low cut between prongs and pocket
     plateXY(cover, [
       [-0.68, 0.06], [0.0, 0.06], [0.0, 0.40], [-0.06, 0.40], [-0.08, 0.30], [-0.10, 0.47], [-0.12, 0.32],
-      [-0.14, 0.49], [-0.17, 0.28], [-0.34, 0.28], [-0.34, 0.53], [-0.68, 0.53]
+      [-0.14, 0.49], [-0.17, 0.28], [-0.30, 0.28], [-0.30, 0.53], [-0.68, 0.53]
     ], 0.025, CW, 1.3075, { part: 'genCover', b: 0.006 });
     // right wall with sawtooth top (rear half only -> deep step cut on the front-right)
     (function () {
@@ -321,17 +323,17 @@
     })();
     // L-shaped (stepped) top lid — full depth on the left, rear-right stub; front-right stays open
     (function () {
-      const pts = [[-0.68, -0.54], [0.0, -0.54], [0.0, -0.86], [-0.34, -0.86], [-0.34, -1.17], [-0.68, -1.17]];
+      const pts = [[-0.68, -0.54], [0.0, -0.54], [0.0, -0.86], [-0.30, -0.86], [-0.30, -1.17], [-0.68, -1.17]];
       const geo = K.plate(K.shapeFromPts(pts), 0.03, { b: 0.008, seg: 2 });
       const m = new THREE.Mesh(geo, CW);
       m.rotation.x = -Math.PI / 2; m.position.y = CT - 0.015; m.castShadow = true; m.receiveShadow = true; m.userData.part = 'genCover';
       cover.add(m);
     })();
     // dark pocket floor (the narrow open-top slot in front-left)
-    K.b(cover, 0.32, 0.02, 0.16, M.black, -0.51, 0.075, 1.20);
+    K.b(cover, 0.36, 0.02, 0.17, M.black, -0.49, 0.075, 1.20);
     // white ear bracket with bolt hole at the lid's step corner
-    K.pbox(cover, 0.10, 0.055, 0.028, CW, -0.34, CT + 0.032, 0.86, { r: 0.018, b: 0.008, part: 'genCover' });
-    K.mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 12).rotateX(Math.PI / 2), M.dark, -0.33, CT + 0.032, 0.877, { parent: cover, cast: false, part: 'genCover' });
+    K.pbox(cover, 0.10, 0.055, 0.028, CW, -0.30, CT + 0.032, 0.86, { r: 0.018, b: 0.008, part: 'genCover' });
+    K.mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.012, 12).rotateX(Math.PI / 2), M.dark, -0.29, CT + 0.032, 0.877, { parent: cover, cast: false, part: 'genCover' });
     // silver U handles: left wall + front face
     K.handle(cover, [-0.70, 0.14, 0.80], [-0.70, 0.40, 0.80], [-1, 0, 0], 0.052, 0.012, M.steel);
     K.handle(cover, [-0.095, 0.13, 1.335], [-0.095, 0.40, 1.335], [0, 0, 1], 0.055, 0.012, M.steel);
@@ -358,6 +360,8 @@
       K.tube(cab, [[0.30, 3.40, 0.06], [0.34, 3.02, 0.22], [0.46, 2.60, 0.40], [0.58, 2.24, 0.50], [0.665, 2.00, 0.50]], 0.040, M.rubber, { segLen: 0.08, radial: 12 });
       K.tube(cab, [[0.06, 3.42, -0.08], [0.26, 3.06, 0.08], [0.50, 2.68, 0.32], [0.66, 2.34, 0.44], [0.70, 2.02, 0.47]], 0.048, M.rubber, { segLen: 0.08, radial: 12 });
       K.tube(cab, [[-0.10, 3.34, -0.22], [0.10, 3.00, 0.00], [0.38, 2.66, 0.26], [0.56, 2.40, 0.40]], 0.030, M.greyPanel, { segLen: 0.08, radial: 12 });
+      // signature diagonal black hose sweeping across the TCP front into the drive box
+      K.tube(cab, [[0.34, 3.30, 0.20], [0.22, 2.86, 0.38], [0.20, 2.50, 0.48], [0.36, 2.20, 0.52], [0.56, 2.02, 0.50], [0.645, 1.94, 0.48]], 0.038, M.rubber, { segLen: 0.07, radial: 12 });
       // left top black hose loop landing on the pillar-top box
       K.tube(cab, [[-0.98, 3.05, 0.02], [-0.88, 2.80, 0.12], [-0.72, 2.66, 0.18], [-0.58, 2.72, 0.16], [-0.55, 2.94, 0.08]], 0.040, M.rubber, { segLen: 0.08, radial: 12 });
       // black power cable running down the left pillar front into the base
