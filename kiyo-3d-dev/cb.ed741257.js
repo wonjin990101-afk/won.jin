@@ -1146,7 +1146,7 @@
     /* ---- callouts ---- */
     out.callouts = [
       { p: [-0.36, 2.13, 0.26], t: 'TCP Match', s: '뒤로 들어간 컴팩트 매처 · 쿨링 팬 · 배기 호스', left: true },
-      { p: [-0.32, 1.75, 0.50], t: 'Cb (3-Stack Chamber)', s: 'TCP Coil 상자 + 3단 하단 커버', left: true },
+      { p: [-0.34, 1.46, 0.56], t: 'Cb (3-Stack Chamber)', s: 'TCP Coil 상자 + 3단 하단 커버', left: true },
       { p: [-0.80, 1.72, 0.34], t: 'CDA Heaters', s: '수평 원통형 CDA 히터 · 매니폴드 · 밸브', left: true },
       { p: [0.30, 1.74, 0.50], t: 'Bias Match', s: '2단 전면 매처 · Lam 832-038915-101' },
       { p: [0.04, 0.62, 0.10], t: 'ESC + TMP', s: 'ESC 하부 · 터보펌프 · 포라인' },
