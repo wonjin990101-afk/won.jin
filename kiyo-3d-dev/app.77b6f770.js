@@ -233,8 +233,9 @@
     // upper-only view: drop the lower lift column / floor pedestal parts
     const llc = cbState.group.getObjectByName('LowerLiftColumn');
     if (llc) llc.visible = (ins !== 'upper');
-    const t3ssr = cbState.group.getObjectByName('Tier3_CbLower');
-    if (t3ssr) { /* SSR box stays inside tier 3 */ }
+    // isolated part views float on the dark backdrop (no floor tile / contact-shadow blob)
+    if (typeof modeFloor !== 'undefined') modeFloor.visible = (state.mode !== 'cluster') && !ins;
+    if (cbRoot) cbRoot.children.forEach(function (ch) { if (ch.isMesh) ch.visible = !ins; });
   }
 
   const INSPECT_DIRS = {
@@ -382,7 +383,11 @@
     const bar = $('camBar'); bar.innerHTML = '';
     CAM_LABELS[state.mode].forEach(function (c) {
       const b = document.createElement('button'); b.textContent = c[1]; b.setAttribute('data-cam', c[0]);
-      b.addEventListener('click', function () { state.autoRotate = false; applyToggles(); framePreset(c[0]); });
+      b.addEventListener('click', function () {
+        state.autoRotate = false;
+        if (state.inspect) { state.inspect = null; state.inspectHood = false; state.callouts = true; $('callouts').style.display = (state.mode === 'cb') ? '' : 'none'; }
+        applyToggles(); framePreset(c[0]);
+      });
       bar.appendChild(b);
     });
     const r = document.createElement('button'); r.textContent = '⟳ 회전'; r.setAttribute('data-tgl', 'rotate');
