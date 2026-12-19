@@ -49,19 +49,21 @@
 
     /* ---------- chamber body (cutaway shell) ---------- */
     const shell = new THREE.Group(); root.add(shell);
-    const PH0 = Math.PI * 0.60, PHL = Math.PI * 1.80; // opening faces +Z (camera)
+    const PH0 = Math.PI * (42 / 180), PHL = Math.PI * (276 / 180); // opening centred on +Z (camera side)
     // outer jacket
-    K.lathe(shell, [[0.30, 0.57], [0.50, 0.57], [0.52, 0.62], [0.52, 1.30], [0.50, 1.36], [0.50, 1.40], [0.42, 1.40], [0.42, 1.36], [0.44, 1.30], [0.44, 0.62], [0.36, 0.60], [0.30, 0.60]], 48, M.innerDark, 0, 0, 0, { phiStart: PH0, phiLength: PHL, part: 'chamber' });
+    K.lathe(shell, [[0.30, 0.57], [0.50, 0.57], [0.52, 0.62], [0.52, 1.30], [0.50, 1.36], [0.50, 1.40], [0.42, 1.40], [0.42, 1.36], [0.44, 1.30], [0.44, 0.62], [0.36, 0.60], [0.30, 0.60]], 56, M.innerDark, 0, 0, 0, { phiStart: PH0, phiLength: PHL, part: 'chamber' });
     // inner liner (Y2O3 ceramic coated — lighter)
-    K.lathe(shell, [[0.435, 0.64], [0.435, 1.26], [0.42, 1.30], [0.40, 1.30]], 44, M.ceramic, 0, 0, 0, { phiStart: Math.PI * 0.66, phiLength: Math.PI * 1.68, part: 'chamber', cast: false });
+    K.lathe(shell, [[0.435, 0.64], [0.435, 1.26], [0.42, 1.30], [0.40, 1.30]], 52, M.ceramic, 0, 0, 0, { phiStart: PH0 + 0.10, phiLength: PHL - 0.20, part: 'chamber', cast: false });
     // top flange ring (full)
     K.torus(shell, 0.47, 0.035, M.steel, 0, 1.40, 0, { rx: Math.PI / 2, part: 'chamber' });
     // slit valve on the left side (toward transfer chamber)
     K.pbox(shell, 0.14, 0.22, 0.34, M.dark, -0.56, 1.02, 0, { r: 0.02, b: 0.012, part: 'chamber' });
     K.pbox(shell, 0.05, 0.10, 0.26, M.black, -0.62, 1.02, 0, { r: 0.01, b: 0.006 });
     K.pbox(shell, 0.10, 0.16, 0.12, M.steelDark, -0.56, 1.02, 0.24, { r: 0.015, b: 0.008 });
-    // chamber wall heater bands
-    [0.78, 1.12].forEach(function (y) { K.torus(shell, 0.525, 0.016, M.maroon, 0, y, 0, { rx: Math.PI / 2, arc: PHL, part: 'chamber' }); });
+    // chamber wall heater bands (cut ends at the opening)
+    [0.78, 1.12].forEach(function (y) {
+      K.torus(shell, 0.525, 0.016, M.maroon, 0, y, 0, { rx: Math.PI / 2, rz: -(PH0 + PHL - Math.PI / 2), arc: PHL, part: 'chamber', seg: 64 });
+    });
 
     /* ---------- layer 5 : ESC + pedestal ---------- */
     const L5 = new THREE.Group(); root.add(L5); out.layers.esc = L5;

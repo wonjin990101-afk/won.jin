@@ -144,7 +144,7 @@
     });
 
     // ===== Bias Match (round stack, inner lower frame, Ø ~55~60% of stack) =====
-    const bm = new THREE.Group(); bm.position.set(0.05, 0, -0.04); bm.name = 'BiasMatch'; core.add(bm); out.biasMatch = bm;
+    const bm = new THREE.Group(); bm.position.set(0.10, 0, -0.04); bm.name = 'BiasMatch'; core.add(bm); out.biasMatch = bm;
     K.lathe(bm, [[0.001, 0.29], [0.19, 0.29], [0.19, 0.32], [0.235, 0.335], [0.235, 0.372], [0.001, 0.372]], 44, M.black, 0, 0, 0, { part: 'biasMatch' });
     K.lathe(bm, [[0.232, 0.372], [0.25, 0.378], [0.25, 0.488], [0.232, 0.494]], 44, M.maroon, 0, 0, 0, { part: 'biasMatch' });
     K.lathe(bm, [[0.001, 0.49], [0.22, 0.49], [0.22, 0.64], [0.19, 0.662], [0.19, 0.72], [0.001, 0.72]], 44, M.innerDark, 0, 0, 0, { part: 'biasMatch' });
@@ -153,8 +153,8 @@
     K.torus(bm, 0.195, 0.008, M.steelDark, 0, 0.665, 0, { rx: Math.PI / 2 });
     K.decal(bm, K.tex('warnYellow'), 0.19, 0.075, 0, 0.60, 0.223, { part: 'biasMatch' });
     K.decal(bm, K.tex('labelStrip'), 0.20, 0.05, 0, 0.435, 0.254, { part: 'biasMatch' });
-    K.tube(core, [[0.05, 0.71, -0.04], [0.04, 0.78, -0.10], [0.02, 0.81, -0.16]], 0.02, M.redCable, { segLen: 0.08 });
-    K.tube(core, [[0.05, 0.36, 0.12], [0.01, 0.20, 0.26], [-0.10, 0.10, 0.46], [-0.20, 0.12, 0.66], [-0.22, 0.16, 0.86]], 0.016, M.copper, { segLen: 0.08, radial: 10 });
+    K.tube(core, [[0.10, 0.71, -0.04], [0.06, 0.78, -0.10], [0.02, 0.81, -0.16]], 0.02, M.redCable, { segLen: 0.08 });
+    K.tube(core, [[0.10, 0.36, 0.12], [0.04, 0.20, 0.26], [-0.10, 0.10, 0.46], [-0.20, 0.12, 0.66], [-0.22, 0.16, 0.86]], 0.016, M.copper, { segLen: 0.08, radial: 10 });
 
     /* ================= GEN cover + LVBP / HVBP generators ================= */
     const genRoot = new THREE.Group(); g.add(genRoot);
@@ -194,21 +194,21 @@
 
     // ---- detachable GEN cover (L-shaped, slim double front wall, ear bracket) ----
     const cover = new THREE.Group(); cover.name = 'GENCover'; genRoot.add(cover); out.cover = cover;
-    K.pbox(cover, 0.68, 0.60, 0.035, paint, -0.30, 0.32, 1.283, { r: 0.03, b: 0.012, part: 'genCover' });
-    K.pbox(cover, 0.56, 0.50, 0.024, paint, -0.30, 0.31, 1.31, { r: 0.025, b: 0.011, part: 'genCover' });  // slim double-wall pocket
-    K.pbox(cover, 0.035, 0.60, 0.80, paint, -0.635, 0.32, 0.885, { r: 0.03, b: 0.012, part: 'genCover' });
-    K.pbox(cover, 0.48, 0.032, 0.80, paint, -0.395, 0.625, 0.885, { r: 0.03, b: 0.012, part: 'genCover' });
-    K.pbox(cover, 0.19, 0.032, 0.40, paint, -0.06, 0.625, 1.085, { r: 0.03, b: 0.012, part: 'genCover' });
-    K.pbox(cover, 0.16, 0.05, 0.022, paint, -0.06, 0.63, 0.895, { r: 0.008, b: 0.006, part: 'genCover' });
-    K.pbox(cover, 0.02, 0.58, 0.05, paint, 0.028, 0.31, 1.26, { r: 0.006, b: 0.004, part: 'genCover' });
+    K.pbox(cover, 0.68, 0.56, 0.035, paint, -0.30, 0.30, 1.283, { r: 0.03, b: 0.012, part: 'genCover' });
+    K.pbox(cover, 0.56, 0.46, 0.024, paint, -0.30, 0.29, 1.31, { r: 0.025, b: 0.011, part: 'genCover' });  // slim double-wall pocket
+    K.pbox(cover, 0.035, 0.56, 0.80, paint, -0.635, 0.30, 0.885, { r: 0.03, b: 0.012, part: 'genCover' });
+    K.pbox(cover, 0.48, 0.032, 0.80, paint, -0.395, 0.605, 0.885, { r: 0.03, b: 0.012, part: 'genCover' });
+    K.pbox(cover, 0.19, 0.032, 0.40, paint, -0.06, 0.605, 1.085, { r: 0.03, b: 0.012, part: 'genCover' });
+    K.pbox(cover, 0.16, 0.05, 0.022, paint, -0.06, 0.61, 0.895, { r: 0.008, b: 0.006, part: 'genCover' });
+    K.pbox(cover, 0.02, 0.54, 0.05, paint, 0.028, 0.30, 1.26, { r: 0.006, b: 0.004, part: 'genCover' });
     // ear bracket at the top-right corner (mates with chamber frame)
-    K.pbox(cover, 0.12, 0.06, 0.06, paint, -0.045, 0.643, 1.20, { r: 0.02, b: 0.012, part: 'genCover' });
-    K.screw(cover, -0.045, 0.675, 1.225, 0.01);
+    K.pbox(cover, 0.12, 0.06, 0.06, paint, -0.045, 0.623, 1.20, { r: 0.02, b: 0.012, part: 'genCover' });
+    K.screw(cover, -0.045, 0.655, 1.225, 0.01);
     // silver U handles
-    K.handle(cover, [-0.055, 0.12, 1.325], [-0.055, 0.42, 1.325], [0, 0, 1], 0.055, 0.011, M.steel);
-    K.handle(cover, [-0.655, 0.13, 0.98], [-0.655, 0.43, 0.98], [-1, 0, 0], 0.055, 0.011, M.steel);
-    K.pbox(cover, 0.05, 0.03, 0.02, M.steelDark, -0.02, 0.575, 1.30, { r: 0.006, b: 0.004 });
-    K.pbox(cover, 0.05, 0.03, 0.02, M.steelDark, -0.635, 0.575, 1.18, { r: 0.006, b: 0.004 });
+    K.handle(cover, [-0.055, 0.12, 1.325], [-0.055, 0.40, 1.325], [0, 0, 1], 0.055, 0.011, M.steel);
+    K.handle(cover, [-0.655, 0.12, 0.98], [-0.655, 0.40, 0.98], [-1, 0, 0], 0.055, 0.011, M.steel);
+    K.pbox(cover, 0.05, 0.03, 0.02, M.steelDark, -0.02, 0.555, 1.30, { r: 0.006, b: 0.004 });
+    K.pbox(cover, 0.05, 0.03, 0.02, M.steelDark, -0.635, 0.555, 1.18, { r: 0.006, b: 0.004 });
 
     /* ---- neck to VTM (slit valve) at the back ---- */
     const neck = new THREE.Group(); g.add(neck);
