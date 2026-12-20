@@ -767,23 +767,31 @@
     const modA = apexModule(lod, 'lvbp'); modA.position.set(MX, Y0, 0.86); lvbp.add(modA);
     const PA = apexPorts(MX, Y0, 0.86);
     if (!lod) {
-      K.tube(lvbp, [PA.rf, [PA.rf[0], 0.30, 1.185], [-0.24, 0.365, 1.13], [-0.06, 0.33, 1.05], [-0.03, 0.27, 1.02]], 0.0155, M.cableBlack, { segLen: 0.05, radial: 12, part: 'lvbp' });
-      K.tube(lvbp, [PA.w1, [PA.w1[0], 0.16, 1.185], [PA.w1[0], 0.30, 1.16], [-0.30, 0.345, 1.10], [-0.12, 0.31, 1.02], [-0.10, 0.24, 0.96]], 0.0105, M.clearTube, { segLen: 0.05, radial: 10, part: 'lvbp' });
-      ringsAt(lvbp, [PA.w1, [PA.w1[0], 0.16, 1.185], [PA.w1[0], 0.30, 1.16], [-0.30, 0.345, 1.10], [-0.12, 0.31, 1.02], [-0.10, 0.24, 0.96]], 0.0112, 0.003, M.teal, [0.3, 0.8], { part: 'lvbp', seg: 14 });
-      K.tube(lvbp, [PA.w2, [PA.w2[0], 0.16, 1.185], [PA.w2[0], 0.285, 1.155], [-0.2, 0.325, 1.09], [-0.16, 0.275, 1.03]], 0.0105, M.clearTube, { segLen: 0.05, radial: 10, part: 'lvbp' });
-      K.tube(lvbp, [PA.pw, [PA.pw[0], 0.14, 1.20], [PA.pw[0], 0.27, 1.185], [-0.26, 0.30, 1.10], [-0.20, 0.22, 1.0], [-0.22, 0.14, 0.95]], 0.0135, M.greySleeve, { segLen: 0.05, radial: 10, part: 'lvbp' });
-      K.tube(lvbp, [PA.cc, [PA.cc[0], 0.13, 1.195], [PA.cc[0], 0.25, 1.17], [-0.15, 0.27, 1.09], [-0.12, 0.19, 1.0]], 0.0075, M.cableBlack, { segLen: 0.055, radial: 8, part: 'lvbp' });
+      // tidy leads along the deck front strip → gap between the two bays → Bias Match chassis
+      K.tube(lvbp, [PA.rf, [PA.rf[0], 0.126, 1.198], [-0.33, 0.121, 1.190], [-0.20, 0.121, 1.172], [-0.158, 0.130, 1.130], [-0.150, 0.170, 1.075], [-0.150, 0.230, 1.030], [-0.152, 0.270, 0.990]], 0.0155, M.cableBlack, { segLen: 0.05, radial: 12, part: 'lvbp' });
+      const fw1 = [PA.w1, [PA.w1[0], 0.128, 1.198], [-0.50, 0.125, 1.204], [-0.33, 0.128, 1.198], [-0.20, 0.128, 1.180], [-0.168, 0.137, 1.135], [-0.160, 0.174, 1.080], [-0.160, 0.232, 1.035], [-0.162, 0.268, 0.995]];
+      K.tube(lvbp, fw1, 0.0105, M.clearTube, { segLen: 0.05, radial: 10, part: 'lvbp' });
+      ringsAt(lvbp, fw1, 0.0112, 0.003, M.teal, [0.35, 0.82], { part: 'lvbp', seg: 14 });
+      const fw2 = [PA.w2, [PA.w2[0], 0.126, 1.202], [-0.21, 0.120, 1.192], [-0.185, 0.118, 1.170], [-0.146, 0.126, 1.128], [-0.140, 0.166, 1.075], [-0.140, 0.226, 1.030], [-0.142, 0.266, 0.992]];
+      K.tube(lvbp, fw2, 0.0105, M.clearTube, { segLen: 0.05, radial: 10, part: 'lvbp' });
+      ringsAt(lvbp, fw2, 0.0112, 0.003, M.redCable, [0.35, 0.82], { part: 'lvbp', seg: 14 });
+      K.tube(lvbp, [PA.pw, [PA.pw[0], 0.140, 1.202], [-0.48, 0.138, 1.210], [-0.33, 0.138, 1.206], [-0.20, 0.138, 1.188], [-0.176, 0.145, 1.140], [-0.170, 0.180, 1.085], [-0.170, 0.236, 1.040], [-0.172, 0.266, 1.002]], 0.0135, M.greySleeve, { segLen: 0.05, radial: 10, part: 'lvbp' });
+      K.tube(lvbp, [PA.cc, [PA.cc[0], 0.122, 1.196], [-0.19, 0.118, 1.168], [-0.132, 0.126, 1.125], [-0.128, 0.168, 1.072], [-0.128, 0.228, 1.028], [-0.130, 0.264, 0.990]], 0.0075, M.cableBlack, { segLen: 0.055, radial: 8, part: 'lvbp' });
     }
     // Paramount 3013
     const modB = paramountModule(lod, 'hvbp'); modB.position.set(MX, Y0, 0.87); hvbp.add(modB);
     const PB = paramountPorts(MX, Y0, 0.87);
     if (!lod) {
-      K.tube(hvbp, [PB.rf, [PB.rf[0], 0.44, 0.90], [-0.26, 0.42, 1.02], [-0.08, 0.34, 1.02], [-0.03, 0.27, 1.0]], 0.0155, M.cableBlack, { segLen: 0.05, radial: 12, part: 'hvbp' });
-      K.tube(hvbp, [PB.w1, [PB.w1[0], 0.42, 0.87], [-0.24, 0.40, 1.0], [-0.10, 0.32, 1.0], [-0.10, 0.24, 0.96]], 0.0105, M.clearTube, { segLen: 0.05, radial: 10, part: 'hvbp' });
-      ringsAt(hvbp, [PB.w1, [PB.w1[0], 0.42, 0.87], [-0.24, 0.40, 1.0], [-0.10, 0.32, 1.0], [-0.10, 0.24, 0.96]], 0.0112, 0.003, M.teal, [0.3, 0.8], { part: 'hvbp', seg: 14 });
-      K.tube(hvbp, [PB.w2, [PB.w2[0], 0.42, 0.87], [-0.20, 0.39, 0.99], [-0.16, 0.28, 1.0]], 0.0105, M.clearTube, { segLen: 0.05, radial: 10, part: 'hvbp' });
-      K.tube(hvbp, [PB.ac, [PB.ac[0], 0.44, 0.91], [-0.42, 0.42, 1.02], [-0.20, 0.22, 1.0], [-0.22, 0.14, 0.95]], 0.0135, M.greySleeve, { segLen: 0.05, radial: 10, part: 'hvbp' });
-      K.tube(hvbp, [PB.cc, [PB.cc[0], 0.40, 0.93], [-0.2, 0.30, 1.0], [-0.12, 0.19, 1.0]], 0.0075, M.cableBlack, { segLen: 0.055, radial: 8, part: 'hvbp' });
+      // leads from the top connector deck → over the module top → gap between bays → Bias Match
+      K.tube(hvbp, [PB.rf, [PB.rf[0], 0.465, 0.790], [-0.34, 0.472, 0.830], [-0.220, 0.468, 0.880], [-0.160, 0.440, 0.945], [-0.150, 0.390, 1.000], [-0.150, 0.300, 1.005], [-0.152, 0.260, 0.990]], 0.0155, M.cableBlack, { segLen: 0.05, radial: 12, part: 'hvbp' });
+      const hw1 = [PB.w1, [PB.w1[0], 0.448, 0.790], [-0.300, 0.458, 0.850], [-0.230, 0.456, 0.905], [-0.170, 0.436, 0.960], [-0.160, 0.385, 1.005], [-0.160, 0.300, 1.010], [-0.162, 0.255, 0.995]];
+      K.tube(hvbp, hw1, 0.0105, M.clearTube, { segLen: 0.05, radial: 10, part: 'hvbp' });
+      ringsAt(hvbp, hw1, 0.0112, 0.003, M.teal, [0.3, 0.8], { part: 'hvbp', seg: 14 });
+      const hw2 = [PB.w2, [PB.w2[0], 0.448, 0.800], [-0.230, 0.455, 0.870], [-0.176, 0.452, 0.930], [-0.140, 0.432, 0.975], [-0.140, 0.382, 1.010], [-0.140, 0.300, 1.012], [-0.142, 0.255, 0.992]];
+      K.tube(hvbp, hw2, 0.0105, M.clearTube, { segLen: 0.05, radial: 10, part: 'hvbp' });
+      ringsAt(hvbp, hw2, 0.0112, 0.003, M.redCable, [0.3, 0.8], { part: 'hvbp', seg: 14 });
+      K.tube(hvbp, [PB.ac, [PB.ac[0], 0.478, 0.790], [-0.48, 0.484, 0.835], [-0.340, 0.478, 0.880], [-0.230, 0.470, 0.920], [-0.176, 0.440, 0.970], [-0.170, 0.385, 1.008], [-0.170, 0.300, 1.012], [-0.172, 0.265, 1.000]], 0.0135, M.greySleeve, { segLen: 0.05, radial: 10, part: 'hvbp' });
+      K.tube(hvbp, [PB.cc, [PB.cc[0], 0.430, 0.905], [-0.50, 0.468, 0.880], [-0.36, 0.470, 0.855], [-0.23, 0.462, 0.860], [-0.160, 0.436, 0.920], [-0.130, 0.386, 0.985], [-0.128, 0.300, 1.002], [-0.130, 0.262, 0.988]], 0.0075, M.cableBlack, { segLen: 0.055, radial: 8, part: 'hvbp' });
     }
 
     /* ---- integrated Cathode / Bias Match chassis (right bay) ---- */
