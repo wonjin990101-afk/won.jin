@@ -355,8 +355,8 @@
     const aluMat = vmat('vtmAlu', { color: 0xa6afb7, roughness: 0.5, metalness: 0.92, roughnessMap: K.tex('brushed'), envMapIntensity: 1.1 });
     const aluMat2 = vmat('vtmAlu2', { color: 0x8f99a2, roughness: 0.52, metalness: 0.9, roughnessMap: K.tex('brushed'), envMapIntensity: 1.05 });
     const steelMat = vmat('vtmSteel', { color: 0xc9d0d6, roughness: 0.42, metalness: 0.95, roughnessMap: K.tex('brushed'), envMapIntensity: 1.2 });
-    const cavityMat = vmat('vtmCavity', { color: 0x0a0d10, roughness: 0.92, metalness: 0.12, side: THREE.DoubleSide, envMapIntensity: 0.18 });
-    const glassMat = vmat('vtmGlass', { color: 0x16232c, roughness: 0.07, metalness: 0.15, transparent: true, opacity: 0.30, envMapIntensity: 1.05, side: THREE.DoubleSide });
+    const cavityMat = vmat('vtmCavity', { color: 0x07090c, roughness: 0.94, metalness: 0.10, side: THREE.DoubleSide, envMapIntensity: 0.12 });
+    const glassMat = vmat('vtmGlass', { color: 0x2b4a5c, roughness: 0.30, metalness: 0.0, transparent: true, opacity: 0.22, envMapIntensity: 0.5, side: THREE.DoubleSide });
 
     /* ---- main octagonal/an irregular vacuum chamber body (y 0.80 .. 1.62) ---- */
     prismMesh(g, poly, 0.80, 1.62, 0.022, aluMat, 'vtm').name = 'VTMChamber';
@@ -477,6 +477,9 @@
     // viewport glass (large transparent acrylic)
     const glass = new THREE.Mesh(new THREE.CircleGeometry(0.795, 48), glassMat);
     glass.rotation.x = -Math.PI / 2; glass.position.y = lidY + 0.094; glass.renderOrder = 2; glass.userData.part = 'vtm'; g.add(glass);
+    // faint interior light so the robot silhouette reads through the viewport
+    const vlight = new THREE.PointLight(0xcfe2f5, 0.85, 1.9, 2);
+    vlight.position.set(0.05, lidY - 0.02, -0.05); g.add(vlight);
 
     /* ---- N2 purge manifold + stainless tube arc on the lid ---- */
     (function () {
