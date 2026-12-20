@@ -206,8 +206,8 @@
   const bmLight = new THREE.PointLight(0xfff0dc, 0, 2.2, 2.0); bmLight.position.set(0.02, 1.82, 0.74);
   const chBmLight = new THREE.PointLight(0xfff0dc, 0, 2.2, 2.0); chBmLight.position.set(0.86, 1.86, 0.78);
   // v25: interior fill lights for the open C-cover CDA heater cavity (left side wall)
-  const heatLight = new THREE.PointLight(0xfff0e4, 0, 2.0, 1.8); heatLight.position.set(-0.695, 1.845, -0.265);
-  const chHeatLight = new THREE.PointLight(0xfff0e4, 0, 2.0, 1.8); chHeatLight.position.set(-0.635, 1.845, -0.225);
+  const heatLight = new THREE.PointLight(0xfff0e4, 0, 2.0, 1.8); heatLight.position.set(-0.705, 1.800, -0.350);
+  const chHeatLight = new THREE.PointLight(0xfff0e4, 0, 2.0, 1.8); chHeatLight.position.set(-0.660, 1.800, -0.290);
   if (window.innerWidth < 700) { key.shadow.mapSize.set(1024, 1024); }
 
   /* ---------- procedural cleanroom environment (PMREM) ---------- */
@@ -349,8 +349,8 @@
     if (bmLight) bmLight.intensity = (cbState && cbState.bmHood && !cbState.bmHood.visible && state.mode === 'cb') ? 0.85 : 0;
     if (chBmLight) chBmLight.intensity = (state.mode === 'chamber') ? 0.55 : 0;
     // v25: interior fill light for the open CDA heater cavity
-    if (heatLight) heatLight.intensity = cbHeatOpen ? 1.05 : 0;
-    if (chHeatLight) chHeatLight.intensity = (state.mode === 'chamber') ? 0.95 : 0;
+    if (heatLight) heatLight.intensity = cbHeatOpen ? 0.95 : 0;
+    if (chHeatLight) chHeatLight.intensity = (state.mode === 'chamber') ? 0.90 : 0;
     controls.autoRotate = state.autoRotate;
     document.querySelectorAll('[data-tgl]').forEach(function (b) {
       const k = b.getAttribute('data-tgl');
@@ -514,7 +514,7 @@
       iso: { p: [-2.78, 3.90, 5.85], t: [0.00, 1.05, 0.35] },
       top: { p: [0.03, 8.10, 1.06], t: [0, 0.85, 0.3] },
       bias: { p: [0.52, 1.98, 1.76], t: [0.000, 1.700, 0.320] },
-      heater: { p: [-1.79, 2.23, 0.40], t: [-0.59, 1.775, -0.30] },
+      heater: { p: [-1.46, 2.00, -0.02], t: [-0.575, 1.79, -0.265] },
       gen: { p: [-1.28, 0.94, 2.52], t: [-0.34, 0.30, 0.95] },
       tcp: { p: [1.62, 3.02, 4.52], t: [0.02, 1.82, 0.30] }
     },
