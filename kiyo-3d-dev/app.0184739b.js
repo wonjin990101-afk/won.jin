@@ -42,6 +42,121 @@
     turbopump: { ko: 'ESC 하부 어셈블리 + TMP (터보분자펌프) + 포라인', en: 'Lower ESC Assembly / Turbomolecular Pump stack + foreline', role: 'Cb 하부 오픈 프레임 중앙에 어둡고 깊게 자리잡은 검은 상부 드럼(하부 척 ESC 어셈블리)과 적갈색 띠 터보분자펌프(TMP). 아래로는 TMP 배기구에서 좌측 게이트 밸브(수직 액추에이터)와 바닥 배관으로 이어지는 포라인, 그리고 포라인 마노미터 게이지(라운드 압력계)가 달려 있다. Bias Match는 하부 프레임이 아니라 2단 TCP Coil 상자 전면 베이에 있다.', specs: [['구성', 'ESC 하부 드럼 + 마룬 밴드 TMP + 포라인'], ['밸브', '아이솔레이션 게이트 밸브 (액추에이터)'], ['계기', '포라인 마노미터 (라운드 게이지)'], ['위치', 'Cb 하부 오픈 프레임 중앙']], tag: 'Cb' }
   };
 
+  /* ---------- v27: per-generation GEN UI (toggle labels, chips, part sheets) ---------- */
+  const GEN_V = {
+    kiyo: {
+      toggle: { lvbp: ['Bias Gen · LVBP', 'LVBP (Apex 1513)'], hvbp: null },
+      chip: { genCover: 'GEN Cover', lvbp: 'LVBP', hvbp: null },
+      genName: 'LVBP · AE Apex 1513 ×1',
+      parts: {
+        genCover: {
+          ko: 'GEN Cover (2300 Kiyo 단층 RF 카트)', en: 'Smooth single-deck white sheet-metal RF cart · 4 casters',
+          role: '2300 Kiyo 초기형(65nm, 2004~2006)의 제너레이터 카트. 계단 컷아웃이나 오픈 측벽 없이 매끈한 직사각 단층 흰 판금 박스 커버가 4개의 회전 캐스터 위에 올라가 있다. 전면 중앙에 은색 U자 손잡이 1개, 손잡이 양옆 전면과 상판에 통풍 슬롯이 있고, 볼트 행과 판금 이음매만 단순하게 마감된다. 커버를 들어내면(GEN 커버 OFF) 안쪽의 단일 AE Apex 1513 제너레이터(LVBP)와 단순 배선이 드러난다.',
+          specs: [['형상', '매끈한 직사각 단층 판금 박스 (계단 컷아웃 없음)'], ['바퀴', '산업용 회전 캐스터 ×4'], ['손잡이', '전면 중앙 U자 손잡이 ×1'], ['통풍', '전면·상판 슬롯'], ['내부', 'AE Apex 1513 (LVBP) ×1 + 단순 배선']], tag: 'GEN'
+        },
+        lvbp: {
+          ko: 'GEN · LVBP (AE Apex 1513 · 2300 단일 제너레이터)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014',
+          role: '2300 Kiyo 카트 안에 단일로 탑재된 AE Apex 1513(1.5 kW · 13.56 MHz · 208 V 3상). 짙은 차콜 3U 랙 본체의 커넥터 패널에 빨간 Apex 1513 로고, 3극 차단기 레버, 208 V 사각 4핀 입력 커넥터, 수냉 피팅 2개, N형 RF 출력, User 25핀·Host 9핀 D-Sub, CEX In/Out, 상태 LED 6개가 실물 그대로 들어 있다. 카트 안에서는 RF 동축 1줄·수냉 2줄·208 V/제어 하네스가 단순하게 데크 앞 스트립을 거쳐 오른쪽으로 빠져나가 Cb 하부 프레임으로 이어진다.',
+          specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상 (사각 4핀 입력 + 래치)'], ['냉각', '수냉 피팅 ×2 (Water Control)'], ['배선', '단순 배선 — RF 동축 1 · 수냉 2 · 208 V/제어 하네스'], ['위치', '2300 Kiyo 단층 RF 카트 내부']], tag: 'GEN'
+        }
+      }
+    },
+    k45: {
+      toggle: { lvbp: ['Bias Gen · LVBP', 'LVBP (Apex 1513)'], hvbp: null },
+      chip: { genCover: 'GEN Cover', lvbp: 'LVBP', hvbp: null },
+      genName: 'LVBP · AE Apex 1513 (소형 카트)',
+      parts: {
+        genCover: {
+          ko: 'GEN Cover (Versys Kiyo45 좌·우 AC 타워 + 소형 RF 카트)', en: 'Twin vertical AC/power boxes + low wheeled RF cart',
+          role: 'Versys Kiyo45(45nm, 2006~2007)의 하부 구조. 좌·우 양옆에 세로로 선 수직 배전/AC 박스 2개가 마주 보고 서 있고, 그 사이 중앙의 열린 공간에 소형 바퀴형 RF 카트가 들어간다. 배전 박스는 흰 판금 타워에 상단 통풍 그릴과 열린 브레이커/컨택터 베이(차단기 레버·컨택터·배선 노출), AC DIST / POWER 명판이 붙어 있다. 소형 카트는 낮은 단층 흰 커버에 전면 타공 그릴이 크게 있고 4개 캐스터로 굴러간다. 커버를 들어내면(GEN 커버 OFF) 카트 위의 AE Apex 1513과 양옆 수직 AC/배전 모듈의 내부 디테일이 드러난다.',
+          specs: [['구성', '좌·우 수직 배전/AC 박스 ×2 + 중앙 소형 RF 카트'], ['카트', '낮은 단층 커버 + 전면 타공 그릴 + 캐스터 ×4'], ['배전 박스', '열린 브레이커 베이 · 컨택터 · 터미널 · 배선'], ['내부', '소형 카트 위 Apex 1513 + 양옆 AC/배전 모듈']], tag: 'GEN'
+        },
+        lvbp: {
+          ko: 'GEN · LVBP (AE Apex 1513 · Kiyo45 소형 카트)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014',
+          role: 'Kiyo45 중앙 소형 카트 위에 올라간 AE Apex 1513(1.5 kW · 13.56 MHz · 208 V 3상). 차콜 3U 본체 커넥터 패널(Apex 1513 로고, 3극 차단기, 208 V 4핀 입력, 수냉 피팅 2개, N형 RF 출력, 25핀·9핀 D-Sub, CEX, LED 6개)이 그대로 보이고, RF 동축·수냉 2줄·208 V/제어 하네스가 카트 오른쪽과 오른쪽 AC 박스 사이 틈으로 빠져나가 Cb 하부 프레임으로 이어진다.',
+          specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상'], ['냉각', '수냉 피팅 ×2'], ['위치', 'Kiyo45 중앙 소형 바퀴 카트 위'], ['양옆', '수직 AC/배전 박스 2개 (AC DIST · POWER)']], tag: 'GEN'
+        }
+      }
+    },
+    c: {
+      toggle: { lvbp: ['Bias Gen · LVBP', 'LVBP (Apex 1513)'], hvbp: ['Bias Gen · HVBP', '초기형 Paramount (HVBP)'] },
+      chip: { genCover: 'GEN Cover', lvbp: 'LVBP', hvbp: 'HVBP' },
+      genName: 'Apex 1513 / 초기형 Paramount',
+      parts: {
+        genCover: {
+          ko: 'GEN Cover (Kiyo C 경사 카트 + 수직 제어 랙 XPV559)', en: 'Sloped-front white caster cart + vertical control rack',
+          role: 'Kiyo C / CX(3x nm, 2008~)의 하부 앞 모서리. EMO 옆에 캐스터 4개가 달린 흰 판금 카트가 놓이는데, 뒷면은 수직이고 앞면이 위로 갈수록 뒤로 기우는 사다리꼴(경사 전면) 커버로 되어 있다. 경사면에는 통풍 슬롯과 Lam 로고·경고 스티커가 붙는다. 카트 오른쪽으로는 분리된 얇은 수직 제어 랙(XPV559 스타일)이 세로로 서 있어 세로 타공 패널과 상태 LED/브레이커 열, XPV559 명판이 있다. 커버를 들어내면(GEN 커버 OFF) 카트 안의 AE Apex 1513(LVBP) 또는 초기형 AE Paramount(HVBP)가 드러난다.',
+          specs: [['카트', '사다리꼴 경사 전면 흰 판금 커버 + 캐스터 ×4'], ['제어 랙', '분리형 얇은 수직 제어 랙 — 세로 타공 패널 · LED 열 · XPV559'], ['위치', '하부 앞 모서리 (EMO 인접) + 우측'], ['내부', '카트형 AE Apex 1513 / 초기형 Paramount + 수직 제어 랙']], tag: 'GEN'
+        },
+        lvbp: {
+          ko: 'GEN · LVBP (AE Apex 1513 · Kiyo C 경사 카트)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014',
+          role: 'Kiyo C 경사 카트 안의 AE Apex 1513(1.5 kW · 13.56 MHz · 208 V 3상). 실물 그대로의 커넥터 패널(Apex 1513 로고, 3극 차단기 레버, 208 V 4핀 입력, 수냉 피팅 2개, N형 RF 출력, 25핀·9핀 D-Sub, CEX, 상태 LED 6개)이 경사 커버 안쪽에서 보이며, RF 동축·수냉 2줄·208 V/제어 하네스가 오른쪽으로 정돈되어 Cb 하부 프레임으로 이어진다.',
+          specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상'], ['냉각', '수냉 피팅 ×2'], ['위치', 'Kiyo C 경사 카트 내부']], tag: 'GEN'
+        },
+        hvbp: {
+          ko: 'GEN · HVBP (초기형 AE Paramount)', en: 'Early Advanced Energy Paramount RF generator',
+          role: 'Kiyo C 후기 / CX 구성에 쓰인 초기형 AE Paramount 바이어스 RF 제너레이터. 차콜 본체에 밝은 실버 판금 전면 패널이 달리고, 왼쪽에 가로 5줄 루버 통풍구, 왼쪽 아래 검은 Paramount 로고판, 오른쪽 검은 세로 스트립에 상태 LED 6개와 9핀 D-Sub가 있다. 후면 커넥터에서 나온 RF 동축·수냉·전원/제어 배선이 카트 뒤쪽과 오른쪽으로 빠져나가 Cb 하부 프레임으로 이어진다.',
+          specs: [['모델', 'AE Paramount (초기형)'], ['출력', '13.56 MHz · 208 V 3상'], ['전면', '실버 판금 패널 · 가로 5줄 루버 · Paramount 로고'], ['표시', '상태 LED 6개 + 9핀 D-Sub'], ['위치', 'Kiyo C 경사 카트 내부']], tag: 'GEN'
+        }
+      }
+    },
+    e: {
+      toggle: { lvbp: ['Bias Gen · LVBP', 'LVBP (Apex 1513)'], hvbp: ['Bias Gen · HVBP', 'HVBP (Lam RF Gen)'] },
+      chip: {},
+      genName: 'LVBP Apex 1513 / HVBP Paramount 3013',
+      parts: {}
+    },
+    f: {
+      toggle: { lvbp: ['Bias Gen · LVBP', 'LVBP (Apex 1513)'], hvbp: ['Bias Gen · HVBP', 'HVBP (Paramount 3013)'] },
+      chip: { genCover: 'GEN Cover', lvbp: 'LVBP', hvbp: 'HVBP' },
+      genName: 'Paramount 3013 / Apex 1513 (통합 섀시)',
+      parts: {
+        genCover: {
+          ko: 'GEN Cover (Kiyo F 통합 타공 하부 섀시 853-038269-624)', en: 'Integrated white perforated lower chassis / docking base · 6 casters',
+          role: 'Kiyo F / FX(3D NAND, 2014~)의 통합 하부 섀시/도킹 베이스(853-038269-624). 분리된 소형 카트가 아니라 챔버 하부 전체를 받치는 대형 흰색 타공 판금 섀시가 6개의 회전 캐스터 위에 올라가 있다. 전면·측면·상판에 촘촘한 원형 타공 통풍구 배열이 있고, 전면 중앙에는 원형 케이블 컷아웃(안쪽 커넥터·PCB), 왼쪽에는 열린 스위치/접근 창(노란 커넥터·배선·PCB)이 있다. 커버 패널을 들어내면(GEN 커버 OFF) 전면·상단 커버가 열리며 내부의 AE Paramount 3013(HVBP) 또는 Apex 1513(LVBP)과 통합 Cathode/Bias Match 섀시(VVC 2개·황동 코일·PCB)가 드러난다.',
+          specs: [['파트 번호', '853-038269-624 (통합 하부 섀시/도킹 베이스)'], ['형상', '대형 흰색 판금 통합 섀시 (분리 카트 아님)'], ['바퀴', '산업용 회전 캐스터 ×6'], ['통풍', '전면·측면·상판 원형 타공 통풍구 배열'], ['디테일', '원형 케이블 컷아웃 · 좌측 스위치/접근 창'], ['내부', 'Paramount 3013 / Apex 1513 + 통합 Cathode/Bias Match 섀시']], tag: 'GEN'
+        },
+        lvbp: {
+          ko: 'GEN · LVBP (AE Apex 1513 · Kiyo F 통합 섀시)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014',
+          role: 'Kiyo F 통합 하부 섀시 왼쪽 베이에 들어간 AE Apex 1513(1.5 kW · 13.56 MHz · 208 V 3상). 커넥터 패널(Apex 1513 로고, 3극 차단기 레버, 208 V 4핀 입력, 수냉 피팅 2개, N형 RF 출력, 25핀·9핀 D-Sub, CEX, LED 6개)이 그대로이며, RF 동축과 수냉 호스가 오른쪽 통합 Bias Match 섀시와 Cb 하부 프레임으로 이어진다.',
+          specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상'], ['냉각', '수냉 피팅 ×2'], ['위치', 'Kiyo F 통합 하부 섀시 왼쪽 베이']], tag: 'GEN'
+        },
+        hvbp: {
+          ko: 'GEN · HVBP (AE Paramount 3013 · Kiyo F 통합 섀시)', en: 'Advanced Energy Paramount 3013 / Lam 660-078399-105',
+          role: 'Kiyo F 통합 하부 섀시 왼쪽 베이에 들어간 AE Paramount 3013(3 kW · 13.56 MHz · 208 V 3상). 어두운 차콜 본체에 밝은 실버 루버 전면 패널(7줄)과 Paramount 3013 로고판, 상태 LED 6개·9핀 D-Sub가 있고, 상단 커넥터 데크에 4핀 AC 입력, 수냉 피팅 2개, N형 RF 출력, 25핀 D-Sub, CEX 동축 4개, 빨간 DIP 스위치가 있다. RF 동축과 수냉 호스가 오른쪽 통합 Bias Match 섀시와 Cb 하부 프레임으로 이어진다.',
+          specs: [['모델', 'AE Paramount 3013 / Lam 660-078399-105'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상 (4핀 AC 입력)'], ['전면', '실버 판금 패널 · 가로 슬롯 7줄'], ['위치', 'Kiyo F 통합 하부 섀시 왼쪽 베이']], tag: 'GEN'
+        }
+      }
+    },
+    gx: {
+      toggle: { lvbp: ['Bias Gen 1', 'Bias Gen 1'], hvbp: ['Bias Gen 1+2', 'Bias Gen 1+2 (듀얼)'] },
+      chip: { genCover: 'GEN Cover', lvbp: 'Bias Gen 1', hvbp: 'Bias Gen 2' },
+      genName: 'Bias Gen 1 · Bias Gen 2 (듀얼 랙 모듈)',
+      parts: {
+        genCover: {
+          ko: 'GEN Cover (Kiyo G·GX 풀폭 랙 섀시 · 쿨링 팬 3열)', en: 'Floor-hugging full-width dark rack chassis · 3 cooling fans · CB11~CB15 breaker panel',
+          role: 'Kiyo G · GX(5/7nm FinFET, 2018~)의 GEN부. 바퀴 카트가 아니라 바닥에 밀착된 풀폭(full-width) 메탈릭/다크 통합 랙 섀시이고, 정면에 수평 3열 원형 쿨링 팬 그릴(팬 블레이드 + 동심 보호망 + 허브)이 나란히 있다. 상판과 왼쪽 측면에는 CB11~CB15(GEN 1, GEN 2, 208V DC DIST, GEN, DISTRIBUTION · 측면 CB1~CB5) L자형 대형 인터록 브레이커 패널이 올라가 있고 3D 차단기 핸들과 Lam 명판·경고 라벨이 붙어 있다. 커버를 들어내면(GEN 커버 OFF) 전면 팬 패널이 열리며 내부의 랙 마운트형 RF 제너레이터(Bias Gen 1 · Bias Gen 2 — Paramount 3013 스타일 듀얼 모듈)가 나란히 드러난다.',
+          specs: [['형상', '바닥 밀착형 풀폭 메탈릭/다크 통합 랙 섀시'], ['냉각', '정면 수평 3열 원형 쿨링 팬 (블레이드 · 보호망)'], ['브레이커', 'CB11~CB15 상판 + CB1~CB5 측면 L자형 인터록 패널'], ['내부', 'Bias Gen 1 · Bias Gen 2 (Paramount 3013 스타일 듀얼 랙 모듈)'], ['바퀴', '없음 (레벨링 풋 + 플린스)']], tag: 'GEN'
+        },
+        lvbp: {
+          ko: 'GEN · Bias Gen 1 (AE Paramount 3013 · 랙 마운트)', en: 'Rack-mount Bias RF generator 1 — Paramount 3013 style',
+          role: 'Kiyo G·GX 랙 섀시의 첫 번째 바이어스 RF 제너레이터. AE Paramount 3013 스타일(3 kW · 13.56 MHz · 208 V 3상)의 어두운 차콜 3U 랙 마운트 모듈로, 밝은 실버 루버 전면 패널(7줄)과 Paramount 3013 로고판, 상태 LED 6개·9핀 D-Sub, 상단 커넥터 데크(4핀 AC 입력, 수냉 피팅 2개, N형 RF 출력, 25핀 D-Sub, CEX 동축 4개, 빨간 DIP)가 있다. 양옆에 랙 마운트 이어가 달리고 상단에 BIAS GEN 1 명판이 붙는다. 듀얼 구성에서는 왼쪽, 단일 모드에서는 섀시 중앙에 놓인다.',
+          specs: [['모델', 'AE Paramount 3013 스타일 / 랙 마운트'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상 (4핀 AC 입력) · 상단 커넥터 데크'], ['전면', '실버 루버 패널 · Paramount 3013 배지 · LED 6개'], ['위치', 'Kiyo G·GX 랙 섀시 내부 (듀얼 시 왼쪽)']], tag: 'GEN'
+        },
+        hvbp: {
+          ko: 'GEN · Bias Gen 2 (AE Paramount 3013 · 랙 마운트)', en: 'Rack-mount Bias RF generator 2 — Paramount 3013 style',
+          role: 'Kiyo G·GX 랙 섀시의 두 번째 바이어스 RF 제너레이터. Bias Gen 1과 같은 AE Paramount 3013 스타일(3 kW · 13.56 MHz · 208 V 3상)의 랙 마운트 모듈이 Bias Gen 1 오른쪽에 나란히 배치된다. 실버 루버 전면 패널과 Paramount 3013 로고판, 상태 LED 6개·9핀 D-Sub, 상단 커넥터 데크, 랙 이어, BIAS GEN 2 명판이 있다.',
+          specs: [['모델', 'AE Paramount 3013 스타일 / 랙 마운트'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상 (4핀 AC 입력)'], ['전면', '실버 루버 패널 · Paramount 3013 배지 · LED 6개'], ['위치', 'Kiyo G·GX 랙 섀시 내부 (듀얼 시 오른쪽)']], tag: 'GEN'
+        }
+      }
+    }
+  };
+  function partInfo(id) {
+    const G = GEN_V[V().id];
+    if (G && G.parts && G.parts[id]) return G.parts[id];
+    return PARTS[id];
+  }
+
   /* ---------- renderer / scene ---------- */
   const canvas = $('gl');
   const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
@@ -173,8 +288,27 @@
     clusterState.group.traverse(function (c) { /* per-mesh userData set at build */ });
     applyToggles();
     buildChips();
+    applyGenUI();
     buildCallouts();
     updateHeader();
+  }
+
+  /* ---------- v27: per-generation GEN toggle labels / hidden toggles ---------- */
+  function applyGenUI() {
+    const G = GEN_V[V().id];
+    const t = G && G.toggle;
+    ['lvbp', 'hvbp'].forEach(function (k) {
+      const def = t ? t[k] : undefined;
+      document.querySelectorAll('[data-tgl="' + k + '"]').forEach(function (b) {
+        if (t && def === null) { b.style.display = 'none'; return; }
+        b.style.display = '';
+        if (def) {
+          const row = b.closest('.ctrl-row');
+          const isCb = row && row.getAttribute('data-formode') === 'cb';
+          b.textContent = isCb ? def[1] : def[0];
+        }
+      });
+    });
   }
 
   /* ---------- toggles ---------- */
@@ -456,7 +590,10 @@
       b.innerHTML = '<b>' + v.chip + '</b><span>' + v.sub + '</span>';
       b.addEventListener('click', function () {
         if (state.verIndex === i) return;
-        state.verIndex = i; rebuild(); buildVersionStrip();
+        state.verIndex = i;
+        // v27: jump to the version's default generator and close any open part sheet
+        state.gen = v.gen || 'lvbp'; state.selected = null; $('sheet').hidden = true;
+        rebuild(); buildVersionStrip();
         if (!$('infoSheet').hidden) fillInfo();
       });
       strip.appendChild(b);
@@ -501,8 +638,15 @@
   };
   function buildChips() {
     const box = $('partChips'); box.innerHTML = '';
+    const G = GEN_V[V().id];
     (CHIPS[state.mode] || []).forEach(function (c) {
-      const b = document.createElement('button'); b.className = 'chip' + (state.selected === c[0] ? ' on' : ''); b.textContent = c[1];
+      let lab = c[1];
+      if (G && G.chip && G.chip[c[0]] !== undefined) {
+        if (G.chip[c[0]] === null) return;   // this generation has no such generator
+        lab = G.chip[c[0]];
+      }
+      const b = document.createElement('button'); b.className = 'chip' + (state.selected === c[0] ? ' on' : ''); b.textContent = lab;
+      b.dataset.part = c[0];
       b.addEventListener('click', function () {
         showPart(c[0]);
         // Bias Match / CDA heater chip: dedicated close-up focus (internals exposed)
@@ -516,9 +660,9 @@
 
   /* ---------- inspector sheet ---------- */
   function showPart(id) {
-    const p = PARTS[id]; if (!p) return;
+    const p = partInfo(id); if (!p) return;
     state.selected = id;
-    document.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', b.textContent === (CHIPS[state.mode] || []).filter(function (c) { return c[0] === id; }).map(function (c) { return c[1]; })[0]); });
+    document.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', b.dataset.part === id); });
     $('sheetTag').textContent = p.tag || ''; $('sheetKo').textContent = p.ko; $('sheetEn').textContent = p.en;
     $('sheetRole').textContent = p.role;
     const sp = $('sheetSpecs'); sp.innerHTML = '';
@@ -584,7 +728,7 @@
     tween = { t0: performance.now(), dur: 600, fp: camera.position.clone(), tp: tp, ft: controls.target.clone(), tt: ctr };
   }
   function focusGen() {
-    const P = PRESETS.cb.gen, aspect = camera.aspect || 1;
+    const P = (cbState && cbState.genFocus) || PRESETS.cb.gen, aspect = camera.aspect || 1;
     let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
     const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
     const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
@@ -600,7 +744,7 @@
     $('infoEra').textContent = v.era; $('infoName').textContent = v.name; $('infoEn').textContent = v.chip + ' · ' + v.model;
     $('infoSummary').textContent = v.blurb;
     $('infoKv').innerHTML = '';
-    [['플랫폼', v.model], ['PM 챔버', '×' + v.pmAngles.length], ['로드포트', '×' + v.lp], ['시그널 타워', v.tower + '색'], ['대표 GEN', state.gen === 'lvbp' ? 'LVBP (AE Apex 1513)' : 'HVBP (Lam RF Gen)'], ['외관 포인트', v.accentHex]].forEach(function (kv) {
+    [['플랫폼', v.model], ['PM 챔버', '×' + v.pmAngles.length], ['로드포트', '×' + v.lp], ['시그널 타워', v.tower + '색'], ['대표 GEN', (GEN_V[v.id] && GEN_V[v.id].genName) || (state.gen === 'lvbp' ? 'LVBP (AE Apex 1513)' : 'HVBP (Lam RF Gen)')], ['외관 포인트', v.accentHex]].forEach(function (kv) {
       const d = document.createElement('div'); d.innerHTML = '<span>' + kv[0] + '</span><b>' + kv[1] + '</b>'; $('infoKv').appendChild(d);
     });
     $('infoTags').innerHTML = v.apps.map(function (a) { return '<span>' + a + '</span>'; }).join('');

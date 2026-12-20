@@ -1100,5 +1100,182 @@
     return tex(c);
   };
 
+  /* ---------- 33. v27 GEN — generation-specific textures ---------- */
+  /* early AE Paramount front (Kiyo C / CX) : plain brushed-silver louvre panel,
+     black "Paramount" badge, 6 status LEDs + 9-pin D-Sub, AE badge */
+  T.paramountEarlyFace = function () {
+    const W = 1024, H = 416;
+    const c = mk(W, H), x = c.getContext('2d');
+    const u = function (v) { return v * W; }, t = function (v) { return v * H; };
+    const R = function (x0, t0, x1, t1, rad) { rr(x, u(x0), t(t0), (x1 - x0) * W, (t1 - t0) * H, rad || 0); };
+    x.fillStyle = '#aeb3b7'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(255,255,255,0.30)'); g.addColorStop(0.4, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0.24)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1200; i++) {
+      const v = 150 + Math.random() * 50 | 0;
+      x.fillStyle = 'rgba(' + v + ',' + (v + 2) + ',' + (v + 4) + ',0.14)';
+      x.fillRect(Math.random() * W, Math.random() * H, 30 + Math.random() * 130, 1 + Math.random() * 2);
+    }
+    x.strokeStyle = 'rgba(40,44,48,0.55)'; x.lineWidth = 5; R(0.008, 0.022, 0.992, 0.978, 20); x.stroke();
+    [[0.030, 0.085], [0.970, 0.085], [0.030, 0.915], [0.970, 0.915]].forEach(function (p) {
+      x.fillStyle = '#6f757b'; x.beginPath(); x.arc(u(p[0]), t(p[1]), 13, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#2a2d30'; x.beginPath(); x.arc(u(p[0]), t(p[1]), 6, 0, Math.PI * 2); x.fill();
+    });
+    // 5-row louvre field (left / centre)
+    const LX0 = 0.075, LX1 = 0.690, LT0 = 0.110, LT1 = 0.820;
+    x.fillStyle = '#83898e'; R(LX0 - 0.010, LT0 - 0.022, LX1 + 0.010, LT1 + 0.022, 70); x.fill();
+    x.fillStyle = '#191c1f'; R(LX0, LT0, LX1, LT1, 60); x.fill();
+    for (let i = 0; i < 5; i++) {
+      const st = LT0 + i * ((LT1 - LT0) / 5), rh = (LT1 - LT0) / 5;
+      const gg = x.createLinearGradient(0, t(st + 0.008), 0, t(st + rh * 0.64));
+      gg.addColorStop(0, '#ccd1d4'); gg.addColorStop(0.6, '#9ea4a9'); gg.addColorStop(1, '#767d82');
+      x.fillStyle = gg; R(LX0 + 0.012, st + rh * 0.10, LX1 - 0.012, st + rh * 0.64, 18); x.fill();
+      x.fillStyle = '#0d0f11'; R(LX0 + 0.018, st + rh * 0.64, LX1 - 0.018, st + rh * 0.985, 16); x.fill();
+    }
+    // black "Paramount" badge (lower-left)
+    x.fillStyle = '#101113'; R(0.070, 0.845, 0.335, 0.955, 8); x.fill();
+    x.fillStyle = '#e8862a'; x.beginPath(); x.moveTo(u(0.082), t(0.935)); x.lineTo(u(0.094), t(0.865)); x.lineTo(u(0.106), t(0.935)); x.closePath(); x.fill();
+    x.fillStyle = '#f2f3f4'; x.font = '800 34px Arial, Helvetica, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('Paramount', u(0.116), t(0.900));
+    x.fillStyle = '#e8862a'; x.font = '800 17px Arial, sans-serif'; x.fillText('RF', u(0.310), t(0.935));
+    // right black status strip
+    x.fillStyle = '#131517'; R(0.715, 0.105, 0.965, 0.955, 16); x.fill();
+    x.strokeStyle = '#3c4146'; x.lineWidth = 3; R(0.715, 0.105, 0.965, 0.955, 16); x.stroke();
+    ['AC On', 'RF On', 'Interlock', 'Power Limit', 'Over Temp', 'Alarm'].forEach(function (nm, i) {
+      const cy = 0.185 + i * 0.082;
+      x.fillStyle = '#080a0b'; x.beginPath(); x.arc(u(0.742), t(cy), 12, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#d5d9dc'; x.font = '700 19px Arial, sans-serif'; x.textAlign = 'left'; x.fillText(nm, u(0.762), t(cy + 0.002));
+    });
+    x.fillStyle = '#c3c8cc'; x.font = '600 17px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Service', u(0.840), t(0.700));
+    x.save(); x.translate(u(0.840), t(0.810)); x.rotate(-Math.PI / 2);
+    x.fillStyle = '#0b0d0e'; rr(x, -44, -19, 88, 38, 12); x.fill();
+    x.strokeStyle = '#8b9298'; x.lineWidth = 3; rr(x, -36, -12, 72, 24, 10); x.stroke();
+    x.restore();
+    // AE badge (top-right)
+    x.fillStyle = '#9aa0a5'; R(0.800, 0.030, 0.952, 0.095, 7); x.fill();
+    x.fillStyle = '#4c5155'; x.font = '900 24px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('AE', u(0.876), t(0.064));
+    return tex(c);
+  };
+
+  /* Kiyo G · GX top interlock breaker panel (CB11~CB15) — white painted panel,
+     labels row, 5 breakers with handles, warning labels, Lam nameplate */
+  T.gxBreakerPanel = function () {
+    const W = 1024, H = 512;
+    const c = mk(W, H), x = c.getContext('2d');
+    const u = function (v) { return v * W; }, t = function (v) { return v * H; };
+    const R = function (x0, t0, x1, t1, rad) { rr(x, u(x0), t(t0), (x1 - x0) * W, (t1 - t0) * H, rad || 0); };
+    x.fillStyle = '#e7e7e2'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(0.5, 'rgba(255,255,255,0.02)'); g.addColorStop(1, 'rgba(0,0,0,0.10)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(60,64,68,0.45)'; x.lineWidth = 4; R(0.006, 0.012, 0.994, 0.988, 14); x.stroke();
+    // breaker row zone : 5 columns
+    const cols = [['CB11', 'GEN 1'], ['CB12', 'GEN 2'], ['CB13', '208V DC DIST'], ['CB14', 'GEN'], ['CB15', 'DISTRIBUTION']];
+    const X0 = 0.115, X1 = 0.905, step = (X1 - X0) / 5;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    // labels row above breakers
+    cols.forEach(function (cl, i) {
+      const cx = X0 + step * (i + 0.5);
+      x.fillStyle = '#1a1c1e'; x.font = '800 24px Arial, sans-serif'; x.fillText(cl[0], u(cx), t(0.115));
+      x.fillStyle = '#33373b'; x.font = '700 15px Arial, sans-serif'; x.fillText(cl[1], u(cx), t(0.155));
+      x.strokeStyle = '#8a9096'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(u(cx - step * 0.46), t(0.185)); x.lineTo(u(cx + step * 0.46), t(0.185)); x.stroke();
+    });
+    // breaker body rail
+    x.fillStyle = '#c9ccce'; R(X0 - 0.008, 0.215, X1 + 0.008, 0.560, 8); x.fill();
+    x.strokeStyle = '#7f868c'; x.lineWidth = 3; R(X0 - 0.008, 0.215, X1 + 0.008, 0.560, 8); x.stroke();
+    cols.forEach(function (cl, i) {
+      const cx = X0 + step * (i + 0.5);
+      const bg = x.createLinearGradient(u(cx - step * 0.42), 0, u(cx + step * 0.42), 0);
+      bg.addColorStop(0, '#dfe2e4'); bg.addColorStop(0.5, '#f2f3f4'); bg.addColorStop(1, '#c2c6c9');
+      x.fillStyle = bg; R(cx - step * 0.42, 0.240, cx + step * 0.42, 0.535, 6); x.fill();
+      x.strokeStyle = '#5f656b'; x.lineWidth = 3; R(cx - step * 0.42, 0.240, cx + step * 0.42, 0.535, 6); x.stroke();
+      // blue handle slot
+      x.fillStyle = '#1d3a74'; R(cx - step * 0.26, 0.330, cx + step * 0.26, 0.455, 6); x.fill();
+      x.fillStyle = '#33589e'; R(cx - step * 0.22, 0.345, cx + step * 0.22, 0.410, 4); x.fill();
+      // screws
+      x.fillStyle = '#6b7177'; x.beginPath(); x.arc(u(cx - step * 0.34), t(0.285), 4, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.arc(u(cx + step * 0.34), t(0.285), 4, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.arc(u(cx - step * 0.34), t(0.495), 4, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.arc(u(cx + step * 0.34), t(0.495), 4, 0, Math.PI * 2); x.fill();
+    });
+    // ON / OFF marks at left
+    x.fillStyle = '#17191b'; x.font = '800 24px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('ON', u(0.062), t(0.290)); x.fillText('OFF', u(0.062), t(0.490));
+    // AC PWR green rocker
+    x.fillStyle = '#d9dcde'; R(0.028, 0.600, 0.098, 0.700, 6); x.fill();
+    x.strokeStyle = '#6f757b'; x.lineWidth = 2; R(0.028, 0.600, 0.098, 0.700, 6); x.stroke();
+    x.fillStyle = '#2e9a4a'; R(0.042, 0.622, 0.084, 0.678, 4); x.fill();
+    x.fillStyle = '#1c1e20'; x.font = '700 13px Arial, sans-serif'; x.fillText('AC PWR', u(0.063), t(0.735));
+    // warning labels (left-bottom)
+    x.fillStyle = '#f4f3ee'; R(0.130, 0.600, 0.290, 0.690, 4); x.fill();
+    x.fillStyle = '#e2571b'; R(0.130, 0.600, 0.290, 0.625, 2); x.fill();
+    x.fillStyle = '#151515'; x.font = '800 12px Arial, sans-serif'; x.textAlign = 'left'; x.fillText('WARNING', u(0.142), t(0.613));
+    x.font = '600 10px Arial, sans-serif'; x.fillText('Hazardous voltage inside.', u(0.138), t(0.648)); x.fillText('Disconnect 3 sources before service.', u(0.138), t(0.672));
+    // INTERLOCKED PANEL notice (yellow)
+    x.fillStyle = '#f2c51d'; R(0.305, 0.600, 0.465, 0.690, 4); x.fill();
+    x.strokeStyle = '#151515'; x.lineWidth = 2; R(0.305, 0.600, 0.465, 0.690, 4); x.stroke();
+    x.fillStyle = '#151515'; x.font = '800 13px Arial, sans-serif'; x.fillText('ATTENTION', u(0.315), t(0.618));
+    x.font = '600 10px Arial, sans-serif'; x.fillText('INTERLOCKED PANEL', u(0.315), t(0.646)); x.fillText('Removal will shut off power.', u(0.315), t(0.670));
+    // perforated block (centre)
+    x.fillStyle = '#34393e';
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 12; i++) {
+      x.beginPath(); x.arc(u(0.500) + i * 11, t(0.630) + j * 11, 2.6, 0, Math.PI * 2); x.fill();
+    }
+    // Lam nameplate (bottom-right)
+    x.fillStyle = '#f3f4f5'; R(0.690, 0.610, 0.960, 0.955, 5); x.fill();
+    x.strokeStyle = '#9aa0a5'; x.lineWidth = 2; R(0.690, 0.610, 0.960, 0.955, 5); x.stroke();
+    x.fillStyle = '#1b5aa6'; x.font = '900 26px Arial, sans-serif'; x.textAlign = 'left'; x.fillText('Lam', u(0.712), t(0.655));
+    x.fillStyle = '#2b3035'; x.font = '800 16px Arial, sans-serif'; x.fillText('MODEL NO. 2300 KIYO GX', u(0.778), t(0.655));
+    x.fillStyle = '#3a4046'; x.font = '600 11px Arial, sans-serif';
+    ['YEAR OF MANUFACTURE: 2018', 'SUPPLY CIRCUIT VOLTAGE RATING: 208VAC +/-10%', 'FREQUENCY: 50/60 Hz', 'PM FULL LOAD CURRENT: 25.8 AMP', 'RF FULL LOAD CURRENT: 68.00 AMP', 'MAIN CB CURRENT RATING: 80 AMP'].forEach(function (s, i) {
+      x.fillText(s, u(0.706), t(0.720) + i * 22);
+    });
+    x.fillStyle = '#f2c51d'; x.font = '900 26px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('\u26A1', u(0.545), t(0.830));
+    x.fillStyle = '#151515'; x.font = '800 13px Arial, sans-serif'; x.fillText('WARNING', u(0.545), t(0.885));
+    x.font = '600 10px Arial, sans-serif'; x.fillText('Can cause severe injury', u(0.545), t(0.915)); x.fillText('Disconnect before service', u(0.545), t(0.938));
+    return tex(c);
+  };
+
+  /* Kiyo G · GX side wing of the L-shaped interlock panel (CB1~CB5 + vents) */
+  T.gxBreakerSide = function () {
+    const W = 512, H = 512;
+    const c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#e7e7e2'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(60,64,68,0.45)'; x.lineWidth = 4; x.strokeRect(8, 8, 496, 496);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    const cols = [['CB1', 'TCB SOURCE'], ['CB2', 'TCB REACTIVE'], ['CB3', 'GRID PLATE'], ['CB4', 'MATCHER'], ['CB5', 'GAS VALVE']];
+    const X0 = 0.08, X1 = 0.92, step = (X1 - X0) / 5;
+    cols.forEach(function (cl, i) {
+      const cx = X0 + step * (i + 0.5);
+      x.fillStyle = '#1a1c1e'; x.font = '800 17px Arial, sans-serif'; x.fillText(cl[0], cx * W, 66);
+      x.fillStyle = '#33373b'; x.font = '600 11px Arial, sans-serif'; x.fillText(cl[1], cx * W, 94);
+      const bg = x.createLinearGradient((cx - step * 0.44) * W, 0, (cx + step * 0.44) * W, 0);
+      bg.addColorStop(0, '#d5d9dc'); bg.addColorStop(0.5, '#eef0f1'); bg.addColorStop(1, '#bcc1c5');
+      x.fillStyle = bg; rr(x, (cx - step * 0.42) * W, 150, step * 0.84 * W, 180, 6); x.fill();
+      x.strokeStyle = '#5f656b'; x.lineWidth = 3; rr(x, (cx - step * 0.42) * W, 150, step * 0.84 * W, 180, 6); x.stroke();
+      x.fillStyle = '#1d3a74'; rr(x, (cx - step * 0.26) * W, 205, step * 0.52 * W, 66, 6); x.fill();
+      x.fillStyle = '#33589e'; rr(x, (cx - step * 0.22) * W, 218, step * 0.44 * W, 34, 4); x.fill();
+    });
+    x.fillStyle = '#17191b'; x.font = '800 18px Arial, sans-serif'; x.fillText('ON', 26, 190); x.fillText('OFF', 26, 300);
+    // perforated holes column
+    x.fillStyle = '#34393e';
+    for (let j = 0; j < 9; j++) for (let i = 0; i < 10; i++) {
+      x.beginPath(); x.arc(150 + i * 22, 380 + j * 13, 3.2, 0, Math.PI * 2); x.fill();
+    }
+    // yellow notice
+    x.fillStyle = '#f2c51d'; rr(x, 330, 366, 150, 66, 4); x.fill();
+    x.strokeStyle = '#151515'; x.lineWidth = 2; rr(x, 330, 366, 150, 66, 4); x.stroke();
+    x.fillStyle = '#151515'; x.font = '800 15px Arial, sans-serif'; x.fillText('ATTENTION', 405, 386);
+    x.font = '600 11px Arial, sans-serif'; x.fillText('INTERLOCKED', 405, 408); x.fillText('PANEL', 405, 424);
+    return tex(c);
+  };
+
+  /* dense white perforated sheet for the Kiyo F integrated chassis (853-038269-624) */
+  T.genPerfHoles = function () {
+    return tex(perfCanvas('#e8e8e4', '#2f3439', 2.9, 11.2, '#f7f7f4'), { repeat: [1, 1] });
+  };
+
   global.KiyoTex = T;
 })(window);

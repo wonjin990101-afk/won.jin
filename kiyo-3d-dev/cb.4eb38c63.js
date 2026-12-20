@@ -1201,6 +1201,11 @@
     if (!M.panelSilver) M.panelSilver = new THREE.MeshStandardMaterial({ color: 0xb7bcc0, roughness: 0.5, metalness: 0.45, envMapIntensity: 0.9 });
     if (!M.urethane) M.urethane = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.88, metalness: 0.05, envMapIntensity: 0.35 });
 
+    // v27: every Kiyo generation gets its own GEN build. Kiyo E keeps the v26
+    // wheeled 3-step cart below; the other five come from gen.js (KiyoGen).
+    const GEN_KIND = V.genKind || 'wheeled';
+    if (GEN_KIND === 'wheeled') {
+
     const GX0 = -0.680, GX1 = 0.000, GZ0 = 0.540, GZ1 = 1.320;   // cart plan
     const DECK_T = 0.018, DECK_Y = 0.100;                        // deck 0.091..0.109
     const DECK_TOP = DECK_Y + DECK_T / 2;                        // 0.109
@@ -1396,8 +1401,8 @@
       // 208 V power harness from the 4-pin input
       const pw = strand([[-0.535, 0.165, 1.214], [-0.535, 0.152, 1.246], [-0.500, 0.140, 1.272]], [-0.024, 0.009], 2);
       K.tube(lvbp, pw, 0.0135, M.greySleeve, { segLen: 0.05, radial: 12, part: 'lvbp' });
-      // control cable from the Host 9-pin D-Sub
-      const cc = strand([[-0.163, 0.203, 1.196], [-0.163, 0.200, 1.236], [-0.140, 0.176, 1.256]], [-0.038, -0.008], 3);
+      // control cable from the Host 9-pin D-Sub (steps right first, clear of the water fitting)
+      const cc = strand([[-0.163, 0.203, 1.196], [-0.155, 0.203, 1.230], [-0.118, 0.196, 1.250], [-0.114, 0.160, 1.262]], [-0.020, -0.004], 4);
       K.tube(lvbp, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 10, part: 'lvbp' });
       // white cable-tie straps around the bundle (front strip + rising section)
       K.pbox(lvbp, 0.016, 0.052, 0.048, M.whiteCable, -0.200, 0.130, 1.270, { r: 0.005, b: 0.002, part: 'lvbp' });
@@ -1663,6 +1668,10 @@
     K.pbox(cover, 0.048, 0.026, 0.014, M.steelDark, -0.648, 0.126, GZ1 + 0.016, { r: 0.004, b: 0.002, part: 'genCover' });
     K.bolt(cover, -0.648, 0.126, GZ1 + 0.024, 0.0050, { part: 'genCover' });
 
+    } else if (global.KiyoGen) {
+      global.KiyoGen.build(GEN_KIND, { genRoot: genRoot, out: out, paint: paint, lod: lod });
+    }
+
     /* ---- neck to VTM (slit valve) at the back ---- */
     const neck = new THREE.Group(); neck.name = 'Neck'; g.add(neck);
     K.pbox(neck, 0.56, 0.46, 0.42, M.greyPanel, 0, 1.30, -0.70, { r: 0.04, b: 0.02 });
@@ -1723,13 +1732,14 @@
     }
 
     /* ---- callouts ---- */
+    if (global.KiyoGen && !out.genFocus) out.genFocus = global.KiyoGen.focusOf(genRoot);
     out.callouts = [
       { p: [-0.36, 2.13, 0.26], t: 'TCP Match', s: '뒤로 들어간 컴팩트 매처 · 쿨링 팬 · 배기 호스', left: true },
       { p: [-0.34, 1.46, 0.56], t: 'Cb (3-Stack Chamber)', s: 'TCP Coil 상자 + 3단 하단 커버', left: true },
       { p: [-0.66, 1.80, -0.22], t: 'CDA 히터 (C-커버 내장)', s: 'C자형 판금 커버 안쪽에 내장된 원통형 CDA 히터', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '2단 전면 직사각 도어 · Lam 832-038915-101' },
       { p: [0.04, 0.62, 0.10], t: 'ESC + TMP', s: 'ESC 하부 · 터보펌프 · 포라인' },
-      { p: [0.0, 0.34, 1.335], t: 'GEN Cover (바퀴형 카트)', s: 'LVBP Apex 1513 / HVBP Paramount 3013' }
+      out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (바퀴형 카트)', s: 'LVBP Apex 1513 / HVBP Paramount 3013' }
     ];
 
     out.height = TOP;
