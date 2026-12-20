@@ -1201,7 +1201,7 @@
       K.pbox(g, 0.048, 0.070, 0.036, M.black, p[0] - 0.026, p[1], p[2] - 0.016, { r: 0.006, b: 0.003, part: part, rz: 0.30 });
       K.pbox(g, 0.032, 0.018, 0.044, M.steelDark, p[0] - 0.044, p[1] - 0.022, p[2] - 0.016, { r: 0.004, b: 0.002, part: part, rz: 0.30 });
     });
-    K.decal(g, K.tex('labelStrip'), 0.064, 0.018, 0.803, 1.110, -0.030, { ry: Math.PI / 2, part: part });
+    K.decal(g, K.tex('labelStrip'), 0.064, 0.018, 0.7982, 1.110, -0.030, { ry: Math.PI / 2, part: part });
     // corrugated grey conduit U-loop on the lower right corner
     const lp = [[0.740, 0.720, -0.020], [0.758, 0.660, 0.040], [0.768, 0.550, 0.110], [0.766, 0.440, 0.170],
       [0.756, 0.340, 0.200], [0.745, 0.290, 0.170], [0.746, 0.270, 0.100], [0.750, 0.300, 0.040]];
@@ -1231,8 +1231,7 @@
       return g;
     }
     ribs(g, cp, 0.044, 0.0070, M.greySleeve, 16, { seg: 18, part: part });
-    clampBand(g, cp, 0.042, 0.24, part);
-    clampBand(g, cp, 0.042, 0.68, part);
+    ringsAt(g, cp, 0.0425, 0.0040, M.steel, [0.24, 0.68], { seg: 16, part: part });
 
     // heavy rear-left cable bundle descending from under tier-3 to the floor
     const strands = [
