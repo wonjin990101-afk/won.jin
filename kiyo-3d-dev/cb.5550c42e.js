@@ -2827,24 +2827,26 @@
 
     /* ---- interior structural frame + rack rails + trunking (visible with the cover OFF) ---- */
     if (!lod) {
-      [[GX0 + 0.030, GZ0 + 0.030], [GX1 - 0.030, GZ0 + 0.030], [GX0 + 0.030, GZ1 - 0.030], [GX1 - 0.030, GZ1 - 0.030]].forEach(function (p) {
-        K.pbox(genRoot, 0.026, SH - 0.020, 0.026, M.lightSteel, p[0], SHC, p[1], { r: 0.005, b: 0.002, part: 'genCover', name: 'GenCartPost' });
+      [[GX0 + 0.024, GZ0 + 0.024], [GX1 - 0.024, GZ0 + 0.024], [GX0 + 0.024, GZ1 - 0.024], [GX1 - 0.024, GZ1 - 0.024]].forEach(function (p) {
+        K.pbox(genRoot, 0.020, SH - 0.020, 0.020, M.lightSteel, p[0], SHC, p[1], { r: 0.004, b: 0.0015, part: 'genCover', name: 'GenCartPost' });
         GEN.hexBolt(genRoot, p[0], Y1S - 0.004, p[1], 0.0050, 'y', 'genCover');
         GEN.hexBolt(genRoot, p[0], SHELL_Y0 + 0.004, p[1], 0.0050, 'y', 'genCover');
       });
+      // grey deck mat inside the cart (modules sit on it)
+      K.pbox(genRoot, (GX1 - GX0) - 0.055, 0.006, (GZ1 - GZ0) - 0.055, M.greyMetal, FC, DECK_TOP + 0.003, DZC, { r: 0.004, b: 0.0015, part: 'genCover', name: 'GenCartDeckMat' });
       // rack L-rails along both inner sides
-      K.pbox(genRoot, 0.020, 0.034, (GZ1 - GZ0) - 0.100, M.alu, GX0 + 0.050, DECK_TOP + 0.017, DZC, { r: 0.004, b: 0.0015, part: 'genCover' });
-      K.pbox(genRoot, 0.020, 0.034, (GZ1 - GZ0) - 0.100, M.alu, GX1 - 0.050, DECK_TOP + 0.017, DZC, { r: 0.004, b: 0.0015, part: 'genCover' });
+      K.pbox(genRoot, 0.018, 0.030, (GZ1 - GZ0) - 0.100, M.alu, GX0 + 0.044, DECK_TOP + 0.018, DZC, { r: 0.004, b: 0.0015, part: 'genCover' });
+      K.pbox(genRoot, 0.018, 0.030, (GZ1 - GZ0) - 0.100, M.alu, GX1 - 0.044, DECK_TOP + 0.018, DZC, { r: 0.004, b: 0.0015, part: 'genCover' });
       // grey cable trunking along the inner side walls with white ties
-      K.pbox(genRoot, 0.030, 0.040, 0.560, M.greySleeve, GX0 + 0.032, 0.505, DZC - 0.020, { r: 0.005, b: 0.002, part: 'genCover' });
-      K.pbox(genRoot, 0.030, 0.040, 0.560, M.greySleeve, GX1 - 0.032, 0.505, DZC - 0.020, { r: 0.005, b: 0.002, part: 'genCover' });
+      K.pbox(genRoot, 0.020, 0.028, 0.560, M.greySleeve, GX0 + 0.024, 0.505, DZC - 0.020, { r: 0.004, b: 0.0015, part: 'genCover' });
+      K.pbox(genRoot, 0.020, 0.028, 0.560, M.greySleeve, GX1 - 0.024, 0.505, DZC - 0.020, { r: 0.004, b: 0.0015, part: 'genCover' });
       [0.700, 0.930, 1.150].forEach(function (tz) {
-        K.pbox(genRoot, 0.038, 0.050, 0.012, M.whiteCable, GX0 + 0.032, 0.505, tz, { r: 0.003, b: 0.001, part: 'genCover' });
-        K.pbox(genRoot, 0.038, 0.050, 0.012, M.whiteCable, GX1 - 0.032, 0.505, tz, { r: 0.003, b: 0.001, part: 'genCover' });
+        K.pbox(genRoot, 0.026, 0.036, 0.010, M.whiteCable, GX0 + 0.024, 0.505, tz, { r: 0.003, b: 0.001, part: 'genCover' });
+        K.pbox(genRoot, 0.026, 0.036, 0.010, M.whiteCable, GX1 - 0.024, 0.505, tz, { r: 0.003, b: 0.001, part: 'genCover' });
       });
       // copper ground bus bar on the right inner wall
-      K.pbox(genRoot, 0.010, 0.028, 0.340, M.copper, GX1 - 0.074, 0.320, 0.860, { r: 0.003, b: 0.001, part: 'genCover' });
-      [-0.120, 0.0, 0.120].forEach(function (dz) { K.bolt(genRoot, GX1 - 0.080, 0.320, 0.860 + dz, 0.0046, { axis: 'x', part: 'genCover', mat: M.brass }); });
+      K.pbox(genRoot, 0.008, 0.024, 0.300, M.copper, GX1 - 0.050, 0.320, 0.860, { r: 0.003, b: 0.001, part: 'genCover' });
+      [-0.100, 0.0, 0.100].forEach(function (dz) { K.bolt(genRoot, GX1 - 0.055, 0.320, 0.860 + dz, 0.0040, { axis: 'x', part: 'genCover', mat: M.brass }); });
     }
 
     /* ---- shell walls (white sheet metal) ---- */
