@@ -90,23 +90,28 @@
     }
     return out;
   }
-  /* vertical prism from XZ points, y0..y1, beveled */
-  function prismGeoXZ(pts2D, y0, y1, bevel) {
+  /* vertical prism from XZ points, y0..y1, beveled. Optional circular hole (radius holeR) through it. */
+  function prismGeoXZ(pts2D, y0, y1, bevel, holeR) {
     const shape = new THREE.Shape();
     pts2D.forEach(function (p, i) { if (i === 0) shape.moveTo(p[0], -p[1]); else shape.lineTo(p[0], -p[1]); });
     shape.closePath();
+    if (holeR) {
+      const hp = new THREE.Path();
+      hp.absarc(0, 0, holeR, 0, Math.PI * 2, true);
+      shape.holes.push(hp);
+    }
     const b = bevel != null ? bevel : 0.018;
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth: Math.max(0.01, (y1 - y0) - 2 * b), bevelEnabled: b > 0, bevelThickness: b, bevelSize: b,
-      bevelSegments: 2, curveSegments: 3, steps: 1
+      bevelSegments: 2, curveSegments: 24, steps: 1
     });
     geo.rotateX(-Math.PI / 2);          // (x, ys, ze) → (x, ze, −ys); shape ys = −z  ⇒ world z = z
     geo.translate(0, y0 + b, 0);
     geo.computeVertexNormals();
     return geo;
   }
-  function prismMesh(parent, pts2D, y0, y1, bevel, mat, part) {
-    const m = new THREE.Mesh(prismGeoXZ(pts2D, y0, y1, bevel), mat);
+  function prismMesh(parent, pts2D, y0, y1, bevel, mat, part, holeR) {
+    const m = new THREE.Mesh(prismGeoXZ(pts2D, y0, y1, bevel, holeR), mat);
     m.castShadow = true; m.receiveShadow = true;
     if (part) m.userData.part = part;
     parent.add(m);
@@ -361,11 +366,11 @@
     const cavityMat = K._vtmCavity;
     const glassMat = vmat('vtmGlass', { color: 0x2b4a5c, roughness: 0.30, metalness: 0.0, transparent: true, opacity: 0.22, envMapIntensity: 0.5, side: THREE.DoubleSide });
 
-    /* ---- main octagonal/an irregular vacuum chamber body (y 0.80 .. 1.62) ---- */
-    prismMesh(g, poly, 0.80, 1.62, 0.022, aluMat, 'vtm').name = 'VTMChamber';
-    // bottom & top machined flange slabs
+    /* ---- main octagonal/an irregular vacuum chamber body (y 0.80 .. 1.62), with the robot well bored through ---- */
+    prismMesh(g, poly, 0.80, 1.62, 0.022, aluMat, 'vtm', 0.795).name = 'VTMChamber';
+    // bottom & top machined flange slabs (the top slab is a ring — the circular robot well stays open)
     prismMesh(g, facetPoly(facets, A + 0.055), 0.765, 0.83, 0.014, steelMat, 'vtm');
-    prismMesh(g, facetPoly(facets, A + 0.055), 1.585, 1.65, 0.014, steelMat, 'vtm');
+    prismMesh(g, facetPoly(facets, A + 0.055), 1.585, 1.65, 0.014, steelMat, 'vtm', 0.795);
     // perimeter flange bolts (top + bottom)
     facets.forEach(function (ang) {
       const a = ang * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
