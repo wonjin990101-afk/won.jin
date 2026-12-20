@@ -900,7 +900,7 @@
     const slY = fcy + nY * 0.0075, slZ = fcz + nZ * 0.0075;
     function onSlope(ux, uy, off) {
       // local slope frame : ux along +X, uy along up-slope, off along the outward normal
-      const tx = 0, ty = Math.cos(ang), tz = -Math.sin(ang);
+      const tx = 0, ty = Math.cos(ang), tz = Math.sin(ang);
       return [cx + ux, fcy + ty * uy + nY * off, fcz + tz * uy + nZ * off];
     }
     (function () {
