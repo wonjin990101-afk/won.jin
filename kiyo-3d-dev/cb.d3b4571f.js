@@ -2702,15 +2702,15 @@
     })();
 
     /* ---- LVBP leads: RF coax, water IN/OUT hoses, 208 V + control harness ----
-       (tidy: short drop to the front deck strip → right side channel → rise
-        beside the generator → over the stepped wall into the lower frame;
-        omitted in cluster LOD towers) */
+       (v35: short drop to the front deck strip → along the right-hand gap between the
+        generator and the cart wall → out through the right-wall cable-entry boot at the
+        rear-lower corner → Cb lower frame; omitted in cluster LOD towers) */
     if (!lod) (function () {
       const T = [
-        [-0.357, 0.141, 1.232], [-0.357, 0.130, 1.252], [-0.320, 0.125, 1.266], [-0.200, 0.125, 1.270],
-        [-0.090, 0.128, 1.266], [-0.040, 0.140, 1.245], [-0.028, 0.230, 1.190], [-0.026, 0.380, 1.110],
-        [-0.024, 0.530, 1.070], [-0.014, 0.548, 1.032], [0.010, 0.505, 0.975], [0.040, 0.462, 0.905],
-        [0.052, 0.435, 0.800], [0.048, 0.410, 0.640], [0.034, 0.398, 0.480], [0.030, 0.420, 0.330], [0.028, 0.440, 0.245]
+        [-0.357, 0.141, 1.232], [-0.357, 0.130, 1.252], [-0.320, 0.125, 1.266], [-0.200, 0.126, 1.270],
+        [-0.090, 0.128, 1.258], [-0.050, 0.136, 1.228], [-0.050, 0.152, 1.150], [-0.050, 0.168, 1.000],
+        [-0.050, 0.182, 0.840], [-0.050, 0.194, 0.700], [-0.048, 0.200, 0.610], [-0.012, 0.200, 0.590],
+        [0.040, 0.205, 0.560], [0.046, 0.265, 0.470], [0.040, 0.340, 0.370], [0.032, 0.410, 0.300], [0.028, 0.440, 0.245]
       ];
       function strand(stub, off, from) {
         const pts = stub.slice();
@@ -2721,22 +2721,23 @@
       const rf = strand([], [0, 0], 0);
       K.tube(lvbp, rf, 0.0155, M.cableBlack, { segLen: 0.05, radial: 14, part: 'lvbp' });
       // water OUT (from left fitting; clear tube + teal band)
-      const w1 = strand([[-0.557, 0.150, 1.214], [-0.557, 0.146, 1.246], [-0.506, 0.133, 1.258]], [0.024, 0.008], 2);
+      const w1 = strand([[-0.557, 0.150, 1.214], [-0.557, 0.146, 1.246], [-0.506, 0.133, 1.258]], [0.014, 0.008], 2);
       K.tube(lvbp, w1, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'lvbp' });
       ringsAt(lvbp, w1, 0.0112, 0.0030, M.teal, [0.14, 0.80], { part: 'lvbp', seg: 14 });
       // water IN (from right fitting; clear tube + red band)
-      const w2 = strand([[-0.164, 0.150, 1.214], [-0.164, 0.145, 1.250], [-0.142, 0.131, 1.262]], [0.038, -0.006], 3);
+      const w2 = strand([[-0.164, 0.150, 1.214], [-0.164, 0.145, 1.250], [-0.142, 0.131, 1.262]], [0.024, -0.006], 3);
       K.tube(lvbp, w2, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'lvbp' });
       ringsAt(lvbp, w2, 0.0112, 0.0030, M.redCable, [0.14, 0.80], { part: 'lvbp', seg: 14 });
       // 208 V power harness from the 4-pin input
-      const pw = strand([[-0.535, 0.165, 1.214], [-0.535, 0.152, 1.246], [-0.500, 0.140, 1.272]], [-0.024, 0.009], 2);
+      const pw = strand([[-0.535, 0.165, 1.214], [-0.535, 0.152, 1.246], [-0.500, 0.140, 1.272]], [-0.016, 0.009], 2);
       K.tube(lvbp, pw, 0.0135, M.greySleeve, { segLen: 0.05, radial: 12, part: 'lvbp' });
       // control cable from the Host 9-pin D-Sub (steps right first, clear of the water fitting)
       const cc = strand([[-0.163, 0.203, 1.196], [-0.155, 0.203, 1.230], [-0.118, 0.196, 1.250], [-0.114, 0.160, 1.262]], [-0.020, -0.004], 4);
       K.tube(lvbp, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 10, part: 'lvbp' });
-      // white cable-tie straps around the bundle (front strip + rising section)
+      // white cable-tie straps around the bundle (front strip + side drop)
       K.pbox(lvbp, 0.016, 0.052, 0.048, M.whiteCable, -0.200, 0.130, 1.270, { r: 0.005, b: 0.002, part: 'lvbp' });
-      K.pbox(lvbp, 0.122, 0.014, 0.052, M.whiteCable, -0.027, 0.320, 1.146, { r: 0.005, b: 0.002, part: 'lvbp' });
+      K.pbox(lvbp, 0.062, 0.062, 0.016, M.whiteCable, -0.050, 0.166, 1.040, { r: 0.005, b: 0.002, part: 'lvbp' });
+      K.pbox(lvbp, 0.062, 0.060, 0.016, M.whiteCable, -0.050, 0.192, 0.760, { r: 0.005, b: 0.002, part: 'lvbp' });
     })();
 
     /* ============================================================
@@ -2755,33 +2756,35 @@
     })();
 
     /* ---- HVBP leads: RF coax + 2 water hoses + 208 V harness + control cable ----
-       (parallel lanes over the deck rear → right exit → over the stepped wall;
+       (v35: over the module top from the connector deck → down the right-hand gap →
+        out through the right-wall cable-entry boot at the rear-lower corner;
         omitted in cluster LOD towers) */
     if (!lod) (function () {
       const T = [
-        [-0.050, 0.448, 0.694], [0.040, 0.432, 0.690], [0.060, 0.412, 0.630], [0.052, 0.402, 0.540],
-        [0.036, 0.398, 0.440], [0.030, 0.420, 0.310], [0.028, 0.440, 0.245]
+        [-0.044, 0.290, 0.680], [-0.044, 0.240, 0.650], [-0.044, 0.205, 0.625], [-0.018, 0.198, 0.598],
+        [0.040, 0.205, 0.560], [0.046, 0.265, 0.470], [0.040, 0.340, 0.370], [0.032, 0.410, 0.300], [0.028, 0.440, 0.245]
       ];
       function strand(stub, off) {
         const pts = stub.slice();
         T.forEach(function (p) { pts.push([p[0] + off[0], p[1] + off[1], p[2]]); });
         return pts;
       }
-      const rf = strand([[-0.360, 0.408, 0.784], [-0.360, 0.448, 0.772], [-0.336, 0.468, 0.736], [-0.270, 0.470, 0.698], [-0.150, 0.462, 0.692]], [0, 0]);
+      const rf = strand([[-0.360, 0.408, 0.784], [-0.360, 0.440, 0.776], [-0.332, 0.456, 0.750], [-0.260, 0.456, 0.728], [-0.160, 0.438, 0.712], [-0.088, 0.392, 0.700], [-0.046, 0.336, 0.690]], [0, 0]);
       K.tube(hvbp, rf, 0.0155, M.cableBlack, { segLen: 0.05, radial: 14, part: 'hvbp' });
-      const w1 = strand([[-0.225, 0.398, 0.776], [-0.225, 0.440, 0.768], [-0.200, 0.458, 0.735], [-0.140, 0.458, 0.700]], [0.018, 0.006]);
+      const w1 = strand([[-0.225, 0.398, 0.776], [-0.225, 0.432, 0.768], [-0.204, 0.448, 0.744], [-0.150, 0.450, 0.722], [-0.090, 0.412, 0.706], [-0.050, 0.342, 0.692]], [0.010, 0.006]);
       K.tube(hvbp, w1, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'hvbp' });
       ringsAt(hvbp, w1, 0.0112, 0.0030, M.teal, [0.18, 0.82], { part: 'hvbp', seg: 14 });
-      const w2 = strand([[-0.152, 0.398, 0.776], [-0.152, 0.440, 0.766], [-0.130, 0.455, 0.730], [-0.080, 0.450, 0.700]], [0.034, -0.004]);
+      const w2 = strand([[-0.152, 0.398, 0.776], [-0.152, 0.432, 0.766], [-0.132, 0.446, 0.740], [-0.088, 0.440, 0.716], [-0.050, 0.342, 0.694]], [0.018, -0.004]);
       K.tube(hvbp, w2, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'hvbp' });
       ringsAt(hvbp, w2, 0.0112, 0.0030, M.redCable, [0.18, 0.82], { part: 'hvbp', seg: 14 });
-      const pw = strand([[-0.521, 0.408, 0.780], [-0.520, 0.445, 0.765], [-0.500, 0.462, 0.725], [-0.430, 0.465, 0.700], [-0.330, 0.466, 0.688], [-0.200, 0.460, 0.690]], [-0.020, 0.008]);
+      const pw = strand([[-0.521, 0.408, 0.780], [-0.520, 0.438, 0.768], [-0.500, 0.452, 0.736], [-0.430, 0.456, 0.718], [-0.330, 0.456, 0.706], [-0.200, 0.444, 0.696], [-0.100, 0.400, 0.692], [-0.058, 0.332, 0.688]], [-0.010, 0.008]);
       K.tube(hvbp, pw, 0.0135, M.greySleeve, { segLen: 0.05, radial: 12, part: 'hvbp' });
-      const cc = strand([[-0.511, 0.372, 0.928], [-0.530, 0.398, 0.885], [-0.535, 0.440, 0.800], [-0.525, 0.452, 0.740], [-0.470, 0.458, 0.700], [-0.330, 0.452, 0.686], [-0.200, 0.450, 0.686]], [-0.036, -0.008]);
+      const cc = strand([[-0.511, 0.372, 0.928], [-0.530, 0.398, 0.885], [-0.535, 0.436, 0.800], [-0.520, 0.452, 0.744], [-0.460, 0.452, 0.716], [-0.330, 0.446, 0.704], [-0.200, 0.440, 0.696], [-0.110, 0.398, 0.690], [-0.066, 0.330, 0.688]], [-0.018, -0.008]);
       K.tube(hvbp, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 10, part: 'hvbp' });
       // white cable-tie straps around the exit bundle
-      K.pbox(hvbp, 0.014, 0.050, 0.046, M.whiteCable, -0.050, 0.448, 0.694, { r: 0.005, b: 0.002, part: 'hvbp' });
-      K.pbox(hvbp, 0.080, 0.046, 0.014, M.whiteCable, 0.052, 0.402, 0.540, { r: 0.005, b: 0.002, part: 'hvbp' });
+      K.pbox(hvbp, 0.082, 0.050, 0.014, M.whiteCable, -0.300, 0.452, 0.708, { r: 0.005, b: 0.002, part: 'hvbp' });
+      K.pbox(hvbp, 0.062, 0.062, 0.016, M.whiteCable, -0.044, 0.192, 0.700, { r: 0.005, b: 0.002, part: 'hvbp' });
+      K.pbox(hvbp, 0.062, 0.060, 0.016, M.whiteCable, -0.044, 0.200, 0.560, { r: 0.005, b: 0.002, part: 'hvbp' });
     })();
 
     /* ============================================================
@@ -2937,11 +2940,11 @@
       pb.position.set(X + 0.0012, 0.360, 0.630); pb.rotation.y = Math.PI / 2; pb.userData.part = 'genCover'; pb.castShadow = false; cover.add(pb);
       K.decal(cover, K.tex('warnSmallC'), 0.098, 0.032, X + 0.0096, 0.490, 0.900, { ry: Math.PI / 2, part: 'genCover' });
       K.decal(cover, K.dynText('SERVICE ACCESS \u00B7 2300 KIYO E', { w: 640, h: 64, bg: '#f1f0ea', color: '#1b1e21', size: 34, weight: '800', border: '#555c62', borderW: 4 }), 0.180, 0.018, X + 0.0096, 0.220, 0.900, { ry: Math.PI / 2, part: 'genCover' });
-      // front-lower + rear-lower cable grommets (harness exits toward the Cb lower frame)
-      [[1.190, 0.215], [0.600, 0.180]].forEach(function (p) {
-        K.cyl(cover, 0.024, 0.026, 0.022, M.black, X + 0.008, p[1], p[0], { rz: Math.PI / 2, seg: lod ? 10 : 16, part: 'genCover' });
-        K.torus(cover, 0.024, 0.006, M.steelDark, X + 0.018, p[1], p[0], { ry: Math.PI / 2, seg: lod ? 12 : 20, tub: 6, part: 'genCover', cast: false });
-      });
+      // rear-lower cable-entry boot (v35 harness exits here toward the Cb lower frame) + spare front grommet
+      K.pbox(cover, 0.024, 0.076, 0.118, M.black, X + 0.006, 0.202, 0.585, { r: 0.022, b: 0.008, part: 'genCover', name: 'GenCartCableBoot' });
+      K.torus(cover, 0.030, 0.006, M.steelDark, X + 0.019, 0.202, 0.585, { ry: Math.PI / 2, seg: lod ? 12 : 20, tub: 6, part: 'genCover', cast: false });
+      K.cyl(cover, 0.024, 0.026, 0.022, M.black, X + 0.008, 0.215, 1.190, { rz: Math.PI / 2, seg: lod ? 10 : 16, part: 'genCover' });
+      K.torus(cover, 0.024, 0.006, M.steelDark, X + 0.018, 0.215, 1.190, { ry: Math.PI / 2, seg: lod ? 12 : 20, tub: 6, part: 'genCover', cast: false });
       if (!lod) {
         [0.140, 0.585].forEach(function (by) {
           [GZ0 + 0.060, 0.630, 1.140, GZ1 - 0.060].forEach(function (bz) { GEN.hexBolt(cover, X + 0.001, by, bz, 0.0048, 'x', 'genCover'); });
