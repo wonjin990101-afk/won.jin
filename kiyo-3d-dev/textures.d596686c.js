@@ -380,58 +380,277 @@
     return tex(c);
   };
 
-  /* ---------- 15. GEN front plates ---------- */
+  /* ---------- 15. GEN panels (v26) ---------- */
+  /* Advanced Energy Apex 1513 — connector panel, 1:1 with ae-kiyo-bias-gen-real.jpg:
+     charcoal panel, CE + Input, 4-pin 208 V inlet, Apex 1513 logo, 3-pole
+     breaker, 208 V / Water Control, small round connector + 3.0 A Max,
+     warning triangle, 2 water fittings, User 25-pin D-Sub, CEX In/Out,
+     calibration stickers, BIAS RF GEN A45, 6 status LEDs, Host 9-pin D-Sub,
+     N-type RF output, ground stud. */
   T.apexFace = function () {
-    const c = mk(768, 256), x = c.getContext('2d');
-    x.fillStyle = '#3d4247'; x.fillRect(0, 0, 768, 256);
-    const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(1, 'rgba(0,0,0,0.25)');
-    x.fillStyle = g; x.fillRect(0, 0, 768, 256);
-    // fan grille
-    x.fillStyle = '#1d2024'; x.beginPath(); x.arc(96, 116, 66, 0, Math.PI * 2); x.fill();
-    x.strokeStyle = '#555b62'; x.lineWidth = 4;
-    for (let r = 14; r < 66; r += 13) { x.beginPath(); x.arc(96, 116, r, 0, Math.PI * 2); x.stroke(); }
-    x.beginPath(); x.moveTo(36, 116); x.lineTo(156, 116); x.moveTo(96, 56); x.lineTo(96, 176); x.stroke();
-    // nameplate
-    x.fillStyle = '#1a1d20'; rr(x, 210, 30, 330, 62, 6); x.fill();
-    x.fillStyle = '#f1f1ee'; x.font = '900 44px Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('Apex', 226, 62);
-    x.fillStyle = '#e94a2c'; x.fillText('1513', 356, 62);
-    x.fillStyle = '#c9ced3'; x.font = '600 22px Arial, sans-serif'; x.fillText('BIAS RF GEN    A45', 216, 116);
-    x.fillText('208 V   Water Control', 216, 150);
-    // status LED column
-    const leds = [['AC On', '#3ee07f'], ['RF On', '#3ee07f'], ['Interlock', '#ffb020'], ['Power Limit', '#5a6169'], ['Overtemp', '#5a6169'], ['Alarm', '#5a6169']];
-    leds.forEach(function (l, i) {
-      const y = 44 + i * 32;
-      x.fillStyle = l[1]; x.beginPath(); x.arc(600, y, 7, 0, Math.PI * 2); x.fill();
-      x.fillStyle = '#d5d9dd'; x.font = '600 20px Arial, sans-serif'; x.fillText(l[0], 618, y + 1);
+    const W = 1280, H = 512;
+    const c = mk(W, H), x = c.getContext('2d');
+    const u = function (v) { return v * W; }, t = function (v) { return v * H; };
+    const R = function (x0, t0, x1, t1, rad) { rr(x, u(x0), t(t0), (x1 - x0) * W, (t1 - t0) * H, rad || 0); };
+    // charcoal anodized panel
+    x.fillStyle = '#3a3e42'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(255,255,255,0.11)'); g.addColorStop(0.42, 'rgba(255,255,255,0.02)'); g.addColorStop(1, 'rgba(0,0,0,0.24)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1500; i++) {
+      const v = 50 + Math.random() * 26 | 0;
+      x.fillStyle = 'rgba(' + v + ',' + (v + 3) + ',' + (v + 6) + ',0.20)';
+      x.fillRect(Math.random() * W, Math.random() * H, 24 + Math.random() * 110, 1 + Math.random() * 2.2);
+    }
+    // pressed border groove
+    x.strokeStyle = 'rgba(16,18,20,0.85)'; x.lineWidth = 6; R(0.012, 0.028, 0.988, 0.972, 18); x.stroke();
+    x.strokeStyle = 'rgba(170,178,186,0.18)'; x.lineWidth = 2; R(0.019, 0.044, 0.981, 0.956, 14); x.stroke();
+    // black corner screws
+    [[0.034, 0.075], [0.966, 0.075], [0.034, 0.925], [0.966, 0.925]].forEach(function (p) {
+      x.fillStyle = '#101214'; x.beginPath(); x.arc(u(p[0]), t(p[1]), 21, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#6d747b'; x.lineWidth = 3; x.beginPath(); x.arc(u(p[0]), t(p[1]), 12, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = '#2a2e32'; x.beginPath(); x.arc(u(p[0]), t(p[1]), 5.5, 0, Math.PI * 2); x.fill();
     });
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    // CE mark + "Input"
+    x.strokeStyle = 'rgba(200,206,212,0.65)'; x.lineWidth = 4; R(0.135, 0.045, 0.197, 0.120, 5); x.stroke();
+    x.fillStyle = 'rgba(205,211,217,0.85)'; x.font = '700 30px Arial, sans-serif'; x.fillText('CE', u(0.166), t(0.085));
+    x.fillStyle = '#d3d8dc'; x.font = '600 24px Arial, sans-serif'; x.fillText('Input', u(0.166), t(0.165));
+    // 4-pin AC inlet seat (3D connector on top)
+    x.fillStyle = '#17191b'; R(0.082, 0.285, 0.226, 0.605, 26); x.fill();
+    x.fillStyle = '#22262a'; x.beginPath(); x.arc(u(0.154), t(0.44), 94, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#7d858c'; x.lineWidth = 5; x.beginPath(); x.arc(u(0.154), t(0.44), 78, 0, Math.PI * 2); x.stroke();
+    // Apex 1513 logo plate
+    x.fillStyle = '#131517'; R(0.245, 0.022, 0.492, 0.125, 10); x.fill();
+    x.fillStyle = '#d3272e'; x.beginPath(); x.moveTo(u(0.258), t(0.108)); x.lineTo(u(0.276), t(0.040)); x.lineTo(u(0.290), t(0.108)); x.closePath(); x.fill();
+    x.fillStyle = '#131517'; x.beginPath(); x.moveTo(u(0.265), t(0.098)); x.lineTo(u(0.276), t(0.056)); x.lineTo(u(0.285), t(0.098)); x.closePath(); x.fill();
+    x.textAlign = 'left'; x.fillStyle = '#e8ebee'; x.font = '900 56px Arial, Helvetica, sans-serif';
+    x.fillText('Apex', u(0.283), t(0.076));
+    x.fillStyle = '#e0362f'; x.fillText('1513', u(0.391), t(0.076));
+    // 3-pole breaker block (dark) — levers painted here + 3D levers in cb.js
+    x.fillStyle = '#0d0f11'; R(0.250, 0.165, 0.540, 0.478, 14); x.fill();
+    x.strokeStyle = '#4a5055'; x.lineWidth = 3; R(0.250, 0.165, 0.540, 0.478, 14); x.stroke();
+    [0.305, 0.388, 0.471].forEach(function (cx) {
+      x.fillStyle = '#23272b'; R(cx - 0.030, 0.195, cx + 0.030, 0.452, 8); x.fill();
+      x.fillStyle = '#191c1f'; R(cx - 0.020, 0.245, cx + 0.020, 0.330, 6); x.fill();
+      x.fillStyle = '#b9c0c6'; x.font = '700 15px Arial, sans-serif'; x.textAlign = 'center';
+      x.fillText('ON', u(cx), t(0.185)); x.fillText('OFF', u(cx), t(0.442));
+      x.fillStyle = '#9aa2a9'; R(cx - 0.003, 0.330, cx + 0.003, 0.400, 3); x.fill();
+    });
+    // 208 V + ratings + Water Control
+    x.textAlign = 'left';
+    x.fillStyle = '#e3e7ea'; x.font = '700 44px Arial, sans-serif'; x.fillText('208 V', u(0.283), t(0.545));
+    x.fillStyle = '#c8ced3'; x.font = '600 18px Arial, sans-serif';
+    x.fillText('1.5 kW', u(0.408), t(0.510)); x.fillText('13.56 MHz', u(0.408), t(0.548)); x.fillText('200-240 V~', u(0.408), t(0.586));
+    x.fillStyle = '#d3d8dc'; x.font = '600 24px Arial, sans-serif'; x.fillText('Water Control', u(0.283), t(0.612));
+    // small round connector + "3.0 A Max" + warning triangle
+    x.fillStyle = '#191c1f'; x.beginPath(); x.arc(u(0.328), t(0.655), 23, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#c9a34f'; x.lineWidth = 5; x.beginPath(); x.arc(u(0.328), t(0.655), 14, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = '#cfd4d8'; x.font = '600 19px Arial, sans-serif'; x.fillText('3.0 A Max', u(0.290), t(0.742));
+    x.strokeStyle = '#dfe3e6'; x.lineWidth = 5; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(u(0.262), t(0.675)); x.lineTo(u(0.310), t(0.792)); x.lineTo(u(0.214), t(0.792)); x.closePath(); x.stroke();
+    x.fillStyle = '#dfe3e6'; x.font = '900 34px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('!', u(0.262), t(0.752));
+    // water fitting seats (metallic block backdrop; 3D blocks on top)
+    function waterSeat(cx, cy) {
+      const g2 = x.createLinearGradient(u(cx) - 70, t(cy) - 55, u(cx) + 70, t(cy) + 55);
+      g2.addColorStop(0, '#b8bec4'); g2.addColorStop(0.5, '#8d949b'); g2.addColorStop(1, '#5f666c');
+      x.fillStyle = g2; R(cx - 0.058, cy - 0.112, cx + 0.058, cy + 0.112, 10); x.fill();
+    }
+    waterSeat(0.112, 0.805); waterSeat(0.868, 0.805);
+    // Max Pressure label
+    x.fillStyle = '#e9e7df'; R(0.070, 0.912, 0.238, 0.965, 4); x.fill();
+    x.strokeStyle = '#1b1b1b'; x.lineWidth = 2; R(0.070, 0.912, 0.238, 0.965, 4); x.stroke();
+    x.fillStyle = '#151515'; x.font = '700 14px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('Max Pressure', u(0.154), t(0.930)); x.fillText('80 psi (345 kPa)', u(0.154), t(0.951));
+    // User 25-pin D-Sub seat (vertical)
+    x.save(); x.translate(u(0.636), t(0.430)); x.rotate(-Math.PI / 2);
+    x.fillStyle = '#111315'; rr(x, -78, -26, 156, 52, 20); x.fill();
+    x.fillStyle = '#262a2e'; rr(x, -68, -18, 136, 36, 15); x.fill();
+    x.fillStyle = '#c9ced3';
+    for (let i = 0; i < 13; i++) for (let j = 0; j < 2; j++) { x.beginPath(); x.arc(-60 + i * 10, -6.5 + j * 13, 2.4, 0, Math.PI * 2); x.fill(); }
+    x.restore();
+    x.save(); x.translate(u(0.594), t(0.430)); x.rotate(-Math.PI / 2); x.fillStyle = '#cfd4d8'; x.font = '600 22px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('User', 0, 0); x.restore();
+    // CEX In / Out
+    [[0.106, 'In'], [0.224, 'Out']].forEach(function (p) {
+      x.fillStyle = '#121416'; x.beginPath(); x.arc(u(0.628), t(p[0]), 20, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#c9a34f'; x.lineWidth = 4; x.beginPath(); x.arc(u(0.628), t(p[0]), 11, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = '#cfd4d8'; x.font = '600 20px Arial, sans-serif'; x.textAlign = 'right'; x.fillText(p[1], u(0.612), t(p[0]));
+    });
+    x.textAlign = 'right'; x.fillStyle = '#d3d8dc'; x.font = '700 24px Arial, sans-serif'; x.fillText('CEX', u(0.612), t(0.168));
+    // two white calibration stickers (vertical)
+    function calSticker(x0, t0, x1, t1, rows) {
+      x.fillStyle = '#e7e7e2'; R(x0, t0, x1, t1, 8); x.fill();
+      x.fillStyle = '#55595d';
+      for (let i = 0; i < rows; i++) { const yy = t(t0 + 0.018) + i * ((t1 - t0) * H - 22) / rows; x.fillRect(u(x0 + 0.13), yy, (x1 - x0 - 0.27) * W, 3); }
+    }
+    calSticker(0.696, 0.100, 0.733, 0.452, 15); calSticker(0.740, 0.108, 0.777, 0.452, 15);
+    // BIAS RF GEN A45 sticker
+    x.fillStyle = '#f1f0ea'; R(0.672, 0.485, 0.766, 0.625, 8); x.fill();
+    x.strokeStyle = '#1c1c1c'; x.lineWidth = 2; R(0.672, 0.485, 0.766, 0.625, 8); x.stroke();
+    x.fillStyle = '#d3272e'; x.font = '900 19px Arial, sans-serif'; x.textAlign = 'left'; x.fillText('AE', u(0.684), t(0.514));
+    x.fillStyle = '#161616'; x.font = '800 23px Arial, sans-serif';
+    x.fillText('BIAS', u(0.697), t(0.545)); x.fillText('RF GEN', u(0.684), t(0.575)); x.fillText('A45', u(0.697), t(0.605));
+    // 6 status LEDs + labels
+    ['AC On', 'RF On', 'Interlock', 'Power Limit', 'Overtemp', 'Alarm'].forEach(function (nm, i) {
+      const cy = 0.095 + i * 0.060;
+      x.fillStyle = '#101214'; x.beginPath(); x.arc(u(0.818), t(cy), 15, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#565c62'; x.lineWidth = 2; x.beginPath(); x.arc(u(0.818), t(cy), 15, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = '#dfe3e6'; x.font = '700 21px Arial, sans-serif'; x.textAlign = 'left'; x.fillText(nm, u(0.845), t(cy + 0.001));
+    });
+    // Host 9-pin D-Sub seat (vertical)
+    x.save(); x.translate(u(0.870), t(0.550)); x.rotate(-Math.PI / 2);
+    x.fillStyle = '#111315'; rr(x, -52, -20, 104, 40, 15); x.fill();
+    x.fillStyle = '#262a2e'; rr(x, -42, -13, 84, 26, 11); x.fill();
+    x.fillStyle = '#c9ced3';
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) { x.beginPath(); x.arc(-26 + i * 13, -5 + j * 10, 2.3, 0, Math.PI * 2); x.fill(); }
+    x.restore();
+    x.save(); x.translate(u(0.828), t(0.550)); x.rotate(-Math.PI / 2); x.fillStyle = '#cfd4d8'; x.font = '600 22px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Host', 0, 0); x.restore();
+    // N-type RF output seat
+    const g3 = x.createLinearGradient(u(0.44), t(0.75), u(0.56), t(0.95));
+    g3.addColorStop(0, '#c9cfd4'); g3.addColorStop(1, '#7e858c');
+    x.fillStyle = g3; R(0.437, 0.752, 0.555, 0.948, 10); x.fill();
+    x.fillStyle = '#0e1012'; x.beginPath(); x.arc(u(0.496), t(0.850), 38, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#e1e5e8'; x.lineWidth = 5; x.beginPath(); x.arc(u(0.496), t(0.850), 31, 0, Math.PI * 2); x.stroke();
+    // ground stud seat + earth symbol
+    x.fillStyle = '#b7bdc3'; R(0.638, 0.742, 0.682, 0.828, 4); x.fill();
+    x.strokeStyle = '#e8ebee'; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(u(0.660), t(0.858)); x.lineTo(u(0.660), t(0.895)); x.moveTo(u(0.640), t(0.900)); x.lineTo(u(0.680), t(0.900));
+    x.moveTo(u(0.648), t(0.920)); x.lineTo(u(0.672), t(0.920)); x.moveTo(u(0.656), t(0.940)); x.lineTo(u(0.664), t(0.940)); x.stroke();
     return tex(c);
   };
-  T.lamRfFace = function () {
-    const c = mk(1024, 384), x = c.getContext('2d');
-    x.fillStyle = '#e3e5e4'; x.fillRect(0, 0, 1024, 384);
-    for (let i = 0; i < 900; i++) {
-      const v = 205 + Math.random() * 40 | 0;
-      x.fillStyle = 'rgba(' + v + ',' + v + ',' + (v - 3) + ',0.25)';
-      x.fillRect(Math.random() * 1024, Math.random() * 384, 20 + Math.random() * 120, 1 + Math.random() * 3);
+
+  /* Advanced Energy Paramount 3013 — front panel (bright silver louvre sheet):
+     7 horizontal vent-slot rows, black Paramount 3013 badge (3D plate), black
+     right status strip (6 LEDs + Service + 9-pin D-Sub), QR sticker, AE badge. */
+  T.paramountFace = function () {
+    const W = 1280, H = 512;
+    const c = mk(W, H), x = c.getContext('2d');
+    const u = function (v) { return v * W; }, t = function (v) { return v * H; };
+    const R = function (x0, t0, x1, t1, rad) { rr(x, u(x0), t(t0), (x1 - x0) * W, (t1 - t0) * H, rad || 0); };
+    // bright silver-grey painted sheet metal
+    x.fillStyle = '#b6bbbf'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(255,255,255,0.34)'); g.addColorStop(0.35, 'rgba(255,255,255,0.06)'); g.addColorStop(1, 'rgba(0,0,0,0.22)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1600; i++) {
+      const v = 150 + Math.random() * 60 | 0;
+      x.fillStyle = 'rgba(' + v + ',' + (v + 2) + ',' + (v + 4) + ',0.15)';
+      x.fillRect(Math.random() * W, Math.random() * H, 24 + Math.random() * 130, 1 + Math.random() * 2.2);
     }
-    // warning label
-    x.fillStyle = '#f4f4f1'; x.fillRect(60, 176, 420, 156); x.strokeStyle = '#111'; x.lineWidth = 6; x.strokeRect(60, 176, 420, 156);
-    x.fillStyle = '#d2401e'; x.fillRect(68, 184, 404, 44);
-    x.fillStyle = '#fff'; x.font = '900 30px Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('▲ WARNING', 80, 207);
-    hazardTriangle(x, 130, 284, 72);
-    x.fillStyle = '#141414'; x.font = '700 22px Arial, sans-serif'; x.fillText('13.56 MHz', 182, 252);
-    x.font = '600 18px Arial, sans-serif'; x.fillText('Can cause serious injury.', 182, 282); x.fillText('Turn power off before', 182, 306); x.fillText('removing cover.', 182, 326);
-    // attention box
-    x.fillStyle = '#f6f6f3'; x.fillRect(540, 218, 400, 94); x.strokeStyle = '#111'; x.lineWidth = 5; x.strokeRect(540, 218, 400, 94);
-    x.fillStyle = '#141414'; x.font = '900 26px Arial, sans-serif'; x.fillText('ATTENTION', 556, 244);
-    x.font = '600 16px Arial, sans-serif'; x.fillText('AFTER REPLACING COVER, INSTALL ALL SCREWS,', 556, 270); x.fillText('LOCK WASHERS AND FLAT WASHERS.', 556, 290);
-    // vent patch
-    x.fillStyle = '#c9ccca'; x.fillRect(700, 40, 240, 100);
-    x.fillStyle = '#5d6165';
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 16; i++) { x.beginPath(); x.arc(716 + i * 14.6, 54 + j * 12.5, 3.4, 0, Math.PI * 2); x.fill(); }
-    // screws
-    x.fillStyle = '#8a8f93';
-    for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(40 + i * 118, 22, 9, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(40 + i * 118, 362, 9, 0, Math.PI * 2); x.fill(); }
+    // bezel groove
+    x.strokeStyle = 'rgba(40,44,48,0.55)'; x.lineWidth = 5; R(0.008, 0.020, 0.992, 0.980, 22); x.stroke();
+    x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 2; R(0.014, 0.034, 0.986, 0.966, 18); x.stroke();
+    // corner screws
+    [[0.030, 0.070], [0.970, 0.070], [0.030, 0.930], [0.970, 0.930]].forEach(function (p) {
+      x.fillStyle = '#6f757b'; x.beginPath(); x.arc(u(p[0]), t(p[1]), 14, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#2a2d30'; x.beginPath(); x.arc(u(p[0]), t(p[1]), 6.5, 0, Math.PI * 2); x.fill();
+    });
+    // louvre field (rounded-rect recess) — 7 horizontal slot rows
+    const LX0 = 0.205, LX1 = 0.795, LT0 = 0.105, LT1 = 0.955;
+    x.fillStyle = '#8f959a'; R(LX0 - 0.010, LT0 - 0.024, LX1 + 0.010, LT1 + 0.024, 112); x.fill();
+    x.fillStyle = '#1b1e21'; R(LX0, LT0, LX1, LT1, 98); x.fill();
+    const rows = 7, rh = (LT1 - LT0) / rows;
+    for (let i = 0; i < rows; i++) {
+      const st = LT0 + i * rh;
+      const gg = x.createLinearGradient(0, t(st + 0.004), 0, t(st + rh * 0.62));
+      gg.addColorStop(0, '#cfd4d7'); gg.addColorStop(0.55, '#a9afb4'); gg.addColorStop(1, '#7f868b');
+      x.fillStyle = gg; R(LX0 + 0.012, st + rh * 0.05, LX1 - 0.012, st + rh * 0.62, 24); x.fill();
+      x.fillStyle = '#0e1012'; R(LX0 + 0.018, st + rh * 0.62, LX1 - 0.018, st + rh * 0.985, 20); x.fill();
+    }
+    // right black status strip
+    x.fillStyle = '#131517'; R(0.806, 0.115, 0.968, 0.965, 20); x.fill();
+    x.strokeStyle = '#3c4146'; x.lineWidth = 3; R(0.806, 0.115, 0.968, 0.965, 20); x.stroke();
+    x.textBaseline = 'middle';
+    ['AC On', 'RF On', 'Interlock', 'Power Limit', 'Over Temp', 'Alarm'].forEach(function (nm, i) {
+      const cy = 0.205 + i * 0.088;
+      x.fillStyle = '#080a0b'; x.beginPath(); x.arc(u(0.832), t(cy), 14, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#d5d9dc'; x.font = '700 22px Arial, sans-serif'; x.textAlign = 'left';
+      x.fillText(nm, u(0.850), t(cy + 0.003));
+    });
+    x.fillStyle = '#c3c8cc'; x.font = '600 20px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('Service', u(0.888), t(0.742));
+    // 9-pin D-Sub seat
+    x.save(); x.translate(u(0.888), t(0.855)); x.rotate(-Math.PI / 2);
+    x.fillStyle = '#0b0d0e'; rr(x, -52, -22, 104, 44, 14); x.fill();
+    x.strokeStyle = '#8b9298'; x.lineWidth = 3; rr(x, -42, -14, 84, 28, 11); x.stroke();
+    x.restore();
+    // QR / barcode sticker (top-left, vertical)
+    x.fillStyle = '#f1f1ee'; R(0.028, 0.075, 0.082, 0.500, 6); x.fill();
+    x.fillStyle = '#16181a';
+    (function () {
+      const qx = u(0.036), qy = t(0.095), cell = 9;
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) if ((i * 5 + j * 3 + i * j) % 3 !== 0) x.fillRect(qx + i * cell, qy + j * cell, cell - 1.5, cell - 1.5);
+      for (let i = 0; i < 4; i++) { x.fillRect(qx, qy + 64 + i * 8, 20, 5); x.fillRect(qx + 30, qy + 64 + i * 8, 28, 5); }
+      for (let i = 0; i < 26; i++) x.fillRect(qx, qy + 106 + i * 11, 50 + ((i * 7) % 3) * 8, 4);
+      x.fillStyle = '#16181a'; x.fillRect(u(0.074), t(0.075), u(0.008), t(0.425));
+    })();
+    // AE badge (top-right)
+    x.fillStyle = '#9aa0a5'; R(0.840, 0.028, 0.958, 0.100, 8); x.fill();
+    x.strokeStyle = '#6e7479'; x.lineWidth = 3; R(0.846, 0.040, 0.952, 0.088, 5); x.stroke();
+    x.fillStyle = '#4c5155'; x.font = '900 26px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('AE', u(0.899), t(0.066));
+    return tex(c);
+  };
+
+  /* black "Paramount 3013" badge plate (3D plate decal) */
+  T.paramountBadge = function () {
+    const c = mk(512, 112), x = c.getContext('2d');
+    x.fillStyle = '#0d0e10'; x.fillRect(0, 0, 512, 112);
+    x.fillStyle = '#e8862a';
+    x.beginPath(); x.moveTo(14, 88); x.lineTo(36, 28); x.lineTo(58, 88); x.closePath(); x.fill();
+    x.fillStyle = '#0d0e10';
+    x.beginPath(); x.moveTo(27, 80); x.lineTo(36, 50); x.lineTo(45, 80); x.closePath(); x.fill();
+    x.fillStyle = '#e8862a'; x.fillRect(64, 50, 9, 36);
+    x.fillStyle = '#f2f3f4'; x.font = '800 50px Arial, Helvetica, sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('Paramount', 86, 52);
+    x.fillStyle = '#e8862a'; x.font = '800 24px Arial, sans-serif'; x.fillText('3013', 424, 80);
+    return tex(c);
+  };
+
+  /* Paramount 3013 top connector deck (perforated plate + painted labels,
+     3D connectors sit on top in cb.js) */
+  T.paramountConn = function () {
+    const W = 1024, H = 768;
+    const c = mk(W, H), x = c.getContext('2d');
+    const u = function (v) { return v * W; }, t = function (v) { return v * H; };
+    const R = function (x0, t0, x1, t1, rad) { rr(x, u(x0), t(t0), (x1 - x0) * W, (t1 - t0) * H, rad || 0); };
+    // dark perforated panel
+    x.fillStyle = '#2c3034'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#0f1113';
+    for (let j = 0; j < 37; j++) for (let i = 0; i < 49; i++) {
+      const cx = 8 + i * 21 + (j % 2 ? 10.5 : 0), cy = 8 + j * 21;
+      x.beginPath(); x.arc(cx, cy, 5.0, 0, Math.PI * 2); x.fill();
+    }
+    // solid label plates
+    function plate(x0, t0, x1, t1, bg, border) {
+      x.fillStyle = bg; R(x0, t0, x1, t1, 8); x.fill();
+      x.strokeStyle = border || '#555c62'; x.lineWidth = 3; R(x0, t0, x1, t1, 8); x.stroke();
+    }
+    // zones
+    plate(0.030, 0.250, 0.315, 0.640, '#3a3f44');     // AC input
+    plate(0.345, 0.250, 0.615, 0.640, '#3a3f44');     // RF output
+    plate(0.640, 0.250, 0.975, 0.640, '#3a3f44');     // water
+    plate(0.035, 0.690, 0.345, 0.955, '#3a3f44');     // user I/O
+    plate(0.700, 0.690, 0.975, 0.955, '#3a3f44');     // CEX + DIP + Host (rear labels)
+    // top row zone (CEX coax / DIP / D-Sub)
+    plate(0.040, 0.030, 0.950, 0.175, '#34393e');
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#e2e6e9'; x.font = '700 22px Arial, sans-serif';
+    x.fillText('AC INPUT  208 V  3~  50/60 Hz', u(0.172), t(0.300));
+    x.fillText('RF OUTPUT  13.56 MHz', u(0.480), t(0.300));
+    x.fillText('WATER  OUT / IN', u(0.808), t(0.300));
+    x.fillText('USER I/O  25P', u(0.190), t(0.740));
+    x.fillText('CEX / SYNC', u(0.290), t(0.100));
+    x.fillText('CFG', u(0.640), t(0.100));
+    x.fillText('HOST 9P', u(0.870), t(0.100));
+    x.fillStyle = '#b9c0c6'; x.font = '600 17px Arial, sans-serif';
+    x.fillText('WARNING — DISCONNECT POWER BEFORE SERVICING', u(0.5), t(0.675));
+    x.fillStyle = '#d5d9dc'; x.font = '600 19px Arial, sans-serif';
+    x.fillText('OUT', u(0.74) - 0.072 * W, t(0.560)); x.fillText('IN', u(0.88) - 0.020 * W, t(0.560));
+    x.fillText('PE', u(0.52), t(0.930));
+    x.fillStyle = '#e8b62a'; x.font = '700 17px Arial, sans-serif';
+    x.fillText('208 VAC 3-PHASE  13.2 A/PH  3x20 A FUSE', u(0.172), t(0.610));
+    x.fillStyle = '#cfd4d8'; x.font = '600 16px Arial, sans-serif';
+    x.fillText('AC IN', u(0.172), t(0.335)); x.fillText('N-TYPE', u(0.480), t(0.610)); x.fillText('MAINS EARTH', u(0.52), t(0.895));
     return tex(c);
   };
 

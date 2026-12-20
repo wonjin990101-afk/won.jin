@@ -23,9 +23,9 @@
     tcpMatch: { ko: 'TCP Match', en: 'Top RF Match Network — 13.56 MHz 컴팩트 후퇴형 박스', role: 'TCP 소스 RF의 임피던스를 자동 정합하는 최상단 매처. v23 실물 사진과 2D 도면처럼 2단 TCP Coil 상자보다 앞뒤 깊이가 얇고 뒤쪽으로 한 단 들어가(recessed) 있는 컴팩트한 회백색 판금 박스다. 전면은 깔끔한 회백색 판금에 작고 단정한 2×2 경고 스티커 클러스터, 우측 전면에는 원형 쿨링 팬(그릴), 상단 좌우에는 리프팅 클램프/래치가 있고, 상단 우측에서 검은 주름 호스(스크러버 배기 덕트)가 위·뒤쪽으로 꺾여 올라간다.', specs: [['주파수', '13.56 MHz'], ['형상', '컴팩트 후퇴형 (2단보다 26 cm 뒤)'], ['쿨링', '우측 전면 원형 쿨링 팬'], ['리프팅', '상단 좌우 리프팅 클램프 ×2'], ['배기', '검은 주름 스크러버 배기 호스 (상단→뒤)']], tag: 'Cb' },
     biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: '2단 전면 매처 모듈 — 직사각 판금 도어 뒤 슬라이드식', role: 'TCP Coil 상자(2단) 전면 베이에 내장된 바이어스 RF 매처. 도어가 닫혀 있을 때는 도면(kiyo-cb-clean-tier2-crop.png) 그대로 수직으로 반듯한 직사각형 화이트 판금 도어로 마감된다 — 좌상단 노란 CAUTION 스티커, 중앙 상단 주황 WARNING + 노란 삼각 2개, 중앙 하단 노란 CAUTION 스티커, 좌하단 흰색 명판, 세로 볼트 3개, 상단 경첩 줄, 하단 좌우 사선 고정 브래킷 2개, 하단 중앙 잠금 래치, 우측 옆면 U자 손잡이. Bias Match 포커스 또는 GEN 커버 OFF·분해 시에만 도어가 벗겨지며, 은색 알루미늄 서랍 프레임과 좌측 세로 격벽 너머 녹색 Lam 제어 PCB(IC·커넥터·회색 리본 케이블), 흰 세라믹 구동 샤프트 2개와 은색 슬롯 플렉시블 커플링 4개, 갈색 PEEK 절연 블록, 흰색 COMET 밴드가 감긴 황동·니켈 진공 가변 커패시터(VVC) 2개(빨간 절연 부싱), 3회 감긴 황동 스파이럴 인덕터와 우측 보조 코일, 반투명 IN/OUT 수냉 튜브가 드러난다. 하부 척(ESC)으로 바이어스 RF를 정합해 공급한다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['구성', 'COMET VVC ×2 + 스파이럴 코일'], ['구동', 'PCB + 샤프트/커플링 ×2'], ['냉각', '수냉 IN / OUT 튜브'], ['위치', '2단 TCP Coil 상자 전면 베이']], tag: 'Cb' },
     heaters: { ko: 'CDA 히터 커버 · 내장형 CDA 히터 (Built-in CDA Heater)', en: 'C-shaped sheet-metal heater cover + CDA heater inside', role: '2단 TCP Coil 상자(앞쪽 Bias Match 베이 뒤쪽) 좌·우 옆면의 회색 볼트 패널에 장착된 CDA 히터 조립체. C자(반원 아치) 회색 판금 커버는 안쪽이 빈 후드형으로, 전면에 고온 화상 WARNING 라벨과 양옆 노란 삼각 경고 스티커가 붙고 뒤쪽 수직 모서리에 경첩, 반대쪽 윗면에 납작한 래치 손잡이가 있다. 닫혀 있을 때는 C자 커버 외관만 깔끔하게 보이고 아래로는 작은 케이블 글랜드와 가는 배선만 옆면 멀티 하네스로 이어진다. 커버를 경첩 축으로 열면(‘CDA 히터 커버’ 칩 포커스 · GEN 커버 OFF · 챔버 분해 시) 안쪽 공간에 내장된 은색 원통형 CDA 히터 배럴(클램프 링·엔드 플랜지·황동 피팅)과 흰 세라믹 새들·터미널 블록(황동 단자), 적색·백색·검정 배선과 세라믹 비즈가 드러난다. 커버 앞쪽 패널에는 사각 타공 그릴이 있고 우측 하단에는 SSR 회로차단기 박스가 있다.', specs: [['구성', 'C자형 판금 히터 커버 ×2 (좌·우, 경첩 오픈식)'], ['커버 전면', '고온 화상 WARNING 라벨 + 노란 삼각 스티커 ×2'], ['내부', '은색 원통형 CDA 히터 배럴 + 세라믹 블록 + 터미널 + 배선'], ['부속', '경첩 힌지 · 상단 래치 손잡이 · 사각 타공 그릴'], ['위치', '2단 TCP Coil 상자 좌·우 옆면 (Bias Match 베이 뒤쪽)']], tag: 'Cb' },
-    genCover: { ko: 'GEN Cover (탈착형)', en: 'L자형 제너레이터 보호 커버', role: 'Cb 바닥 정면의 L자형 흰 커버. 양쪽 은색 U자 손잡이로 들어내면 안쪽의 LVBP / HVBP 제너레이터 본체와 케이블이 드러난다.', specs: [['형상', 'L자 단차 커버'], ['손잡이', '은색 U자 손잡이 ×2'], ['탈착', '커버 ON/OFF 토글'], ['재질', '분체도장 강판']], tag: 'GEN' },
-    lvbp: { ko: 'GEN · LVBP (Low Voltage Bias Power)', en: 'Advanced Energy Apex 1513', role: '저전압 바이어스용 RF 제너레이터. 다크그레이 3U 랙형으로 전면 팬 그릴, 상태 LED(AC On/RF On/Interlock…), RF OUT 커넥터가 있다.', specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['전원', '208 V'], ['냉각', '수냉 (Water Control)'], ['표시', '6 LED 상태열']], tag: 'GEN' },
-    hvbp: { ko: 'GEN · HVBP (High Voltage Bias Power)', en: 'Lam 853-800838-010 RF Generator', role: '고전압 바이어스용 RF 제너레이터. 은색 판금 하우징에 13.56 MHz 경고 라벨·ATTENTION·환기 타공·모서리 아이볼트가 있다.', specs: [['모델', 'Lam 853-800838-010'], ['주파수', '13.56 MHz'], ['형식', '판금 하우징 RF 제너레이터'], ['커넥터', 'RF OUT + 클램프']], tag: 'GEN' },
+    genCover: { ko: 'GEN Cover (바퀴형 이동식 카트)', en: 'Wheeled sheet-metal GEN cart cover', role: 'Cb 바닥 정면의 탈착형 제너레이터 커버. 현장 사진(1000012863)처럼 얇은 판금(약 12 mm)을 접어 만든 L자형 전면 덮개에 은색 U자 손잡이 2개(좌측면 앞모서리 + 전면 우측), 전면 중앙 수직 보강 리브와 슬롯, 앞쪽 열린 상단 홈, 오른쪽은 3단 계단형으로 깊게 파인 오픈 측면 벽(앞 기둥엔 V 노치 2개)과 케이블 통과 노치가 있는 상판으로 구성된다. 바닥에 딱 붙은 트레이 대신 하부 4모서리에 산업용 회전 캐스터 바퀴 4개(스틸 브래킷 + 회전 요크 + 짙은 우레탄 휠)가 달려 바닥에서 약 9 cm 떠 있는 이동식 카트형이다. 커버 ON/OFF 토글로 들어내면 안쪽의 LVBP / HVBP 제너레이터 본체와 케이블이 드러난다.', specs: [['형상', '얇은 판금(12 mm) L자형 전면 덮개 + 단차 상판'], ['바퀴', '산업용 회전 캐스터 ×4 (우레탄 휠 Ø80 mm)'], ['손잡이', '은색 U자 손잡이 ×2 (좌측·전면 우측)'], ['측면', '오른쪽 3단 계단형 오픈 벽 + V 노치 기둥'], ['재질', '분체도장 강판']], tag: 'GEN' },
+    lvbp: { ko: 'GEN · LVBP (Low Voltage Bias Power)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014', role: '저전압 바이어스용 RF 제너레이터(1.5 kW · 13.56 MHz · 208 V 3상). 짙은 차콜색 3U 랙 본체의 커넥터 패널에 빨간 Apex 1513 로고, 3극 검은 차단기 레버, 좌측 208 V 사각 4핀 입력 커넥터(래치 포함), 좌하·우하 사각 수냉 피팅 2개, 중앙 하단 N형(7/16 DIN) RF 출력 커넥터, User 25핀 D-Sub, CEX In/Out, 우측 세로 상태 LED 6개와 Host 9핀 D-Sub, 접지 스터드가 실물 사진 그대로 구현되어 있다. RF 동축 케이블 1줄, 수냉 IN/OUT 호스 2줄, 208 V 전원·제어 하네스가 오른쪽으로 정돈되어 Cb 하부 프레임으로 이어진다.', specs: [['모델', 'AE Apex 1513 / Lam 660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상 (사각 4핀 입력 + 래치)'], ['냉각', '수냉 피팅 ×2 (Water Control)'], ['커넥터', 'N형 RF OUT · User 25핀 · Host 9핀 · CEX In/Out'], ['표시', '상태 LED 6개 (AC On/RF On/Interlock/Power Limit/Overtemp/Alarm)']], tag: 'GEN' },
+    hvbp: { ko: 'GEN · HVBP (High Voltage Bias Power)', en: 'Advanced Energy Paramount 3013 / Lam 660-078399-105', role: '고전압 바이어스용 RF 제너레이터(3 kW · 13.56 MHz · 208 V 3상). 어두운 차콜/블랙 본체에 밝은 실버·그레이 판금 전면 패널이 달리고, 패널 좌측에는 가로 슬롯 7줄 통풍구와 검은 Paramount 3013 로고판, 우측 검은 세로 스트립에는 상태 LED 6개(AC On/RF On/Interlock/Power Limit/Over Temp/Alarm)와 9핀 D-Sub가 있다. 상판 커넥터 면에는 4핀 AC 전원 입력 커넥터(후드 배일), 수냉 피팅 블록 2개, N형 RF 출력 커넥터, 25핀 D-Sub, CEX 동축 4개와 빨간 DIP 스위치가 정밀하게 모델링되어 있다. RF 동축, 수냉 호스 2줄, 208 V·제어 하네스가 오른쪽으로 정돈되어 Cb 하부 프레임으로 이어진다.', specs: [['모델', 'AE Paramount 3013 / Lam 660-078399-105'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상 (4핀 AC 입력)'], ['전면', '실버 판금 패널 · 가로 슬롯 7줄 통풍구'], ['커넥터 면', '4핀 AC · 수냉 ×2 · N형 RF OUT · 25핀 D-Sub · CEX ×4 · DIP'], ['표시', '상태 LED 6개 + 9핀 D-Sub']], tag: 'GEN' },
     liftRail: { ko: '수직 리프트 레일', en: '2-row vertical lift rail column', role: 'Cb 우측의 2줄 수직 슬롯이 있는 승강 레일 기둥. 상단 승강 모터 박스와 하단 제어 박스가 붙어 있다.', specs: [['슬롯', '2열 수직 가이드'], ['상단', '승강 모터 하우징'], ['하단', '제어 박스 + 발판'], ['위치', 'Cb 우측']], tag: 'Cb' },
     tcpCoil: { ko: 'TCP 코일 (동심 이중 코일)', en: 'Dual Concentric Transformer-Coupled Plasma Coil', role: '유전체 윈도우 위에서 13.56MHz RF를 유도 결합해 고밀도 플라즈마를 만드는 구리 코일. 내외측 코일 전류비로 방사형 균일도를 튜닝한다.', specs: [['주파수', '13.56 MHz'], ['구조', '내측 + 외측 동심 코일'], ['파워', '2,000 ~ 3,000 W'], ['재질', '적동 (Copper)']], tag: 'Chamber' },
     window: { ko: '유전체 윈도우', en: 'Dielectric Window (Al₂O₃ / Quartz)', role: 'TCP 코일과 플라즈마를 분리하는 고순도 유전체 창. RF 전력을 투과시키고 챔버 진공을 유지한다.', specs: [['재질', '알루미나 / 쿼츠'], ['두께', '~25 mm'], ['냉각', 'EPC 온도 제어'], ['위치', '코일 하부']], tag: 'Chamber' },
@@ -380,6 +380,7 @@
       top: { p: [0.03, 8.10, 1.06], t: [0, 0.85, 0.3] },
       bias: { p: [0.52, 1.98, 1.76], t: [0.000, 1.700, 0.320] },
       heater: { p: [-1.79, 2.23, 0.54], t: [-0.59, 1.775, -0.24] },
+      gen: { p: [-1.28, 0.94, 2.52], t: [-0.34, 0.30, 0.95] },
       tcp: { p: [1.62, 3.02, 4.52], t: [0.02, 1.82, 0.30] }
     },
     chamber: {
@@ -506,6 +507,8 @@
         showPart(c[0]);
         // Bias Match / CDA heater chip: dedicated close-up focus (internals exposed)
         if ((c[0] === 'biasMatch' || c[0] === 'heaters') && state.mode === 'cb') focusSelected();
+        // v26: GEN cover / LVBP / HVBP chip: dedicated GEN cart close-up
+        if ((c[0] === 'genCover' || c[0] === 'lvbp' || c[0] === 'hvbp') && state.mode === 'cb') focusGen();
       });
       box.appendChild(b);
     });
@@ -550,6 +553,8 @@
       tween = { t0: performance.now(), dur: 650, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
       return;
     }
+    // v26: dedicated close-up for the GEN cart (cover + casters / LVBP / HVBP internals)
+    if (state.mode === 'cb' && (state.selected === 'genCover' || state.selected === 'lvbp' || state.selected === 'hvbp')) { focusGen(); return; }
     // generic focus: union bounding box of every mesh tagged with the selected part
     const root = state.mode === 'cluster' ? clusterRoot : state.mode === 'cb' ? cbRoot : chamberRoot;
     const box = new THREE.Box3(); let found = false;
@@ -577,6 +582,15 @@
       ctr.add(camUp.multiplyScalar(-halfH * shiftK));
     }
     tween = { t0: performance.now(), dur: 600, fp: camera.position.clone(), tp: tp, ft: controls.target.clone(), tt: ctr };
+  }
+  function focusGen() {
+    const P = PRESETS.cb.gen, aspect = camera.aspect || 1;
+    let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
+    const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
+    const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
+    const off = toP.clone().sub(toT).multiplyScalar(k);
+    toP.copy(toT).add(off);
+    tween = { t0: performance.now(), dur: 650, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
   }
   $('btnFocus').addEventListener('click', focusSelected);
 
