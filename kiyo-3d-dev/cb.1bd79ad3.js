@@ -1918,20 +1918,21 @@
     const PZF = PZB + PDB / 2;        //  0.4905 front face
     const PZR = PZB - PDB / 2;        //  0.0255 rear edge
     function perfPanel(parent, w, h, rx, ry, px, py, pz, rotY) {
-      // dark backing + white perforated sheet slightly in front of it
+      // dark backing + white perforated sheet slightly in front of it (along the outward normal)
+      const nx = Math.sin(rotY || 0), nz = Math.cos(rotY || 0);
       const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M.innerDark);
-      back.position.set(px, py, pz); if (rotY) back.rotation.y = rotY; back.castShadow = false; back.userData.part = 'cb'; parent.add(back);
+      back.position.set(px, py, pz); back.rotation.y = rotY || 0; back.castShadow = false; back.userData.part = 'cb'; parent.add(back);
       const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, h), K.perfMat('perfFine', rx, ry, 'perfBump'));
-      sheet.position.set(px + (rotY ? (rotY > 0 ? 0.0014 : -0.0014) : 0), py, pz + (rotY ? 0 : 0.0014));
-      if (rotY) sheet.rotation.y = rotY; sheet.userData.part = 'cb'; parent.add(sheet);
+      sheet.position.set(px + nx * 0.0014, py, pz + nz * 0.0014); sheet.rotation.y = rotY || 0;
+      sheet.userData.part = 'cb'; parent.add(sheet);
     }
 
     /* ---- left (-X) face : 3 vertical strips — perf panel | slot + CB labels | perf panel ---- */
     (function () {
       const SZ = PZB - 0.030;
       const H0 = 0.190, H1 = 0.690, HY = (H0 + H1) / 2, HH = H1 - H0;       // perf band height
-      perfPanel(ped, 0.150, HH, 1.9, 6.4, PXF - 0.0014, HY, PZB - 0.140, Math.PI / 2);
-      perfPanel(ped, 0.150, HH, 1.9, 6.4, PXF - 0.0014, HY, PZB + 0.140, Math.PI / 2);
+      perfPanel(ped, 0.150, HH, 1.9, 6.4, PXF - 0.0014, HY, PZB - 0.140, -Math.PI / 2);
+      perfPanel(ped, 0.150, HH, 1.9, 6.4, PXF - 0.0014, HY, PZB + 0.140, -Math.PI / 2);
       [H0, H1].forEach(function (y) {
         K.b(ped, 0.003, 0.003, PDB - 0.050, M.steelDark, PXF - 0.0018, y, PZB, { cast: false, part: 'cb' });
       });
@@ -2660,12 +2661,7 @@
         [0.590, 2.300, 0.598], [0.618, 2.245, 0.565], [0.640, 2.230, 0.525]], 0.008, M.whiteCable, { segLen: 0.07, radial: 8, part: 'liftRail' });
       // v32b: the old black arch cable from the TCP Match rear top to the rail top is removed
       // (920819 has no hose/cable arching over the tier-1 top — only the silver L exhaust R1)
-      // v31: v30's thick silver corrugated rear exhaust duct removed (real 920817 has no corrugated duct here);
-      // only a slim smooth stainless riser pipe with clamp brackets remains behind the lift rail.
-      K.cyl(cab, 0.016, 0.016, 0.900, M.steel, 0.470, 2.460, -0.650, { seg: 14, part: 'liftRail' });
-      [2.150, 2.560, 2.880].forEach(function (y) {
-        K.pbox(cab, 0.050, 0.020, 0.036, M.steelDark, 0.470, y, -0.640, { r: 0.005, b: 0.002, part: 'liftRail' });
-      });
+      // v31: v30's thick silver corrugated rear exhaust duct removed; the slim riser pipe is removed in v32b.
     } else if (!opts.overheadCables) {
       // (cluster LOD: no overhead bundles — keep mesh count low)
     }
