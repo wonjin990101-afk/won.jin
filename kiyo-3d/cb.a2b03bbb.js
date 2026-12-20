@@ -1387,9 +1387,9 @@
       // control cable from the Host 9-pin D-Sub
       const cc = strand([[-0.163, 0.203, 1.196], [-0.163, 0.200, 1.236], [-0.140, 0.176, 1.256]], [-0.038, -0.008], 3);
       K.tube(lvbp, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 10, part: 'lvbp' });
-      // white cable ties around the bundle (front strip + rising section)
-      K.torus(lvbp, 0.030, 0.0042, M.whiteCable, -0.200, 0.139, 1.268, { ry: Math.PI / 2, seg: 24, tub: 6, part: 'lvbp' });
-      K.torus(lvbp, 0.054, 0.0042, M.whiteCable, -0.027, 0.320, 1.146, { rx: Math.PI / 2, seg: 24, tub: 6, part: 'lvbp' });
+      // white cable-tie straps around the bundle (front strip + rising section)
+      K.pbox(lvbp, 0.016, 0.052, 0.048, M.whiteCable, -0.200, 0.130, 1.270, { r: 0.005, b: 0.002, part: 'lvbp' });
+      K.pbox(lvbp, 0.122, 0.014, 0.052, M.whiteCable, -0.027, 0.320, 1.146, { r: 0.005, b: 0.002, part: 'lvbp' });
     })();
 
     /* ============================================================
@@ -1533,9 +1533,9 @@
       K.tube(hvbp, pw, 0.0135, M.greySleeve, { segLen: 0.05, radial: 12, part: 'hvbp' });
       const cc = strand([[-0.511, 0.372, 0.928], [-0.530, 0.398, 0.885], [-0.535, 0.440, 0.800], [-0.525, 0.452, 0.740], [-0.470, 0.458, 0.700], [-0.330, 0.452, 0.686], [-0.200, 0.450, 0.686]], [-0.036, -0.008]);
       K.tube(hvbp, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 10, part: 'hvbp' });
-      // white cable ties around the exit bundle
-      K.torus(hvbp, 0.048, 0.0042, M.whiteCable, -0.050, 0.452, 0.694, { ry: Math.PI / 2, seg: 24, tub: 6, part: 'hvbp' });
-      K.torus(hvbp, 0.048, 0.0042, M.whiteCable, 0.052, 0.405, 0.540, { rx: Math.PI / 2, seg: 24, tub: 6, part: 'hvbp' });
+      // white cable-tie straps around the exit bundle
+      K.pbox(hvbp, 0.014, 0.050, 0.046, M.whiteCable, -0.050, 0.448, 0.694, { r: 0.005, b: 0.002, part: 'hvbp' });
+      K.pbox(hvbp, 0.080, 0.046, 0.014, M.whiteCable, 0.052, 0.402, 0.540, { r: 0.005, b: 0.002, part: 'hvbp' });
     })();
 
     /* ============================================================
