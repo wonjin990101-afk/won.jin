@@ -1058,7 +1058,7 @@
     const part = 'cb';
     const X = 0.490;
     // thick black rectangular slot-port bezel near the rear edge of the tier-3 right face
-    const PW = 0.190, PH = 0.360, WY = 1.330, WZ = -0.215;   // width along z, height along y
+    const PW = 0.190, PH = 0.360, WY = 1.330, WZ = 0.100;   // width along z, height along y
     K.pbox(g, 0.030, PH + 0.040, PW + 0.040, M.black, X + 0.013, WY, WZ, { r: 0.024, b: 0.010, part: part });
     K.pbox(g, 0.044, PH, PW, M.dark, X + 0.018, WY, WZ, { r: 0.018, b: 0.008, part: part });
     const win = new THREE.Mesh(K.plate(roundRectShape(PW - 0.050, PH - 0.070, 0.022), 0.012, { b: 0.003, seg: 3 }), M.windowDark);
@@ -1069,12 +1069,12 @@
     // bolt rows along the top / bottom rim of the tier-3 side shell
     [1.496, 0.988].forEach(function (y) {
       [-0.455, -0.320, -0.180, -0.040, 0.100, 0.240, 0.380, 0.455].forEach(function (z) {
-        if (y < 1.0 && (z === 0.100 || z === 0.240 || z === 0.380)) return; // breaker box occupies this band
+        if (y < 1.0 && (z === 0.240 || z === 0.380)) return; // breaker box occupies this band
         K.bolt(g, X + 0.0006, y, z, 0.0070, { axis: 'x', part: part });
       });
     });
     // vertical panel seam + label near the port
-    K.b(g, 0.002, 0.500, 0.003, M.seam, X + 0.0004, 1.250, 0.030, { cast: false, part: part });
+    K.b(g, 0.002, 0.500, 0.003, M.seam, X + 0.0004, 1.250, 0.262, { cast: false, part: part });
     K.decal(g, K.tex('labelStrip'), 0.070, 0.018, X + 0.0012, 1.075, 0.445, { ry: Math.PI / 2, part: part });
     return g;
   }
@@ -1585,7 +1585,7 @@
 
     /* ---- AC / SSR breaker box — right lower side (tier-3 level) ---- */
     (function () {
-      const SX = 0.49 + 0.036, SY = 1.075, SZ = 0.250;
+      const SX = 0.49 + 0.036, SY = 1.075, SZ = 0.345;
       K.pbox(t3, 0.070, 0.200, 0.180, M.dark, SX, SY, SZ, { r: 0.010, b: 0.004, part: 'heaters' });
       for (let i = 0; i < 6; i++) K.pbox(t3, 0.010, 0.120, 0.010, M.alu, SX + 0.030, SY, SZ - 0.062 + i * 0.025, { r: 0.003, b: 0.002, part: 'heaters', cast: false });
       [0.048, 0.0, -0.048].forEach(function (dz) {
