@@ -2833,11 +2833,11 @@
       K.pbox(genRoot, 0.020, 0.034, (GZ1 - GZ0) - 0.100, M.alu, GX0 + 0.050, DECK_TOP + 0.017, DZC, { r: 0.004, b: 0.0015, part: 'genCover' });
       K.pbox(genRoot, 0.020, 0.034, (GZ1 - GZ0) - 0.100, M.alu, GX1 - 0.050, DECK_TOP + 0.017, DZC, { r: 0.004, b: 0.0015, part: 'genCover' });
       // grey cable trunking along the inner side walls with white ties
-      K.pbox(genRoot, 0.040, 0.050, 0.560, M.greySleeve, GX0 + 0.050, 0.505, DZC - 0.020, { r: 0.006, b: 0.002, part: 'genCover' });
-      K.pbox(genRoot, 0.040, 0.050, 0.560, M.greySleeve, GX1 - 0.050, 0.505, DZC - 0.020, { r: 0.006, b: 0.002, part: 'genCover' });
+      K.pbox(genRoot, 0.030, 0.040, 0.560, M.greySleeve, GX0 + 0.032, 0.505, DZC - 0.020, { r: 0.005, b: 0.002, part: 'genCover' });
+      K.pbox(genRoot, 0.030, 0.040, 0.560, M.greySleeve, GX1 - 0.032, 0.505, DZC - 0.020, { r: 0.005, b: 0.002, part: 'genCover' });
       [0.700, 0.930, 1.150].forEach(function (tz) {
-        K.pbox(genRoot, 0.048, 0.060, 0.014, M.whiteCable, GX0 + 0.050, 0.505, tz, { r: 0.003, b: 0.001, part: 'genCover' });
-        K.pbox(genRoot, 0.048, 0.060, 0.014, M.whiteCable, GX1 - 0.050, 0.505, tz, { r: 0.003, b: 0.001, part: 'genCover' });
+        K.pbox(genRoot, 0.038, 0.050, 0.012, M.whiteCable, GX0 + 0.032, 0.505, tz, { r: 0.003, b: 0.001, part: 'genCover' });
+        K.pbox(genRoot, 0.038, 0.050, 0.012, M.whiteCable, GX1 - 0.032, 0.505, tz, { r: 0.003, b: 0.001, part: 'genCover' });
       });
       // copper ground bus bar on the right inner wall
       K.pbox(genRoot, 0.010, 0.028, 0.340, M.copper, GX1 - 0.074, 0.320, 0.860, { r: 0.003, b: 0.001, part: 'genCover' });
@@ -2877,8 +2877,8 @@
     K.b(cover, (GX1 - GX0) - 0.024, 0.003, 0.004, M.seam, FC, GY0 - 0.040, GZ1 + 0.0015, { cast: false, part: 'genCover' });
     K.decal(cover, K.tex('warnSmallC'), 0.100, 0.032, GX0 + 0.150, 0.578, GZ1 + 0.001, { part: 'genCover' });
     K.decal(cover, K.tex('dangerLabelB'), 0.084, 0.036, GX0 + 0.262, 0.578, GZ1 + 0.001, { part: 'genCover' });
-    K.decal(cover, K.dynText('GEN COVER \u00B7 2300 KIYO E', { w: 640, h: 64, bg: '#22262a', color: '#eef1f4', size: 36, weight: '800', border: '#8b939b', borderW: 4 }), 0.190, 0.020, GX0 + 0.500, 0.578, GZ1 + 0.001, { part: 'genCover' });
-    K.decal(cover, K.tex('lamKiyo'), 0.090, 0.021, GX1 - 0.075, 0.578, GZ1 + 0.001, { part: 'genCover' });
+    K.decal(cover, K.dynText('GEN COVER \u00B7 2300 KIYO E', { w: 640, h: 64, bg: '#22262a', color: '#eef1f4', size: 36, weight: '800', border: '#8b939b', borderW: 4 }), 0.180, 0.019, GX0 + 0.450, 0.578, GZ1 + 0.001, { part: 'genCover' });
+    K.decal(cover, K.tex('lamKiyo'), 0.080, 0.019, GX1 - 0.068, 0.578, GZ1 + 0.001, { part: 'genCover' });
     K.decal(cover, K.tex('labelStrip'), 0.080, 0.022, GX0 + 0.130, 0.126, GZ1 + 0.001, { part: 'genCover' });
     K.decal(cover, K.tex('goldLabel'), 0.034, 0.028, GX1 - 0.085, 0.128, GZ1 + 0.001, { part: 'genCover' });
     if (!lod) {
@@ -2904,7 +2904,6 @@
       const X = GX0;
       const pb = new THREE.Mesh(new THREE.PlaneGeometry(0.300, 0.180), K.perfMat('genPerfHoles', 1.25, 0.76));
       pb.position.set(X - 0.0012, 0.340, DZC - 0.060); pb.rotation.y = -Math.PI / 2; pb.userData.part = 'genCover'; pb.castShadow = false; cover.add(pb);
-      K.b(cover, 0.003, 0.180, 0.300, M.innerDark, X + 0.0016, 0.340, DZC - 0.060, { cast: false, part: 'genCover' });
       K.decal(cover, K.dynText('GEN COVER \u00B7 2300 KIYO E', { w: 640, h: 72, bg: '#22262a', color: '#eef1f4', size: 38, weight: '800', border: '#8b939b', borderW: 4 }), 0.200, 0.022, X - 0.0015, 0.500, DZC - 0.060, { ry: -Math.PI / 2, part: 'genCover' });
       K.decal(cover, K.tex('warnSmallC'), 0.098, 0.032, X - 0.0015, 0.230, DZC + 0.200, { ry: -Math.PI / 2, part: 'genCover' });
       // vertical stiffening rib
@@ -2936,7 +2935,6 @@
       // rear perforated band + labels
       const pb = new THREE.Mesh(new THREE.PlaneGeometry(0.150, 0.250), K.perfMat('genPerfHoles', 0.63, 1.06));
       pb.position.set(X + 0.0012, 0.360, 0.630); pb.rotation.y = Math.PI / 2; pb.userData.part = 'genCover'; pb.castShadow = false; cover.add(pb);
-      K.b(cover, 0.003, 0.250, 0.150, M.innerDark, X - 0.0016, 0.360, 0.630, { cast: false, part: 'genCover' });
       K.decal(cover, K.tex('warnSmallC'), 0.098, 0.032, X + 0.0096, 0.490, 0.900, { ry: Math.PI / 2, part: 'genCover' });
       K.decal(cover, K.dynText('SERVICE ACCESS \u00B7 2300 KIYO E', { w: 640, h: 64, bg: '#f1f0ea', color: '#1b1e21', size: 34, weight: '800', border: '#555c62', borderW: 4 }), 0.180, 0.018, X + 0.0096, 0.220, 0.900, { ry: Math.PI / 2, part: 'genCover' });
       // front-lower + rear-lower cable grommets (harness exits toward the Cb lower frame)

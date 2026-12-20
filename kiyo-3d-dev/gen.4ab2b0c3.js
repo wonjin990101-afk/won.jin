@@ -508,7 +508,7 @@
     K.cyl(g, 0.0050, 0.0050, 0.012, M.brass, dkX(0.52), DKY + 0.010, dkZ(0.84), { seg: 12, part: part });
     /* ---- v35 : operator LCD strip + buttons (left column), hex bolt ring,
        model decal on top strip, side fan guards + mounting brackets ---- */
-    operatorStrip(g, hvFX(0.105), hvFY(0.735), HVF, 0.078, part, 'genLcdParamount', { h: 0.028, buttons: 4 });
+    operatorStrip(g, hvFX(0.105), hvFY(0.775), HVF, 0.078, part, 'genLcdParamount', { h: 0.026, buttons: 4 });
     if (!lod) [[0.012, 0.50], [0.988, 0.50]].forEach(function (p) {
       hexBolt(g, hvFX(p[0]), hvFY(p[1]), HVF + 0.001, 0.0052, 'z', part);
       hexBolt(g, hvFX(p[0]), hvFY(0.16), HVF + 0.001, 0.0052, 'z', part);
@@ -699,7 +699,6 @@
       const fx0 = sd < 0 ? X0 - 0.0012 : X1 + 0.0012;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.13), K.perfMat('genPerfHoles', 1.08, 0.55));
       m.position.set(fx0, 0.315, cz + 0.10); m.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2; m.userData.part = 'genCover'; m.castShadow = false; cover.add(m);
-      K.b(cover, 0.004, 0.13, 0.26, M.innerDark, fx0 - sd * 0.0015, 0.315, cz + 0.10, { cast: false, part: 'genCover' });
       K.decal(cover, K.tex('warnSmallC'), 0.095, 0.032, fx0 + sd * 0.001, 0.215, cz - 0.12, { ry: sd > 0 ? Math.PI / 2 : -Math.PI / 2, part: 'genCover' });
     });
     // rear cable grommet + corrugated feed cable (rear-left)
@@ -760,7 +759,6 @@
     const sx = cx + sd * (w / 2 + 0.0008);
     sv.position.set(sx, y0 + h * 0.55, cz); sv.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2;
     sv.userData.part = 'genCover'; parent.add(sv);
-    K.b(parent, 0.004, h * 0.42, d * 0.56, M.innerDark, sx - sd * 0.0015, y0 + h * 0.55, cz, { cast: false, part: 'genCover' });
     if (!lod) {
       [y1 - 0.015, y0 + 0.045].forEach(function (by) {
         [cx - w * 0.30, cx, cx + w * 0.30].forEach(function (bx) { hexBolt(parent, bx, by, FZ + 0.002, 0.0050, 'z', 'genCover'); });
@@ -908,7 +906,6 @@
     (function () {
       const gw = 0.30, gh = 0.225;
       const p = onSlope(0, 0.055, 0.002);
-      const back = K.b(cover, gw, gh, 0.003, M.innerDark, p[0], p[1] - nY * 0.002, p[2] - nZ * 0.002, { rx: ang, cast: false, part: 'genCover' });
       const gv = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), K.perfMat('genPerfHoles', 1.25, 0.95));
       gv.position.set(p[0], p[1], p[2]); gv.rotation.x = ang; gv.userData.part = 'genCover'; gv.castShadow = false; cover.add(gv);
       // frame strips around the sloped perf band
@@ -928,11 +925,14 @@
         });
       }
     })();
-    const lb = K.decal(cover, K.tex('lamKiyo'), 0.16, 0.035, cx - 0.06, slY - 0.130, slZ - 0.028, { part: 'genCover' });
+    const lbP = onSlope(-0.060, -0.140, 0.008);
+    const lb = K.decal(cover, K.tex('lamKiyo'), 0.16, 0.035, lbP[0], lbP[1], lbP[2], { part: 'genCover' });
     lb.rotation.x = ang;
-    const ls = K.decal(cover, K.tex('warnSmallC'), 0.11, 0.037, cx + 0.135, slY - 0.130, slZ - 0.030, { part: 'genCover' });
+    const lsP = onSlope(0.135, -0.140, 0.008);
+    const ls = K.decal(cover, K.tex('warnSmallC'), 0.11, 0.037, lsP[0], lsP[1], lsP[2], { part: 'genCover' });
     ls.rotation.x = ang;
-    const ls2 = K.decal(cover, K.dynText('KIYO C \u00B7 GEN CART', { w: 512, h: 64, bg: '#22262a', color: '#eef1f4', size: 38, weight: '800', border: '#8b939b', borderW: 4 }), 0.16, 0.021, cx - 0.05, slY - 0.185, slZ - 0.050, { part: 'genCover' });
+    const ls2P = onSlope(-0.045, -0.195, 0.008);
+    const ls2 = K.decal(cover, K.dynText('KIYO C \u00B7 GEN CART', { w: 512, h: 64, bg: '#22262a', color: '#eef1f4', size: 38, weight: '800', border: '#8b939b', borderW: 4 }), 0.16, 0.021, ls2P[0], ls2P[1], ls2P[2], { part: 'genCover' });
     ls2.rotation.x = ang;
     // small front latch + side seam + hex bolt ring around the trapezoid side walls
     K.pbox(cover, 0.050, 0.026, 0.014, M.steelDark, cx, 0.128, 1.262, { r: 0.004, b: 0.002, part: 'genCover' });
@@ -1304,8 +1304,8 @@
       K.decal(lvbp, K.dynText('BIAS GEN 1', { w: 512, h: 96, bg: '#1d2126', color: '#f0f3f6', size: 52, weight: '800', border: '#8b939b', borderW: 5 }), 0.20, 0.038, CX, 0.585, Z0 + 0.0268, { part: 'lvbp' });
       // cables from each module deck to the right side wall
       const cc = function (mod, P, part) {
-        K.tube(mod, [P.rf, [P.rf[0], P.rf[1] + 0.09, P.rf[2] - 0.02], [P.rf[0] + 0.10, P.rf[1] + 0.12, P.rf[2] - 0.12], [P.rf[0] + 0.17, P.rf[1] + 0.09, P.rf[2] - 0.24]], 0.0155, M.cableBlack, { segLen: 0.05, radial: 12, part: part });
-        K.tube(mod, [P.ac, [P.ac[0], P.ac[1] + 0.08, P.ac[2]], [P.ac[0] - 0.06, P.ac[1] + 0.10, P.ac[2] - 0.12], [P.ac[0] - 0.08, P.ac[1] + 0.07, P.ac[2] - 0.22]], 0.0135, M.greySleeve, { segLen: 0.05, radial: 10, part: part });
+        K.tube(mod, [P.rf, [P.rf[0], P.rf[1] + 0.05, P.rf[2] - 0.06], [P.rf[0] + 0.08, P.rf[1] + 0.07, P.rf[2] - 0.17], [P.rf[0] + 0.15, P.rf[1] + 0.05, Z0 + 0.09]], 0.0155, M.cableBlack, { segLen: 0.05, radial: 12, part: part });
+        K.tube(mod, [P.ac, [P.ac[0], P.ac[1] + 0.04, P.ac[2] - 0.02], [P.ac[0] - 0.05, P.ac[1] + 0.06, P.ac[2] - 0.12], [P.ac[0] - 0.07, P.ac[1] + 0.04, Z0 + 0.07]], 0.0135, M.greySleeve, { segLen: 0.05, radial: 10, part: part });
       };
       cc(m1, paramountPorts(CX, MY, MZ), 'lvbp');
       cc(d1, paramountPorts(-0.49, MY, MZ), 'lvbp');
