@@ -535,11 +535,10 @@
       K.decal(root, K.tex('warnHot'), 0.130, 0.065, 0.0148, gy - 0.120, gz, { ry: Math.PI / 2, part: part });
     }
 
-    /* ---------- v33: hollow ∪ sheet-metal heater cover (flat top, rounded bottom) ---------- */
+    /* ---------- v33: hollow ∪ sheet-metal heater cover (flat top, vertical sides, rounded bottom corners) ---------- */
     const CW = 0.320;                             // width along z
     const TOPY = 0.095;                           // flat top lid (world y 1.885)
-    const SHY = -0.022;                           // centre height of the bottom sweep
-    const RY = 0.058;                             // bottom sweep semi-height (lowest −0.080)
+    const BOTY = -0.080;                          // lowest point of the bottom sweep (world y 1.710)
     const CDEPTH = 0.105;                         // outer depth from panel face
     const FT = 0.010, SK = 0.010;                 // face / skirt sheet thickness
     const X_BACK = 0.014, X_FRONT = X_BACK + CDEPTH;   // 0.014 .. 0.119
@@ -552,40 +551,46 @@
     const hz = function (z) { return z - pivotZ; };     // root-local z → hood-local z
     const hx = function (x) { return x - pivotX; };     // root-local x → hood-local x
 
-    function uPts(hw, top, shy, ry, ccw) {
-      const pts = [], N = 16;
-      if (ccw) {
-        // left → bottom sweep → right → up → flat top → back to left
-        for (let i = 0; i <= N; i++) { const t = Math.PI - (i / N) * Math.PI; pts.push([Math.cos(t) * hw, shy - Math.sin(t) * ry]); }
-        pts.push([hw, top]); pts.push([-hw, top]);
-      } else {
-        // clockwise (hole): right → bottom sweep → left → up → flat top
-        for (let i = 0; i <= N; i++) { const t = (i / N) * Math.PI; pts.push([Math.cos(t) * hw, shy - Math.sin(t) * ry]); }
-        pts.push([-hw, top]); pts.push([hw, top]);
-      }
+    /* outline in the (z, y) plane (920817 / 920819): flat top, straight vertical sides down to
+       y = −0.040, rounded bottom corners (36 × 30 mm) and a shallow bottom sweep to y = −0.080 */
+    function uPts(hw, top, ccw) {
+      const pts = [], N = 5, cr = 0.036, cry = 0.030, cy = -0.040, belly = 0.010, rxB = hw - cr;
+      pts.push([-hw, top]);
+      for (let i = 0; i <= N; i++) { const t = Math.PI - (i / N) * (Math.PI / 2); pts.push([-(hw - cr) + cr * Math.cos(t), cy - cry * Math.sin(t)]); }
+      for (let i = 1; i < 8; i++) { const t = Math.PI - (i / 8) * Math.PI; pts.push([rxB * Math.cos(t), cy - cry - belly * Math.sin(t)]); }
+      for (let i = 0; i <= N; i++) { const t = Math.PI / 2 - (i / N) * (Math.PI / 2); pts.push([(hw - cr) + cr * Math.cos(t), cy - cry * Math.sin(t)]); }
+      pts.push([hw, top]);
+      if (!ccw) pts.reverse();                     // hole outline runs clockwise
       return pts;
     }
 
     // outer ∪ face plate (front skin of the cover)
-    const dface = new THREE.Mesh(K.plate(K.shapeFromPts(uPts(CW / 2, TOPY, SHY, RY, true)), FT, { b: 0.0025, seg: 2 }), M.greyHeater);
+    const dface = new THREE.Mesh(K.plate(K.shapeFromPts(uPts(CW / 2, TOPY, true)), FT, { b: 0.0025, seg: 2 }), M.greyHeater);
     dface.rotation.y = -Math.PI / 2;              // outline (z,y) → local, depth centered
     dface.position.set(hx(X_FRONT - FT / 2), 0, hz(coverZ));
     dface.castShadow = true; dface.userData.part = part; hood.add(dface);
 
     // perimeter skirt wall (∪ ring; open at the back against the side panel)
-    const ringShape = K.shapeFromPts(uPts(CW / 2, TOPY, SHY, RY, true));
-    ringShape.holes.push(K.shapeFromPts(uPts(CW / 2 - SK, TOPY - SK, SHY, RY - SK, false)));
+    const ringShape = K.shapeFromPts(uPts(CW / 2, TOPY, true));
+    ringShape.holes.push(K.shapeFromPts(uPts(CW / 2 - SK, TOPY - SK, false)));
     const skirt = new THREE.Mesh(K.plate(ringShape, CDEPTH - FT, { b: 0.002, seg: 2 }), M.greyHeater);
     skirt.rotation.y = -Math.PI / 2;
     skirt.position.set(hx(X_BACK + (CDEPTH - FT) / 2), 0, hz(coverZ));
     skirt.castShadow = true; skirt.userData.part = part; hood.add(skirt);
 
-    // flat top lid: slight overhang all round + flat latch tongue on the non-hinge edge + top screws
+    // inner folded lip flange around the opening (gives the open hood sheet-metal thickness / return edge)
+    const lipShape = K.shapeFromPts(uPts(CW / 2 - SK + 0.003, TOPY - SK + 0.003, true));
+    lipShape.holes.push(K.shapeFromPts(uPts(CW / 2 - SK - 0.003, TOPY - SK - 0.003, false)));
+    const lip = new THREE.Mesh(K.plate(lipShape, 0.012, { b: 0.001, seg: 2 }), M.steelDark);
+    lip.rotation.y = -Math.PI / 2;
+    lip.position.set(hx(X_FRONT - FT - 0.006), 0, hz(coverZ));
+    lip.castShadow = false; lip.userData.part = part; hood.add(lip);
+
+    // flat top lid: slight overhang all round + short flat latch tongue on the non-hinge edge (tip bent down, 920817) + top screws
     const lidX0 = X_BACK + 0.002, lidX1 = X_FRONT + 0.006;
-    K.pbox(hood, lidX1 - lidX0, 0.007, CW + 0.020, M.greyHeater, hx((lidX0 + lidX1) / 2), TOPY + 0.0035, hz(coverZ), { r: 0.002, b: 0.0015, part: part });
-    const tZ = coverZ - hs * (CW / 2 + 0.022);    // non-hinge edge
-    K.pbox(hood, 0.086, 0.006, 0.066, M.greyHeater, hx(X_FRONT - 0.038), TOPY + 0.0026, hz(tZ), { r: 0.0015, b: 0.0012, part: part });
-    K.pbox(hood, 0.056, 0.0055, 0.030, M.greyHeater, hx(X_FRONT - 0.038), TOPY + 0.0023, hz(coverZ - hs * (CW / 2 + 0.062)), { r: 0.0012, b: 0.001, part: part });
+    K.pbox(hood, lidX1 - lidX0, 0.007, CW + 0.016, M.greyHeater, hx((lidX0 + lidX1) / 2), TOPY + 0.0035, hz(coverZ), { r: 0.002, b: 0.0015, part: part });
+    K.pbox(hood, 0.086, 0.006, 0.048, M.greyHeater, hx(X_FRONT - 0.038), TOPY + 0.0026, hz(coverZ - hs * (CW / 2 + 0.014)), { r: 0.0015, b: 0.0012, part: part });
+    K.pbox(hood, 0.076, 0.0055, 0.030, M.greyHeater, hx(X_FRONT - 0.038), TOPY - 0.0030, hz(coverZ - hs * (CW / 2 + 0.042)), { r: 0.0012, b: 0.001, part: part, rx: 0.45 });
     if (!lod) {
       [-0.105, -0.052, 0, 0.052, 0.105].forEach(function (dz) {
         K.bolt(hood, hx(0.086), TOPY + 0.0074, hz(coverZ + dz), 0.0046, { axis: 'y', part: part });
@@ -594,11 +599,11 @@
 
     const CF = X_FRONT + 0.0012;                  // cover front face (x)
     // face labels in one row: centre hot-surface WARNING + yellow triangle stickers either side
-    K.decal(hood, K.tex('warnHot'), 0.114, 0.062, hx(CF), 0.006, hz(coverZ), { ry: Math.PI / 2, part: part });
-    K.decal(hood, K.tex('triSticker'), 0.044, 0.044, hx(CF), 0.006, hz(coverZ - 0.094), { ry: Math.PI / 2, part: part });
-    K.decal(hood, K.tex('triSticker'), 0.044, 0.044, hx(CF), 0.006, hz(coverZ + 0.094), { ry: Math.PI / 2, part: part });
-    // vertical triangle sticker near the non-hinge edge (920817 left-flank label)
-    K.decal(hood, K.tex('triSticker'), 0.036, 0.058, hx(CF), -0.006, hz(coverZ - hs * (CW / 2 - 0.026)), { ry: Math.PI / 2, part: part });
+    K.decal(hood, K.tex('warnHot'), 0.106, 0.057, hx(CF), 0.008, hz(coverZ), { ry: Math.PI / 2, part: part });
+    K.decal(hood, K.tex('triSticker'), 0.042, 0.042, hx(CF), 0.008, hz(coverZ - 0.104), { ry: Math.PI / 2, part: part });
+    K.decal(hood, K.tex('triSticker'), 0.042, 0.042, hx(CF), 0.008, hz(coverZ + 0.104), { ry: Math.PI / 2, part: part });
+    // narrow vertical flank sticker near the non-hinge edge (920817 left-flank label)
+    K.decal(hood, K.tex('triSticker'), 0.024, 0.050, hx(CF), -0.004, hz(coverZ - hs * (CW / 2 - 0.020)), { ry: Math.PI / 2, part: part });
 
     // vertical hinge barrel on the hinge edge + fixed ears on the panel + moving leaves on the hood
     const hY0 = -0.040, hY1 = 0.072;
@@ -611,6 +616,9 @@
     K.pbox(root, 0.038, 0.046, 0.014, M.steelDark, 0.030, -0.016, pivotZ, { r: 0.004, b: 0.002, part: part });
     K.pbox(hood, 0.026, 0.046, 0.010, M.steelDark, hx(X_FRONT - 0.018), 0.048, 0.008, { r: 0.003, b: 0.0015, part: part });
     K.pbox(hood, 0.026, 0.046, 0.010, M.steelDark, hx(X_FRONT - 0.018), -0.016, 0.008, { r: 0.003, b: 0.0015, part: part });
+    // hood knuckle sleeves wrapping the hinge barrel (rotate with the cover)
+    K.cyl(hood, 0.0128, 0.0128, 0.040, M.steelDark, hx(pivotX), 0.048, 0, { seg: lod ? 10 : 12, part: part });
+    K.cyl(hood, 0.0128, 0.0128, 0.040, M.steelDark, hx(pivotX), -0.016, 0, { seg: lod ? 10 : 12, part: part });
 
     /* =================================================================
        v33: BUILT-IN CDA HEATER CORE inside the ∪ cavity (fixed to the wall)
@@ -618,7 +626,7 @@
     const inner = new THREE.Group(); inner.name = 'CdaHeaterCore'; root.add(inner);
 
     // dark steel reflector liner on the panel behind the heater (depth contrast in the cavity)
-    const liner = new THREE.Mesh(K.plate(K.shapeFromPts(uPts(CW / 2 - 0.008, TOPY - 0.008, SHY, RY - 0.006, true)), 0.005, { b: 0.001, seg: 2 }), M.aluDark);
+    const liner = new THREE.Mesh(K.plate(K.shapeFromPts(uPts(CW / 2 - 0.008, TOPY - 0.008, true)), 0.005, { b: 0.001, seg: 2 }), M.aluDark);
     liner.rotation.y = -Math.PI / 2; liner.position.set(X_BACK + 0.004, 0, coverZ);
     liner.castShadow = false; liner.userData.part = part; inner.add(liner);
 
@@ -694,8 +702,9 @@
           [AX + sx * 0.002, fy + 0.044, zh - 0.022],
           [0.030, fy + 0.042, zh - 0.030]
         ], 0.0046, M.steel, { segLen: 0.03, radial: 8, part: part });
-        // brass bulkhead compression fitting on the liner
-        K.cyl(inner, 0.0086, 0.0086, 0.014, M.brass, 0.027, fy + 0.042, zh - 0.030, { rz: Math.PI / 2, seg: 12, part: part });
+        // brass bulkhead compression fitting on the liner + hex lock nut seated on the panel
+        K.cyl(inner, 0.0086, 0.0086, 0.018, M.brass, 0.029, fy + 0.042, zh - 0.030, { rz: Math.PI / 2, seg: 12, part: part });
+        K.bolt(inner, 0.0235, fy + 0.042, zh - 0.030, 0.0125, { axis: 'x', mat: M.steelDark, part: part });
       });
     }
 
