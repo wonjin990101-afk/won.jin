@@ -2838,8 +2838,8 @@
       K.pbox(genRoot, 0.018, 0.030, (GZ1 - GZ0) - 0.100, M.alu, GX0 + 0.044, DECK_TOP + 0.018, DZC, { r: 0.004, b: 0.0015, part: 'genCover' });
       K.pbox(genRoot, 0.018, 0.030, (GZ1 - GZ0) - 0.100, M.alu, GX1 - 0.044, DECK_TOP + 0.018, DZC, { r: 0.004, b: 0.0015, part: 'genCover' });
       // grey cable trunking along the inner side walls with white ties
-      K.pbox(genRoot, 0.020, 0.028, 0.560, M.greySleeve, GX0 + 0.024, 0.505, DZC - 0.020, { r: 0.004, b: 0.0015, part: 'genCover' });
-      K.pbox(genRoot, 0.020, 0.028, 0.560, M.greySleeve, GX1 - 0.024, 0.505, DZC - 0.020, { r: 0.004, b: 0.0015, part: 'genCover' });
+      K.pbox(genRoot, 0.020, 0.028, 0.700, M.greySleeve, GX0 + 0.024, 0.505, DZC, { r: 0.004, b: 0.0015, part: 'genCover' });
+      K.pbox(genRoot, 0.020, 0.028, 0.700, M.greySleeve, GX1 - 0.024, 0.505, DZC, { r: 0.004, b: 0.0015, part: 'genCover' });
       [0.700, 0.930, 1.150].forEach(function (tz) {
         K.pbox(genRoot, 0.026, 0.036, 0.010, M.whiteCable, GX0 + 0.024, 0.505, tz, { r: 0.003, b: 0.001, part: 'genCover' });
         K.pbox(genRoot, 0.026, 0.036, 0.010, M.whiteCable, GX1 - 0.024, 0.505, tz, { r: 0.003, b: 0.001, part: 'genCover' });
