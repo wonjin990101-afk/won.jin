@@ -292,10 +292,10 @@
 
     const W = LAY.llW, L = LAY.llL;
     const bodyMat = vmat('llAlu', { color: 0x9fa8b0, roughness: 0.5, metalness: 0.92, roughnessMap: K.tex('brushed'), envMapIntensity: 1.05 });
-    const lidMat = vmat('llLid', { color: 0x8e979f, roughness: 0.46, metalness: 0.9, roughnessMap: K.tex('brushed'), envMapIntensity: 1.0 });
+    const lidMat = vmat('llLid', { color: 0x7f888f, roughness: 0.5, metalness: 0.88, roughnessMap: K.tex('brushed'), envMapIntensity: 1.0 });
 
     // main vacuum chamber body (y 0.885 .. 1.585)
-    K.pbox(ll, W, LAY.llL ? 0.70 : 0.70, L, bodyMat, 0, 1.235, 0, { r: 0.045, b: 0.02, seg: 2, part: 'loadlock' });
+    K.pbox(ll, W, 0.70, L, bodyMat, 0, 1.235, 0, { r: 0.045, b: 0.02, seg: 2, part: 'loadlock' });
     // flange rim top & bottom
     K.pbox(ll, W + 0.06, 0.055, L + 0.06, M.steel, 0, 1.578, 0, { r: 0.022, b: 0.010, part: 'loadlock' });
     K.pbox(ll, W + 0.05, 0.05, L + 0.05, M.steelDark, 0, 0.895, 0, { r: 0.02, b: 0.010, part: 'loadlock' });
@@ -355,8 +355,8 @@
     const aluMat = vmat('vtmAlu', { color: 0xa6afb7, roughness: 0.5, metalness: 0.92, roughnessMap: K.tex('brushed'), envMapIntensity: 1.1 });
     const aluMat2 = vmat('vtmAlu2', { color: 0x8f99a2, roughness: 0.52, metalness: 0.9, roughnessMap: K.tex('brushed'), envMapIntensity: 1.05 });
     const steelMat = vmat('vtmSteel', { color: 0xc9d0d6, roughness: 0.42, metalness: 0.95, roughnessMap: K.tex('brushed'), envMapIntensity: 1.2 });
-    const cavityMat = vmat('vtmCavity', { color: 0x161b20, roughness: 0.72, metalness: 0.45, side: THREE.DoubleSide, envMapIntensity: 0.4 });
-    const glassMat = vmat('vtmGlass', { color: 0x223441, roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.42, envMapIntensity: 1.5, side: THREE.DoubleSide });
+    const cavityMat = vmat('vtmCavity', { color: 0x0a0d10, roughness: 0.92, metalness: 0.12, side: THREE.DoubleSide, envMapIntensity: 0.18 });
+    const glassMat = vmat('vtmGlass', { color: 0x16232c, roughness: 0.07, metalness: 0.15, transparent: true, opacity: 0.30, envMapIntensity: 1.05, side: THREE.DoubleSide });
 
     /* ---- main octagonal/an irregular vacuum chamber body (y 0.80 .. 1.62) ---- */
     prismMesh(g, poly, 0.80, 1.62, 0.022, aluMat, 'vtm').name = 'VTMChamber';
@@ -442,29 +442,32 @@
         m.position.set(Math.sin(a) * r, y, Math.cos(a) * r); m.userData.part = 'vtm'; rob.add(m); return m;
       }
       // Arm A — extended toward the load locks (front)
-      const a0 = -14, a1 = -22;             // ±deg from −Z (front): use absolute angle measured from +Z: 180+14 etc.
+      const robMat = vmat('robArm', { color: 0xd6dde3, roughness: 0.34, metalness: 0.85, envMapIntensity: 1.3, emissive: 0x1b2228 });
+      const robMat2 = vmat('robArm2', { color: 0xb9c3cb, roughness: 0.38, metalness: 0.85, envMapIntensity: 1.2, emissive: 0x151b20 });
+      const robJoint = vmat('robJoint', { color: 0x6f7a84, roughness: 0.4, metalness: 0.85, envMapIntensity: 1.0, emissive: 0x0c1014 });
+      const robBlade = vmat('robBlade', { color: 0xe9edf0, roughness: 0.4, metalness: 0.25, envMapIntensity: 0.9, emissive: 0x262b30 });
       const A0 = 180 - 14, A1 = 180 - 22;
-      link(A0, 0.14, 0.42, 0.105, 0.055, ry + 0.02, M.steel);
-      joint(A1, 0.42, ry + 0.035, 0.062, M.steelDark);
-      link(A1, 0.42, 0.68, 0.088, 0.05, ry + 0.045, M.alu);
-      joint(A1, 0.68, ry + 0.055, 0.052, M.steel);
+      link(A0, 0.14, 0.42, 0.115, 0.055, ry + 0.02, robMat);
+      joint(A1, 0.42, ry + 0.035, 0.066, robJoint);
+      link(A1, 0.42, 0.68, 0.095, 0.05, ry + 0.045, robMat2);
+      joint(A1, 0.68, ry + 0.055, 0.056, robMat);
       // dual-finger end-effector + wafer
       const blA = new THREE.Group(); blA.position.set(Math.sin(A1 * Math.PI / 180) * 0.70, ry + 0.062, Math.cos(A1 * Math.PI / 180) * 0.70); blA.rotation.y = A1 * Math.PI / 180; rob.add(blA);
       [-1, 1].forEach(function (s) {
-        const fg = new THREE.Mesh(K.bevelBox(0.085, 0.022, 0.30, { r: 0.012, b: 0.006 }), M.ceramic);
+        const fg = new THREE.Mesh(K.bevelBox(0.085, 0.022, 0.30, { r: 0.012, b: 0.006 }), robBlade);
         fg.position.set(s * 0.085, 0, 0.09); fg.castShadow = false; fg.userData.part = 'vtm'; blA.add(fg);
       });
-      const wf = new THREE.Mesh(new THREE.CylinderGeometry(0.147, 0.147, 0.008, 40), M.silicon);
+      const wf = new THREE.Mesh(new THREE.CylinderGeometry(0.147, 0.147, 0.008, 40), vmat('robWafer', { color: 0x9fb2c4, roughness: 0.22, metalness: 0.8, envMapIntensity: 1.3, emissive: 0x1a2530 }));
       wf.position.set(0, 0.022, 0.10); wf.castShadow = false; wf.userData.part = 'vtm'; blA.add(wf);
       // Arm B — folded toward the +X chambers
       const B0 = 96, B1 = 38;
-      link(B0, 0.14, 0.44, 0.105, 0.055, ry + 0.10, M.steel);
-      joint(B1, 0.44, ry + 0.115, 0.062, M.steelDark);
-      link(B1, 0.44, 0.64, 0.088, 0.05, ry + 0.125, M.alu);
-      joint(B1, 0.64, ry + 0.135, 0.052, M.steel);
+      link(B0, 0.14, 0.44, 0.115, 0.055, ry + 0.10, robMat);
+      joint(B1, 0.44, ry + 0.115, 0.066, robJoint);
+      link(B1, 0.44, 0.64, 0.095, 0.05, ry + 0.125, robMat2);
+      joint(B1, 0.64, ry + 0.135, 0.056, robMat);
       const blB = new THREE.Group(); blB.position.set(Math.sin(B1 * Math.PI / 180) * 0.66, ry + 0.142, Math.cos(B1 * Math.PI / 180) * 0.66); blB.rotation.y = B1 * Math.PI / 180; rob.add(blB);
       [-1, 1].forEach(function (s) {
-        const fg = new THREE.Mesh(K.bevelBox(0.085, 0.022, 0.28, { r: 0.012, b: 0.006 }), M.ceramic);
+        const fg = new THREE.Mesh(K.bevelBox(0.085, 0.022, 0.28, { r: 0.012, b: 0.006 }), robBlade);
         fg.position.set(s * 0.085, 0, 0.08); fg.castShadow = false; fg.userData.part = 'vtm'; blB.add(fg);
       });
       // centre post / drive shaft under the hub
@@ -583,8 +586,7 @@
       K.pbox(g, 0.22, 0.20, 0.20, M.aluDark, tp[0] + 0.10, 0.30, tp[1] + 0.05, { r: 0.02, b: 0.01, part: 'vtm' });
       // manifold block + gauge on the back-right side
       const mb = fpt(148, 1.00);
-      K.pbox(g, 0.44, 0.40, 0.30, aluMat2, mb[0], 0.36, mb[1], { r: 0.03, b: 0.012, ry: mbkAngle(mb), part: 'vtm' });
-      function mbkAngle(p) { return Math.atan2(p[0], p[1]); }
+      K.pbox(g, 0.44, 0.40, 0.30, aluMat2, mb[0], 0.36, mb[1], { r: 0.03, b: 0.012, ry: Math.atan2(mb[0], mb[1]), part: 'vtm' });
       K.tube(g, [[mb[0], 0.56, mb[1]], [mb[0] - 0.05, 0.70, mb[1] - 0.05], [mb[0] - 0.10, 0.80, mb[1] - 0.10]], 0.04, M.steel, { segLen: 0.1, radial: 12, part: 'vtm' });
       K.cyl(g, 0.065, 0.065, 0.04, M.steelDark, mb[0] - 0.02, 0.63, mb[1] - 0.06, { seg: 18, part: 'vtm' });
       // two floor conduits from the pedestal toward the EFEM/AC rack side
@@ -604,9 +606,9 @@
     const g = new THREE.Group(); g.name = 'ACRack';
     const Wef = (V.lp === 4 ? 4.0 : 3.3);
     const paint = M[V.paint] || M.white;
-    const w = 0.86, d = 1.02, h = 2.06;
+    const w = 0.84, d = 0.88, h = 2.06;
     const x0 = Wef / 2 + 0.012;            // inner face against the EFEM side wall
-    const cx = x0 + w / 2, cz = LAY.efemZ;
+    const cx = x0 + w / 2, cz = LAY.efemZ - 0.02;
     const front = cz - d / 2;
 
     // plinth
@@ -617,18 +619,18 @@
     K.pbox(g, w + 0.03, 0.05, d + 0.03, paint, cx, h - 0.02, cz, { r: 0.022, b: 0.012, part: 'acRack' });
     const topY = h + 0.006;
     // top inset console tray (도면 상단 박스 안쪽의 모니터/키보드 트레이)
-    K.pbox(g, w - 0.20, 0.025, d - 0.22, M.dark, cx, topY, cz, { r: 0.014, b: 0.008, cast: false, part: 'acRack' });
+    K.pbox(g, w - 0.20, 0.025, d - 0.20, M.dark, cx, topY, cz, { r: 0.014, b: 0.008, cast: false, part: 'acRack' });
     // small tilted display
-    const mg = new THREE.Group(); mg.position.set(cx - 0.04, topY + 0.065, cz + 0.20); mg.rotation.x = -0.9; g.add(mg);
-    K.pbox(mg, 0.42, 0.045, 0.26, M.dark, 0, 0, 0, { r: 0.014, b: 0.008, part: 'acRack' });
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.22), K.M.screen); scr.position.set(0, 0.0235, 0); scr.rotation.x = -Math.PI / 2; mg.add(scr);
+    const mg = new THREE.Group(); mg.position.set(cx - 0.04, topY + 0.065, cz + 0.17); mg.rotation.x = -0.9; g.add(mg);
+    K.pbox(mg, 0.42, 0.045, 0.24, M.dark, 0, 0, 0, { r: 0.014, b: 0.008, part: 'acRack' });
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.20), K.M.screen); scr.position.set(0, 0.0235, 0); scr.rotation.x = -Math.PI / 2; mg.add(scr);
     // keyboard strip on the tray
     const keys = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.15), K.labelMat(K.tex('keys'), { opaque: true }));
-    keys.rotation.x = -Math.PI / 2; keys.position.set(cx - 0.04, topY + 0.016, cz - 0.06); g.add(keys);
+    keys.rotation.x = -Math.PI / 2; keys.position.set(cx - 0.04, topY + 0.016, cz - 0.05); g.add(keys);
     // top perforated vent grille (rear half)
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.24, 0.24), K.perfMat('perfGrille', 3.5, 1.2));
-    bg.rotation.x = -Math.PI / 2; bg.position.set(cx, topY + 0.014, cz - 0.34); g.add(bg);
-    K.decal(g, K.dynText('AC RACK', { w: 384, h: 96, bg: '#2b3035', color: '#e8ecef', size: 50, weight: '800', border: '#aeb4b9', borderW: 4 }), 0.30, 0.075, cx + 0.24, topY + 0.016, cz + 0.30, { rx: -Math.PI / 2, part: 'acRack' });
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.24, 0.22), K.perfMat('perfGrille', 3.5, 1.2));
+    bg.rotation.x = -Math.PI / 2; bg.position.set(cx, topY + 0.014, cz - 0.30); g.add(bg);
+    K.decal(g, K.dynText('AC RACK', { w: 384, h: 96, bg: '#2b3035', color: '#e8ecef', size: 50, weight: '800', border: '#aeb4b9', borderW: 4 }), 0.28, 0.07, cx + 0.24, topY + 0.016, cz + 0.26, { rx: -Math.PI / 2, part: 'acRack' });
 
     // ---- front (-Z) face: door, breaker panel, LEDs, vents ----
     K.pbox(g, w - 0.12, 1.30, 0.022, paint, cx, 1.10, front - 0.008, { r: 0.02, b: 0.01, part: 'acRack' });   // door leaf
@@ -657,7 +659,7 @@
     K.decal(g, K.tex('dangerLabelB'), 0.16, 0.072, cx + 0.16, 1.50, front - 0.024, { part: 'acRack' });
     K.decal(g, K.tex('lamLogo'), 0.34, 0.15, cx + 0.14, 0.72, front - 0.024, { part: 'acRack' });
     // lower vent slots
-    const vp = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.34), K.perfMat('ventSlit', 2, 1.4));
+    const vp = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.32), K.perfMat('ventSlit', 2, 1.4));
     vp.rotation.y = Math.PI; vp.position.set(cx - 0.05, 0.48, front - 0.022); g.add(vp);
 
     // ---- outer (+X) side: louver vents + conduit to EFEM ----
@@ -668,9 +670,9 @@
       K.pbox(g, 0.03, 0.07, d - 0.10, M.steelDark, x0 - 0.004, jy, cz, { r: 0.008, b: 0.004, part: 'acRack' });
     });
     // cable conduits from the rack top side into the EFEM wall
-    K.tube(g, [[cx + 0.18, topY + 0.02, cz - 0.30], [cx - 0.10, h + 0.08, cz - 0.34], [x0 - 0.06, h + 0.05, cz - 0.34]], 0.03, M.steelDark, { segLen: 0.1, radial: 10, part: 'acRack' });
-    K.tube(g, [[cx + 0.10, topY + 0.02, cz - 0.18], [cx - 0.20, h + 0.06, cz - 0.20], [x0 - 0.06, h + 0.03, cz - 0.20]], 0.022, M.rubber, { segLen: 0.1, radial: 10, part: 'acRack' });
-    K.pbox(g, 0.10, 0.20, 0.34, M.greyPanel, x0 - 0.045, h - 0.12, cz - 0.27, { r: 0.02, b: 0.01, part: 'acRack' });
+    K.tube(g, [[cx + 0.16, topY + 0.02, cz - 0.24], [cx - 0.10, h + 0.08, cz - 0.27], [x0 - 0.06, h + 0.05, cz - 0.27]], 0.03, M.steelDark, { segLen: 0.1, radial: 10, part: 'acRack' });
+    K.tube(g, [[cx + 0.08, topY + 0.02, cz - 0.14], [cx - 0.20, h + 0.06, cz - 0.16], [x0 - 0.06, h + 0.03, cz - 0.16]], 0.022, M.rubber, { segLen: 0.1, radial: 10, part: 'acRack' });
+    K.pbox(g, 0.10, 0.20, 0.30, M.greyPanel, x0 - 0.045, h - 0.12, cz - 0.22, { r: 0.02, b: 0.01, part: 'acRack' });
 
     return g;
   }
