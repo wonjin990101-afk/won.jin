@@ -1,7 +1,7 @@
 /* =====================================================================
-   Kiyo 3D — Cluster Tool v28
-   EFEM / Load Locks (V자 사선) / VTM (금속 진공 챔버 + 원형 로봇 리드) /
-   PM towers / EFEM-side AC Rack
+   Kiyo 3D — Cluster Tool v29
+   EFEM / Load Locks (V자 사선) / VTM (정육각 금속 진공 챔버 + 원형 로봇 리드) /
+   PM towers (4-PM 60° 등간격) / EFEM-side AC Rack
    World frame: Y up, floor y=0, EFEM front faces -Z (world)
    기준 도면: downloads/kiyo-research/kiyo-cx-p3.png (SL Semi Kiyo CX Top view)
    ===================================================================== */
@@ -21,7 +21,7 @@
   const VERSIONS = [
     {
       id: 'kiyo', chip: '2300 Kiyo', sub: '2004–2006 · 65 nm~', name: '2300® Versys® Kiyo®', era: '2004–2006',
-      paint: 'ivory', accentMat: 'navy', accentHex: '#2a4a8f', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'simple',
+      paint: 'ivory', accentMat: 'navy', accentHex: '#2a4a8f', lp: 3, pmAngles: [90, 30, -30, -90], model: '2300', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'simple',
       pmR: 2.10, llAngle: 30,
       blurb: 'Lam의 1세대 2300 Kiyo. 200/300mm 겸용 브릿지 세대(65nm급)로 대칭형 TCP 챔버와 3 로드포트·4 챔버 구성을 갖춘 초기형.',
       apps: ['STI', 'Poly-Si 게이트', '하드마스크 오픈', 'HK/MG'],
@@ -30,7 +30,7 @@
     },
     {
       id: 'k45', chip: 'Versys Kiyo45', sub: '2006–2007 · 45 nm~', name: '2300® Versys® Kiyo45™', era: '2006–2007',
-      paint: 'ivory', accentMat: 'navy', accentHex: '#263f7d', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e4', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'sidepods',
+      paint: 'ivory', accentMat: 'navy', accentHex: '#263f7d', lp: 3, pmAngles: [90, 30, -30, -90], model: '2300 e4', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'sidepods',
       pmR: 2.10, llAngle: 30,
       blurb: '45nm 대응으로 대칭 배기(Symmetrical Pumping)를 강화한 모델. 200/300mm를 모두 지원한 마지막 세대.',
       apps: ['STI', '게이트', '하드마스크', '메탈 게이트'],
@@ -39,7 +39,7 @@
     },
     {
       id: 'c', chip: 'Kiyo C', sub: '2008~ · 3x nm', name: '2300® Kiyo® C Series', era: '2008~',
-      paint: 'light', accentMat: 'teal', accentHex: '#1597a3', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e4', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'sloped',
+      paint: 'light', accentMat: 'teal', accentHex: '#1597a3', lp: 3, pmAngles: [90, 30, -30, -90], model: '2300 e4', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'sloped',
       pmR: 2.10, llAngle: 30,
       blurb: '4세대 Kiyo("C" = Control/CD). 1nm CDU·Radial Tuning을 위해 내외측 TCP 코일 전류비(TCU) 제어와 Center/Edge 듀얼존 가스 분배를 표준화.',
       apps: ['더블 패터닝', 'HK/MG', '하드마스크', 'STI'],
@@ -48,7 +48,7 @@
     },
     {
       id: 'e', chip: 'Kiyo E', sub: '2010~ · 32/22 nm', name: '2300® Kiyo® E Series', era: '2010~',
-      paint: 'white', accentMat: 'teal', accentHex: '#2aa3c9', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e5', ffu: 'classic', tower: 3, gen: 'hvbp', genKind: 'wheeled',
+      paint: 'white', accentMat: 'teal', accentHex: '#2aa3c9', lp: 3, pmAngles: [90, 30, -30, -90], model: '2300 e5', ffu: 'classic', tower: 3, gen: 'hvbp', genKind: 'wheeled',
       pmR: 2.10, llAngle: 30,
       blurb: '4세대 "Enhanced". 32/22nm 멀티패터닝(SADP/SAQP) 대응으로 펄스 플라즈마와 고속 매칭 네트워크, 고속 가스 스위칭 직결 인젝터를 도입.',
       apps: ['멀티패터닝', 'FinFET 초기', '게이트', 'STI'],
@@ -57,7 +57,7 @@
     },
     {
       id: 'f', chip: 'Kiyo F', sub: '2014~ · 3D NAND', name: '2300® Kiyo® F Series', era: '2014~',
-      paint: 'white', accentMat: 'orange', accentHex: '#e08a2e', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e5', ffu: 'classic', tower: 3, gen: 'hvbp', genKind: 'integrated',
+      paint: 'white', accentMat: 'orange', accentHex: '#e08a2e', lp: 3, pmAngles: [90, 30, -30, -90], model: '2300 e5', ffu: 'classic', tower: 3, gen: 'hvbp', genKind: 'integrated',
       pmR: 2.10, llAngle: 30,
       blurb: '3D NAND·DRAM 메모리 부흥의 주력기. Hydra™ Uniformity System + MMP(Mixed-Mode Pulsing) + ALE. 3D NAND 스태어케이스·HAR 마스크 오픈, DRAM HAR 게이트 Tool of Record.',
       apps: ['3D NAND 스태어케이스', 'HAR 채널 마스크 오픈', 'DRAM HAR 게이트', '메탈 리세스', 'ALE'],
@@ -120,8 +120,13 @@
   function facetList(V) {
     const llDeg = V.llAngle;
     const list = V.pmAngles.slice();
-    list.push(180 - llDeg, 180 + llDeg, 0);
-    if (llDeg >= 20) list.push(180);       // flat front blank facet (도면 VTM 정면 플랜지)
+    list.push(180 - llDeg, 180 + llDeg);
+    // v29: 4-PM 기종은 PM 4면(90,30,-30,-90) + LL 2면(150,210) = 정육각형(6면) 그대로.
+    // 6-PM(GX)만 도면 없이 v28 배치 유지 — 0° 뒤쪽 facet을 추가한다(180°는 llDeg>=20일 때만).
+    if (V.pmAngles.length > 4) {
+      list.push(0);
+      if (llDeg >= 20) list.push(180);     // flat front blank facet (도면 VTM 정면 플랜지)
+    }
     const set = {};
     list.forEach(function (a) { a = ((a % 360) + 360) % 360; set[a.toFixed(2)] = a; });
     return Object.keys(set).map(function (k) { return set[k]; }).sort(function (a, b) { return a - b; });
@@ -347,10 +352,12 @@
   }
 
   /* =========================================================
-     v28: VTM — machined-aluminium vacuum chamber + big circular
+     v28/v29: VTM — machined-aluminium vacuum chamber + big circular
      robot lid (viewport, bolt rings, Mag7 dual end-effector,
      N2 purge manifold, pressure gauge, eyebolts) + gate valves
      + vacuum pedestal / pump-frame.
+     v29: 4-PM 모델은 정육각형(6면: 30/90/150/210/270/330°) — PM 4대가 60° 등간격,
+     LL 2대는 150°/210° 면에 V자(±30°). 6-PM GX는 v28 다면체 배치 유지.
      ========================================================= */
   function buildVtm(V) {
     const g = new THREE.Group(); g.name = 'VTM';
@@ -366,7 +373,7 @@
     const cavityMat = K._vtmCavity;
     const glassMat = vmat('vtmGlass', { color: 0x2b4a5c, roughness: 0.30, metalness: 0.0, transparent: true, opacity: 0.22, envMapIntensity: 0.5, side: THREE.DoubleSide });
 
-    /* ---- main octagonal/an irregular vacuum chamber body (y 0.80 .. 1.62), with the robot well bored through ---- */
+    /* ---- main vacuum chamber body (y 0.80 .. 1.62) — regular hexagon on 4-PM, v28 polyhedron on 6-PM GX — with the robot well bored through ---- */
     prismMesh(g, poly, 0.80, 1.62, 0.022, aluMat, 'vtm', 0.795).name = 'VTMChamber';
     // bottom & top machined flange slabs (the top slab is a ring — the circular robot well stays open)
     prismMesh(g, facetPoly(facets, A + 0.055), 0.765, 0.83, 0.014, steelMat, 'vtm');
@@ -388,19 +395,32 @@
       const s = new THREE.Group(); s.position.set(p[0], 0, p[1]); s.rotation.y = ang * Math.PI / 180; g.add(s);
       K.pbox(s, 0.035, 0.70, 0.03, aluMat2, 0, 1.21, 0.0, { r: 0.01, b: 0.004, part: 'vtm' });
     });
-    // back facet (0°) service port cover + front facet nameplate
-    (function () {
+    // back facet (0°) service port cover — only when the VTM actually has a 0° facet (6-PM GX).
+    // v29: the 4-PM hexagon has a vertex (not a facet) at 0°, so a cover there would float.
+    if (facets.indexOf(0) >= 0) {
       const p0 = fpt(0, A + 0.02);
       const s = new THREE.Group(); s.position.set(p0[0], 0, p0[1]); s.rotation.y = 0; g.add(s);
       K.pbox(s, 0.72, 0.52, 0.04, aluMat2, 0, 1.24, 0, { r: 0.03, b: 0.012, part: 'vtm' });
       [[-0.30, 1.46], [0.30, 1.46], [-0.30, 1.02], [0.30, 1.02]].forEach(function (b) { K.bolt(s, b[0], b[1], 0.022, 0.013, { part: 'vtm' }); });
       K.decal(s, K.tex('vtmPlate'), 0.36, 0.11, 0, 1.32, 0.0215, { part: 'vtm' });
-    })();
+    }
     if (facets.indexOf(180) >= 0) {
       const p1 = fpt(180, A + 0.012);
       K.decal(g, K.tex('vtmPlate'), 0.40, 0.125, p1[0], 1.42, p1[1] - 0.002, { ry: Math.PI, part: 'vtm' });
       K.decal(g, K.tex('warnYellow'), 0.16, 0.062, p1[0] - 0.36, 1.50, p1[1] - 0.002, { ry: Math.PI, part: 'vtm' });
     }
+    // v29: nameplate + warning decal — placed flush on the pedestal's flat front (180°) face,
+    // below the chamber, on every model (the hexagon has no 180° facet to carry them).
+    // The pedestal is a tapered octagon (r 0.90 bottom → 0.84 top, rotated 22.5° so a face looks at 180°).
+    (function () {
+      const yC = 0.50, pedR = 0.90 - 0.06 * (yC - 0.10) / 0.70;
+      const zFace = pedR * Math.cos(Math.PI / 8);        // octagon front apothem at yC
+      const tilt = Math.atan(0.06 / 0.70);                // taper: wider at the bottom
+      const f = new THREE.Group(); f.position.set(0, yC, 0); f.rotation.y = Math.PI; g.add(f);
+      const pl = new THREE.Group(); pl.position.set(0, 0, zFace + 0.0025); pl.rotation.x = -tilt; f.add(pl);
+      K.decal(pl, K.tex('vtmPlate'), 0.38, 0.112, 0, 0.0, 0, { part: 'vtm' });
+      K.decal(pl, K.tex('warnYellow'), 0.15, 0.058, 0, -0.102, 0, { part: 'vtm' });
+    })();
 
     /* ---- big circular robot lid (y 1.65 ..) ---- */
     const lidY = 1.648;
@@ -570,10 +590,11 @@
 
     /* ---- lower vacuum pedestal / pump-manifold frame ---- */
     (function () {
-      // skid base plate + leveling feet
+      // skid base plate + leveling feet (4-PM hexagon: one foot under each hex corner; GX keeps v28 positions)
       prismMesh(g, facetPoly(facets, 1.02), 0.035, 0.10, 0.012, M.frame, 'vtm');
-      [45, 135, 225, 315].forEach(function (ang) {
-        const p = fpt(ang, 1.17);
+      const hexSkid = facets.length === 6;
+      (hexSkid ? [0, 60, 120, 180, 240, 300] : [45, 135, 225, 315]).forEach(function (ang) {
+        const p = fpt(ang, hexSkid ? 1.14 : 1.17);
         K.cyl(g, 0.075, 0.085, 0.05, M.steelDark, p[0], 0.025, p[1], { seg: 16, part: 'vtm' });
       });
       // pedestal column (octagonal, brushed steel)
