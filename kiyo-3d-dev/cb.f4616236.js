@@ -2637,6 +2637,8 @@
     const TH = 0.012;                                            // sheet metal 10~15 mm
     const CW = paint;
     const GEN = global.KiyoGen;                                  // v35 shared builders (modules, grilles, hex bolts)
+    /* v35b : matte powder-coat paint for the cart shell (higher roughness / bump, lower env) */
+    const CWP = CW.clone(); CWP.roughness = 0.86; CWP.metalness = 0.03; CWP.bumpScale = 0.0032; CWP.envMapIntensity = 0.58;
 
     /* ---- industrial swivel caster ---- */
     function addCaster(parent, cx, topY, cz, yaw, opts) {
@@ -2809,10 +2811,10 @@
     const Y1S = SHELL_Y1;
 
     /* ---- base skid frame under the deck + corner gussets + brake pedals ---- */
-    K.pbox(genRoot, (GX1 - GX0) - 0.070, 0.030, 0.030, CW, FC, DECK_Y - DECK_T / 2 - 0.015, GZ0 + 0.100, { r: 0.005, b: 0.002, part: 'genCover' });
-    K.pbox(genRoot, (GX1 - GX0) - 0.070, 0.030, 0.030, CW, FC, DECK_Y - DECK_T / 2 - 0.015, GZ1 - 0.100, { r: 0.005, b: 0.002, part: 'genCover' });
-    K.pbox(genRoot, 0.030, 0.030, (GZ1 - GZ0) - 0.070, CW, GX0 + 0.100, DECK_Y - DECK_T / 2 - 0.015, DZC, { r: 0.005, b: 0.002, part: 'genCover' });
-    K.pbox(genRoot, 0.030, 0.030, (GZ1 - GZ0) - 0.070, CW, GX1 - 0.100, DECK_Y - DECK_T / 2 - 0.015, DZC, { r: 0.005, b: 0.002, part: 'genCover' });
+    K.pbox(genRoot, (GX1 - GX0) - 0.070, 0.030, 0.030, CWP, FC, DECK_Y - DECK_T / 2 - 0.015, GZ0 + 0.100, { r: 0.005, b: 0.002, part: 'genCover' });
+    K.pbox(genRoot, (GX1 - GX0) - 0.070, 0.030, 0.030, CWP, FC, DECK_Y - DECK_T / 2 - 0.015, GZ1 - 0.100, { r: 0.005, b: 0.002, part: 'genCover' });
+    K.pbox(genRoot, 0.030, 0.030, (GZ1 - GZ0) - 0.070, CWP, GX0 + 0.100, DECK_Y - DECK_T / 2 - 0.015, DZC, { r: 0.005, b: 0.002, part: 'genCover' });
+    K.pbox(genRoot, 0.030, 0.030, (GZ1 - GZ0) - 0.070, CWP, GX1 - 0.100, DECK_Y - DECK_T / 2 - 0.015, DZC, { r: 0.005, b: 0.002, part: 'genCover' });
     [[GX0 + 0.062, GZ0 + 0.070], [GX1 - 0.062, GZ0 + 0.070], [GX0 + 0.062, GZ1 - 0.070], [GX1 - 0.062, GZ1 - 0.070]].forEach(function (p) {
       K.pbox(genRoot, 0.090, 0.008, 0.090, M.steelDark, p[0], DECK_Y - DECK_T / 2 - 0.004, p[1], { r: 0.004, b: 0.002, part: 'genCover' });
       if (!lod) [[-0.032, -0.032], [0.032, -0.032], [-0.032, 0.032], [0.032, 0.032]].forEach(function (q) {
@@ -2850,30 +2852,37 @@
     }
 
     /* ---- shell walls (white sheet metal) ---- */
-    K.pbox(cover, TH, SH, GZ1 - GZ0, CW, GX0 + TH / 2, SHC, DZC, { r: 0.005, b: 0.002, part: 'genCover', name: 'GenCartSideL' });
-    K.pbox(cover, TH, SH, GZ1 - GZ0, CW, GX1 - TH / 2, SHC, DZC, { r: 0.005, b: 0.002, part: 'genCover', name: 'GenCartSideR' });
-    K.pbox(cover, (GX1 - GX0) - TH * 2, SH, TH, CW, FC, SHC, GZ0 + TH / 2, { r: 0.005, b: 0.002, part: 'genCover', name: 'GenCartBack' });
-    K.pbox(cover, (GX1 - GX0) - TH * 2, SH, TH, CW, FC, SHC, GZ1 - TH / 2, { r: 0.005, b: 0.002, part: 'genCover', name: 'GenCartFrontWall' });
+    K.pbox(cover, TH, SH, GZ1 - GZ0, CWP, GX0 + TH / 2, SHC, DZC, { r: 0.005, b: 0.002, part: 'genCover', name: 'GenCartSideL' });
+    K.pbox(cover, TH, SH, GZ1 - GZ0, CWP, GX1 - TH / 2, SHC, DZC, { r: 0.005, b: 0.002, part: 'genCover', name: 'GenCartSideR' });
+    K.pbox(cover, (GX1 - GX0) - TH * 2, SH, TH, CWP, FC, SHC, GZ0 + TH / 2, { r: 0.005, b: 0.002, part: 'genCover', name: 'GenCartBack' });
+    K.pbox(cover, (GX1 - GX0) - TH * 2, SH, TH, CWP, FC, SHC, GZ1 - TH / 2, { r: 0.005, b: 0.002, part: 'genCover', name: 'GenCartFrontWall' });
 
     /* ---- front fascia : 3 tall black louvered intake grilles (field photo 1000012872) ---- */
     const MARG_L = 0.078, MARG_R = 0.030, MULL = 0.022;
+    const HW = 0.010;
     const GW3 = ((GX1 - GX0) - MARG_L - MARG_R - MULL * 2) / 3;     // 0.176
-    const GY0 = 0.152, GY1 = 0.524, GCH = (GY0 + GY1) / 2, GHH = GY1 - GY0;
+    /* v35b : grille window sits toward the top — thick white lower skirt (0.109..0.200),
+       grille height reduced ~11 % (0.200..0.532) like the real cart in 1000012872 */
+    const GY0 = 0.200, GY1 = 0.532, GCH = (GY0 + GY1) / 2, GHH = GY1 - GY0;
     const BAY = [GX0 + MARG_L + GW3 / 2, GX0 + MARG_L + GW3 * 1.5 + MULL, GX0 + MARG_L + GW3 * 2.5 + MULL * 2];
     BAY.forEach(function (bx) {
-      GEN.intakeGrille(cover, bx, GCH, GZ1, GW3 - 0.004, GHH, { frameMat: M.greyPanel, slats: lod ? 0 : 11, bolts: !lod, fw: 0.010, part: 'genCover' });
+      GEN.intakeGrille(cover, bx, GCH, GZ1, GW3 - 0.004, GHH, { frameMat: M.greyPanel, slats: lod ? 0 : 10, bolts: !lod, fw: 0.010, part: 'genCover' });
     });
-    // lower slot under the middle grille + left-edge latch handle recess (field photo)
-    K.b(cover, 0.105, 0.014, 0.004, M.deep, BAY[1] + 0.020, GY0 - 0.024, GZ1 + 0.002, { cast: false, part: 'genCover' });
-    K.pbox(cover, 0.125, 0.008, 0.008, M.greyPanel, BAY[1] + 0.020, GY0 - 0.016, GZ1 + 0.004, { r: 0.003, b: 0.001, part: 'genCover', cast: false });
-    K.pbox(cover, 0.024, 0.160, 0.010, CW, GX0 + MARG_L / 2, 0.410, GZ1 + 0.005, { r: 0.008, b: 0.003, part: 'genCover' });
+    // lower slot under the middle grille + two lower vent slots (thick skirt) + left latch recess
+    K.b(cover, 0.105, 0.014, 0.004, M.deep, BAY[1] + 0.020, GY0 - 0.026, GZ1 + 0.002, { cast: false, part: 'genCover' });
+    K.pbox(cover, 0.125, 0.008, 0.008, M.greyPanel, BAY[1] + 0.020, GY0 - 0.018, GZ1 + 0.004, { r: 0.003, b: 0.001, part: 'genCover', cast: false });
+    [BAY[0], BAY[2]].forEach(function (bx) {
+      K.b(cover, 0.110, 0.010, 0.004, M.deep, bx, GY0 - 0.078, GZ1 + 0.002, { cast: false, part: 'genCover' });
+      K.pbox(cover, 0.128, 0.007, 0.008, M.greyPanel, bx, GY0 - 0.071, GZ1 + 0.004, { r: 0.003, b: 0.001, part: 'genCover', cast: false });
+    });
+    K.pbox(cover, 0.024, 0.160, 0.010, CWP, GX0 + MARG_L / 2, 0.410, GZ1 + 0.005, { r: 0.008, b: 0.003, part: 'genCover' });
     K.pbox(cover, 0.012, 0.130, 0.008, M.deep, GX0 + MARG_L / 2, 0.410, GZ1 + 0.012, { r: 0.005, b: 0.002, part: 'genCover', cast: false });
     K.pbox(cover, 0.008, 0.110, 0.006, M.steel, GX0 + MARG_L / 2, 0.410, GZ1 + 0.016, { r: 0.003, b: 0.001, part: 'genCover' });
     // lock cylinder + key slot on the left margin
     K.cyl(cover, 0.013, 0.013, 0.010, M.steel, GX0 + MARG_L / 2, 0.220, GZ1 + 0.006, { rx: Math.PI / 2, seg: 16, part: 'genCover' });
     K.b(cover, 0.003, 0.014, 0.004, M.deep, GX0 + MARG_L / 2, 0.220, GZ1 + 0.0115, { cast: false, part: 'genCover' });
     // hinge barrels along the left front edge
-    [0.200, 0.460].forEach(function (hy) {
+    [0.235, 0.500].forEach(function (hy) {
       K.pbox(cover, 0.018, 0.070, 0.016, M.steelDark, GX0 + 0.006, hy, GZ1 + 0.003, { r: 0.004, b: 0.0015, part: 'genCover' });
       K.cyl(cover, 0.007, 0.007, 0.074, M.steel, GX0 + 0.004, hy, GZ1 + 0.008, { seg: 10, part: 'genCover' });
     });
@@ -2884,8 +2893,8 @@
     K.decal(cover, K.tex('dangerLabelB'), 0.084, 0.036, GX0 + 0.262, 0.578, GZ1 + 0.001, { part: 'genCover' });
     K.decal(cover, K.dynText('GEN COVER \u00B7 2300 KIYO E', { w: 640, h: 64, bg: '#22262a', color: '#eef1f4', size: 36, weight: '800', border: '#8b939b', borderW: 4 }), 0.180, 0.019, GX0 + 0.450, 0.578, GZ1 + 0.001, { part: 'genCover' });
     K.decal(cover, K.tex('lamKiyo'), 0.080, 0.019, GX1 - 0.068, 0.578, GZ1 + 0.001, { part: 'genCover' });
-    K.decal(cover, K.tex('labelStrip'), 0.080, 0.022, GX0 + 0.130, 0.126, GZ1 + 0.001, { part: 'genCover' });
-    K.decal(cover, K.tex('goldLabel'), 0.034, 0.028, GX1 - 0.085, 0.128, GZ1 + 0.001, { part: 'genCover' });
+    K.decal(cover, K.tex('labelStrip'), 0.080, 0.022, GX0 + 0.130, 0.150, GZ1 + 0.001, { part: 'genCover' });
+    K.decal(cover, K.tex('goldLabel'), 0.034, 0.028, GX1 - 0.085, 0.152, GZ1 + 0.001, { part: 'genCover' });
     if (!lod) {
       // dense hex-bolt ring around the front panel (top / bottom rows + side columns)
       for (let i = 0; i < 8; i++) {
@@ -2893,12 +2902,12 @@
         GEN.hexBolt(cover, bx, 0.602, GZ1 + 0.001, 0.0050, 'z', 'genCover');
         GEN.hexBolt(cover, bx, 0.128, GZ1 + 0.001, 0.0050, 'z', 'genCover');
       }
-      [0.200, 0.340, 0.460].forEach(function (by) {
+      [0.235, 0.360, 0.490].forEach(function (by) {
         GEN.hexBolt(cover, GX0 + 0.010, by, GZ1 + 0.001, 0.0048, 'z', 'genCover');
         GEN.hexBolt(cover, GX1 - 0.010, by, GZ1 + 0.001, 0.0048, 'z', 'genCover');
       });
       // hex bolts between the grille bays (mullions)
-      [0.200, 0.340, 0.460].forEach(function (by) {
+      [0.235, 0.360, 0.490].forEach(function (by) {
         GEN.hexBolt(cover, GX0 + MARG_L + GW3 + MULL / 2, by, GZ1 + 0.001, 0.0046, 'z', 'genCover');
         GEN.hexBolt(cover, GX0 + MARG_L + GW3 * 2 + MULL * 1.5, by, GZ1 + 0.001, 0.0046, 'z', 'genCover');
       });
@@ -2912,7 +2921,7 @@
       K.decal(cover, K.dynText('GEN COVER \u00B7 2300 KIYO E', { w: 640, h: 72, bg: '#22262a', color: '#eef1f4', size: 38, weight: '800', border: '#8b939b', borderW: 4 }), 0.200, 0.022, X - 0.0015, 0.500, DZC - 0.060, { ry: -Math.PI / 2, part: 'genCover' });
       K.decal(cover, K.tex('warnSmallC'), 0.098, 0.032, X - 0.0015, 0.230, DZC + 0.200, { ry: -Math.PI / 2, part: 'genCover' });
       // vertical stiffening rib
-      K.pbox(cover, 0.008, SH - 0.060, 0.018, CW, X - 0.004, SHC, DZC + 0.210, { r: 0.004, b: 0.0015, part: 'genCover' });
+      K.pbox(cover, 0.008, SH - 0.060, 0.018, CWP, X - 0.004, SHC, DZC + 0.210, { r: 0.004, b: 0.0015, part: 'genCover' });
       // cable grommet at rear-lower
       K.cyl(cover, 0.026, 0.028, 0.022, M.black, X - 0.006, 0.205, GZ0 + 0.100, { rz: Math.PI / 2, seg: lod ? 10 : 16, part: 'genCover' });
       K.torus(cover, 0.026, 0.006, M.steelDark, X - 0.016, 0.205, GZ0 + 0.100, { ry: Math.PI / 2, seg: lod ? 12 : 20, tub: 6, part: 'genCover', cast: false });
@@ -2927,7 +2936,7 @@
     /* ---- right wall (+X = 0) : service door, latches, hinges, grommet, labels ---- */
     (function () {
       const X = GX1;
-      K.pbox(cover, 0.010, 0.360, 0.430, CW, X + 0.004, 0.360, 0.900, { r: 0.006, b: 0.002, part: 'genCover', name: 'GenCartServiceDoor' });
+      K.pbox(cover, 0.010, 0.360, 0.430, CWP, X + 0.004, 0.360, 0.900, { r: 0.006, b: 0.002, part: 'genCover', name: 'GenCartServiceDoor' });
       K.b(cover, 0.003, 0.330, 0.004, M.seam, X + 0.0095, 0.360, 0.900 - 0.205, { cast: false, part: 'genCover' });
       K.b(cover, 0.003, 0.330, 0.004, M.seam, X + 0.0095, 0.360, 0.900 + 0.205, { cast: false, part: 'genCover' });
       [0.200, 0.520].forEach(function (hy) {
@@ -2976,11 +2985,12 @@
        fold-down handle pocket at left, raised rear lid) (field photo 1000012872) ---- */
     const STX0 = -0.432, STX1 = GX1 - 0.012, STZ0 = 0.992, STZ1 = GZ1 - 0.010;
     const STH = 0.058, STY = Y1S + STH / 2;
-    const PKX0 = GX0 + 0.036, PKX1 = STX0 - 0.030, PKZ0 = 0.990, PKZ1 = GZ1 - 0.034;
-    const PKW = PKX1 - PKX0, PKD = PKZ1 - PKZ0, PKX = (PKX0 + PKX1) / 2, PKZ = (PKZ0 + PKZ1) / 2, PKF = Y1S - 0.044;
+    const RAMPW = 0.070;                                          // chamfered slope left of the step lid
+    const PKX0 = GX0 + 0.036, PKX1 = STX0 - RAMPW - 0.012, PKZ0 = 0.990, PKZ1 = GZ1 - 0.034;
+    const PKW = PKX1 - PKX0, PKD = PKZ1 - PKZ0, PKX = (PKX0 + PKX1) / 2, PKZ = (PKZ0 + PKZ1) / 2, PKF = Y1S - 0.024;
     // main lid built from 4 plates around the recessed handle pocket
     function lidPiece(w, d, x, z) {
-      return K.pbox(cover, w, 0.014, d, CW, x, Y1S - 0.007, z, { r: 0.006, b: 0.002, part: 'genCover' });
+      return K.pbox(cover, w, 0.014, d, CWP, x, Y1S - 0.007, z, { r: 0.006, b: 0.002, part: 'genCover' });
     }
     lidPiece((GX1 - GX0) - 0.010, PKZ0 - (GZ0 + 0.005), FC, (GZ0 + 0.005 + PKZ0) / 2);                 // rear band
     lidPiece(PKX0 - (GX0 + 0.005), PKD, (GX0 + 0.005 + PKX0) / 2, PKZ);                              // left strip
@@ -2992,20 +3002,28 @@
     K.b(cover, PKW, Y1S - PKF, 0.006, M.greyPanel, PKX, (Y1S + PKF) / 2, PKZ1 + 0.002, { cast: false, part: 'genCover' });
     K.b(cover, 0.006, Y1S - PKF, PKD, M.greyPanel, PKX0 - 0.002, (Y1S + PKF) / 2, PKZ, { cast: false, part: 'genCover' });
     K.b(cover, 0.006, Y1S - PKF, PKD, M.greyPanel, PKX1 + 0.002, (Y1S + PKF) / 2, PKZ, { cast: false, part: 'genCover' });
-    K.handle(cover, [PKX - 0.055, PKF + 0.006, PKZ + 0.020], [PKX + 0.055, PKF + 0.006, PKZ + 0.020], [0, 1, 0], 0.028, 0.008, M.steel);
+    K.handle(cover, [PKX - 0.042, PKF + 0.004, PKZ + 0.020], [PKX + 0.042, PKF + 0.004, PKZ + 0.020], [0, 1, 0], 0.018, 0.007, M.steel);
+    // chamfered slope (v35b) connecting the main lid up to the +58 mm step lid's left edge
+    (function () {
+      const a = Math.atan2(STH, RAMPW), L = Math.hypot(RAMPW, STH) + 0.006;
+      K.pbox(cover, L, 0.012, STZ1 - STZ0 - 0.024, CWP, STX0 - RAMPW / 2 + 0.006 * Math.sin(a), Y1S + STH / 2 - 0.006 * Math.cos(a), (STZ0 + STZ1) / 2,
+        { rz: a, r: 0.004, b: 0.002, part: 'genCover', name: 'GenTopStepChamfer' });
+    })();
     // raised front-right step lid (step 1, +58 mm) with rounded corners + finger-pull notch + latches
-    K.pbox(cover, STX1 - STX0, STH, STZ1 - STZ0, CW, (STX0 + STX1) / 2, STY, (STZ0 + STZ1) / 2, { r: 0.020, b: 0.008, part: 'genCover', name: 'GenTopStep' });
+    K.pbox(cover, STX1 - STX0, STH, STZ1 - STZ0, CWP, (STX0 + STX1) / 2, STY, (STZ0 + STZ1) / 2, { r: 0.020, b: 0.008, part: 'genCover', name: 'GenTopStep' });
     K.pbox(cover, 0.030, 0.036, 0.110, M.deep, STX0 - 0.004, Y1S + 0.020, (STZ0 + STZ1) / 2 + 0.020, { r: 0.008, b: 0.003, part: 'genCover', cast: false });
     K.pbox(cover, 0.012, 0.010, 0.096, M.steel, STX0 - 0.012, Y1S + 0.024, (STZ0 + STZ1) / 2 + 0.020, { r: 0.004, b: 0.0015, part: 'genCover' });
     // raised rear lid (step 2, +20 mm) over the rear third
-    K.pbox(cover, (GX1 - GX0) - 0.018, 0.020, 0.250, CW, FC, Y1S + 0.010, GZ0 + 0.135, { r: 0.010, b: 0.004, part: 'genCover', name: 'GenTopRearStep' });
+    K.pbox(cover, (GX1 - GX0) - 0.018, 0.020, 0.250, CWP, FC, Y1S + 0.010, GZ0 + 0.135, { r: 0.010, b: 0.004, part: 'genCover', name: 'GenTopRearStep' });
     // lid top labels on the raised rear lid
     K.decal(cover, K.tex('warnSmallC'), 0.100, 0.032, PKX, Y1S + 0.0208, GZ0 + 0.135, { rx: -Math.PI / 2, part: 'genCover' });
     K.decal(cover, K.dynText('GEN COVER \u00B7 2300 KIYO E', { w: 640, h: 64, bg: '#22262a', color: '#eef1f4', size: 36, weight: '800', border: '#8b939b', borderW: 4 }), 0.150, 0.016, PKX, Y1S + 0.0208, GZ0 + 0.185, { rx: -Math.PI / 2, part: 'genCover' });
-    // small latch pair on the step lid front edge
-    [STX0 + 0.070, STX1 - 0.070].forEach(function (bx) {
-      K.pbox(cover, 0.052, 0.028, 0.014, M.steelDark, bx, Y1S + 0.018, STZ1 + 0.004, { r: 0.004, b: 0.0015, part: 'genCover' });
-      K.pbox(cover, 0.030, 0.010, 0.008, M.steel, bx, Y1S + 0.018, STZ1 + 0.012, { r: 0.003, b: 0.001, part: 'genCover' });
+    // two prominent buckle latches on the step lid front edge (field photo)
+    [STX0 + 0.075, STX1 - 0.075].forEach(function (bx) {
+      K.pbox(cover, 0.072, 0.044, 0.012, M.steelDark, bx, Y1S + 0.030, STZ1 + 0.004, { r: 0.005, b: 0.002, part: 'genCover' });
+      K.pbox(cover, 0.050, 0.020, 0.014, M.steel, bx, Y1S + 0.034, STZ1 + 0.012, { r: 0.004, b: 0.0015, part: 'genCover' });
+      K.cyl(cover, 0.007, 0.007, 0.028, M.alu, bx, Y1S + 0.014, STZ1 + 0.014, { rz: Math.PI / 2, seg: 12, part: 'genCover' });
+      K.pbox(cover, 0.020, 0.006, 0.020, M.steelDark, bx, Y1S + 0.006, STZ1 + 0.014, { r: 0.003, b: 0.001, part: 'genCover' });
     });
     if (!lod) {
       // hex bolts on the step lid + main lid corners + rear lid
