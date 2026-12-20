@@ -1273,7 +1273,7 @@
     K.decal(lvbp, K.tex('apexFace'), LVW - 0.008, LVH - 0.004, LVX, LVY0 + LVH / 2, LVF + 0.0008, { part: 'lvbp' });
     // side vent grilles
     [-1, 1].forEach(function (sd) {
-      const pv = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.14), K.perfMat('ventDense', 2, 1));
+      const pv = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.14), K.perfMat('genVent', 2, 1));
       pv.position.set(LVX + sd * (LVW / 2 + 0.0008), LVY0 + LVH / 2, LVZC); pv.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2;
       pv.userData.part = 'lvbp'; lvbp.add(pv);
     });
@@ -1355,38 +1355,41 @@
     // ground stud
     K.pbox(lvbp, 0.024, 0.024, 0.005, M.steel, lvFX(0.660), lvFY(0.790), LVF + 0.003, { r: 0.003, b: 0.002, part: 'lvbp' });
     K.cyl(lvbp, 0.0050, 0.0050, 0.014, M.brass, lvFX(0.660), lvFY(0.790), LVF + 0.010, { rx: Math.PI / 2, seg: 12, part: 'lvbp' });
-    /* ---- LVBP leads: RF coax, water IN/OUT hoses, 208 V + control harness ---- */
+    /* ---- LVBP leads: RF coax, water IN/OUT hoses, 208 V + control harness ----
+       (tidy: short drop to the front deck strip → right side channel → rise
+        beside the generator → over the stepped wall into the lower frame) */
     (function () {
       const T = [
-        [-0.100, 0.360, 1.185], [-0.050, 0.425, 1.105], [-0.012, 0.455, 1.000], [0.040, 0.452, 0.880],
-        [0.052, 0.430, 0.740], [0.045, 0.405, 0.600], [0.032, 0.398, 0.460], [0.030, 0.420, 0.320], [0.028, 0.440, 0.245]
+        [-0.357, 0.141, 1.232], [-0.357, 0.130, 1.252], [-0.320, 0.125, 1.266], [-0.200, 0.125, 1.270],
+        [-0.090, 0.128, 1.266], [-0.040, 0.140, 1.245], [-0.028, 0.230, 1.190], [-0.026, 0.380, 1.110],
+        [-0.024, 0.530, 1.070], [-0.014, 0.548, 1.032], [0.010, 0.505, 0.975], [0.040, 0.462, 0.905],
+        [0.052, 0.435, 0.800], [0.048, 0.410, 0.640], [0.034, 0.398, 0.480], [0.030, 0.420, 0.330], [0.028, 0.440, 0.245]
       ];
-      function strand(stub, off) {
+      function strand(stub, off, from) {
         const pts = stub.slice();
-        T.forEach(function (p) { pts.push([p[0] + off[0], p[1] + off[1], p[2]]); });
+        for (let i = from; i < T.length; i++) { const p = T[i]; pts.push([p[0] + off[0], p[1] + off[1], p[2]]); }
         return pts;
       }
-      // RF coax from the N-type output → right sweep → open lower frame
-      const rf = strand([[-0.357, 0.140, 1.236], [-0.357, 0.142, 1.262], [-0.300, 0.170, 1.272], [-0.205, 0.240, 1.250], [-0.125, 0.330, 1.208]], [0, 0]);
-      K.tube(lvbp, rf, 0.0155, M.cableBlack, { segLen: 0.055, radial: 14, part: 'lvbp' });
+      // RF coax from the N-type output
+      const rf = strand([], [0, 0], 0);
+      K.tube(lvbp, rf, 0.0155, M.cableBlack, { segLen: 0.05, radial: 14, part: 'lvbp' });
       // water OUT (from left fitting; clear tube + teal band)
-      const w1 = strand([[-0.557, 0.150, 1.214], [-0.557, 0.152, 1.252], [-0.470, 0.205, 1.272], [-0.335, 0.260, 1.265], [-0.215, 0.325, 1.228], [-0.135, 0.355, 1.198]], [0.030, 0.010]);
-      K.tube(lvbp, w1, 0.0105, M.clearTube, { segLen: 0.055, radial: 12, part: 'lvbp' });
-      ringsAt(lvbp, w1, 0.0112, 0.0030, M.teal, [0.12, 0.84], { part: 'lvbp', seg: 14 });
+      const w1 = strand([[-0.557, 0.150, 1.214], [-0.557, 0.146, 1.246], [-0.506, 0.133, 1.258]], [0.024, 0.008], 2);
+      K.tube(lvbp, w1, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'lvbp' });
+      ringsAt(lvbp, w1, 0.0112, 0.0030, M.teal, [0.14, 0.80], { part: 'lvbp', seg: 14 });
       // water IN (from right fitting; clear tube + red band)
-      const w2 = strand([[-0.164, 0.150, 1.214], [-0.164, 0.152, 1.252], [-0.128, 0.235, 1.270], [-0.100, 0.320, 1.215]], [0.048, -0.006]);
-      K.tube(lvbp, w2, 0.0105, M.clearTube, { segLen: 0.055, radial: 12, part: 'lvbp' });
-      ringsAt(lvbp, w2, 0.0112, 0.0030, M.redCable, [0.12, 0.84], { part: 'lvbp', seg: 14 });
+      const w2 = strand([[-0.164, 0.150, 1.214], [-0.164, 0.145, 1.250], [-0.142, 0.131, 1.262]], [0.038, -0.006], 3);
+      K.tube(lvbp, w2, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'lvbp' });
+      ringsAt(lvbp, w2, 0.0112, 0.0030, M.redCable, [0.14, 0.80], { part: 'lvbp', seg: 14 });
       // 208 V power harness from the 4-pin input
-      const pw = strand([[-0.535, 0.165, 1.214], [-0.535, 0.170, 1.250], [-0.470, 0.200, 1.268], [-0.345, 0.235, 1.272], [-0.220, 0.305, 1.240], [-0.140, 0.350, 1.198]], [-0.030, 0.006]);
-      K.tube(lvbp, pw, 0.0135, M.greySleeve, { segLen: 0.055, radial: 12, part: 'lvbp' });
+      const pw = strand([[-0.535, 0.165, 1.214], [-0.535, 0.152, 1.246], [-0.500, 0.140, 1.272]], [-0.024, 0.009], 2);
+      K.tube(lvbp, pw, 0.0135, M.greySleeve, { segLen: 0.05, radial: 12, part: 'lvbp' });
       // control cable from the Host 9-pin D-Sub
-      const cc = strand([[-0.163, 0.203, 1.196], [-0.160, 0.205, 1.238], [-0.130, 0.246, 1.252], [-0.098, 0.320, 1.212]], [-0.048, -0.008]);
-      K.tube(lvbp, cc, 0.0075, M.cableBlack, { segLen: 0.06, radial: 10, part: 'lvbp' });
-      // white cable ties around the bundle
-      [[0.040, 0.452, 0.880], [0.045, 0.405, 0.600]].forEach(function (p) {
-        K.torus(lvbp, 0.070, 0.0045, M.whiteCable, p[0], p[1], p[2], { rx: Math.PI / 2, seg: 22, tub: 6, part: 'lvbp' });
-      });
+      const cc = strand([[-0.163, 0.203, 1.196], [-0.163, 0.200, 1.236], [-0.140, 0.176, 1.256]], [-0.038, -0.008], 3);
+      K.tube(lvbp, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 10, part: 'lvbp' });
+      // white cable ties around the bundle (front strip + rising section)
+      K.torus(lvbp, 0.058, 0.0045, M.whiteCable, -0.200, 0.134, 1.270, { ry: Math.PI / 2, seg: 24, tub: 6, part: 'lvbp' });
+      K.torus(lvbp, 0.058, 0.0045, M.whiteCable, -0.026, 0.400, 1.110, { rx: Math.PI / 2, seg: 24, tub: 6, part: 'lvbp' });
     })();
 
     /* ============================================================
@@ -1431,11 +1434,11 @@
     });
     // side vents + rear vent
     [-1, 1].forEach(function (sx) {
-      const pv = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.15), K.perfMat('ventDense', 2, 1));
+      const pv = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.15), K.perfMat('genVent', 2, 1));
       pv.position.set(HVX + sx * (HVW / 2 + 0.0008), HVY0 + HVH / 2, HVZC); pv.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
       pv.userData.part = 'hvbp'; hvbp.add(pv);
     });
-    const hrv = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.17), K.perfMat('ventDense', 2, 1));
+    const hrv = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.17), K.perfMat('genVent', 2, 1));
     hrv.position.set(HVX, HVY0 + HVH / 2, 0.592 - 0.0008); hrv.rotation.y = Math.PI; hrv.userData.part = 'hvbp'; hvbp.add(hrv);
     // top: warning labels on the front strip
     K.decal(hvbp, K.tex('warnSmallC'), 0.125, 0.042, HVX - 0.07, HVY1 + 0.0008, 1.085, { rx: -Math.PI / 2, part: 'hvbp' });
@@ -1588,15 +1591,32 @@
     K.mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.026, 24).rotateX(Math.PI / 2), CW, -0.300, 0.518, 1.150, { parent: cover, part: 'genCover' });
     K.mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.030, 16).rotateX(Math.PI / 2), M.deep, -0.322, 0.518, 1.150, { parent: cover, cast: false, part: 'genCover' });
     K.torus(cover, 0.017, 0.003, M.steelDark, -0.322, 0.518, 1.163, { tub: 6, seg: 18, part: 'genCover' });
-    // right side wall: deep 3-step staircase open wall + front post with two V-notches
+    // right side wall: deep 3-step staircase open wall stepping INWARD (x) and down (y),
+    // front post with two V-notches (segment A at x=0, B −7 cm, C −13.5 cm, D −20 cm)
     plateYZ(cover, [
-      [GZ0, SHELL_Y0], [GZ1, SHELL_Y0], [GZ1, SHELL_Y1],
+      [1.045, SHELL_Y0], [GZ1, SHELL_Y0], [GZ1, SHELL_Y1],
       [1.302, SHELL_Y1], [1.282, 0.518], [1.262, SHELL_Y1], [1.240, 0.515], [1.218, SHELL_Y1],
-      [1.208, SHELL_Y1], [1.208, 0.500], [1.045, 0.500],
-      [1.045, 0.420], [0.865, 0.420],
-      [0.865, 0.340], [0.685, 0.340],
-      [0.685, 0.260], [GZ0, 0.260]
+      [1.208, SHELL_Y1], [1.208, 0.500], [1.045, 0.500]
     ], TH, CW, GX1 - TH / 2, { part: 'genCover', b: 0.002 });
+    plateYZ(cover, [
+      [0.865, SHELL_Y0], [1.045, SHELL_Y0], [1.045, 0.420], [0.865, 0.420]
+    ], TH, CW, GX1 - TH / 2 - 0.070, { part: 'genCover', b: 0.002 });
+    plateYZ(cover, [
+      [0.685, SHELL_Y0], [0.865, SHELL_Y0], [0.865, 0.340], [0.685, 0.340]
+    ], TH, CW, GX1 - TH / 2 - 0.135, { part: 'genCover', b: 0.002 });
+    plateYZ(cover, [
+      [GZ0, SHELL_Y0], [0.685, SHELL_Y0], [0.685, 0.260], [GZ0, 0.260]
+    ], TH, CW, GX1 - TH / 2 - 0.200, { part: 'genCover', b: 0.002 });
+    // step riser faces (close the 3 staircase steps)
+    plateXY(cover, [
+      [GX1 - 0.070, SHELL_Y0], [GX1, SHELL_Y0], [GX1, 0.500], [GX1 - 0.070, 0.500]
+    ], TH, CW, 1.045, { part: 'genCover', b: 0.002 });
+    plateXY(cover, [
+      [GX1 - 0.135, SHELL_Y0], [GX1 - 0.070, SHELL_Y0], [GX1 - 0.070, 0.420], [GX1 - 0.135, 0.420]
+    ], TH, CW, 0.865, { part: 'genCover', b: 0.002 });
+    plateXY(cover, [
+      [GX1 - 0.200, SHELL_Y0], [GX1 - 0.135, SHELL_Y0], [GX1 - 0.135, 0.340], [GX1 - 0.200, 0.340]
+    ], TH, CW, 0.685, { part: 'genCover', b: 0.002 });
     // silver U handles: left wall front corner + front-right
     K.handle(cover, [GX0, 0.255, 1.215], [GX0, 0.435, 1.215], [-1, 0, 0], 0.062, 0.012, M.steel);
     K.handle(cover, [-0.272, 0.248, GZ1], [-0.272, 0.438, GZ1], [0, 0, 1], 0.060, 0.012, M.steel);
@@ -1613,7 +1633,11 @@
       K.bolt(cover, GX0 + 0.0008, b[1], b[0], 0.0056, { axis: 'x', part: 'genCover' });
     });
     [[1.295, 0.155], [1.120, 0.155], [1.120, 0.462], [0.950, 0.155], [0.950, 0.382], [0.770, 0.155], [0.770, 0.302], [0.610, 0.155], [0.610, 0.222]].forEach(function (b) {
-      K.bolt(cover, GX1 + 0.0008, b[1], b[0], 0.0056, { axis: 'x', part: 'genCover' });
+      let px = GX1 + 0.0008;
+      if (b[0] < 1.045) px = GX1 - 0.070 + 0.0008;
+      if (b[0] < 0.865) px = GX1 - 0.135 + 0.0008;
+      if (b[0] < 0.685) px = GX1 - 0.200 + 0.0008;
+      K.bolt(cover, px, b[1], b[0], 0.0056, { axis: 'x', part: 'genCover' });
     });
     // bottom folded foot tab + small front latch
     K.pbox(cover, 0.060, 0.038, 0.010, CW, -0.590, 0.126, GZ1 + 0.014, { r: 0.004, b: 0.002, part: 'genCover' });

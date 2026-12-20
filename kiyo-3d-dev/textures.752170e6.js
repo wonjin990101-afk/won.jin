@@ -380,6 +380,21 @@
     return tex(c);
   };
 
+  /* dark perforated vent grille for the GEN bodies (LVBP / HVBP) */
+  T.genVent = function () {
+    const c = mk(256, 256), x = c.getContext('2d');
+    x.fillStyle = '#24272b'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#0a0c0d';
+    for (let j = 0; j < 13; j++) {
+      x.fillRect(10, 14 + j * 19, 236, 9);
+    }
+    x.fillStyle = 'rgba(120,128,136,0.35)';
+    for (let j = 0; j < 13; j++) {
+      x.fillRect(10, 24 + j * 19, 236, 2);
+    }
+    return tex(c, { repeat: [1, 1] });
+  };
+
   /* ---------- 15. GEN panels (v26) ---------- */
   /* Advanced Energy Apex 1513 — connector panel, 1:1 with ae-kiyo-bias-gen-real.jpg:
      charcoal panel, CE + Input, 4-pin 208 V inlet, Apex 1513 logo, 3-pole
@@ -424,9 +439,9 @@
     x.fillStyle = '#131517'; R(0.245, 0.022, 0.492, 0.125, 10); x.fill();
     x.fillStyle = '#d3272e'; x.beginPath(); x.moveTo(u(0.258), t(0.108)); x.lineTo(u(0.276), t(0.040)); x.lineTo(u(0.290), t(0.108)); x.closePath(); x.fill();
     x.fillStyle = '#131517'; x.beginPath(); x.moveTo(u(0.265), t(0.098)); x.lineTo(u(0.276), t(0.056)); x.lineTo(u(0.285), t(0.098)); x.closePath(); x.fill();
-    x.textAlign = 'left'; x.fillStyle = '#e8ebee'; x.font = '900 56px Arial, Helvetica, sans-serif';
-    x.fillText('Apex', u(0.283), t(0.076));
-    x.fillStyle = '#e0362f'; x.fillText('1513', u(0.391), t(0.076));
+    x.textAlign = 'left'; x.fillStyle = '#e8ebee'; x.font = '900 50px Arial, Helvetica, sans-serif';
+    x.fillText('Apex', u(0.281), t(0.077));
+    x.fillStyle = '#e0362f'; x.fillText('1513', u(0.386), t(0.077));
     // 3-pole breaker block (dark) — levers painted here + 3D levers in cb.js
     x.fillStyle = '#0d0f11'; R(0.250, 0.165, 0.540, 0.478, 14); x.fill();
     x.strokeStyle = '#4a5055'; x.lineWidth = 3; R(0.250, 0.165, 0.540, 0.478, 14); x.stroke();
