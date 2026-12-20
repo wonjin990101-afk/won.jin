@@ -2228,8 +2228,9 @@
       }
     })();
 
-    // brown floor mount
-    K.pbox(lc, 0.300, 0.050, 0.460, M.brownMount, LCX, 0.028, LCZ, { r: 0.012, b: 0.006, part: 'liftRail' });
+    // v34 (920819): white floor base plate + steel caster pad instead of the brown mount
+    K.pbox(lc, 0.300, 0.050, 0.460, paint, LCX, 0.028, LCZ, { r: 0.012, b: 0.006, part: 'liftRail' });
+    K.pbox(lc, 0.240, 0.012, 0.400, M.steel, LCX, 0.008, LCZ, { r: 0.006, b: 0.003, part: 'liftRail' });
     /* v32 — the whole lift-rail assembly sits FORWARD (+Z) of the Cb front plane like 920819:
        rail z 0.30..0.72 (white lower column z 0.30..0.72, mast z 0.61..0.68), leaving the
        tower right side (z -0.50..0.10) and the front box side fully exposed behind it. */
@@ -3101,7 +3102,7 @@
     /* ---- callouts ---- */
     if (global.KiyoGen && !out.genFocus) out.genFocus = global.KiyoGen.focusOf(genRoot);
     out.callouts = [
-      { p: [-0.36, 2.13, 0.26], t: 'TCP Match', s: '뒤로 들어간 컴팩트 매처 · 쿨링 팬 · 은색 L자 배기구', left: true },
+      { p: [-0.36, 2.13, 0.20], t: 'TCP Match', s: '1.06 m 풀사이즈 브러시드 스테인리스 매처 · 쿨링 팬 · 은색 L자 배기구', left: true },
       { p: [-0.34, 1.46, 0.56], t: 'Cb (3-Stack Chamber)', s: 'TCP Coil 상자 + 3단 하단 커버', left: true },
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (∪-커버 내장)', s: '평평한 상판 + 둥근 ∪자형 판금 커버 안쪽에 내장된 원통형 CDA 히터', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '2단 전면 직사각 도어 · Lam 832-038915-101' },
