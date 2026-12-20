@@ -506,7 +506,7 @@
       front: { p: [0, 1.9, -10.4], t: [0, 1.35, 0.35] },
       iso: { p: [4.6, 10.2, -7.6], t: [0.05, 0.6, 0.15] },
       rear: { p: [-5.2, 4.8, 8.8], t: [0, 1.2, 0.9] },
-      top: { p: [0.02, 13.8, -0.15], t: [0, 0.4, -0.15] }
+      top: { p: [0.02, 13.8, 0.3], t: [0, 0.4, 0.3] }
     },
     cb: {
       front: { p: [0.06, 1.42, 7.35], t: [0.06, 1.08, 0.3] },
@@ -538,6 +538,8 @@
     let k = 1;
     if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;   // pull back on portrait phones
     if (state.mode === 'cluster' && aspect < 0.9) k = 1 + (0.9 - aspect) * 1.65;
+    // v29: the 30°/-30° PM towers pushed the top-down footprint wider — pull back a bit more on portrait
+    if (state.mode === 'cluster' && name === 'top' && aspect < 0.9) k *= 1.15;
     const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
     const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
     const off = toP.clone().sub(toT).multiplyScalar(k);
