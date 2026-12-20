@@ -1910,7 +1910,7 @@
        corner — left (-X) face 3 strips (perf | slot/CB labels | perf), front (+Z) face perf +
        vent dashes; dark backing behind every perf panel for crisp hole contrast; stepped top
        cap with 3 push buttons (green / white / black). */
-    const PH = 0.700, PXB = -0.405, PZB = 0.258, PWB = 0.175, PDB = 0.465;
+    const PH = 0.700, PXB = -0.425, PZB = 0.258, PWB = 0.175, PDB = 0.465;
     const PY0 = 0.060, PYC = PY0 + PH / 2, PYT = PY0 + PH;      // 0.06 .. 0.76
     K.pbox(ped, PWB, PH, PDB, paint, PXB, PYC, PZB, { r: 0.014, b: 0.007, part: 'cb' });
     K.pbox(ped, PWB + 0.016, 0.022, PDB + 0.016, paint, PXB, PYT + 0.012, PZB, { r: 0.008, b: 0.004, part: 'cb' });
