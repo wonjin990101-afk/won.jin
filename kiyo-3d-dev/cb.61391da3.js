@@ -98,8 +98,8 @@
      axis: 'x' | '-x' | 'y' | '-y' | 'z' (default) | '-z'
      ===================================================================== */
   function hexMats() {
-    if (!M.hexStainless) M.hexStainless = new THREE.MeshStandardMaterial({ color: 0xd4d3cd, roughness: 0.26, metalness: 0.94, envMapIntensity: 1.35 });
-    if (!M.washerSteel) M.washerSteel = new THREE.MeshStandardMaterial({ color: 0xb8b8b2, roughness: 0.34, metalness: 0.88, envMapIntensity: 1.2 });
+    if (!M.hexStainless) M.hexStainless = new THREE.MeshStandardMaterial({ color: 0xbcb9b1, roughness: 0.30, metalness: 0.80, envMapIntensity: 1.25 });
+    if (!M.washerSteel) M.washerSteel = new THREE.MeshStandardMaterial({ color: 0x8e8d88, roughness: 0.38, metalness: 0.80, envMapIntensity: 1.15 });
   }
   function hexBolt(parent, x, y, z, r, axis, part) {
     hexMats();
@@ -867,11 +867,11 @@
     /* v31 — real brushed-metal / grey sheet-metal tones (920817 / 920819)
        v34 — 실물 사진 색조에 맞춘 전면 재질 교정: 밝고 약간 따뜻한 뉴트럴 브러시드 스테인리스
        (#b4ac9d~#d6d2c8) + 짙은 회색 분체도장 패널 (#8e9092), 푸른 캐스트 제거·금속 반사 강화 */
-    if (!M.brushSteel) M.brushSteel = new THREE.MeshStandardMaterial({ color: 0xe0ddd3, roughness: 0.30, metalness: 0.52, roughnessMap: K.tex('brushed'), envMapIntensity: 1.15 });
-    if (!M.brushAlu) M.brushAlu = new THREE.MeshStandardMaterial({ color: 0xccc8bd, roughness: 0.34, metalness: 0.50, roughnessMap: K.tex('brushed'), envMapIntensity: 1.05 });
+    if (!M.brushSteel) M.brushSteel = new THREE.MeshStandardMaterial({ color: 0xe2dfd6, roughness: 0.26, metalness: 0.62, roughnessMap: K.tex('brushed'), envMapIntensity: 1.38 });
+    if (!M.brushAlu) M.brushAlu = new THREE.MeshStandardMaterial({ color: 0xcecabe, roughness: 0.30, metalness: 0.58, roughnessMap: K.tex('brushed'), envMapIntensity: 1.25 });
     if (!M.greyMetal) M.greyMetal = new THREE.MeshStandardMaterial({ color: 0x90918d, roughness: 0.42, metalness: 0.46, roughnessMap: K.tex('paintNoise'), bumpMap: K.tex('paintNoise'), bumpScale: 0.0012, envMapIntensity: 0.98 });
-    if (!M.lightSteel) M.lightSteel = new THREE.MeshStandardMaterial({ color: 0xe2dfd5, roughness: 0.40, metalness: 0.38, roughnessMap: K.tex('paintNoise'), envMapIntensity: 1.0 });
-    if (!M.polishSteel) M.polishSteel = new THREE.MeshStandardMaterial({ color: 0xe6e4dd, roughness: 0.17, metalness: 0.94, envMapIntensity: 1.4 });
+    if (!M.lightSteel) M.lightSteel = new THREE.MeshStandardMaterial({ color: 0xe2dfd5, roughness: 0.36, metalness: 0.46, roughnessMap: K.tex('paintNoise'), envMapIntensity: 1.08 });
+    if (!M.polishSteel) M.polishSteel = new THREE.MeshStandardMaterial({ color: 0xe8e6df, roughness: 0.15, metalness: 0.96, envMapIntensity: 1.5 });
     if (!M.chamberSteel) M.chamberSteel = new THREE.MeshStandardMaterial({ color: 0xcfcbc1, roughness: 0.30, metalness: 0.55, roughnessMap: K.tex('brushed'), envMapIntensity: 1.1 });
     if (!M._perfW) M._perfW = {};
   }
@@ -1622,6 +1622,24 @@
     // --- white cable ties along the bundles ---
     [[0.650, 0.820, -0.442], [0.702, 0.625, -0.406], [0.605, 0.470, -0.420], [0.640, 0.600, -0.255], [0.638, 0.425, -0.245], [0.680, 0.740, -0.330], [0.670, 0.812, -0.112], [0.688, 0.590, -0.132]].forEach(function (p) {
       K.pbox(g, 0.048, 0.014, 0.048, M.whiteCable, p[0], p[1], p[2], { r: 0.004, b: 0.002, part: part });
+    });
+    // v34b — irregular thin sub-cable layers around the manifold, chassis edge and base rail, so the
+    // white chassis panels no longer read as clean empty walls (Gemini 2nd review)
+    [
+      [[0.505, 0.640, -0.060], [0.560, 0.600, -0.070], [0.618, 0.560, -0.055], [0.648, 0.500, -0.060], [0.640, 0.420, -0.075], [0.590, 0.360, -0.090], [0.530, 0.330, -0.080]],
+      [[0.510, 0.540, -0.330], [0.560, 0.520, -0.320], [0.610, 0.470, -0.300], [0.640, 0.410, -0.310], [0.630, 0.340, -0.330], [0.580, 0.300, -0.345]],
+      [[0.520, 0.760, -0.120], [0.575, 0.730, -0.130], [0.625, 0.690, -0.150], [0.650, 0.630, -0.170], [0.640, 0.560, -0.190]],
+      [[0.515, 0.400, -0.420], [0.565, 0.380, -0.430], [0.615, 0.330, -0.420], [0.650, 0.270, -0.400], [0.640, 0.210, -0.380], [0.590, 0.175, -0.370]],
+      [[0.530, 0.820, -0.360], [0.580, 0.790, -0.370], [0.630, 0.740, -0.380], [0.655, 0.670, -0.385], [0.640, 0.600, -0.390]],
+      [[0.520, 0.480, -0.200], [0.570, 0.450, -0.210], [0.615, 0.410, -0.205], [0.640, 0.350, -0.190], [0.630, 0.290, -0.200]]
+    ].forEach(function (pts, i) {
+      K.tube(g, pts, 0.0058 - (i % 3) * 0.0012, i % 2 ? M.rubber : M.greySleeve, { segLen: 0.05, radial: 7, part: part });
+    });
+    [[0.618, 0.560, -0.055], [0.640, 0.410, -0.310], [0.625, 0.690, -0.150], [0.650, 0.270, -0.400], [0.615, 0.410, -0.205]].forEach(function (p, i) {
+      K.pbox(g, 0.022, 0.036, 0.020, M.black, p[0], p[1], p[2], { r: 0.004, b: 0.002, part: part, rz: i % 2 ? 0.3 : -0.25 });
+    });
+    [[0.590, 0.360, -0.090], [0.630, 0.340, -0.330], [0.640, 0.560, -0.190], [0.590, 0.175, -0.370]].forEach(function (p) {
+      K.pbox(g, 0.030, 0.010, 0.030, M.whiteCable, p[0], p[1], p[2], { r: 0.003, b: 0.0015, part: part });
     });
     // vertical drop cables from the tier-3 underside into the bay (gentle S)
     [
