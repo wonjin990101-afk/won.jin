@@ -598,7 +598,7 @@
     K.decal(hood, K.tex('triSticker'), 0.044, 0.044, hx(CF), 0.006, hz(coverZ - 0.094), { ry: Math.PI / 2, part: part });
     K.decal(hood, K.tex('triSticker'), 0.044, 0.044, hx(CF), 0.006, hz(coverZ + 0.094), { ry: Math.PI / 2, part: part });
     // vertical triangle sticker near the non-hinge edge (920817 left-flank label)
-    K.decal(hood, K.tex('triSticker'), 0.030, 0.086, hx(CF), -0.012, hz(coverZ - hs * (CW / 2 - 0.024)), { ry: Math.PI / 2, part: part });
+    K.decal(hood, K.tex('triSticker'), 0.036, 0.058, hx(CF), -0.006, hz(coverZ - hs * (CW / 2 - 0.026)), { ry: Math.PI / 2, part: part });
 
     // vertical hinge barrel on the hinge edge + fixed ears on the panel + moving leaves on the hood
     const hY0 = -0.040, hY1 = 0.072;
@@ -878,13 +878,13 @@
        Only the thin braided leads from the cover gland arrive here and are gathered into the side harness. ---------- */
     if (!M.braidLead) M.braidLead = new THREE.MeshStandardMaterial({ color: 0xbfc4c8, roughness: 0.55, metalness: 0.75, roughnessMap: K.tex('brushed'), envMapIntensity: 1.0 });
     {
-      const JX = -0.580, JY = 1.596, JZ = -0.332;
-      // stainless cable clamp / junction block where the gland leads join the harness
-      K.pbox(g, 0.020, 0.026, 0.040, M.steel, JX, JY + 0.004, JZ, { r: 0.004, b: 0.0015, part: part, cast: !lod });
-      K.tube(g, [[JX, JY - 0.010, JZ], [JX + 0.006, 1.560, JZ + 0.004], [JX + 0.030, 1.520, JZ + 0.022], [-0.520, 1.490, -0.300]], lod ? 0.0075 : 0.0065, M.braidLead, { segLen: 0.045, radial: 8, part: part });
+      const JX = -0.578, JY = 1.588, JZ = -0.268;
+      // stainless cable clamp / junction block where the three gland leads arrive and continue down into the harness
+      K.pbox(g, 0.024, 0.030, 0.056, M.steel, JX, JY, JZ, { r: 0.004, b: 0.0015, part: part, cast: !lod });
+      if (!lod) K.bolt(g, JX - 0.0125, JY, JZ, 0.0052, { axis: 'x', part: part });
+      K.tube(g, [[JX, JY - 0.016, JZ + 0.012], [JX + 0.004, 1.556, JZ + 0.010], [JX + 0.028, 1.520, JZ + 0.018], [-0.520, 1.490, -0.292]], lod ? 0.0075 : 0.0065, M.braidLead, { segLen: 0.045, radial: 8, part: part });
       if (!lod) {
-        K.tube(g, [[JX - 0.004, JY - 0.010, JZ + 0.010], [JX - 0.008, 1.548, JZ + 0.020], [JX + 0.018, 1.512, JZ + 0.030], [-0.512, 1.475, -0.286]], 0.0040, M.redCable, { segLen: 0.045, radial: 8, part: part });
-        K.bolt(g, JX - 0.0105, JY + 0.004, JZ, 0.0052, { axis: 'x', part: part });
+        K.tube(g, [[JX - 0.004, JY - 0.016, JZ - 0.012], [JX - 0.008, 1.548, JZ - 0.014], [JX + 0.018, 1.512, JZ - 0.008], [-0.512, 1.475, -0.300]], 0.0040, M.redCable, { segLen: 0.045, radial: 8, part: part });
       }
     }
 
