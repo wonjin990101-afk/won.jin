@@ -1649,7 +1649,7 @@
     K.pbox(rail, 0.186, 2.120, 0.024, M.brushAlu, RX, 1.800, 0.222, { r: 0.008, b: 0.004, part: 'liftRail' });
     // polished square mast (linear guide column) standing on the backplate outer side
     K.pbox(rail, 0.070, 2.460, 0.070, M.polishSteel, 0.762, 1.830, -0.165, { r: 0.010, b: 0.006, part: 'liftRail' });
-    K.pbox(rail, 0.080, 0.026, 0.080, M.steelDark, 0.762, 3.072, -0.165, { r: 0.006, b: 0.003, part: 'liftRail' });
+    K.pbox(rail, 0.070, 0.024, 0.070, M.steelDark, 0.762, 3.071, -0.165, { r: 0.006, b: 0.003, part: 'liftRail' });
     // finished slim top cap housing + trim plate + bolts
     K.pbox(rail, 0.200, 0.034, 0.300, M.brushSteel, RX, 2.860, 0.100, { r: 0.010, b: 0.005, part: 'liftRail' });
     K.pbox(rail, 0.150, 0.050, 0.220, M.lightSteel, RX, 2.902, 0.100, { r: 0.014, b: 0.006, part: 'liftRail' });
@@ -1682,9 +1682,9 @@
     const RBX = 0.635;
     K.pbox(rail, 0.250, 0.400, 0.230, M.lightSteel, RBX, 1.760, 0.330, { r: 0.026, b: 0.012, part: 'liftRail' });
     K.pbox(rail, 0.016, 0.360, 0.190, M.greyMetal, 0.766, 1.760, 0.330, { r: 0.006, b: 0.003, part: 'liftRail' });
-    K.cyl(rail, 0.022, 0.022, 0.300, M.polishSteel, 0.778, 1.790, 0.262, { seg: 20, part: 'liftRail' });
-    K.cyl(rail, 0.026, 0.026, 0.016, M.steelDark, 0.778, 1.948, 0.262, { seg: 20, part: 'liftRail' });
-    K.cyl(rail, 0.026, 0.026, 0.016, M.steelDark, 0.778, 1.632, 0.262, { seg: 20, part: 'liftRail' });
+    K.cyl(rail, 0.022, 0.022, 0.300, M.polishSteel, 0.772, 1.790, 0.262, { seg: 20, part: 'liftRail' });
+    K.cyl(rail, 0.024, 0.024, 0.016, M.steelDark, 0.772, 1.948, 0.262, { seg: 20, part: 'liftRail' });
+    K.cyl(rail, 0.024, 0.024, 0.016, M.steelDark, 0.772, 1.632, 0.262, { seg: 20, part: 'liftRail' });
     K.pbox(rail, 0.104, 0.080, 0.104, M.lightSteel, RBX + 0.045, 1.985, 0.365, { r: 0.018, b: 0.006, part: 'liftRail' });
     K.decal(rail, K.tex('labelStrip'), 0.085, 0.022, RBX, 1.602, 0.4465, { part: 'liftRail' });
     [[RBX - 0.095, 1.912], [RBX + 0.095, 1.912], [RBX - 0.095, 1.606], [RBX + 0.095, 1.606]].forEach(function (b) {
