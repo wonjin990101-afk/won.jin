@@ -67,7 +67,7 @@
     {
       id: 'gx', chip: 'Kiyo G · GX', sub: '2018~ · 5/7 nm FinFET', name: '2300® Kiyo® GX', era: '2018~2021',
       paint: 'white', accentMat: 'violet', accentHex: '#8a7dff', lp: 4, pmAngles: [45, 90, 135, -45, -90, -135], model: '2300 e6', ffu: 'n2', tower: 4, gen: 'hvbp', genKind: 'dualrack',
-      pmR: 2.40, llAngle: 14,
+      pmR: 2.40, llAngle: 14, rackD: 0.58, rackZ: -0.25,
       blurb: '2300e6 6-챔버 고생산성 아키텍처의 최상위 모델. ARIA Presto TCP·EPC 온도제어 윈도우, Hydra G ESC, Corvus T 에지링, Aegis(BTBAS), JetStream 2, 통합 2700 L/s TMP.',
       apps: ['FinFET 핀/게이트', 'SAC', 'DRAM 1a/1b', '3D NAND 고생산성'],
       samsung: '파운드리 5/7/10nm FinFET 핀·더미게이트 식각과 메모리 최신 노드의 고생산성 라인에 투입.',
@@ -606,10 +606,11 @@
     const g = new THREE.Group(); g.name = 'ACRack';
     const Wef = (V.lp === 4 ? 4.0 : 3.3);
     const paint = M[V.paint] || M.white;
-    const w = 0.84, d = 0.88, h = 2.06;
+    const w = 0.84, d = V.rackD || 0.88, h = 2.06;
     const x0 = Wef / 2 + 0.012;            // inner face against the EFEM side wall
-    const cx = x0 + w / 2, cz = LAY.efemZ - 0.02;
+    const cx = x0 + w / 2, cz = LAY.efemZ + (V.rackZ != null ? V.rackZ : -0.02);
     const front = cz - d / 2;
+    const hd = d / 2;
 
     // plinth
     K.pbox(g, w - 0.06, 0.10, d - 0.06, M.greyPanel, cx, 0.05, cz, { r: 0.012, b: 0.008, part: 'acRack' });
@@ -619,18 +620,18 @@
     K.pbox(g, w + 0.03, 0.05, d + 0.03, paint, cx, h - 0.02, cz, { r: 0.022, b: 0.012, part: 'acRack' });
     const topY = h + 0.006;
     // top inset console tray (도면 상단 박스 안쪽의 모니터/키보드 트레이)
-    K.pbox(g, w - 0.20, 0.025, d - 0.20, M.dark, cx, topY, cz, { r: 0.014, b: 0.008, cast: false, part: 'acRack' });
+    K.pbox(g, w - 0.20, 0.025, d - 0.18, M.dark, cx, topY, cz, { r: 0.014, b: 0.008, cast: false, part: 'acRack' });
     // small tilted display
-    const mg = new THREE.Group(); mg.position.set(cx - 0.04, topY + 0.065, cz + 0.17); mg.rotation.x = -0.9; g.add(mg);
-    K.pbox(mg, 0.42, 0.045, 0.24, M.dark, 0, 0, 0, { r: 0.014, b: 0.008, part: 'acRack' });
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.20), K.M.screen); scr.position.set(0, 0.0235, 0); scr.rotation.x = -Math.PI / 2; mg.add(scr);
+    const mg = new THREE.Group(); mg.position.set(cx - 0.04, topY + 0.065, cz + hd * 0.42); mg.rotation.x = -0.9; g.add(mg);
+    K.pbox(mg, 0.42, 0.045, Math.min(0.24, d * 0.32), M.dark, 0, 0, 0, { r: 0.014, b: 0.008, part: 'acRack' });
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.38, Math.min(0.20, d * 0.27)), K.M.screen); scr.position.set(0, 0.0235, 0); scr.rotation.x = -Math.PI / 2; mg.add(scr);
     // keyboard strip on the tray
     const keys = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.15), K.labelMat(K.tex('keys'), { opaque: true }));
-    keys.rotation.x = -Math.PI / 2; keys.position.set(cx - 0.04, topY + 0.016, cz - 0.05); g.add(keys);
+    keys.rotation.x = -Math.PI / 2; keys.position.set(cx - 0.04, topY + 0.016, cz - hd * 0.12); g.add(keys);
     // top perforated vent grille (rear half)
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.24, 0.22), K.perfMat('perfGrille', 3.5, 1.2));
-    bg.rotation.x = -Math.PI / 2; bg.position.set(cx, topY + 0.014, cz - 0.30); g.add(bg);
-    K.decal(g, K.dynText('AC RACK', { w: 384, h: 96, bg: '#2b3035', color: '#e8ecef', size: 50, weight: '800', border: '#aeb4b9', borderW: 4 }), 0.28, 0.07, cx + 0.24, topY + 0.016, cz + 0.26, { rx: -Math.PI / 2, part: 'acRack' });
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.24, Math.min(0.22, d * 0.26)), K.perfMat('perfGrille', 3.5, 1.2));
+    bg.rotation.x = -Math.PI / 2; bg.position.set(cx, topY + 0.014, cz - hd * 0.66); g.add(bg);
+    K.decal(g, K.dynText('AC RACK', { w: 384, h: 96, bg: '#2b3035', color: '#e8ecef', size: 50, weight: '800', border: '#aeb4b9', borderW: 4 }), 0.28, 0.07, cx + 0.24, topY + 0.016, cz + hd * 0.60, { rx: -Math.PI / 2, part: 'acRack' });
 
     // ---- front (-Z) face: door, breaker panel, LEDs, vents ----
     K.pbox(g, w - 0.12, 1.30, 0.022, paint, cx, 1.10, front - 0.008, { r: 0.02, b: 0.01, part: 'acRack' });   // door leaf
@@ -663,16 +664,16 @@
     vp.rotation.y = Math.PI; vp.position.set(cx - 0.05, 0.48, front - 0.022); g.add(vp);
 
     // ---- outer (+X) side: louver vents + conduit to EFEM ----
-    const sv = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.5), K.perfMat('perfGrille', 2.5, 2));
+    const sv = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(0.62, d * 0.62), 0.5), K.perfMat('perfGrille', 2.5, 2));
     sv.rotation.y = Math.PI / 2; sv.position.set(cx + w / 2 + 0.004, 1.34, cz); g.add(sv);
     // joint strips bolted to the EFEM side wall
     [0.25, h - 0.25].forEach(function (jy) {
       K.pbox(g, 0.03, 0.07, d - 0.10, M.steelDark, x0 - 0.004, jy, cz, { r: 0.008, b: 0.004, part: 'acRack' });
     });
     // cable conduits from the rack top side into the EFEM wall
-    K.tube(g, [[cx + 0.16, topY + 0.02, cz - 0.24], [cx - 0.10, h + 0.08, cz - 0.27], [x0 - 0.06, h + 0.05, cz - 0.27]], 0.03, M.steelDark, { segLen: 0.1, radial: 10, part: 'acRack' });
-    K.tube(g, [[cx + 0.08, topY + 0.02, cz - 0.14], [cx - 0.20, h + 0.06, cz - 0.16], [x0 - 0.06, h + 0.03, cz - 0.16]], 0.022, M.rubber, { segLen: 0.1, radial: 10, part: 'acRack' });
-    K.pbox(g, 0.10, 0.20, 0.30, M.greyPanel, x0 - 0.045, h - 0.12, cz - 0.22, { r: 0.02, b: 0.01, part: 'acRack' });
+    K.tube(g, [[cx + 0.16, topY + 0.02, cz - hd * 0.52], [cx - 0.10, h + 0.08, cz - hd * 0.60], [x0 - 0.06, h + 0.05, cz - hd * 0.60]], 0.03, M.steelDark, { segLen: 0.1, radial: 10, part: 'acRack' });
+    K.tube(g, [[cx + 0.08, topY + 0.02, cz - hd * 0.30], [cx - 0.20, h + 0.06, cz - hd * 0.36], [x0 - 0.06, h + 0.03, cz - hd * 0.36]], 0.022, M.rubber, { segLen: 0.1, radial: 10, part: 'acRack' });
+    K.pbox(g, 0.10, 0.20, Math.min(0.30, d * 0.34), M.greyPanel, x0 - 0.045, h - 0.12, cz - hd * 0.48, { r: 0.02, b: 0.01, part: 'acRack' });
 
     return g;
   }
