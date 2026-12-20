@@ -913,8 +913,8 @@
     const WALL = 0.530;
 
     if (lod) {
-      const hgl = new THREE.Group(); hgl.position.set(0.596, 1.638, -0.335); hgl.rotation.z = -0.24; g.add(hgl);
-      K.pbox(hgl, 0.100, 0.115, 0.165, M.sensorGrey, 0, 0, 0, { r: 0.014, b: 0.005, part: part });
+      const hgl = new THREE.Group(); hgl.position.set(0.600, 1.638, -0.335); hgl.rotation.z = -0.26; g.add(hgl);
+      K.pbox(hgl, 0.120, 0.122, 0.195, M.sensorGrey, 0, 0, 0, { r: 0.014, b: 0.005, part: part });
       K.pbox(g, 0.135, 0.022, 0.266, M.alu, 0.600, 1.552, -0.335, { r: 0.008, b: 0.003, part: part });
       K.pbox(g, 0.012, 0.018, 0.266, M.alu, 0.662, 1.569, -0.335, { r: 0.004, b: 0.002, part: part });
       K.pbox(g, 0.022, 0.150, 0.018, M.steelDark, 0.548, 1.630, -0.212, { r: 0.004, b: 0.002, part: part });
@@ -923,23 +923,23 @@
 
     /* tilted rectangular sensor / viewport housing with cooling slits */
     const hg = new THREE.Group(); hg.name = 'RightSensorHousing';
-    hg.position.set(0.596, 1.638, -0.335); hg.rotation.z = -0.24; g.add(hg);
-    K.pbox(hg, 0.100, 0.115, 0.165, M.sensorGrey, 0, 0, 0, { r: 0.014, b: 0.005, part: part });
-    K.pbox(hg, 0.012, 0.095, 0.142, M.alu, 0.052, 0.002, 0, { r: 0.006, b: 0.002, part: part });
+    hg.position.set(0.600, 1.638, -0.335); hg.rotation.z = -0.26; g.add(hg);
+    K.pbox(hg, 0.120, 0.122, 0.195, M.sensorGrey, 0, 0, 0, { r: 0.014, b: 0.005, part: part });
+    K.pbox(hg, 0.012, 0.102, 0.170, M.alu, 0.062, 0.002, 0, { r: 0.006, b: 0.002, part: part });
     // slotted vent rows on the outer face
-    for (let i = 0; i < 4; i++) {
-      K.b(hg, 0.004, 0.0040, 0.106, M.deep, 0.0585, -0.020 - i * 0.010, -0.002, { cast: false, part: part });
+    for (let i = 0; i < 5; i++) {
+      K.b(hg, 0.004, 0.0042, 0.126, M.deep, 0.0685, -0.018 - i * 0.009, -0.002, { cast: false, part: part });
     }
-    // small top cable gland + black connector
-    K.cyl(hg, 0.011, 0.011, 0.026, M.steelDark, 0.002, 0.068, -0.046, { seg: 12, part: part });
-    K.cyl(hg, 0.008, 0.008, 0.018, M.rubber, 0.002, 0.086, -0.046, { seg: 10, part: part });
-    K.pbox(hg, 0.020, 0.026, 0.030, M.black, -0.004, -0.022, 0.086, { r: 0.004, b: 0.002, part: part });
+    // small side cable gland + black connector (kept below the C-cover)
+    K.cyl(hg, 0.010, 0.010, 0.024, M.steelDark, 0.074, 0.036, -0.055, { rz: Math.PI / 2, seg: 12, part: part });
+    K.cyl(hg, 0.007, 0.007, 0.016, M.rubber, 0.090, 0.036, -0.055, { rz: Math.PI / 2, seg: 10, part: part });
+    K.pbox(hg, 0.020, 0.026, 0.030, M.black, -0.004, -0.024, 0.102, { r: 0.004, b: 0.002, part: part });
     if (!lod) {
-      [[-0.078, 0.042], [-0.078, -0.036], [0.078, 0.042], [0.078, -0.036]].forEach(function (b) {
-        K.bolt(hg, 0.058, b[0], b[1], 0.0054, { axis: 'x', part: part });
+      [[-0.046, 0.048], [-0.046, -0.044], [0.046, 0.048], [0.046, -0.044]].forEach(function (b) {
+        K.bolt(hg, 0.068, b[0], b[1], 0.0054, { axis: 'x', part: part });
       });
     }
-    K.decal(hg, K.tex('labelStrip'), 0.070, 0.020, 0.059, 0.030, 0, { ry: Math.PI / 2, part: part });
+    K.decal(hg, K.tex('labelStrip'), 0.078, 0.022, 0.069, 0.034, 0, { ry: Math.PI / 2, part: part });
 
     /* horizontal shelf-like aluminium bracket below the sensor housing */
     K.pbox(g, 0.135, 0.022, 0.266, M.alu, 0.600, 1.552, -0.335, { r: 0.008, b: 0.003, part: part });
@@ -981,7 +981,7 @@
     const X = -0.490;
     if (lod) {
       K.b(g, 0.008, 0.240, 0.026, M.deep, X - 0.0035, 1.180, -0.300, { cast: false, part: part });
-      const perfL = new THREE.Mesh(new THREE.PlaneGeometry(0.240, 0.150), K.perfMat('perfFine', 2.2, 1.35, 'perfBump'));
+      const perfL = new THREE.Mesh(new THREE.PlaneGeometry(0.240, 0.150), K.perfMat('perfWhite', 2.6, 1.7, 'perfBump'));
       perfL.rotation.y = -Math.PI / 2; perfL.position.set(X - 0.0012, 1.400, 0.300); perfL.userData.part = part; g.add(perfL);
       return g;
     }
@@ -999,7 +999,7 @@
       K.cyl(g, 0.0065, 0.0065, 0.004, M.deep, X - 0.003, p[0], p[1], { rz: Math.PI / 2, seg: 12, part: part, cast: false });
     });
     // micro-perforated panel (upper-front of tier-3 left side)
-    const perf = new THREE.Mesh(new THREE.PlaneGeometry(0.240, 0.150), K.perfMat('perfFine', 2.2, 1.35, 'perfBump'));
+    const perf = new THREE.Mesh(new THREE.PlaneGeometry(0.240, 0.150), K.perfMat('perfWhite', 2.6, 1.7, 'perfBump'));
     perf.rotation.y = -Math.PI / 2; perf.position.set(X - 0.0012, 1.400, 0.300); perf.userData.part = part; g.add(perf);
     K.b(g, 0.003, 0.003, 0.252, M.steelDark, X - 0.0022, 1.477, 0.300, { cast: false, part: part });
     K.b(g, 0.003, 0.003, 0.252, M.steelDark, X - 0.0022, 1.323, 0.300, { cast: false, part: part });
@@ -1059,8 +1059,8 @@
       });
     }
     // white / blue leads from board bottom toward carriage & harness
-    K.tube(g, [[X + 0.036, 2.052, 0.045], [X + 0.046, 2.000, 0.045], [X + 0.048, 1.940, 0.030], [X + 0.044, 1.850, 0.025], [X + 0.042, 1.760, 0.015]], 0.0048, M.whiteCable, { segLen: 0.05, radial: 8, part: part });
-    K.tube(g, [[X + 0.036, 2.052, 0.125], [X + 0.050, 1.985, 0.120], [X + 0.056, 1.900, 0.140], [X + 0.046, 1.820, 0.150], [X + 0.038, 1.760, 0.140]], 0.0045, M.regBlue, { segLen: 0.05, radial: 8, part: part });
+    K.tube(g, [[X + 0.036, 2.052, 0.045], [X + 0.046, 2.000, 0.045], [X + 0.048, 1.940, 0.030], [X + 0.044, 1.850, 0.020], [X + 0.036, 1.755, 0.000]], 0.0048, M.whiteCable, { segLen: 0.05, radial: 8, part: part });
+    K.tube(g, [[X + 0.036, 2.052, 0.125], [X + 0.050, 1.985, 0.120], [X + 0.056, 1.900, 0.135], [X + 0.046, 1.820, 0.130], [X + 0.034, 1.750, -0.030]], 0.0045, M.regBlue, { segLen: 0.05, radial: 8, part: part });
     return g;
   }
 
@@ -1246,12 +1246,12 @@
     strands.forEach(function (s) { K.tube(g, s.pts, s.r, s.mat, { segLen: 0.06, radial: 9, part: part }); });
     // industrial connectors along the heavy bundle
     (function () {
-      K.pbox(g, 0.052, 0.078, 0.046, M.black, -0.566, 0.620, -0.328, { r: 0.008, b: 0.004, part: part, rz: 0.10 });
-      K.pbox(g, 0.058, 0.020, 0.052, M.steelDark, -0.566, 0.584, -0.328, { r: 0.004, b: 0.002, part: part, rz: 0.10 });
-      K.pbox(g, 0.030, 0.012, 0.036, M.whiteCable, -0.594, 0.635, -0.334, { r: 0.003, b: 0.001, part: part });
-      K.pbox(g, 0.046, 0.066, 0.042, M.steelDark, -0.585, 0.390, -0.282, { r: 0.008, b: 0.004, part: part, rz: -0.16 });
-      K.pbox(g, 0.052, 0.018, 0.048, M.black, -0.585, 0.357, -0.282, { r: 0.004, b: 0.002, part: part, rz: -0.16 });
-      K.pbox(g, 0.038, 0.052, 0.036, M.black, -0.598, 0.232, -0.232, { r: 0.006, b: 0.003, part: part, rz: 0.20 });
+      K.pbox(g, 0.052, 0.078, 0.046, M.black, -0.600, 0.620, -0.328, { r: 0.008, b: 0.004, part: part, rz: 0.10 });
+      K.pbox(g, 0.058, 0.020, 0.052, M.steelDark, -0.600, 0.584, -0.328, { r: 0.004, b: 0.002, part: part, rz: 0.10 });
+      K.pbox(g, 0.018, 0.030, 0.034, M.whiteCable, -0.629, 0.636, -0.336, { r: 0.003, b: 0.001, part: part });
+      K.pbox(g, 0.046, 0.066, 0.042, M.steelDark, -0.612, 0.390, -0.282, { r: 0.008, b: 0.004, part: part, rz: -0.16 });
+      K.pbox(g, 0.052, 0.018, 0.048, M.black, -0.612, 0.357, -0.282, { r: 0.004, b: 0.002, part: part, rz: -0.16 });
+      K.pbox(g, 0.038, 0.052, 0.036, M.black, -0.620, 0.232, -0.232, { r: 0.006, b: 0.003, part: part, rz: 0.20 });
       // white ties + steel P-clips
       [[0.820, -0.315], [0.550, -0.305], [0.270, -0.262]].forEach(function (p) {
         K.pbox(g, 0.072, 0.014, 0.064, M.whiteCable, p[1] - 0.325, p[0], -0.316, { r: 0.004, b: 0.002, part: part });
@@ -1688,7 +1688,7 @@
     const PXF = PX - PW / 2;          // -0.533 outer left face
     const PZF = PZC + PD / 2;         //  0.476 front face
     // ---- front (+Z) face: micro-perforated panel + vertical gauge slot + scale ticks
-    const perfF = new THREE.Mesh(new THREE.PlaneGeometry(0.112, 0.620), K.perfMat('perfFine', 1.8, 4.2, 'perfBump'));
+    const perfF = new THREE.Mesh(new THREE.PlaneGeometry(0.112, 0.620), K.perfMat('perfWhite', 1.3, 7.0, 'perfBump'));
     perfF.position.set(-0.470, 0.505, PZF + 0.0012); perfF.userData.part = 'cb'; ped.add(perfF);
     K.b(ped, 0.122, 0.004, 0.003, M.steelDark, -0.470, 0.817, PZF + 0.0018, { cast: false, part: 'cb' });
     K.b(ped, 0.122, 0.004, 0.003, M.steelDark, -0.470, 0.193, PZF + 0.0018, { cast: false, part: 'cb' });
@@ -1712,7 +1712,7 @@
       K.bolt(ped, b[0], b[1], PZF + 0.002, 0.0066, { part: 'cb' });
     });
     // ---- left (-X) side face: micro-perforated panel + vertical gauge slot + scale
-    const perfS = new THREE.Mesh(new THREE.PlaneGeometry(0.330, 0.620), K.perfMat('perfFine', 2.2, 4.2, 'perfBump'));
+    const perfS = new THREE.Mesh(new THREE.PlaneGeometry(0.330, 0.620), K.perfMat('perfWhite', 3.6, 7.0, 'perfBump'));
     perfS.rotation.y = -Math.PI / 2; perfS.position.set(PXF - 0.0012, 0.500, 0.205); perfS.userData.part = 'cb'; ped.add(perfS);
     K.b(ped, 0.003, 0.004, 0.342, M.steelDark, PXF - 0.0018, 0.814, 0.205, { cast: false, part: 'cb' });
     K.b(ped, 0.003, 0.004, 0.342, M.steelDark, PXF - 0.0018, 0.186, 0.205, { cast: false, part: 'cb' });
