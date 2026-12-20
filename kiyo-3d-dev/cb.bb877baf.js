@@ -1447,7 +1447,7 @@
     const DKZ0 = 0.600, DKZ1 = 1.000, DKC = (DKZ0 + DKZ1) / 2;
     const dkX = function (u) { return (HVX - 0.260) + u * 0.520; };
     const dkZ = function (t) { return DKZ0 + t * (DKZ1 - DKZ0); };
-    const DKY = HVY1 + 0.006;   // deck plate top 0.355
+    const DKY = HVY1 + 0.008;   // deck plate top 0.357
     K.pbox(hvbp, 0.524, 0.008, 0.404, M.hvBody, HVX, HVY1 + 0.004, DKC, { r: 0.006, b: 0.003, part: 'hvbp' });
     const dk = new THREE.Mesh(new THREE.PlaneGeometry(0.516, 0.396), K.labelMat(K.tex('paramountConn'), { opaque: true, roughness: 0.55 }));
     dk.rotation.x = -Math.PI / 2; dk.position.set(HVX, DKY + 0.0006, DKC); dk.userData.part = 'hvbp'; dk.castShadow = false; hvbp.add(dk);
