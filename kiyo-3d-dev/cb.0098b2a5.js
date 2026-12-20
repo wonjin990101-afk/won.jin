@@ -686,12 +686,12 @@
     if (!M.gndGreen) M.gndGreen = new THREE.MeshStandardMaterial({ color: 0x239b56, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.7 });
     if (!M.sensorGrey) M.sensorGrey = new THREE.MeshStandardMaterial({ color: 0xb9c0c6, roughness: 0.5, metalness: 0.55, envMapIntensity: 0.9 });
     /* v31 — real brushed-metal / grey sheet-metal tones (920817 / 920819) */
-    if (!M.brushSteel) M.brushSteel = new THREE.MeshStandardMaterial({ color: 0xbfc6cb, roughness: 0.42, metalness: 0.88, roughnessMap: K.tex('brushed'), envMapIntensity: 1.18 });
-    if (!M.brushAlu) M.brushAlu = new THREE.MeshStandardMaterial({ color: 0xa8b0b7, roughness: 0.48, metalness: 0.82, roughnessMap: K.tex('brushed'), envMapIntensity: 1.05 });
-    if (!M.greyMetal) M.greyMetal = new THREE.MeshStandardMaterial({ color: 0x848b92, roughness: 0.55, metalness: 0.66, roughnessMap: K.tex('paintNoise'), bumpMap: K.tex('paintNoise'), bumpScale: 0.0012, envMapIntensity: 0.95 });
-    if (!M.lightSteel) M.lightSteel = new THREE.MeshStandardMaterial({ color: 0xd0d4d7, roughness: 0.5, metalness: 0.55, roughnessMap: K.tex('paintNoise'), envMapIntensity: 0.95 });
-    if (!M.polishSteel) M.polishSteel = new THREE.MeshStandardMaterial({ color: 0xd4dbe0, roughness: 0.20, metalness: 0.96, envMapIntensity: 1.35 });
-    if (!M.chamberSteel) M.chamberSteel = new THREE.MeshStandardMaterial({ color: 0xa6aeb5, roughness: 0.40, metalness: 0.90, roughnessMap: K.tex('brushed'), envMapIntensity: 1.2 });
+    if (!M.brushSteel) M.brushSteel = new THREE.MeshStandardMaterial({ color: 0xd2d7db, roughness: 0.46, metalness: 0.70, roughnessMap: K.tex('brushed'), envMapIntensity: 1.15 });
+    if (!M.brushAlu) M.brushAlu = new THREE.MeshStandardMaterial({ color: 0xb8c0c6, roughness: 0.50, metalness: 0.66, roughnessMap: K.tex('brushed'), envMapIntensity: 1.05 });
+    if (!M.greyMetal) M.greyMetal = new THREE.MeshStandardMaterial({ color: 0x949aa1, roughness: 0.58, metalness: 0.50, roughnessMap: K.tex('paintNoise'), bumpMap: K.tex('paintNoise'), bumpScale: 0.0012, envMapIntensity: 0.95 });
+    if (!M.lightSteel) M.lightSteel = new THREE.MeshStandardMaterial({ color: 0xd9dcdf, roughness: 0.52, metalness: 0.42, roughnessMap: K.tex('paintNoise'), envMapIntensity: 0.95 });
+    if (!M.polishSteel) M.polishSteel = new THREE.MeshStandardMaterial({ color: 0xe2e7ea, roughness: 0.22, metalness: 0.90, envMapIntensity: 1.35 });
+    if (!M.chamberSteel) M.chamberSteel = new THREE.MeshStandardMaterial({ color: 0xb6bec4, roughness: 0.42, metalness: 0.80, roughnessMap: K.tex('brushed'), envMapIntensity: 1.2 });
   }
 
   /* ---- tier-1 TCP Match left side inspection panel (920817 top) ---- */
@@ -2507,11 +2507,28 @@
     /* ---- v28: compact port collar only — the gate-valve housing now lives on the VTM facet
        (cluster.js) and the tower rear plane (z = −0.50) sits flush against it. ---- */
     const neck = new THREE.Group(); neck.name = 'Neck'; g.add(neck);
-    K.pbox(neck, 0.58, 0.48, 0.035, M.alu, 0, 1.30, -0.517, { r: 0.02, b: 0.008, part: 'cb' });
+    K.pbox(neck, 0.58, 0.48, 0.035, M.chamberSteel, 0, 1.30, -0.517, { r: 0.02, b: 0.008, part: 'cb' });
     K.pbox(neck, 0.44, 0.20, 0.035, M.steelDark, 0, 1.30, -0.532, { r: 0.012, b: 0.006, part: 'cb' });
     [[-0.25, 1.50], [0.25, 1.50], [-0.25, 1.10], [0.25, 1.10]].forEach(function (b) {
       K.bolt(neck, b[0], b[1], -0.535, 0.011, { part: 'cb' });
     });
+    /* ---- v31 rear chamber body (920817 / 920819): brushed-stainless rear chamber
+       plates with bolted rims and thin stainless tube runs around the port collar ---- */
+    (function () {
+      K.pbox(t2, 0.920, 0.400, 0.010, M.chamberSteel, 0, 1.755, -0.5055, { r: 0.006, b: 0.003, part: 'cb' });
+      K.pbox(t3, 0.860, 0.520, 0.010, M.chamberSteel, 0, 1.240, -0.5055, { r: 0.006, b: 0.003, part: 'cb' });
+      if (!lod) {
+        [-0.42, -0.28, -0.14, 0, 0.14, 0.28, 0.42].forEach(function (x) {
+          K.bolt(t2, x, 1.925, -0.5115, 0.0068, { part: 'cb' });
+          K.bolt(t2, x, 1.585, -0.5115, 0.0068, { part: 'cb' });
+          K.bolt(t3, x * 0.94, 1.470, -0.5115, 0.0068, { part: 'cb' });
+          K.bolt(t3, x * 0.94, 1.010, -0.5115, 0.0068, { part: 'cb' });
+        });
+        K.tube(t3, [[-0.32, 1.50, -0.518], [-0.32, 1.32, -0.526], [-0.31, 1.12, -0.524], [-0.30, 0.98, -0.518]], 0.008, M.steel, { segLen: 0.06, radial: 8, part: 'cb' });
+        K.tube(t2, [[-0.36, 1.94, -0.517], [-0.36, 1.84, -0.523], [-0.355, 1.70, -0.524], [-0.35, 1.58, -0.517]], 0.007, M.steel, { segLen: 0.06, radial: 8, part: 'cb' });
+        [1.30, 1.14].forEach(function (y) { K.pbox(t3, 0.030, 0.020, 0.020, M.steelDark, -0.318, y, -0.523, { r: 0.004, b: 0.002, part: 'cb' }); });
+      }
+    })();
 
     /* ============================================================
        Overhead hose / cable bundle (Cb mode only) — right lift rail
