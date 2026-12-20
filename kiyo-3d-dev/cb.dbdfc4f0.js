@@ -1642,14 +1642,14 @@
     const RX = 0.645;
     // slim brushed-steel backplate running full height behind the rail (z -0.22..0.12,
     // stops short of the front so the tier-2/3 right-side details & viewing window show)
-    K.pbox(rail, 0.016, 2.180, 0.340, M.brushSteel, 0.712, 1.800, -0.050, { r: 0.006, b: 0.003, part: 'liftRail' });
+    K.pbox(rail, 0.016, 2.180, 0.240, M.brushSteel, 0.712, 1.800, -0.100, { r: 0.006, b: 0.003, part: 'liftRail' });
     // channel web joining the backplate to the front guide plate (extruded-rail profile)
-    K.pbox(rail, 0.090, 2.120, 0.100, M.brushAlu, 0.690, 1.800, 0.165, { r: 0.006, b: 0.003, part: 'liftRail' });
+    K.pbox(rail, 0.090, 2.120, 0.200, M.brushAlu, 0.690, 1.800, 0.115, { r: 0.006, b: 0.003, part: 'liftRail' });
     // thin brushed aluminium front guide plate (carries the 2-row guide grooves)
     K.pbox(rail, 0.186, 2.120, 0.024, M.brushAlu, RX, 1.800, 0.222, { r: 0.008, b: 0.004, part: 'liftRail' });
     // polished square mast (linear guide column) standing on the backplate outer side
-    K.pbox(rail, 0.070, 2.460, 0.070, M.polishSteel, 0.762, 1.830, -0.175, { r: 0.010, b: 0.006, part: 'liftRail' });
-    K.pbox(rail, 0.080, 0.026, 0.080, M.steelDark, 0.762, 3.072, -0.175, { r: 0.006, b: 0.003, part: 'liftRail' });
+    K.pbox(rail, 0.070, 2.460, 0.070, M.polishSteel, 0.762, 1.830, -0.165, { r: 0.010, b: 0.006, part: 'liftRail' });
+    K.pbox(rail, 0.080, 0.026, 0.080, M.steelDark, 0.762, 3.072, -0.165, { r: 0.006, b: 0.003, part: 'liftRail' });
     // finished slim top cap housing + trim plate + bolts
     K.pbox(rail, 0.200, 0.034, 0.300, M.brushSteel, RX, 2.860, 0.100, { r: 0.010, b: 0.005, part: 'liftRail' });
     K.pbox(rail, 0.150, 0.050, 0.220, M.lightSteel, RX, 2.902, 0.100, { r: 0.014, b: 0.006, part: 'liftRail' });
@@ -1673,8 +1673,8 @@
         K.bolt(rail, RX + 0.078, y, 0.2352, 0.0060, { part: 'liftRail' });
       });
       [2.150, 2.400, 2.650, 2.800].forEach(function (y) {
-        K.bolt(rail, 0.7206, y, -0.150, 0.0062, { axis: 'x', part: 'liftRail' });
-        K.bolt(rail, 0.7206, y, 0.030, 0.0062, { axis: 'x', part: 'liftRail' });
+        K.bolt(rail, 0.7206, y, -0.170, 0.0062, { axis: 'x', part: 'liftRail' });
+        K.bolt(rail, 0.7206, y, -0.040, 0.0062, { axis: 'x', part: 'liftRail' });
       });
     }
     // brushed-steel lift drive / control box (tier-2 side box) + polished roller + top knob
