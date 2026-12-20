@@ -790,7 +790,7 @@
     root.userData.isCdaHeater = true;
     root.userData.side = side;
     root.userData.coverPivot = hood;
-    root.userData.openAngle = -hs * 1.92;         // ≈ +110° outward swing for both sides (hinge on local −Z edge)
+    root.userData.openAngle = -hs * 2.55;         // ≈ +146° outward swing (folds the hood toward the grille side so the cavity stays fully exposed from the front)
     root.userData.openK = 0;
     root.userData.openTarget = 0;
     return root;
