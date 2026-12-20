@@ -1672,12 +1672,14 @@
       global.KiyoGen.build(GEN_KIND, { genRoot: genRoot, out: out, paint: paint, lod: lod });
     }
 
-    /* ---- neck to VTM (slit valve) at the back ---- */
+    /* ---- v28: compact port collar only — the gate-valve housing now lives on the VTM facet
+       (cluster.js) and the tower rear plane (z = −0.50) sits flush against it. ---- */
     const neck = new THREE.Group(); neck.name = 'Neck'; g.add(neck);
-    K.pbox(neck, 0.56, 0.46, 0.42, M.greyPanel, 0, 1.30, -0.70, { r: 0.04, b: 0.02 });
-    K.pbox(neck, 0.34, 0.16, 0.05, M.dark, 0, 1.30, -0.925, { r: 0.015, b: 0.008 });
-    K.pbox(neck, 0.06, 0.22, 0.16, M.steelDark, 0.22, 1.30, -0.90, { r: 0.012, b: 0.008 });
-    K.cyl(neck, 0.045, 0.045, 0.14, M.aluDark, 0.30, 1.30, -0.90, { seg: 18 });
+    K.pbox(neck, 0.58, 0.48, 0.035, M.alu, 0, 1.30, -0.517, { r: 0.02, b: 0.008, part: 'cb' });
+    K.pbox(neck, 0.44, 0.20, 0.035, M.steelDark, 0, 1.30, -0.532, { r: 0.012, b: 0.006, part: 'cb' });
+    [[-0.25, 1.50], [0.25, 1.50], [-0.25, 1.10], [0.25, 1.10]].forEach(function (b) {
+      K.bolt(neck, b[0], b[1], -0.535, 0.011, { part: 'cb' });
+    });
 
     /* ============================================================
        Overhead hose / cable bundle (Cb mode only) — right lift rail
