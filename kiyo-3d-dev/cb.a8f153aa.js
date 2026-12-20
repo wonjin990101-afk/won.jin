@@ -1214,31 +1214,36 @@
     function addCaster(parent, cx, topY, cz, yaw, opts) {
       opts = opts || {};
       const part = opts.part || 'genCover';
+      const simple = !!opts.simple;     // cluster LOD: wheel + bracket only
       const cg = new THREE.Group(); cg.name = 'Caster'; cg.position.set(cx, 0, cz); cg.rotation.y = yaw || 0; parent.add(cg);
       const R = 0.040, tr = 0.024;
-      // top mounting plate + 4 bolts
+      // top mounting plate (+ 4 bolts in Cb mode)
       K.pbox(cg, 0.088, 0.007, 0.088, M.steelDark, 0, topY - 0.0035, 0, { r: 0.006, b: 0.002, part: part });
-      [[-0.030, -0.030], [0.030, -0.030], [-0.030, 0.030], [0.030, 0.030]].forEach(function (b) {
-        K.bolt(cg, b[0], topY - 0.0085, b[1], 0.0052, { axis: 'y', part: part });
-      });
+      if (!simple) {
+        [[-0.030, -0.030], [0.030, -0.030], [-0.030, 0.030], [0.030, 0.030]].forEach(function (b) {
+          K.bolt(cg, b[0], topY - 0.0085, b[1], 0.0052, { axis: 'y', part: part });
+        });
+      }
       // swivel bearing race + collar
-      K.cyl(cg, 0.034, 0.037, 0.020, M.steel, 0, topY - 0.017, 0, { seg: 20, part: part });
-      K.torus(cg, 0.0355, 0.0042, M.steelDark, 0, topY - 0.0275, 0, { rx: Math.PI / 2, seg: 20, tub: 6, part: part });
+      K.cyl(cg, 0.034, 0.037, 0.020, M.steel, 0, topY - 0.017, 0, { seg: simple ? 14 : 20, part: part });
+      if (!simple) K.torus(cg, 0.0355, 0.0042, M.steelDark, 0, topY - 0.0275, 0, { rx: Math.PI / 2, seg: 20, tub: 6, part: part });
       // fork bridge + cheeks (trailing offset)
       K.pbox(cg, 0.062, 0.012, 0.074, M.steel, 0, topY - 0.034, tr * 0.5, { r: 0.004, b: 0.002, part: part });
       [-0.0225, 0.0225].forEach(function (dx) {
         K.pbox(cg, 0.007, 0.054, 0.050, M.steelDark, dx, R + 0.004, tr, { r: 0.005, b: 0.002, part: part });
-        K.bolt(cg, dx + (dx > 0 ? 0.0045 : -0.0045), R, tr, 0.0075, { axis: 'x', part: part, mat: M.steel });
+        if (!simple) K.bolt(cg, dx + (dx > 0 ? 0.0045 : -0.0045), R, tr, 0.0075, { axis: 'x', part: part, mat: M.steel });
       });
-      // axle + dark urethane wheel + rounded shoulders + hub caps
+      // axle + dark urethane wheel (+ rounded shoulders + hub caps in Cb mode)
       K.cyl(cg, 0.0065, 0.0065, 0.058, M.steel, 0, R, tr, { rz: Math.PI / 2, seg: 12, part: part });
-      K.cyl(cg, R, R, 0.027, M.urethane, 0, R, tr, { rz: Math.PI / 2, seg: 26, part: part });
-      [-0.0135, 0.0135].forEach(function (dx) {
-        K.torus(cg, R - 0.005, 0.0052, M.urethane, dx, R, tr, { ry: Math.PI / 2, seg: 26, tub: 8, part: part });
-      });
-      K.cyl(cg, 0.0150, 0.0150, 0.030, M.steelDark, 0, R, tr, { rz: Math.PI / 2, seg: 18, part: part });
-      K.cyl(cg, 0.0080, 0.0080, 0.036, M.steel, 0, R, tr, { rz: Math.PI / 2, seg: 14, part: part });
-      if (opts.brake) {
+      K.cyl(cg, R, R, 0.027, M.urethane, 0, R, tr, { rz: Math.PI / 2, seg: simple ? 18 : 26, part: part });
+      if (!simple) {
+        [-0.0135, 0.0135].forEach(function (dx) {
+          K.torus(cg, R - 0.005, 0.0052, M.urethane, dx, R, tr, { ry: Math.PI / 2, seg: 26, tub: 8, part: part });
+        });
+        K.cyl(cg, 0.0150, 0.0150, 0.030, M.steelDark, 0, R, tr, { rz: Math.PI / 2, seg: 18, part: part });
+        K.cyl(cg, 0.0080, 0.0080, 0.036, M.steel, 0, R, tr, { rz: Math.PI / 2, seg: 14, part: part });
+      }
+      if (opts.brake && !simple) {
         K.pbox(cg, 0.026, 0.007, 0.044, M.steelDark, 0.028, topY - 0.050, tr + 0.028, { r: 0.003, b: 0.002, rz: 0.25, part: part });
       }
       return cg;
@@ -1248,14 +1253,14 @@
     K.pbox(genRoot, (GX1 - GX0) - 0.008, DECK_T, (GZ1 - GZ0) - 0.008, CW, (GX0 + GX1) / 2, DECK_Y, (GZ0 + GZ1) / 2,
       { r: 0.008, b: 0.003, part: 'genCover', name: 'GenCartDeck' });
     K.b(genRoot, (GX1 - GX0) - 0.040, 0.006, (GZ1 - GZ0) - 0.040, M.seam, (GX0 + GX1) / 2, DECK_Y - DECK_T / 2 - 0.002, (GZ0 + GZ1) / 2, { cast: false, part: 'genCover' });
-    [[GX0 + 0.040, GZ0 + 0.040], [GX1 - 0.040, GZ0 + 0.040], [GX0 + 0.040, GZ1 - 0.040], [GX1 - 0.040, GZ1 - 0.040]].forEach(function (p) {
+    if (!lod) [[GX0 + 0.040, GZ0 + 0.040], [GX1 - 0.040, GZ0 + 0.040], [GX0 + 0.040, GZ1 - 0.040], [GX1 - 0.040, GZ1 - 0.040]].forEach(function (p) {
       K.bolt(genRoot, p[0], DECK_TOP + 0.001, p[1], 0.0082, { axis: 'y', part: 'genCover' });
     });
     // 4 swivel casters (bottom of wheel = y 0 → the cart floats 9 cm off the floor)
-    addCaster(genRoot, GX0 + 0.068, DECK_Y - DECK_T / 2, GZ1 - 0.080, 0.14, { brake: true });
-    addCaster(genRoot, GX1 - 0.068, DECK_Y - DECK_T / 2, GZ1 - 0.080, -0.42, { brake: true });
-    addCaster(genRoot, GX0 + 0.068, DECK_Y - DECK_T / 2, GZ0 + 0.080, 0.52, {});
-    addCaster(genRoot, GX1 - 0.068, DECK_Y - DECK_T / 2, GZ0 + 0.080, -0.20, {});
+    addCaster(genRoot, GX0 + 0.068, DECK_Y - DECK_T / 2, GZ1 - 0.080, 0.14, { brake: true, simple: lod });
+    addCaster(genRoot, GX1 - 0.068, DECK_Y - DECK_T / 2, GZ1 - 0.080, -0.42, { brake: true, simple: lod });
+    addCaster(genRoot, GX0 + 0.068, DECK_Y - DECK_T / 2, GZ0 + 0.080, 0.52, { simple: lod });
+    addCaster(genRoot, GX1 - 0.068, DECK_Y - DECK_T / 2, GZ0 + 0.080, -0.20, { simple: lod });
 
     /* ============================================================
        LVBP — Advanced Energy Apex 1513 (Lam 660-032596-014)
@@ -1282,7 +1287,7 @@
     K.decal(lvbp, K.tex('labelStrip'), 0.090, 0.024, lvFX(0.62), LVY1 + 0.0008, 0.67, { rx: -Math.PI / 2, part: 'lvbp' });
     K.decal(lvbp, K.tex('whiteNote'), 0.100, 0.060, lvFX(0.76), LVY1 + 0.0008, 0.86, { rx: -Math.PI / 2, part: 'lvbp' });
     // corner screws
-    [[0.034, 0.075], [0.966, 0.075], [0.034, 0.925], [0.966, 0.925]].forEach(function (p) {
+    if (!lod) [[0.034, 0.075], [0.966, 0.075], [0.034, 0.925], [0.966, 0.925]].forEach(function (p) {
       K.cyl(lvbp, 0.0075, 0.0075, 0.005, M.black, lvFX(p[0]), lvFY(p[1]), LVF + 0.002, { rx: Math.PI / 2, seg: 14, part: 'lvbp' });
     });
     // 4-pin 208 V AC input connector + latch levers
@@ -1293,10 +1298,12 @@
       [[-0.013, -0.013], [0.013, -0.013], [-0.013, 0.013], [0.013, 0.013]].forEach(function (p) {
         K.cyl(lvbp, 0.0045, 0.0045, 0.016, M.brass, cx + p[0], cy + p[1], LVF + 0.024, { rx: Math.PI / 2, seg: 10, part: 'lvbp' });
       });
-      [-0.047, 0.047].forEach(function (dx) {
-        K.pbox(lvbp, 0.010, 0.080, 0.014, M.steel, cx + dx, cy - 0.004, LVF + 0.008, { r: 0.003, b: 0.002, part: 'lvbp' });
-      });
-      K.pbox(lvbp, 0.066, 0.016, 0.014, M.steel, cx, cy - 0.060, LVF + 0.008, { r: 0.004, b: 0.002, part: 'lvbp' });
+      if (!lod) {
+        [-0.047, 0.047].forEach(function (dx) {
+          K.pbox(lvbp, 0.010, 0.080, 0.014, M.steel, cx + dx, cy - 0.004, LVF + 0.008, { r: 0.003, b: 0.002, part: 'lvbp' });
+        });
+        K.pbox(lvbp, 0.066, 0.016, 0.014, M.steel, cx, cy - 0.060, LVF + 0.008, { r: 0.004, b: 0.002, part: 'lvbp' });
+      }
     })();
     // 3-pole breaker levers (painted body in texture + real levers)
     [0.305, 0.388, 0.471].forEach(function (u) {
@@ -1315,17 +1322,19 @@
       const cx = lvFX(0.636), cy = lvFY(0.43);
       K.pbox(lvbp, 0.036, 0.080, 0.012, M.steel, cx, cy, LVF + 0.006, { r: 0.004, b: 0.002, part: 'lvbp' });
       K.pbox(lvbp, 0.026, 0.066, 0.006, M.deep, cx, cy, LVF + 0.013, { r: 0.003, b: 0.001, part: 'lvbp' });
-      [cy - 0.047, cy + 0.047].forEach(function (yy) {
-        K.cyl(lvbp, 0.0042, 0.0042, 0.014, M.steel, cx, yy, LVF + 0.010, { rx: Math.PI / 2, seg: 10, part: 'lvbp' });
-      });
-      for (let i = 0; i < 13; i++) for (let j = 0; j < 2; j++) {
-        K.b(lvbp, 0.0022, 0.0022, 0.002, M.brass, cx - 0.0055 + j * 0.011, cy - 0.033 + i * 0.0055, LVF + 0.0165, { cast: false, part: 'lvbp' });
+      if (!lod) {
+        [cy - 0.047, cy + 0.047].forEach(function (yy) {
+          K.cyl(lvbp, 0.0042, 0.0042, 0.014, M.steel, cx, yy, LVF + 0.010, { rx: Math.PI / 2, seg: 10, part: 'lvbp' });
+        });
+        for (let i = 0; i < 13; i++) for (let j = 0; j < 2; j++) {
+          K.b(lvbp, 0.0022, 0.0022, 0.002, M.brass, cx - 0.0055 + j * 0.011, cy - 0.033 + i * 0.0055, LVF + 0.0165, { cast: false, part: 'lvbp' });
+        }
       }
     })();
     // CEX In / Out mini coax ×2
     [0.106, 0.224].forEach(function (t) {
-      K.cyl(lvbp, 0.0075, 0.0075, 0.016, M.brass, lvFX(0.628), lvFY(t), LVF + 0.008, { rx: Math.PI / 2, seg: 14, part: 'lvbp' });
-      K.cyl(lvbp, 0.0038, 0.0038, 0.006, M.deep, lvFX(0.628), lvFY(t), LVF + 0.017, { rx: Math.PI / 2, seg: 10, part: 'lvbp' });
+      K.cyl(lvbp, 0.0075, 0.0075, 0.016, M.brass, lvFX(0.628), lvFY(t), LVF + 0.008, { rx: Math.PI / 2, seg: lod ? 10 : 14, part: 'lvbp' });
+      if (!lod) K.cyl(lvbp, 0.0038, 0.0038, 0.006, M.deep, lvFX(0.628), lvFY(t), LVF + 0.017, { rx: Math.PI / 2, seg: 10, part: 'lvbp' });
     });
     // status LEDs ×6 (AC On lit, Interlock amber, rest off)
     ['ledGreen', 'ledOff', 'ledAmber', 'ledOff', 'ledOff', 'ledOff'].forEach(function (mn, i) {
@@ -1336,7 +1345,7 @@
       const cx = lvFX(0.870), cy = lvFY(0.550);
       K.pbox(lvbp, 0.028, 0.062, 0.012, M.steel, cx, cy, LVF + 0.006, { r: 0.004, b: 0.002, part: 'lvbp' });
       K.pbox(lvbp, 0.019, 0.050, 0.006, M.deep, cx, cy, LVF + 0.013, { r: 0.003, b: 0.001, part: 'lvbp' });
-      [cy - 0.038, cy + 0.038].forEach(function (yy) {
+      if (!lod) [cy - 0.038, cy + 0.038].forEach(function (yy) {
         K.cyl(lvbp, 0.0036, 0.0036, 0.014, M.steel, cx, yy, LVF + 0.010, { rx: Math.PI / 2, seg: 10, part: 'lvbp' });
       });
     })();
@@ -1344,21 +1353,24 @@
     (function () {
       const cx = lvFX(0.496), cy = lvFY(0.850);
       K.pbox(lvbp, 0.056, 0.056, 0.012, M.steel, cx, cy, LVF + 0.006, { r: 0.005, b: 0.003, part: 'lvbp' });
-      [[-0.021, -0.021], [0.021, -0.021], [-0.021, 0.021], [0.021, 0.021]].forEach(function (p) {
+      if (!lod) [[-0.021, -0.021], [0.021, -0.021], [-0.021, 0.021], [0.021, 0.021]].forEach(function (p) {
         K.bolt(lvbp, cx + p[0], cy + p[1], LVF + 0.0125, 0.0045, { part: 'lvbp' });
       });
-      K.cyl(lvbp, 0.020, 0.020, 0.040, M.nickel, cx, cy, LVF + 0.032, { rx: Math.PI / 2, seg: 22, part: 'lvbp' });
-      K.torus(lvbp, 0.0165, 0.0042, M.steel, cx, cy, LVF + 0.052, { seg: 22, tub: 8, part: 'lvbp' });
-      K.cyl(lvbp, 0.0115, 0.0115, 0.006, M.ceramic, cx, cy, LVF + 0.050, { rx: Math.PI / 2, seg: 18, part: 'lvbp' });
-      K.cyl(lvbp, 0.0040, 0.0040, 0.016, M.brass, cx, cy, LVF + 0.057, { rx: Math.PI / 2, seg: 12, part: 'lvbp' });
+      K.cyl(lvbp, 0.020, 0.020, 0.040, M.nickel, cx, cy, LVF + 0.032, { rx: Math.PI / 2, seg: lod ? 14 : 22, part: 'lvbp' });
+      K.torus(lvbp, 0.0165, 0.0042, M.steel, cx, cy, LVF + 0.052, { seg: lod ? 14 : 22, tub: lod ? 6 : 8, part: 'lvbp' });
+      if (!lod) {
+        K.cyl(lvbp, 0.0115, 0.0115, 0.006, M.ceramic, cx, cy, LVF + 0.050, { rx: Math.PI / 2, seg: 18, part: 'lvbp' });
+        K.cyl(lvbp, 0.0040, 0.0040, 0.016, M.brass, cx, cy, LVF + 0.057, { rx: Math.PI / 2, seg: 12, part: 'lvbp' });
+      }
     })();
     // ground stud
     K.pbox(lvbp, 0.024, 0.024, 0.005, M.steel, lvFX(0.660), lvFY(0.790), LVF + 0.003, { r: 0.003, b: 0.002, part: 'lvbp' });
     K.cyl(lvbp, 0.0050, 0.0050, 0.014, M.brass, lvFX(0.660), lvFY(0.790), LVF + 0.010, { rx: Math.PI / 2, seg: 12, part: 'lvbp' });
     /* ---- LVBP leads: RF coax, water IN/OUT hoses, 208 V + control harness ----
        (tidy: short drop to the front deck strip → right side channel → rise
-        beside the generator → over the stepped wall into the lower frame) */
-    (function () {
+        beside the generator → over the stepped wall into the lower frame;
+        omitted in cluster LOD towers) */
+    if (!lod) (function () {
       const T = [
         [-0.357, 0.141, 1.232], [-0.357, 0.130, 1.252], [-0.320, 0.125, 1.266], [-0.200, 0.125, 1.270],
         [-0.090, 0.128, 1.266], [-0.040, 0.140, 1.245], [-0.028, 0.230, 1.190], [-0.026, 0.380, 1.110],
@@ -1424,12 +1436,12 @@
       const cx = hvFX(0.888), cy = hvFY(0.855);
       K.pbox(hvbp, 0.030, 0.058, 0.010, M.steel, cx, cy, HVF + 0.005, { r: 0.004, b: 0.002, part: 'hvbp' });
       K.pbox(hvbp, 0.020, 0.046, 0.006, M.deep, cx, cy, HVF + 0.011, { r: 0.003, b: 0.001, part: 'hvbp' });
-      [cy - 0.036, cy + 0.036].forEach(function (yy) {
+      if (!lod) [cy - 0.036, cy + 0.036].forEach(function (yy) {
         K.cyl(hvbp, 0.0036, 0.0036, 0.014, M.steel, cx, yy, HVF + 0.008, { rx: Math.PI / 2, seg: 10, part: 'hvbp' });
       });
     })();
     // front corner screws
-    [[0.030, 0.070], [0.970, 0.070], [0.030, 0.930], [0.970, 0.930]].forEach(function (p) {
+    if (!lod) [[0.030, 0.070], [0.970, 0.070], [0.030, 0.930], [0.970, 0.930]].forEach(function (p) {
       K.cyl(hvbp, 0.0068, 0.0068, 0.004, M.steelDark, hvFX(p[0]), hvFY(p[1]), HVF + 0.002, { rx: Math.PI / 2, seg: 12, part: 'hvbp' });
     });
     // side vents + rear vent
@@ -1457,17 +1469,17 @@
     });
     // 4 brass CEX coax (rear row)
     [0.14, 0.24, 0.34, 0.44].forEach(function (u) {
-      K.cyl(hvbp, 0.0072, 0.0072, 0.020, M.brass, dkX(u), DKY + 0.010, dkZ(0.075), { seg: 14, part: 'hvbp' });
-      K.torus(hvbp, 0.0062, 0.0024, M.brass, dkX(u), DKY + 0.020, dkZ(0.075), { rx: Math.PI / 2, seg: 16, tub: 6, part: 'hvbp' });
+      K.cyl(hvbp, 0.0072, 0.0072, 0.020, M.brass, dkX(u), DKY + 0.010, dkZ(0.075), { seg: lod ? 10 : 14, part: 'hvbp' });
+      if (!lod) K.torus(hvbp, 0.0062, 0.0024, M.brass, dkX(u), DKY + 0.020, dkZ(0.075), { rx: Math.PI / 2, seg: 16, tub: 6, part: 'hvbp' });
     });
     // red DIP switch bank (8) + 9-pin D-Sub (rear row)
     K.pbox(hvbp, 0.062, 0.010, 0.020, M.red, dkX(0.64), DKY + 0.005, dkZ(0.085), { r: 0.003, b: 0.002, part: 'hvbp' });
-    for (let i = 0; i < 8; i++) K.pbox(hvbp, 0.005, 0.006, 0.008, M.whiteCable, dkX(0.64) - 0.0245 + i * 0.007, DKY + 0.011, dkZ(0.085), { r: 0.001, b: 0.001, part: 'hvbp', cast: false });
+    if (!lod) for (let i = 0; i < 8; i++) K.pbox(hvbp, 0.005, 0.006, 0.008, M.whiteCable, dkX(0.64) - 0.0245 + i * 0.007, DKY + 0.011, dkZ(0.085), { r: 0.001, b: 0.001, part: 'hvbp', cast: false });
     (function () {
       const cx = dkX(0.87), cz = dkZ(0.085);
       K.pbox(hvbp, 0.056, 0.008, 0.026, M.steel, cx, DKY + 0.004, cz, { r: 0.003, b: 0.002, part: 'hvbp' });
       K.pbox(hvbp, 0.042, 0.004, 0.016, M.deep, cx, DKY + 0.009, cz, { r: 0.002, b: 0.001, part: 'hvbp' });
-      [-0.031, 0.031].forEach(function (dx) { K.cyl(hvbp, 0.0032, 0.0032, 0.012, M.steel, cx + dx, DKY + 0.008, cz, { seg: 10, part: 'hvbp' }); });
+      if (!lod) [-0.031, 0.031].forEach(function (dx) { K.cyl(hvbp, 0.0032, 0.0032, 0.012, M.steel, cx + dx, DKY + 0.008, cz, { seg: 10, part: 'hvbp' }); });
     })();
     // 4-pin AC power inlet (silver frame + hood/bail)
     (function () {
@@ -1484,34 +1496,37 @@
     (function () {
       const cx = dkX(0.48), cz = dkZ(0.46);
       K.pbox(hvbp, 0.060, 0.008, 0.060, M.steel, cx, DKY + 0.004, cz, { r: 0.004, b: 0.002, part: 'hvbp' });
-      [[-0.022, -0.022], [0.022, -0.022], [-0.022, 0.022], [0.022, 0.022]].forEach(function (p) {
+      if (!lod) [[-0.022, -0.022], [0.022, -0.022], [-0.022, 0.022], [0.022, 0.022]].forEach(function (p) {
         K.bolt(hvbp, cx + p[0], DKY + 0.0085, cz + p[1], 0.0045, { axis: 'y', part: 'hvbp' });
       });
-      K.cyl(hvbp, 0.022, 0.022, 0.044, M.nickel, cx, DKY + 0.030, cz, { seg: 22, part: 'hvbp' });
-      K.torus(hvbp, 0.0180, 0.0044, M.steel, cx, DKY + 0.052, cz, { rx: Math.PI / 2, seg: 22, tub: 8, part: 'hvbp' });
-      K.cyl(hvbp, 0.0120, 0.0120, 0.005, M.ceramic, cx, DKY + 0.050, cz, { seg: 18, part: 'hvbp' });
-      K.cyl(hvbp, 0.0042, 0.0042, 0.014, M.brass, cx, DKY + 0.057, cz, { seg: 12, part: 'hvbp' });
+      K.cyl(hvbp, 0.022, 0.022, 0.044, M.nickel, cx, DKY + 0.030, cz, { seg: lod ? 14 : 22, part: 'hvbp' });
+      K.torus(hvbp, 0.0180, 0.0044, M.steel, cx, DKY + 0.052, cz, { rx: Math.PI / 2, seg: lod ? 14 : 22, tub: lod ? 6 : 8, part: 'hvbp' });
+      if (!lod) {
+        K.cyl(hvbp, 0.0120, 0.0120, 0.005, M.ceramic, cx, DKY + 0.050, cz, { seg: 18, part: 'hvbp' });
+        K.cyl(hvbp, 0.0042, 0.0042, 0.014, M.brass, cx, DKY + 0.057, cz, { seg: 12, part: 'hvbp' });
+      }
     })();
     // water IN/OUT fitting blocks ×2
     [0.74, 0.88].forEach(function (u) {
       const cx = dkX(u), cz = dkZ(0.44);
       K.pbox(hvbp, 0.072, 0.036, 0.072, M.black, cx, DKY + 0.018, cz, { r: 0.008, b: 0.003, part: 'hvbp' });
       K.cyl(hvbp, 0.0170, 0.0170, 0.008, M.deep, cx, DKY + 0.037, cz, { seg: 18, part: 'hvbp' });
-      K.torus(hvbp, 0.0170, 0.0034, M.steel, cx, DKY + 0.038, cz, { rx: Math.PI / 2, seg: 20, tub: 6, part: 'hvbp' });
-      K.cyl(hvbp, 0.0105, 0.0105, 0.004, M.brass, cx, DKY + 0.035, cz, { seg: 14, part: 'hvbp' });
+      K.torus(hvbp, 0.0170, 0.0034, M.steel, cx, DKY + 0.038, cz, { rx: Math.PI / 2, seg: lod ? 14 : 20, tub: 6, part: 'hvbp' });
+      if (!lod) K.cyl(hvbp, 0.0105, 0.0105, 0.004, M.brass, cx, DKY + 0.035, cz, { seg: 14, part: 'hvbp' });
     });
     // 25-pin User D-Sub (front-left of deck) + ground stud
     (function () {
       const cx = dkX(0.19), cz = dkZ(0.82);
       K.pbox(hvbp, 0.110, 0.008, 0.036, M.steel, cx, DKY + 0.004, cz, { r: 0.004, b: 0.002, part: 'hvbp' });
       K.pbox(hvbp, 0.090, 0.005, 0.024, M.deep, cx, DKY + 0.009, cz, { r: 0.003, b: 0.001, part: 'hvbp' });
-      [-0.060, 0.060].forEach(function (dx) { K.cyl(hvbp, 0.0040, 0.0040, 0.012, M.steel, cx + dx, DKY + 0.008, cz, { seg: 10, part: 'hvbp' }); });
+      if (!lod) [-0.060, 0.060].forEach(function (dx) { K.cyl(hvbp, 0.0040, 0.0040, 0.012, M.steel, cx + dx, DKY + 0.008, cz, { seg: 10, part: 'hvbp' }); });
     })();
     K.pbox(hvbp, 0.024, 0.004, 0.024, M.steel, dkX(0.52), DKY + 0.002, dkZ(0.84), { r: 0.003, b: 0.002, part: 'hvbp' });
     K.cyl(hvbp, 0.0050, 0.0050, 0.012, M.brass, dkX(0.52), DKY + 0.010, dkZ(0.84), { seg: 12, part: 'hvbp' });
     /* ---- HVBP leads: RF coax + 2 water hoses + 208 V harness + control cable ----
-       (parallel lanes over the deck rear → right exit → over the stepped wall) */
-    (function () {
+       (parallel lanes over the deck rear → right exit → over the stepped wall;
+        omitted in cluster LOD towers) */
+    if (!lod) (function () {
       const T = [
         [-0.050, 0.448, 0.694], [0.040, 0.432, 0.690], [0.060, 0.412, 0.630], [0.052, 0.402, 0.540],
         [0.036, 0.398, 0.440], [0.030, 0.420, 0.310], [0.028, 0.440, 0.245]
@@ -1624,22 +1639,24 @@
     // seam lines + bolts
     K.b(cover, 0.004, 0.390, 0.002, M.seam, -0.310, 0.305, GZ1 + 0.0105, { cast: false, part: 'genCover' });
     K.b(cover, 0.360, 0.003, 0.002, M.seam, -0.489, 0.497, GZ1 + 0.0105, { cast: false, part: 'genCover' });
-    [[-0.655, 0.470], [-0.340, 0.470], [-0.655, 0.135], [-0.340, 0.135]].forEach(function (b) {
-      K.bolt(cover, b[0], b[1], GZ1 + 0.0105, 0.0058, { part: 'genCover' });
-    });
-    [[0.295, -0.278], [0.520, -0.278], [0.295, -0.030], [0.520, -0.030]].forEach(function (b) {
-      K.bolt(cover, b[1], b[0], GZ1 - TH / 2 + 0.007, 0.0056, { part: 'genCover' });
-    });
-    [[0.620, 0.500], [0.800, 0.500], [0.860, 0.500], [1.120, 0.500], [0.620, 0.130], [0.860, 0.130], [1.120, 0.130]].forEach(function (b) {
-      K.bolt(cover, GX0 + 0.0008, b[1], b[0], 0.0056, { axis: 'x', part: 'genCover' });
-    });
-    [[1.295, 0.155], [1.120, 0.155], [1.120, 0.462], [0.950, 0.155], [0.950, 0.382], [0.770, 0.155], [0.770, 0.302], [0.610, 0.155], [0.610, 0.222]].forEach(function (b) {
-      let px = GX1 + 0.0008;
-      if (b[0] < 1.045) px = GX1 - 0.070 + 0.0008;
-      if (b[0] < 0.865) px = GX1 - 0.135 + 0.0008;
-      if (b[0] < 0.685) px = GX1 - 0.200 + 0.0008;
-      K.bolt(cover, px, b[1], b[0], 0.0056, { axis: 'x', part: 'genCover' });
-    });
+    if (!lod) {
+      [[-0.655, 0.470], [-0.340, 0.470], [-0.655, 0.135], [-0.340, 0.135]].forEach(function (b) {
+        K.bolt(cover, b[0], b[1], GZ1 + 0.0105, 0.0058, { part: 'genCover' });
+      });
+      [[0.295, -0.278], [0.520, -0.278], [0.295, -0.030], [0.520, -0.030]].forEach(function (b) {
+        K.bolt(cover, b[1], b[0], GZ1 - TH / 2 + 0.007, 0.0056, { part: 'genCover' });
+      });
+      [[0.620, 0.500], [0.800, 0.500], [0.860, 0.500], [1.120, 0.500], [0.620, 0.130], [0.860, 0.130], [1.120, 0.130]].forEach(function (b) {
+        K.bolt(cover, GX0 + 0.0008, b[1], b[0], 0.0056, { axis: 'x', part: 'genCover' });
+      });
+      [[1.295, 0.155], [1.120, 0.155], [1.120, 0.462], [0.950, 0.155], [0.950, 0.382], [0.770, 0.155], [0.770, 0.302], [0.610, 0.155], [0.610, 0.222]].forEach(function (b) {
+        let px = GX1 + 0.0008;
+        if (b[0] < 1.045) px = GX1 - 0.070 + 0.0008;
+        if (b[0] < 0.865) px = GX1 - 0.135 + 0.0008;
+        if (b[0] < 0.685) px = GX1 - 0.200 + 0.0008;
+        K.bolt(cover, px, b[1], b[0], 0.0056, { axis: 'x', part: 'genCover' });
+      });
+    }
     // bottom folded foot tab + small front latch
     K.pbox(cover, 0.060, 0.038, 0.010, CW, -0.590, 0.126, GZ1 + 0.014, { r: 0.004, b: 0.002, part: 'genCover' });
     K.bolt(cover, -0.590, 0.126, GZ1 + 0.0195, 0.0050, { part: 'genCover' });
