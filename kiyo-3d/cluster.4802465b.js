@@ -10,7 +10,7 @@
   const VERSIONS = [
     {
       id: 'kiyo', chip: '2300 Kiyo', sub: '2004–2006 · 65 nm~', name: '2300® Versys® Kiyo®', era: '2004–2006',
-      paint: 'ivory', accentMat: 'navy', accentHex: '#2a4a8f', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300', ffu: 'classic', tower: 3, gen: 'lvbp',
+      paint: 'ivory', accentMat: 'navy', accentHex: '#2a4a8f', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'simple',
       blurb: 'Lam의 1세대 2300 Kiyo. 200/300mm 겸용 브릿지 세대(65nm급)로 대칭형 TCP 챔버와 3 로드포트·4 챔버 구성을 갖춘 초기형.',
       apps: ['STI', 'Poly-Si 게이트', '하드마스크 오픈', 'HK/MG'],
       samsung: '2000년대 후반 DRAM·낸드·로직 라인의 65nm급 도체 식각 초기 투입 세대.',
@@ -18,7 +18,7 @@
     },
     {
       id: 'k45', chip: 'Versys Kiyo45', sub: '2006–2007 · 45 nm~', name: '2300® Versys® Kiyo45™', era: '2006–2007',
-      paint: 'ivory', accentMat: 'navy', accentHex: '#263f7d', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e4', ffu: 'classic', tower: 3, gen: 'lvbp',
+      paint: 'ivory', accentMat: 'navy', accentHex: '#263f7d', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e4', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'sidepods',
       blurb: '45nm 대응으로 대칭 배기(Symmetrical Pumping)를 강화한 모델. 200/300mm를 모두 지원한 마지막 세대.',
       apps: ['STI', '게이트', '하드마스크', '메탈 게이트'],
       samsung: '45nm급 DRAM·로직 라인의 대칭 배기 개선형. 200mm 잔존 라인에도 폭넓게 투입.',
@@ -26,7 +26,7 @@
     },
     {
       id: 'c', chip: 'Kiyo C', sub: '2008~ · 3x nm', name: '2300® Kiyo® C Series', era: '2008~',
-      paint: 'light', accentMat: 'teal', accentHex: '#1597a3', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e4', ffu: 'classic', tower: 3, gen: 'lvbp',
+      paint: 'light', accentMat: 'teal', accentHex: '#1597a3', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e4', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'sloped',
       blurb: '4세대 Kiyo("C" = Control/CD). 1nm CDU·Radial Tuning을 위해 내외측 TCP 코일 전류비(TCU) 제어와 Center/Edge 듀얼존 가스 분배를 표준화.',
       apps: ['더블 패터닝', 'HK/MG', '하드마스크', 'STI'],
       samsung: '3x nm DRAM 커패시터·게이트 리세스와 낸드 하드마스크 식각의 주력 세대.',
@@ -34,7 +34,7 @@
     },
     {
       id: 'e', chip: 'Kiyo E', sub: '2010~ · 32/22 nm', name: '2300® Kiyo® E Series', era: '2010~',
-      paint: 'white', accentMat: 'teal', accentHex: '#2aa3c9', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e5', ffu: 'classic', tower: 3, gen: 'hvbp',
+      paint: 'white', accentMat: 'teal', accentHex: '#2aa3c9', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e5', ffu: 'classic', tower: 3, gen: 'hvbp', genKind: 'wheeled',
       blurb: '4세대 "Enhanced". 32/22nm 멀티패터닝(SADP/SAQP) 대응으로 펄스 플라즈마와 고속 매칭 네트워크, 고속 가스 스위칭 직결 인젝터를 도입.',
       apps: ['멀티패터닝', 'FinFET 초기', '게이트', 'STI'],
       samsung: '28/20nm DRAM·낸드 세대의 멀티패터닝 스페이서·게이트 식각에 폭넓게 투입.',
@@ -42,7 +42,7 @@
     },
     {
       id: 'f', chip: 'Kiyo F', sub: '2014~ · 3D NAND', name: '2300® Kiyo® F Series', era: '2014~',
-      paint: 'white', accentMat: 'orange', accentHex: '#e08a2e', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e5', ffu: 'classic', tower: 3, gen: 'hvbp',
+      paint: 'white', accentMat: 'orange', accentHex: '#e08a2e', lp: 3, pmAngles: [90, 45, -45, -90], model: '2300 e5', ffu: 'classic', tower: 3, gen: 'hvbp', genKind: 'integrated',
       blurb: '3D NAND·DRAM 메모리 부흥의 주력기. Hydra™ Uniformity System + MMP(Mixed-Mode Pulsing) + ALE. 3D NAND 스태어케이스·HAR 마스크 오픈, DRAM HAR 게이트 Tool of Record.',
       apps: ['3D NAND 스태어케이스', 'HAR 채널 마스크 오픈', 'DRAM HAR 게이트', '메탈 리세스', 'ALE'],
       samsung: '모든 주요 메모리 업체의 3D NAND 스태어케이스·HAR 마스크 오픈과 DRAM HAR 게이트에 Tool of Record로 대량 투입.',
@@ -50,7 +50,7 @@
     },
     {
       id: 'gx', chip: 'Kiyo G · GX', sub: '2018~ · 5/7 nm FinFET', name: '2300® Kiyo® GX', era: '2018~2021',
-      paint: 'white', accentMat: 'violet', accentHex: '#8a7dff', lp: 4, pmAngles: [45, 90, 135, -45, -90, -135], model: '2300 e6', ffu: 'n2', tower: 4, gen: 'hvbp',
+      paint: 'white', accentMat: 'violet', accentHex: '#8a7dff', lp: 4, pmAngles: [45, 90, 135, -45, -90, -135], model: '2300 e6', ffu: 'n2', tower: 4, gen: 'hvbp', genKind: 'dualrack',
       blurb: '2300e6 6-챔버 고생산성 아키텍처의 최상위 모델. ARIA Presto TCP·EPC 온도제어 윈도우, Hydra G ESC, Corvus T 에지링, Aegis(BTBAS), JetStream 2, 통합 2700 L/s TMP.',
       apps: ['FinFET 핀/게이트', 'SAC', 'DRAM 1a/1b', '3D NAND 고생산성'],
       samsung: '파운드리 5/7/10nm FinFET 핀·더미게이트 식각과 메모리 최신 노드의 고생산성 라인에 투입.',
