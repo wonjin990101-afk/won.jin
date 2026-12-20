@@ -1388,8 +1388,8 @@
       const cc = strand([[-0.163, 0.203, 1.196], [-0.163, 0.200, 1.236], [-0.140, 0.176, 1.256]], [-0.038, -0.008], 3);
       K.tube(lvbp, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 10, part: 'lvbp' });
       // white cable ties around the bundle (front strip + rising section)
-      K.torus(lvbp, 0.058, 0.0045, M.whiteCable, -0.200, 0.134, 1.270, { ry: Math.PI / 2, seg: 24, tub: 6, part: 'lvbp' });
-      K.torus(lvbp, 0.058, 0.0045, M.whiteCable, -0.026, 0.400, 1.110, { rx: Math.PI / 2, seg: 24, tub: 6, part: 'lvbp' });
+      K.torus(lvbp, 0.030, 0.0042, M.whiteCable, -0.200, 0.139, 1.268, { ry: Math.PI / 2, seg: 24, tub: 6, part: 'lvbp' });
+      K.torus(lvbp, 0.054, 0.0042, M.whiteCable, -0.027, 0.320, 1.146, { rx: Math.PI / 2, seg: 24, tub: 6, part: 'lvbp' });
     })();
 
     /* ============================================================
@@ -1472,8 +1472,8 @@
     // 4-pin AC power inlet (silver frame + hood/bail)
     (function () {
       const cx = dkX(0.17), cz = dkZ(0.45);
-      K.pbox(hvbp, 0.092, 0.030, 0.082, M.steel, cx, DKY + 0.015, cz, { r: 0.005, b: 0.003, part: 'hvbp' });
-      K.b(hvbp, 0.060, 0.006, 0.052, M.deep, cx, DKY + 0.031, cz, { cast: false, part: 'hvbp' });
+      K.pbox(hvbp, 0.092, 0.030, 0.082, M.alu, cx, DKY + 0.015, cz, { r: 0.005, b: 0.003, part: 'hvbp' });
+      K.b(hvbp, 0.056, 0.006, 0.048, M.deep, cx, DKY + 0.031, cz, { cast: false, part: 'hvbp' });
       [[-0.015, -0.013], [0.015, -0.013], [-0.015, 0.013], [0.015, 0.013]].forEach(function (p) {
         K.cyl(hvbp, 0.0048, 0.0048, 0.018, M.brass, cx + p[0], DKY + 0.039, cz + p[1], { seg: 12, part: 'hvbp' });
       });
@@ -1509,32 +1509,33 @@
     })();
     K.pbox(hvbp, 0.024, 0.004, 0.024, M.steel, dkX(0.52), DKY + 0.002, dkZ(0.84), { r: 0.003, b: 0.002, part: 'hvbp' });
     K.cyl(hvbp, 0.0050, 0.0050, 0.012, M.brass, dkX(0.52), DKY + 0.010, dkZ(0.84), { seg: 12, part: 'hvbp' });
-    /* ---- HVBP leads: RF coax + 2 water hoses + 208 V harness + control cable ---- */
+    /* ---- HVBP leads: RF coax + 2 water hoses + 208 V harness + control cable ----
+       (parallel lanes over the deck rear → right exit → over the stepped wall) */
     (function () {
       const T = [
-        [-0.030, 0.472, 0.700], [0.050, 0.442, 0.680], [0.056, 0.412, 0.580],
-        [0.036, 0.400, 0.440], [0.030, 0.420, 0.310], [0.028, 0.440, 0.245]
+        [-0.050, 0.448, 0.694], [0.040, 0.432, 0.690], [0.060, 0.412, 0.630], [0.052, 0.402, 0.540],
+        [0.036, 0.398, 0.440], [0.030, 0.420, 0.310], [0.028, 0.440, 0.245]
       ];
       function strand(stub, off) {
         const pts = stub.slice();
         T.forEach(function (p) { pts.push([p[0] + off[0], p[1] + off[1], p[2]]); });
         return pts;
       }
-      const rf = strand([[-0.360, 0.405, 0.784], [-0.358, 0.428, 0.760], [-0.310, 0.448, 0.730]], [0, 0]);
-      K.tube(hvbp, rf, 0.0155, M.cableBlack, { segLen: 0.055, radial: 14, part: 'hvbp' });
-      const w1 = strand([[-0.225, 0.396, 0.776], [-0.224, 0.430, 0.752], [-0.180, 0.452, 0.718], [-0.090, 0.468, 0.702]], [0.022, 0.004]);
-      K.tube(hvbp, w1, 0.0105, M.clearTube, { segLen: 0.055, radial: 12, part: 'hvbp' });
-      ringsAt(hvbp, w1, 0.0112, 0.0030, M.teal, [0.14, 0.84], { part: 'hvbp', seg: 14 });
-      const w2 = strand([[-0.152, 0.396, 0.776], [-0.150, 0.432, 0.748], [-0.100, 0.452, 0.712]], [0.040, -0.008]);
-      K.tube(hvbp, w2, 0.0105, M.clearTube, { segLen: 0.055, radial: 12, part: 'hvbp' });
-      ringsAt(hvbp, w2, 0.0112, 0.0030, M.redCable, [0.14, 0.84], { part: 'hvbp', seg: 14 });
-      const pw = strand([[-0.521, 0.405, 0.780], [-0.515, 0.432, 0.752], [-0.450, 0.455, 0.724], [-0.320, 0.470, 0.700], [-0.160, 0.478, 0.692]], [-0.026, 0.008]);
-      K.tube(hvbp, pw, 0.0135, M.greySleeve, { segLen: 0.055, radial: 12, part: 'hvbp' });
-      const cc = strand([[-0.511, 0.365, 0.928], [-0.505, 0.405, 0.905], [-0.450, 0.445, 0.850], [-0.340, 0.470, 0.780], [-0.180, 0.482, 0.720]], [-0.044, -0.006]);
-      K.tube(hvbp, cc, 0.0075, M.cableBlack, { segLen: 0.06, radial: 10, part: 'hvbp' });
-      [[0.050, 0.470, 0.676], [0.056, 0.412, 0.580]].forEach(function (p) {
-        K.torus(hvbp, 0.070, 0.0045, M.whiteCable, p[0], p[1], p[2], { rx: Math.PI / 2, seg: 22, tub: 6, part: 'hvbp' });
-      });
+      const rf = strand([[-0.360, 0.408, 0.784], [-0.360, 0.448, 0.772], [-0.336, 0.468, 0.736], [-0.270, 0.470, 0.698], [-0.150, 0.462, 0.692]], [0, 0]);
+      K.tube(hvbp, rf, 0.0155, M.cableBlack, { segLen: 0.05, radial: 14, part: 'hvbp' });
+      const w1 = strand([[-0.225, 0.398, 0.776], [-0.225, 0.440, 0.768], [-0.200, 0.458, 0.735], [-0.140, 0.458, 0.700]], [0.018, 0.006]);
+      K.tube(hvbp, w1, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'hvbp' });
+      ringsAt(hvbp, w1, 0.0112, 0.0030, M.teal, [0.18, 0.82], { part: 'hvbp', seg: 14 });
+      const w2 = strand([[-0.152, 0.398, 0.776], [-0.152, 0.440, 0.766], [-0.130, 0.455, 0.730], [-0.080, 0.450, 0.700]], [0.034, -0.004]);
+      K.tube(hvbp, w2, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'hvbp' });
+      ringsAt(hvbp, w2, 0.0112, 0.0030, M.redCable, [0.18, 0.82], { part: 'hvbp', seg: 14 });
+      const pw = strand([[-0.521, 0.408, 0.780], [-0.520, 0.445, 0.765], [-0.500, 0.462, 0.725], [-0.430, 0.465, 0.700], [-0.330, 0.466, 0.688], [-0.200, 0.460, 0.690]], [-0.020, 0.008]);
+      K.tube(hvbp, pw, 0.0135, M.greySleeve, { segLen: 0.05, radial: 12, part: 'hvbp' });
+      const cc = strand([[-0.511, 0.372, 0.928], [-0.530, 0.398, 0.885], [-0.535, 0.440, 0.800], [-0.525, 0.452, 0.740], [-0.470, 0.458, 0.700], [-0.330, 0.452, 0.686], [-0.200, 0.450, 0.686]], [-0.036, -0.008]);
+      K.tube(hvbp, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 10, part: 'hvbp' });
+      // white cable ties around the exit bundle
+      K.torus(hvbp, 0.048, 0.0042, M.whiteCable, -0.050, 0.452, 0.694, { ry: Math.PI / 2, seg: 24, tub: 6, part: 'hvbp' });
+      K.torus(hvbp, 0.048, 0.0042, M.whiteCable, 0.052, 0.405, 0.540, { rx: Math.PI / 2, seg: 24, tub: 6, part: 'hvbp' });
     })();
 
     /* ============================================================

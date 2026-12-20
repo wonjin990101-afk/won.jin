@@ -439,9 +439,9 @@
     x.fillStyle = '#131517'; R(0.245, 0.022, 0.492, 0.125, 10); x.fill();
     x.fillStyle = '#d3272e'; x.beginPath(); x.moveTo(u(0.258), t(0.108)); x.lineTo(u(0.276), t(0.040)); x.lineTo(u(0.290), t(0.108)); x.closePath(); x.fill();
     x.fillStyle = '#131517'; x.beginPath(); x.moveTo(u(0.265), t(0.098)); x.lineTo(u(0.276), t(0.056)); x.lineTo(u(0.285), t(0.098)); x.closePath(); x.fill();
-    x.textAlign = 'left'; x.fillStyle = '#e8ebee'; x.font = '900 50px Arial, Helvetica, sans-serif';
-    x.fillText('Apex', u(0.281), t(0.077));
-    x.fillStyle = '#e0362f'; x.fillText('1513', u(0.386), t(0.077));
+    x.textAlign = 'left'; x.fillStyle = '#e8ebee'; x.font = '900 46px Arial, Helvetica, sans-serif';
+    x.fillText('Apex', u(0.281), t(0.078));
+    x.fillStyle = '#e0362f'; x.fillText('1513', u(0.384), t(0.078));
     // 3-pole breaker block (dark) — levers painted here + 3D levers in cb.js
     x.fillStyle = '#0d0f11'; R(0.250, 0.165, 0.540, 0.478, 14); x.fill();
     x.strokeStyle = '#4a5055'; x.lineWidth = 3; R(0.250, 0.165, 0.540, 0.478, 14); x.stroke();
@@ -641,15 +641,15 @@
       x.strokeStyle = border || '#555c62'; x.lineWidth = 3; R(x0, t0, x1, t1, 8); x.stroke();
     }
     // zones
-    plate(0.030, 0.250, 0.315, 0.640, '#3a3f44');     // AC input
-    plate(0.345, 0.250, 0.615, 0.640, '#3a3f44');     // RF output
-    plate(0.640, 0.250, 0.975, 0.640, '#3a3f44');     // water
-    plate(0.035, 0.690, 0.345, 0.955, '#3a3f44');     // user I/O
-    plate(0.700, 0.690, 0.975, 0.955, '#3a3f44');     // CEX + DIP + Host (rear labels)
+    plate(0.030, 0.250, 0.315, 0.640, '#484e54');     // AC input
+    plate(0.345, 0.250, 0.615, 0.640, '#484e54');     // RF output
+    plate(0.640, 0.250, 0.975, 0.640, '#484e54');     // water
+    plate(0.035, 0.690, 0.345, 0.955, '#484e54');     // user I/O
+    plate(0.700, 0.690, 0.975, 0.955, '#484e54');     // service
     // top row zone (CEX coax / DIP / D-Sub)
-    plate(0.040, 0.030, 0.950, 0.175, '#34393e');
+    plate(0.040, 0.030, 0.950, 0.175, '#3f454b');
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillStyle = '#e2e6e9'; x.font = '700 22px Arial, sans-serif';
+    x.fillStyle = '#eef1f3'; x.font = '700 24px Arial, sans-serif';
     x.fillText('AC INPUT  208 V  3~  50/60 Hz', u(0.172), t(0.300));
     x.fillText('RF OUTPUT  13.56 MHz', u(0.480), t(0.300));
     x.fillText('WATER  OUT / IN', u(0.808), t(0.300));
@@ -657,14 +657,14 @@
     x.fillText('CEX / SYNC', u(0.290), t(0.100));
     x.fillText('CFG', u(0.640), t(0.100));
     x.fillText('HOST 9P', u(0.870), t(0.100));
-    x.fillStyle = '#b9c0c6'; x.font = '600 17px Arial, sans-serif';
+    x.fillStyle = '#c9d0d6'; x.font = '600 18px Arial, sans-serif';
     x.fillText('WARNING — DISCONNECT POWER BEFORE SERVICING', u(0.5), t(0.675));
-    x.fillStyle = '#d5d9dc'; x.font = '600 19px Arial, sans-serif';
+    x.fillStyle = '#e2e6e9'; x.font = '600 20px Arial, sans-serif';
     x.fillText('OUT', u(0.74) - 0.072 * W, t(0.560)); x.fillText('IN', u(0.88) - 0.020 * W, t(0.560));
     x.fillText('PE', u(0.52), t(0.930));
-    x.fillStyle = '#e8b62a'; x.font = '700 17px Arial, sans-serif';
+    x.fillStyle = '#f0c23a'; x.font = '700 18px Arial, sans-serif';
     x.fillText('208 VAC 3-PHASE  13.2 A/PH  3x20 A FUSE', u(0.172), t(0.610));
-    x.fillStyle = '#cfd4d8'; x.font = '600 16px Arial, sans-serif';
+    x.fillStyle = '#d5dade'; x.font = '600 18px Arial, sans-serif';
     x.fillText('AC IN', u(0.172), t(0.335)); x.fillText('N-TYPE', u(0.480), t(0.610)); x.fillText('MAINS EARTH', u(0.52), t(0.895));
     return tex(c);
   };
