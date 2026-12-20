@@ -686,10 +686,10 @@
     if (!M.gndGreen) M.gndGreen = new THREE.MeshStandardMaterial({ color: 0x239b56, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.7 });
     if (!M.sensorGrey) M.sensorGrey = new THREE.MeshStandardMaterial({ color: 0xb9c0c6, roughness: 0.5, metalness: 0.55, envMapIntensity: 0.9 });
     /* v31 — real brushed-metal / grey sheet-metal tones (920817 / 920819) */
-    if (!M.brushSteel) M.brushSteel = new THREE.MeshStandardMaterial({ color: 0xb3bac0, roughness: 0.42, metalness: 0.88, roughnessMap: K.tex('brushed'), envMapIntensity: 1.18 });
-    if (!M.brushAlu) M.brushAlu = new THREE.MeshStandardMaterial({ color: 0x9aa2a9, roughness: 0.48, metalness: 0.82, roughnessMap: K.tex('brushed'), envMapIntensity: 1.05 });
-    if (!M.greyMetal) M.greyMetal = new THREE.MeshStandardMaterial({ color: 0x7a8188, roughness: 0.55, metalness: 0.66, roughnessMap: K.tex('paintNoise'), bumpMap: K.tex('paintNoise'), bumpScale: 0.0012, envMapIntensity: 0.95 });
-    if (!M.lightSteel) M.lightSteel = new THREE.MeshStandardMaterial({ color: 0xc7cbce, roughness: 0.5, metalness: 0.55, roughnessMap: K.tex('paintNoise'), envMapIntensity: 0.95 });
+    if (!M.brushSteel) M.brushSteel = new THREE.MeshStandardMaterial({ color: 0xbfc6cb, roughness: 0.42, metalness: 0.88, roughnessMap: K.tex('brushed'), envMapIntensity: 1.18 });
+    if (!M.brushAlu) M.brushAlu = new THREE.MeshStandardMaterial({ color: 0xa8b0b7, roughness: 0.48, metalness: 0.82, roughnessMap: K.tex('brushed'), envMapIntensity: 1.05 });
+    if (!M.greyMetal) M.greyMetal = new THREE.MeshStandardMaterial({ color: 0x848b92, roughness: 0.55, metalness: 0.66, roughnessMap: K.tex('paintNoise'), bumpMap: K.tex('paintNoise'), bumpScale: 0.0012, envMapIntensity: 0.95 });
+    if (!M.lightSteel) M.lightSteel = new THREE.MeshStandardMaterial({ color: 0xd0d4d7, roughness: 0.5, metalness: 0.55, roughnessMap: K.tex('paintNoise'), envMapIntensity: 0.95 });
     if (!M.polishSteel) M.polishSteel = new THREE.MeshStandardMaterial({ color: 0xd4dbe0, roughness: 0.20, metalness: 0.96, envMapIntensity: 1.35 });
     if (!M.chamberSteel) M.chamberSteel = new THREE.MeshStandardMaterial({ color: 0xa6aeb5, roughness: 0.40, metalness: 0.90, roughnessMap: K.tex('brushed'), envMapIntensity: 1.2 });
   }
@@ -1042,8 +1042,10 @@
     K.b(g, 0.003, 0.158, 0.003, M.steelDark, X - 0.0022, 1.400, 0.177, { cast: false, part: part });
     K.b(g, 0.003, 0.158, 0.003, M.steelDark, X - 0.0022, 1.400, 0.423, { cast: false, part: part });
     if (!lod) {
-      [[1.478, -0.440], [1.478, 0.440], [1.002, -0.440], [1.002, 0.440], [1.478, 0.000], [1.002, 0.000]].forEach(function (b) {
-        K.bolt(g, X - 0.002, b[0], b[1], 0.0062, { axis: 'x', part: part });
+      [1.496, 0.988].forEach(function (y) {
+        [-0.455, -0.320, -0.180, -0.040, 0.100, 0.240, 0.380, 0.455].forEach(function (z) {
+          K.bolt(g, X - 0.0008, y, z, 0.0070, { axis: 'x', part: part });
+        });
       });
       K.decal(g, K.tex('labelStrip'), 0.090, 0.022, X - 0.0022, 1.462, -0.340, { ry: -Math.PI / 2, part: part });
     }
@@ -1229,10 +1231,10 @@
        red / yellow strands run down the rear edge of the right side and coil INTO
        the open rear chassis (x 0.46 -> 0.23, z -0.10 -> -0.36) instead of one thick
        grey pipe. */
-    const spine = [[0.545, 1.505, -0.220], [0.598, 1.480, -0.196], [0.660, 1.450, -0.150], [0.706, 1.385, -0.110],
-      [0.718, 1.300, -0.095], [0.722, 1.170, -0.100], [0.722, 1.030, -0.112], [0.716, 0.900, -0.125],
-      [0.690, 0.790, -0.150], [0.640, 0.700, -0.190], [0.560, 0.610, -0.230], [0.490, 0.520, -0.270],
-      [0.430, 0.420, -0.300], [0.360, 0.330, -0.330], [0.290, 0.250, -0.350], [0.230, 0.200, -0.360]];
+    const spine = [[0.545, 1.505, -0.220], [0.600, 1.482, -0.196], [0.672, 1.452, -0.130], [0.716, 1.410, -0.030],
+      [0.738, 1.350, 0.045], [0.742, 1.250, 0.075], [0.742, 1.100, 0.070], [0.740, 0.960, 0.060],
+      [0.720, 0.860, 0.010], [0.664, 0.770, -0.070], [0.585, 0.675, -0.170], [0.505, 0.560, -0.255],
+      [0.430, 0.450, -0.300], [0.360, 0.350, -0.330], [0.290, 0.260, -0.350], [0.230, 0.200, -0.360]];
     function shift(pts, dx, dy, dz) {
       return pts.map(function (p) { return [p[0] + dx, p[1] + dy, p[2] + dz]; });
     }
@@ -1253,12 +1255,12 @@
     K.tube(g, [[0.560, 1.680, -0.212], [0.572, 1.640, -0.216], [0.596, 1.590, -0.222], [0.640, 1.540, -0.220], [0.660, 1.500, -0.212], [0.660, 1.450, -0.150]], 0.0055, M.greySleeve, { segLen: 0.05, radial: 8, part: part });
     K.tube(g, [[0.566, 1.612, 0.056], [0.590, 1.596, 0.030], [0.596, 1.556, -0.010], [0.580, 1.510, -0.090], [0.598, 1.480, -0.170]], 0.0045, M.rubber, { segLen: 0.05, radial: 8, part: part });
     // white cable ties + steel P-clips along the bundle
-    [[0.706, 1.385, -0.110], [0.722, 1.170, -0.100], [0.722, 1.030, -0.112], [0.716, 0.900, -0.125], [0.640, 0.700, -0.190], [0.490, 0.520, -0.270]].forEach(function (p) {
+    [[0.741, 1.350, 0.050], [0.742, 1.250, 0.078], [0.742, 1.100, 0.073], [0.740, 0.960, 0.063], [0.664, 0.770, -0.070], [0.505, 0.560, -0.255]].forEach(function (p) {
       K.pbox(g, 0.030, 0.010, 0.030, M.whiteCable, p[0], p[1], p[2], { r: 0.003, b: 0.002, part: part });
     });
-    [[1.170, -0.100], [1.030, -0.112]].forEach(function (p) {
-      K.pbox(g, 0.030, 0.022, 0.032, M.steelDark, 0.722, p[0], p[1], { r: 0.005, b: 0.002, part: part });
-      K.bolt(g, 0.738, p[0], p[1] + 0.016, 0.0050, { part: part });
+    [[1.250, 0.075], [1.100, 0.070]].forEach(function (p) {
+      K.pbox(g, 0.030, 0.022, 0.032, M.steelDark, 0.734, p[0], p[1], { r: 0.005, b: 0.002, part: part });
+      K.bolt(g, 0.752, p[0], p[1] + 0.016, 0.0050, { part: part });
     });
     // black multi-pin connectors on the harness
     [[0.700, 0.760, -0.145], [0.430, 0.420, -0.300]].forEach(function (p) {
@@ -1266,12 +1268,12 @@
       K.pbox(g, 0.024, 0.014, 0.034, M.steelDark, p[0] - 0.012, p[1] - 0.032, p[2], { r: 0.004, b: 0.002, part: part, rz: 0.35 });
     });
     // slim smooth grey sleeve loop on the lower right (no thick corrugated pipe)
-    const lp = [[0.640, 0.640, -0.090], [0.668, 0.590, -0.020], [0.690, 0.520, 0.050], [0.694, 0.440, 0.110],
-      [0.680, 0.370, 0.150], [0.652, 0.330, 0.120], [0.640, 0.360, 0.060], [0.640, 0.420, 0.010]];
+    const lp = [[0.700, 0.640, -0.020], [0.716, 0.590, 0.040], [0.726, 0.520, 0.100], [0.728, 0.440, 0.150],
+      [0.714, 0.370, 0.180], [0.692, 0.330, 0.150], [0.690, 0.360, 0.090], [0.700, 0.420, 0.050]];
     K.tube(g, lp, 0.0105, M.greySleeve, { segLen: 0.045, radial: 10, part: part });
     ringsAt(g, lp, 0.0110, 0.0022, M.steelDark, [0.2, 0.55, 0.85], { seg: 14, part: part });
     // thin red tag wire
-    K.tube(g, [[0.660, 1.450, -0.150], [0.700, 1.400, -0.120], [0.726, 1.300, -0.080], [0.730, 1.180, -0.085]], 0.0030, M.redCable, { segLen: 0.07, radial: 6, part: part });
+    K.tube(g, [[0.672, 1.452, -0.130], [0.716, 1.410, -0.030], [0.742, 1.320, 0.048], [0.746, 1.200, 0.078]], 0.0030, M.redCable, { segLen: 0.07, radial: 6, part: part });
     return g;
   }
 
@@ -1615,7 +1617,7 @@
       bun.forEach(function (b) { K.tube(h3, b.pts, b.r, b.mat, { segLen: 0.06, radial: 8, part: 'cb' }); });
       // white cable ties + P-clips along the tier-3 left wall / lower frame rail
       [1.630, 1.455, 1.285, 1.115, 0.940, 0.760, 0.580, 0.400, 0.240].forEach(function (y) {
-        K.pbox(h3, 0.044, 0.011, 0.072, M.whiteCable, -0.512, y, -0.178, { r: 0.004, b: 0.002, part: 'cb' });
+        K.pbox(h3, 0.028, 0.008, 0.050, M.whiteCable, -0.512, y, -0.178, { r: 0.003, b: 0.0015, part: 'cb' });
       });
       [1.380, 1.180, 0.910, 0.570, 0.230].forEach(function (y) {
         K.pbox(h3, 0.018, 0.028, 0.048, M.steelDark, -0.494, y, -0.178, { r: 0.004, b: 0.002, part: 'cb' });
@@ -1638,13 +1640,16 @@
        Backplate outer face at x 0.720, mast 0.722..0.792 (<= 0.800).
        ============================================================ */
     const RX = 0.645;
-    // slim brushed-steel backplate running full height behind the rail
-    K.pbox(rail, 0.016, 2.180, 0.440, M.brushSteel, 0.712, 1.800, 0.000, { r: 0.006, b: 0.003, part: 'liftRail' });
+    // slim brushed-steel backplate running full height behind the rail (z -0.22..0.12,
+    // stops short of the front so the tier-2/3 right-side details & viewing window show)
+    K.pbox(rail, 0.016, 2.180, 0.340, M.brushSteel, 0.712, 1.800, -0.050, { r: 0.006, b: 0.003, part: 'liftRail' });
+    // channel web joining the backplate to the front guide plate (extruded-rail profile)
+    K.pbox(rail, 0.090, 2.120, 0.100, M.brushAlu, 0.690, 1.800, 0.165, { r: 0.006, b: 0.003, part: 'liftRail' });
     // thin brushed aluminium front guide plate (carries the 2-row guide grooves)
     K.pbox(rail, 0.186, 2.120, 0.024, M.brushAlu, RX, 1.800, 0.222, { r: 0.008, b: 0.004, part: 'liftRail' });
     // polished square mast (linear guide column) standing on the backplate outer side
-    K.pbox(rail, 0.070, 2.460, 0.070, M.polishSteel, 0.757, 1.830, -0.175, { r: 0.010, b: 0.006, part: 'liftRail' });
-    K.pbox(rail, 0.080, 0.026, 0.080, M.steelDark, 0.757, 3.072, -0.175, { r: 0.006, b: 0.003, part: 'liftRail' });
+    K.pbox(rail, 0.070, 2.460, 0.070, M.polishSteel, 0.762, 1.830, -0.175, { r: 0.010, b: 0.006, part: 'liftRail' });
+    K.pbox(rail, 0.080, 0.026, 0.080, M.steelDark, 0.762, 3.072, -0.175, { r: 0.006, b: 0.003, part: 'liftRail' });
     // finished slim top cap housing + trim plate + bolts
     K.pbox(rail, 0.200, 0.034, 0.300, M.brushSteel, RX, 2.860, 0.100, { r: 0.010, b: 0.005, part: 'liftRail' });
     K.pbox(rail, 0.150, 0.050, 0.220, M.lightSteel, RX, 2.902, 0.100, { r: 0.014, b: 0.006, part: 'liftRail' });
@@ -1668,8 +1673,8 @@
         K.bolt(rail, RX + 0.078, y, 0.2352, 0.0060, { part: 'liftRail' });
       });
       [2.150, 2.400, 2.650, 2.800].forEach(function (y) {
-        K.bolt(rail, 0.7206, y, -0.050, 0.0062, { axis: 'x', part: 'liftRail' });
-        K.bolt(rail, 0.7206, y, 0.160, 0.0062, { axis: 'x', part: 'liftRail' });
+        K.bolt(rail, 0.7206, y, -0.150, 0.0062, { axis: 'x', part: 'liftRail' });
+        K.bolt(rail, 0.7206, y, 0.030, 0.0062, { axis: 'x', part: 'liftRail' });
       });
     }
     // brushed-steel lift drive / control box (tier-2 side box) + polished roller + top knob
