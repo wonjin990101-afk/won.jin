@@ -78,6 +78,137 @@
     return K.b(parent, w, h, 0.004, M.seam, x, y, z, { cast: false, part: part });
   }
 
+  /* =========================================================
+     v35 helpers — brushed-stainless hex bolt + washer, recessed
+     louvered intake grille, perforated band, round wire fan guard,
+     sheet-metal LCD / operator strip for the AE RF generators.
+     ========================================================= */
+  function hexMats() {
+    if (!M.hexStainless) M.hexStainless = new THREE.MeshStandardMaterial({ color: 0xbcb9b1, roughness: 0.30, metalness: 0.80, envMapIntensity: 1.25 });
+    if (!M.washerSteel) M.washerSteel = new THREE.MeshStandardMaterial({ color: 0x8e8d88, roughness: 0.38, metalness: 0.80, envMapIntensity: 1.15 });
+  }
+  function hexBolt(parent, x, y, z, r, axis, part, mat) {
+    hexMats();
+    r = r || 0.0056;
+    const ax = axis || 'z';
+    const dir = ax.charAt(0) === '-' ? -1 : 1;
+    const a = ax.charAt(0) === '-' ? ax.slice(1) : ax;
+    const rw = r * 1.58, ww = 0.0028, hw = r * 0.92;
+    const o1 = dir * ww * 0.5, o2 = dir * (ww + hw * 0.42);
+    const wm = mat || M.hexStainless;
+    if (a === 'x') {
+      K.cyl(parent, rw, rw, ww, M.washerSteel, x + o1, y, z, { rz: Math.PI / 2, seg: 12, part: part, cast: false });
+      K.bolt(parent, x + o2, y, z, r, { axis: 'x', part: part, mat: wm });
+    } else if (a === 'y') {
+      K.cyl(parent, rw, rw, ww, M.washerSteel, x, y + o1, z, { seg: 12, part: part, cast: false });
+      K.bolt(parent, x, y + o2, z, r, { axis: 'y', part: part, mat: wm });
+    } else {
+      K.cyl(parent, rw, rw, ww, M.washerSteel, x, y, z + o1, { rx: Math.PI / 2, seg: 12, part: part, cast: false });
+      K.bolt(parent, x, y, z + o2, r, { axis: 'z', part: part, mat: wm });
+    }
+  }
+
+  /* recessed louvered intake grille facing +Z : dark textured louver face +
+     proud painted frame strips + optional 3D slat bars and corner hex bolts */
+  function intakeGrille(parent, cx, cy, z, w, h, opts) {
+    opts = opts || {};
+    const part = opts.part || 'genCover';
+    const fm = opts.frameMat || M.greyPanel;
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), K.labelMat(K.tex('genCartGrille'), { opaque: true, roughness: 0.62 }));
+    face.position.set(cx, cy, z + (opts.faceOut != null ? opts.faceOut : 0.003));
+    face.userData.part = part; face.castShadow = false; face.receiveShadow = false; parent.add(face);
+    const fw = opts.fw != null ? opts.fw : 0.011, fd = opts.fd != null ? opts.fd : 0.014;
+    const zf = z + (opts.frameOut != null ? opts.frameOut : 0.006);
+    const zb = zf - fd / 2 + 0.002;
+    K.pbox(parent, w + fw * 2, fw, fd, fm, cx, cy + h / 2 + fw / 2, zb, { r: 0.004, b: 0.0015, part: part });
+    K.pbox(parent, w + fw * 2, fw, fd, fm, cx, cy - h / 2 - fw / 2, zb, { r: 0.004, b: 0.0015, part: part });
+    K.pbox(parent, fw, h, fd, fm, cx - w / 2 - fw / 2, cy, zb, { r: 0.004, b: 0.0015, part: part });
+    K.pbox(parent, fw, h, fd, fm, cx + w / 2 + fw / 2, cy, zb, { r: 0.004, b: 0.0015, part: part });
+    if (opts.slats) {
+      const n = opts.slats, gap = h / (n + 0.3);
+      for (let i = 0; i < n; i++) {
+        K.b(parent, w - 0.012, 0.0055, 0.010, M.innerDark, cx, cy - h / 2 + (i + 0.65) * gap, z + 0.0085, { rx: 0.62, cast: false, part: part });
+      }
+    }
+    if (opts.bolts) {
+      [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(function (s) {
+        hexBolt(parent, cx + s[0] * (w / 2 + fw + 0.008), cy + s[1] * (h / 2 + fw + 0.008), zf + 0.001, 0.0046, 'z', part);
+      });
+    }
+    return face;
+  }
+
+  /* white perforated ventilation band (dark backing + perforated sheet + frame) */
+  function perfBand(parent, cx, cy, z, w, h, part, opts) {
+    opts = opts || {};
+    K.b(parent, w, h, 0.003, M.innerDark, cx, cy, z - 0.002, { cast: false, part: part });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), K.perfMat('genPerfHoles', opts.rx != null ? opts.rx : +(w / 0.22).toFixed(2), opts.ry != null ? opts.ry : +(h / 0.22).toFixed(2)));
+    m.position.set(cx, cy, z + 0.0018); m.userData.part = part; m.castShadow = false; parent.add(m);
+    if (opts.frame) {
+      const fm = opts.frameMat || M.greyPanel, fw = opts.fw || 0.008;
+      K.pbox(parent, w + fw * 2, fw, 0.008, fm, cx, cy + h / 2 + fw / 2, z + 0.003, { r: 0.003, b: 0.0015, part: part, cast: false });
+      K.pbox(parent, w + fw * 2, fw, 0.008, fm, cx, cy - h / 2 - fw / 2, z + 0.003, { r: 0.003, b: 0.0015, part: part, cast: false });
+      K.pbox(parent, fw, h, 0.008, fm, cx - w / 2 - fw / 2, cy, z + 0.003, { r: 0.003, b: 0.0015, part: part, cast: false });
+      K.pbox(parent, fw, h, 0.008, fm, cx + w / 2 + fw / 2, cy, z + 0.003, { r: 0.003, b: 0.0015, part: part, cast: false });
+    }
+    return m;
+  }
+
+  /* round wire fan guard : dark well + blades + concentric rings + cross bars
+     drawn at the local origin of a group placed at (x,y,z); opts.ry rotates it */
+  function fanGuard(parent, x, y, z, R, lod, part, opts) {
+    opts = opts || {};
+    const matRing = opts.mat || M.steel;
+    const matDark = opts.matDark || M.steelDark;
+    const fg = new THREE.Group(); fg.position.set(x, y, z); if (opts.ry) fg.rotation.y = opts.ry; parent.add(fg);
+    K.cyl(fg, R * 0.98, R * 0.98, 0.018, M.deep, 0, 0, -0.010, { rx: Math.PI / 2, seg: lod ? 14 : 26, part: part, cast: false });
+    const fb = lod ? 4 : 6;
+    for (let i = 0; i < fb; i++) {
+      const a = (i / fb) * Math.PI * 2;
+      const geo = new THREE.BoxGeometry(R * 0.72, R * 0.26, 0.005);
+      geo.translate(R * 0.50, 0, 0); geo.rotateX(0.6);
+      const bl = K.mesh(geo, matDark, 0, 0, -0.004, { parent: fg, part: part, cast: false });
+      bl.rotation.z = a;
+    }
+    K.cyl(fg, R * 0.26, R * 0.26, 0.034, M.dark, 0, 0, 0.004, { rx: Math.PI / 2, seg: 14, part: part });
+    K.torus(fg, R, 0.009, matDark, 0, 0, 0.016, { seg: lod ? 16 : 28, tub: 6, part: part, cast: false });
+    (lod ? [0.55] : [0.74, 0.48, 0.22]).forEach(function (k) {
+      K.torus(fg, R * k, 0.0028, matRing, 0, 0, 0.019, { seg: lod ? 14 : 26, tub: 5, part: part, cast: false });
+    });
+    K.b(fg, R * 2, 0.004, 0.003, matRing, 0, 0, 0.020, { part: part, cast: false });
+    K.b(fg, 0.004, R * 2, 0.003, matRing, 0, 0, 0.020, { part: part, cast: false });
+    return fg;
+  }
+
+  /* small operator LCD + 4 membrane buttons + status LED pair on a generator front */
+  function operatorStrip(parent, cx, cy, z, w, part, lcdTex, opts) {
+    opts = opts || {};
+    const h = opts.h || w * 0.26;
+    // dark bezel
+    K.pbox(parent, w + 0.012, h + 0.022, 0.006, M.black, cx, cy, z + 0.002, { r: 0.004, b: 0.0015, part: part, cast: false });
+    K.decal(parent, K.tex(lcdTex), w, h, cx, cy + 0.006, z + 0.0056, { part: part });
+    // 4 membrane buttons under the LCD
+    const n = opts.buttons != null ? opts.buttons : 4;
+    for (let i = 0; i < n; i++) {
+      const bx = cx - w / 2 + 0.010 + i * ((w - 0.020) / Math.max(1, n - 1));
+      K.pbox(parent, w * 0.115, 0.0065, 0.005, M.steelDark, bx, cy - h / 2 - 0.004, z + 0.004, { r: 0.002, b: 0.001, part: part, cast: false });
+      K.cyl(parent, 0.0018, 0.0018, 0.004, i === 0 ? M.ledGreen : M.ledOff, bx, cy - h / 2 - 0.004, z + 0.0075, { rx: Math.PI / 2, seg: 8, part: part, cast: false });
+    }
+  }
+
+  /* side mounting bracket (angle flange + bolts) for the AE generators */
+  function sideBracket(parent, x, y, z, sign, part, opts) {
+    opts = opts || {};
+    const len = opts.len || 0.34;
+    K.pbox(parent, 0.016, 0.022, len, M.steelDark, x + sign * 0.008, y, z, { r: 0.003, b: 0.0015, part: part });
+    K.pbox(parent, 0.026, 0.004, len, M.steel, x + sign * 0.020, y + 0.010, z, { r: 0.002, b: 0.001, part: part, cast: false });
+    if (!opts.lod) {
+      [-len * 0.36, 0, len * 0.36].forEach(function (dz) {
+        hexBolt(parent, x + sign * 0.015, y, z + dz, 0.0048, sign > 0 ? 'x' : '-x', part);
+      });
+    }
+  }
+
   /* industrial swivel caster (same as v26 cart) */
   function addCaster(parent, cx, topY, cz, yaw, opts) {
     opts = opts || {};
@@ -236,6 +367,20 @@
     // ground stud
     K.pbox(g, 0.024, 0.024, 0.005, M.steel, fx(0.660), fy(0.790), FZ + 0.003, { r: 0.003, b: 0.002, part: part });
     K.cyl(g, 0.0050, 0.0050, 0.014, M.brass, fx(0.660), fy(0.790), FZ + 0.010, { rx: Math.PI / 2, seg: 12, part: part });
+    /* ---- v35 : operator LCD strip + membrane buttons, corner hex bolt ring,
+       model name decal on the top strip, side cooling fan guards + mounting brackets ---- */
+    operatorStrip(g, fx(0.623), fy(0.108), FZ, 0.064, part, 'genLcdApex', { h: 0.023, buttons: 4 });
+    if (!lod) [[0.016, 0.50], [0.984, 0.50]].forEach(function (p) {
+      hexBolt(g, fx(p[0]), fy(p[1]), FZ + 0.001, 0.0052, 'z', part);
+      hexBolt(g, fx(p[0]), fy(0.14), FZ + 0.001, 0.0052, 'z', part);
+      hexBolt(g, fx(p[0]), fy(0.86), FZ + 0.001, 0.0052, 'z', part);
+    });
+    if (!lod) hexBolt(g, fx(0.30), H + 0.0006, 0.205, 0.0046, 'y', part);
+    K.decal(g, K.dynText('AE APEX 1513 \u00B7 Lam 660-032596-014', { w: 640, h: 64, bg: '#1a1d20', color: '#e6eaed', size: 34, weight: '700', border: '#7d858c', borderW: 3 }), 0.20, 0.020, fx(0.52), H + 0.0008, 0.165, { rx: -Math.PI / 2, part: part });
+    [-1, 1].forEach(function (sd) {
+      fanGuard(g, sd * (W / 2 + 0.0012), H * 0.52, -0.075, 0.072, lod, part, { ry: sd > 0 ? Math.PI / 2 : -Math.PI / 2 });
+      sideBracket(g, sd * W / 2, 0.012, 0, sd, part, { lod: lod, len: 0.40 });
+    });
     return g;
   }
   function apexPorts(mx, my, mz) {
@@ -361,6 +506,20 @@
     })();
     K.pbox(g, 0.024, 0.004, 0.024, M.steel, dkX(0.52), DKY + 0.002, dkZ(0.84), { r: 0.003, b: 0.002, part: part });
     K.cyl(g, 0.0050, 0.0050, 0.012, M.brass, dkX(0.52), DKY + 0.010, dkZ(0.84), { seg: 12, part: part });
+    /* ---- v35 : operator LCD strip + buttons (left column), hex bolt ring,
+       model decal on top strip, side fan guards + mounting brackets ---- */
+    operatorStrip(g, hvFX(0.105), hvFY(0.775), HVF, 0.078, part, 'genLcdParamount', { h: 0.026, buttons: 4 });
+    if (!lod) [[0.012, 0.50], [0.988, 0.50]].forEach(function (p) {
+      hexBolt(g, hvFX(p[0]), hvFY(p[1]), HVF + 0.001, 0.0052, 'z', part);
+      hexBolt(g, hvFX(p[0]), hvFY(0.16), HVF + 0.001, 0.0052, 'z', part);
+      hexBolt(g, hvFX(p[0]), hvFY(0.84), HVF + 0.001, 0.0052, 'z', part);
+    });
+    if (!lod) hexBolt(g, hvFX(0.30), H + 0.0006, 0.205, 0.0046, 'y', part);
+    K.decal(g, K.dynText('AE PARAMOUNT 3013 \u00B7 Lam 660-078399-105', { w: 700, h: 64, bg: '#1a1d20', color: '#e6eaed', size: 33, weight: '700', border: '#7d858c', borderW: 3 }), 0.21, 0.020, hvFX(0.50), H + 0.0008, 0.165, { rx: -Math.PI / 2, part: part });
+    [-1, 1].forEach(function (sd) {
+      fanGuard(g, sd * (W / 2 + 0.0012), H * 0.52, -0.075, 0.072, lod, part, { ry: sd > 0 ? Math.PI / 2 : -Math.PI / 2 });
+      sideBracket(g, sd * W / 2, 0.012, 0, sd, part, { lod: lod, len: 0.40 });
+    });
     return g;
   }
   function paramountPorts(mx, my, mz) {
@@ -416,6 +575,19 @@
     K.decal(g, K.tex('labelStrip'), 0.090, 0.024, fx(0.62), H + 0.0008, -0.02, { rx: -Math.PI / 2, part: part });
     if (!lod) [[0.035, 0.085], [0.965, 0.085], [0.035, 0.915], [0.965, 0.915]].forEach(function (p) {
       K.cyl(g, 0.0070, 0.0070, 0.005, M.steelDark, fx(p[0]), fy(p[1]), FZ + 0.002, { rx: Math.PI / 2, seg: 12, part: part });
+    });
+    /* ---- v35 : operator LCD + buttons on the silver front, model decal,
+       hex bolt ring, side fan guards + brackets ---- */
+    operatorStrip(g, fx(0.105), fy(0.660), FZ, 0.076, part, 'genLcdEarly', { h: 0.026, buttons: 4 });
+    if (!lod) [[0.012, 0.50], [0.988, 0.50]].forEach(function (p) {
+      hexBolt(g, fx(p[0]), fy(p[1]), FZ + 0.001, 0.0052, 'z', part);
+      hexBolt(g, fx(p[0]), fy(0.16), FZ + 0.001, 0.0052, 'z', part);
+      hexBolt(g, fx(p[0]), fy(0.84), FZ + 0.001, 0.0052, 'z', part);
+    });
+    K.decal(g, K.dynText('AE PARAMOUNT \u00B7 13.56 MHz RF GENERATOR', { w: 640, h: 64, bg: '#1a1d20', color: '#e6eaed', size: 32, weight: '700', border: '#7d858c', borderW: 3 }), 0.19, 0.019, fx(0.50), H + 0.0008, 0.180, { rx: -Math.PI / 2, part: part });
+    [-1, 1].forEach(function (sd) {
+      fanGuard(g, sd * (W / 2 + 0.0012), H * 0.52, -0.070, 0.066, lod, part, { ry: sd > 0 ? Math.PI / 2 : -Math.PI / 2 });
+      sideBracket(g, sd * W / 2, 0.012, 0, sd, part, { lod: lod, len: 0.38 });
     });
     return g;
   }
@@ -488,30 +660,50 @@
     const FZ = Z1;
     // front centre U handle (single)
     K.handle(cover, [cx, 0.245, FZ], [cx, 0.445, FZ], [0, 0, 1], 0.060, 0.012, M.steel);
-    // front vent slots flanking the handle (dark recess + slotted grille)
-    [-0.19, 0.19].forEach(function (dx) {
-      K.b(cover, 0.150, 0.240, 0.004, M.innerDark, cx + dx, 0.345, FZ - 0.004, { cast: false, part: 'genCover' });
-      const v = new THREE.Mesh(new THREE.PlaneGeometry(0.150, 0.240), K.perfMat('ventSlit', 1, 1));
-      v.position.set(cx + dx, 0.345, FZ + 0.0015); v.userData.part = 'genCover'; v.castShadow = false; cover.add(v);
-      K.pbox(cover, 0.168, 0.012, 0.010, M.greyPanel, cx + dx, 0.471, FZ + 0.004, { r: 0.004, b: 0.002, part: 'genCover' });
-      K.pbox(cover, 0.168, 0.012, 0.010, M.greyPanel, cx + dx, 0.219, FZ + 0.004, { r: 0.004, b: 0.002, part: 'genCover' });
+    // v35 : two framed louvered intake grilles flanking the handle (dark well + slats + wire mesh)
+    [-0.185, 0.185].forEach(function (dx) {
+      intakeGrille(cover, cx + dx, 0.345, FZ, 0.132, 0.235, { frameMat: M.greyPanel, slats: lod ? 0 : 8, bolts: !lod, fw: 0.010, part: 'genCover' });
     });
-    // lid vent slot band + seam
-    const lv = new THREE.Mesh(new THREE.PlaneGeometry(0.40, 0.18), K.perfMat('ventSlit', 2, 1));
-    lv.rotation.x = -Math.PI / 2; lv.position.set(cx, Y1 + 0.0012, cz); lv.userData.part = 'genCover'; lv.castShadow = false; cover.add(lv);
+    // lid vent band (perforated sheet, framed) + seam + raised rear step lid
+    const lv = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.15), K.perfMat('genPerfHoles', 1.5, 0.64));
+    lv.rotation.x = -Math.PI / 2; lv.position.set(cx, Y1 + 0.0012, cz - 0.06); lv.userData.part = 'genCover'; lv.castShadow = false; cover.add(lv);
+    K.b(cover, 0.36, 0.004, 0.15, M.innerDark, cx, Y1 - 0.001, cz - 0.06, { cast: false, part: 'genCover' });
+    K.pbox(cover, W - 0.02, 0.012, 0.24, CW, cx, Y1 + 0.006, Z0 + 0.135, { r: 0.006, b: 0.003, part: 'genCover', name: 'KiyoTopStep' });
     seamZ(cover, W - 0.03, 0.004, cx, Y1 - 0.030, FZ + 0.001, 'genCover');
-    // labels + bolts
+    // labels + hex bolt ring (front perimeter, lid step, side walls)
     K.decal(cover, K.tex('lamKiyo'), 0.14, 0.031, cx + 0.18, 0.165, FZ + 0.001, { part: 'genCover' });
     K.decal(cover, K.tex('labelStrip'), 0.10, 0.026, cx - 0.18, 0.165, FZ + 0.001, { part: 'genCover' });
     K.decal(cover, K.tex('warnSmallC'), 0.10, 0.034, cx - 0.19, 0.488, FZ + 0.001, { part: 'genCover' });
+    K.decal(cover, K.dynText('GEN COVER \u00B7 2300 KIYO', { w: 640, h: 72, bg: '#22262a', color: '#eef1f4', size: 38, weight: '800', border: '#8b939b', borderW: 4 }), 0.19, 0.022, cx + 0.17, 0.490, FZ + 0.001, { part: 'genCover' });
     if (!lod) {
-      [[cx - 0.29, 0.135], [cx + 0.29, 0.135], [cx - 0.29, 0.535], [cx + 0.29, 0.535], [cx - 0.30, 0.36], [cx + 0.30, 0.36]].forEach(function (b) {
-        K.bolt(cover, b[0], b[1], FZ + 0.001, 0.0056, { part: 'genCover' });
+      for (let i = 0; i < 6; i++) {
+        const bx = cx - 0.27 + i * 0.108;
+        hexBolt(cover, bx, 0.132, FZ + 0.002, 0.0050, 'z', 'genCover');
+        hexBolt(cover, bx, 0.544, FZ + 0.002, 0.0050, 'z', 'genCover');
+        hexBolt(cover, bx, Y1 + 0.013, Z0 + 0.135 + 0.09, 0.0048, 'y', 'genCover');
+      }
+      [0.132, 0.544].forEach(function (by) {
+        hexBolt(cover, X0 + 0.010, by, FZ + 0.002, 0.0050, 'z', 'genCover');
+        hexBolt(cover, X1 - 0.010, by, FZ + 0.002, 0.0050, 'z', 'genCover');
       });
-      [[cx - 0.26, Z0 + 0.14], [cx - 0.26, Z1 - 0.16], [cx + 0.26, Z0 + 0.14], [cx + 0.26, Z1 - 0.16]].forEach(function (b) {
-        K.bolt(cover, b[0], Y1 - 0.006, b[1], 0.0056, { axis: 'y', part: 'genCover' });
+      // side-wall hex bolt perimeter (left / right faces) + perforated band
+      [0.14, 0.50].forEach(function (by) {
+        [Z0 + 0.06, Z1 - 0.06, cz - 0.12, cz + 0.12].forEach(function (bz) {
+          hexBolt(cover, X0 - 0.001, by, bz, 0.0048, '-x', 'genCover');
+          hexBolt(cover, X1 + 0.001, by, bz, 0.0048, 'x', 'genCover');
+        });
       });
     }
+    // perforated side bands (dark backing + white perf sheet) + side labels
+    [-1, 1].forEach(function (sd) {
+      const fx0 = sd < 0 ? X0 - 0.0012 : X1 + 0.0012;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.13), K.perfMat('genPerfHoles', 1.08, 0.55));
+      m.position.set(fx0, 0.315, cz + 0.10); m.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2; m.userData.part = 'genCover'; m.castShadow = false; cover.add(m);
+      K.decal(cover, K.tex('warnSmallC'), 0.095, 0.032, fx0 + sd * 0.001, 0.215, cz - 0.12, { ry: sd > 0 ? Math.PI / 2 : -Math.PI / 2, part: 'genCover' });
+    });
+    // rear cable grommet + corrugated feed cable (rear-left)
+    K.cyl(cover, 0.024, 0.026, 0.020, M.black, X0 + 0.12, 0.175, Z0 + 0.001, { rx: Math.PI / 2, seg: lod ? 10 : 16, part: 'genCover' });
+    K.torus(cover, 0.024, 0.005, M.steelDark, X0 + 0.12, 0.175, Z0 - 0.001, { seg: lod ? 12 : 18, tub: 5, part: 'genCover', cast: false });
     // small front latch
     K.pbox(cover, 0.046, 0.026, 0.014, M.steelDark, cx, 0.130, FZ + 0.008, { r: 0.004, b: 0.002, part: 'genCover' });
 
@@ -561,16 +753,30 @@
     K.decal(parent, K.dynText(opts.label, { w: 512, h: 112, bg: '#23282d', color: '#f1f4f6', size: 58, weight: '800', border: '#8b939b', borderW: 6 }), bw * 0.82, 0.048, bx, y1 - 0.078, bz + 0.002, { part: 'genCover' });
     K.decal(parent, K.tex('warnSmallC'), 0.095, 0.034, bx, y0 + 0.072, bz + 0.002, { part: 'genCover' });
     K.decal(parent, K.tex('lamKiyo'), 0.105, 0.024, bx, y0 + 0.036, bz + 0.002, { part: 'genCover' });
-    // outer-side vent panel
-    const sv = new THREE.Mesh(new THREE.PlaneGeometry(d * 0.56, h * 0.42), K.perfMat('genVent', 2, 2));
+    // outer-side vent panel (v35: framed perforated band + hex bolts + service label + grommet)
+    const sv = new THREE.Mesh(new THREE.PlaneGeometry(d * 0.56, h * 0.42), K.perfMat('genPerfHoles', 1.4, 1.0));
     const sd = opts.side;
-    sv.position.set(cx + sd * (w / 2 + 0.0008), y0 + h * 0.55, cz); sv.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2;
+    const sx = cx + sd * (w / 2 + 0.0008);
+    sv.position.set(sx, y0 + h * 0.55, cz); sv.rotation.y = sd > 0 ? Math.PI / 2 : -Math.PI / 2;
     sv.userData.part = 'genCover'; parent.add(sv);
     if (!lod) {
-      [[cx - w * 0.30, y1 - 0.015], [cx + w * 0.30, y1 - 0.015], [cx - w * 0.30, y0 + 0.045], [cx + w * 0.30, y0 + 0.045]].forEach(function (b) {
-        K.bolt(parent, b[0], b[1], FZ + 0.002, 0.0056, { part: 'genCover' });
+      [y1 - 0.015, y0 + 0.045].forEach(function (by) {
+        [cx - w * 0.30, cx, cx + w * 0.30].forEach(function (bx) { hexBolt(parent, bx, by, FZ + 0.002, 0.0050, 'z', 'genCover'); });
+      });
+      [cx - w * 0.30, cx + w * 0.30].forEach(function (bx) {
+        hexBolt(parent, bx, y0 + h * 0.44, FZ + 0.002, 0.0050, 'z', 'genCover');
+        hexBolt(parent, bx, y0 + h * 0.42, FZ + 0.002, 0.0050, 'z', 'genCover');
+      });
+      [cz - d * 0.30, cz + d * 0.30].forEach(function (bz) {
+        [0.09, y1 - 0.06].forEach(function (by) {
+          hexBolt(parent, sx + sd * 0.001, by, bz, 0.0046, sd > 0 ? 'x' : '-x', 'genCover');
+        });
       });
     }
+    // side-label + cable grommet on the outer wall
+    K.decal(parent, K.dynText(opts.label + ' \u00B7 208 V', { w: 512, h: 96, bg: '#22262a', color: '#eef1f4', size: 48, weight: '800', border: '#8b939b', borderW: 4 }), 0.14, 0.026, sx + sd * 0.002, y0 + 0.10, cz - d * 0.24, { ry: sd > 0 ? Math.PI / 2 : -Math.PI / 2, part: 'genCover' });
+    K.cyl(parent, 0.022, 0.024, 0.020, M.black, sx + sd * 0.004, y0 + 0.115, cz + d * 0.26, { rz: Math.PI / 2, seg: lod ? 10 : 16, part: 'genCover' });
+    K.torus(parent, 0.022, 0.005, M.steelDark, sx + sd * 0.010, y0 + 0.115, cz + d * 0.26, { ry: Math.PI / 2, seg: lod ? 12 : 18, tub: 5, part: 'genCover', cast: false });
   }
 
   function buildSidepods(genRoot, ctx) {
@@ -608,25 +814,34 @@
     K.pbox(cover, W - 2 * TH, SH, TH, CW, cx, SHC, Z0 + TH / 2, { r: 0.005, b: 0.002, part: 'genCover' });
     K.pbox(cover, W - 2 * TH, SH, TH, CW, cx, SHC, FZ - TH / 2, { r: 0.005, b: 0.002, part: 'genCover', name: 'K45CoverFront' });
     K.pbox(cover, W, TH, D, CW, cx, Y1 - TH / 2, cz, { r: 0.008, b: 0.003, part: 'genCover', name: 'K45CoverLid' });
-    // front perforated grille (large, dark backing + painted sheet grille)
-    const GW = 0.42, GH = 0.230, GY = 0.295;
-    K.b(cover, GW, GH, 0.004, M.innerDark, cx, GY, FZ - TH - 0.003, { cast: false, part: 'genCover' });
-    const gr = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), K.perfMat('genPerfHoles', 1.7, 0.92));
-    gr.position.set(cx, GY, FZ + 0.0015); gr.userData.part = 'genCover'; gr.castShadow = false; cover.add(gr);
-    K.pbox(cover, GW + 0.024, 0.012, 0.010, M.greyPanel, cx, GY + GH / 2 + 0.006, FZ + 0.004, { r: 0.004, b: 0.002, part: 'genCover' });
-    K.pbox(cover, GW + 0.024, 0.012, 0.010, M.greyPanel, cx, GY - GH / 2 - 0.006, FZ + 0.004, { r: 0.004, b: 0.002, part: 'genCover' });
-    [-1, 1].forEach(function (s) { K.pbox(cover, 0.012, GH + 0.024, 0.010, M.greyPanel, cx + s * (GW / 2 + 0.006), GY, FZ + 0.004, { r: 0.004, b: 0.002, part: 'genCover' }); });
-    // lid top handle + seam + small front latch
+    // front perforated grille (v35: framed white perforated band + louver intake above)
+    const GW = 0.42, GH = 0.185, GY = 0.262;
+    perfBand(cover, cx, GY, FZ, GW, GH, 'genCover', { frame: true, frameMat: M.greyPanel, fw: 0.010 });
+    intakeGrille(cover, cx, 0.378, FZ, GW, 0.055, { frameMat: M.greyPanel, slats: lod ? 0 : 3, fw: 0.008, part: 'genCover' });
+    // lid top handle + seam + raised rear step lid + latch
     K.handle(cover, [cx - 0.07, Y1, cz], [cx + 0.07, Y1, cz], [0, 1, 0], 0.045, 0.010, M.steel);
+    K.pbox(cover, W - 0.02, 0.012, 0.18, CW, cx, Y1 + 0.006, Z0 + 0.105, { r: 0.006, b: 0.003, part: 'genCover', name: 'K45TopStep' });
     seamZ(cover, W - 0.03, 0.004, cx, Y1 - 0.026, FZ + 0.001, 'genCover');
     K.pbox(cover, 0.046, 0.024, 0.014, M.steelDark, cx, 0.128, FZ + 0.008, { r: 0.004, b: 0.002, part: 'genCover' });
     K.decal(cover, K.tex('lamKiyo'), 0.13, 0.029, cx - 0.16, 0.142, FZ + 0.001, { part: 'genCover' });
     K.decal(cover, K.tex('labelStrip'), 0.09, 0.024, cx + 0.17, 0.142, FZ + 0.001, { part: 'genCover' });
+    K.decal(cover, K.tex('warnSmallC'), 0.095, 0.032, cx - 0.165, 0.425, FZ + 0.001, { part: 'genCover' });
+    K.decal(cover, K.dynText('KIYO45 RF CART', { w: 512, h: 72, bg: '#22262a', color: '#eef1f4', size: 40, weight: '800', border: '#8b939b', borderW: 4 }), 0.15, 0.022, cx + 0.165, 0.425, FZ + 0.001, { part: 'genCover' });
     if (!lod) {
-      [[cx - 0.26, 0.145], [cx + 0.26, 0.145], [cx - 0.26, 0.425], [cx + 0.26, 0.425]].forEach(function (b) {
-        K.bolt(cover, b[0], b[1], FZ + 0.001, 0.0054, { part: 'genCover' });
+      [0.140, 0.425].forEach(function (by) {
+        [cx - 0.262, cx - 0.215, cx + 0.215, cx + 0.262].forEach(function (bx) {
+          hexBolt(cover, bx, by, FZ + 0.002, 0.0046, 'z', 'genCover');
+        });
+      });
+      [Z0 + 0.06, Z1 - 0.06].forEach(function (bz) {
+        hexBolt(cover, X0 - 0.001, 0.16, bz, 0.0044, '-x', 'genCover');
+        hexBolt(cover, X1 + 0.001, 0.16, bz, 0.0044, 'x', 'genCover');
+        hexBolt(cover, X0 - 0.001, 0.42, bz, 0.0044, '-x', 'genCover');
+        hexBolt(cover, X1 + 0.001, 0.42, bz, 0.0044, 'x', 'genCover');
       });
     }
+    // rear cable grommet
+    K.cyl(cover, 0.020, 0.022, 0.018, M.black, cx - 0.20, 0.175, Z0 + 0.001, { rx: Math.PI / 2, seg: lod ? 10 : 16, part: 'genCover' });
     out.genCallout = { p: [cx, 0.36, 1.290], t: 'GEN Cover (Kiyo45 좌·우 AC 타워 + 소형 RF 카트)', s: '수직 배전/AC 박스 ×2 · 소형 바퀴 카트 · Apex 1513' };
     out.genFocusHint = 'sidepods';
   }
@@ -680,25 +895,61 @@
     K.pbox(cover, W - 2 * TH, SH, TH, CW, cx, SHC, Z0 + TH / 2, { r: 0.004, b: 0.002, part: 'genCover' });
     K.pbox(cover, W - 2 * TH, L, TH, CW, cx, fcy, fcz, { r: 0.006, b: 0.002, rx: ang, part: 'genCover', name: 'GcSlopedFace' });
     K.pbox(cover, W, TH, SLZ - Z0, CW, cx, TOPY - TH / 2, (Z0 + SLZ) / 2, { r: 0.008, b: 0.003, part: 'genCover', name: 'GcTopLid' });
-    // slope face details : vent slot + label + seam
+    // slope face details : framed perforated band + label + seam (v35)
     const nY = Math.sin(-ang), nZ = Math.cos(ang);   // outward normal of the sloped face (0, 0.434, 0.901)
     const slY = fcy + nY * 0.0075, slZ = fcz + nZ * 0.0075;
-    const gv = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.22), K.perfMat('ventSlit', 2, 2));
-    gv.position.set(cx, slY + 0.05, slZ - 0.024); gv.rotation.x = ang; gv.userData.part = 'genCover'; gv.castShadow = false; cover.add(gv);
-    const lb = K.decal(cover, K.tex('lamKiyo'), 0.16, 0.035, cx, slY - 0.085, slZ + 0.041, { part: 'genCover' });
+    function onSlope(ux, uy, off) {
+      // local slope frame : ux along +X, uy along up-slope, off along the outward normal
+      const tx = 0, ty = Math.cos(ang), tz = Math.sin(ang);
+      return [cx + ux, fcy + ty * uy + nY * off, fcz + tz * uy + nZ * off];
+    }
+    (function () {
+      const gw = 0.30, gh = 0.225;
+      const p = onSlope(0, 0.055, 0.0078);
+      const gv = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), K.perfMat('genPerfHoles', 1.25, 0.95));
+      gv.position.set(p[0], p[1], p[2]); gv.rotation.x = ang; gv.userData.part = 'genCover'; gv.castShadow = false; cover.add(gv);
+      // frame strips around the sloped perf band
+      [[0, gh / 2 + 0.006, gw + 0.024, 0.011], [0, -gh / 2 - 0.006, gw + 0.024, 0.011]].forEach(function (s) {
+        const q = onSlope(0, 0.055 + s[1], 0.012);
+        K.pbox(cover, s[2], s[3], 0.012, M.greyPanel, q[0], q[1], q[2], { rx: ang, r: 0.004, b: 0.0015, part: 'genCover' });
+      });
+      [-gw / 2 - 0.006, gw / 2 + 0.006].forEach(function (ux) {
+        const q = onSlope(ux, 0.055, 0.012);
+        K.pbox(cover, 0.011, gh, 0.012, M.greyPanel, q[0], q[1], q[2], { rx: ang, r: 0.004, b: 0.0015, part: 'genCover' });
+      });
+      if (!lod) {
+        [[-gw / 2 - 0.020, gh / 2 + 0.020], [gw / 2 + 0.020, gh / 2 + 0.020], [-gw / 2 - 0.020, -gh / 2 - 0.020], [gw / 2 + 0.020, -gh / 2 - 0.020]].forEach(function (c) {
+          const q = onSlope(c[0], 0.055 + c[1], 0.014);
+          const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.004, 6), M.hexStainless);
+          hexMats(); m.position.set(q[0], q[1], q[2]); m.rotation.x = Math.PI / 2 + ang; m.castShadow = false; m.userData.part = 'genCover'; cover.add(m);
+        });
+      }
+    })();
+    const lbP = onSlope(-0.060, -0.140, 0.008);
+    const lb = K.decal(cover, K.tex('lamKiyo'), 0.16, 0.035, lbP[0], lbP[1], lbP[2], { part: 'genCover' });
     lb.rotation.x = ang;
-    const ls = K.decal(cover, K.tex('warnSmallC'), 0.11, 0.037, cx - 0.17, slY - 0.085, slZ + 0.041, { part: 'genCover' });
+    const lsP = onSlope(0.135, -0.140, 0.008);
+    const ls = K.decal(cover, K.tex('warnSmallC'), 0.11, 0.037, lsP[0], lsP[1], lsP[2], { part: 'genCover' });
     ls.rotation.x = ang;
-    // small front latch + side seam
+    const ls2P = onSlope(-0.045, -0.195, 0.008);
+    const ls2 = K.decal(cover, K.dynText('KIYO C \u00B7 GEN CART', { w: 512, h: 64, bg: '#22262a', color: '#eef1f4', size: 38, weight: '800', border: '#8b939b', borderW: 4 }), 0.16, 0.021, ls2P[0], ls2P[1], ls2P[2], { part: 'genCover' });
+    ls2.rotation.x = ang;
+    // small front latch + side seam + hex bolt ring around the trapezoid side walls
     K.pbox(cover, 0.050, 0.026, 0.014, M.steelDark, cx, 0.128, 1.262, { r: 0.004, b: 0.002, part: 'genCover' });
     if (!lod) {
-      [[X0 + 0.008, 0.15], [X0 + 0.008, 0.52], [X1 - 0.008, 0.15], [X1 - 0.008, 0.52]].forEach(function (b) {
-        K.bolt(cover, b[0], b[1], 0.98, 0.0054, { axis: 'x', part: 'genCover' });
+      [X0, X1].forEach(function (bx) {
+        const ax = bx < cx ? '-x' : 'x';
+        [[0.15, 0.60], [0.15, 0.90], [0.15, 1.20], [0.50, 0.60], [0.50, 0.92], [0.50, 1.20], [0.30, 0.60], [0.30, 0.90], [0.30, 1.20]].forEach(function (p) {
+          hexBolt(cover, bx + (bx < cx ? -0.001 : 0.001), p[0], p[1], 0.0046, ax, 'genCover');
+        });
       });
-      [[cx - 0.28, DECK_TOP + 0.14], [cx + 0.28, DECK_TOP + 0.14], [cx - 0.28, TOPY - 0.05], [cx + 0.28, TOPY - 0.05]].forEach(function (b) {
-        K.bolt(cover, b[0], b[1], b[1] > 0.4 ? 1.055 : 1.248, 0.0054, { part: 'genCover' });
+      [[cx - 0.28, 0.62], [cx + 0.28, 0.62], [cx - 0.28, 0.90], [cx + 0.28, 0.90], [cx - 0.28, 1.01], [cx + 0.28, 1.01]].forEach(function (b) {
+        hexBolt(cover, b[0], TOPY + 0.001, b[1], 0.0048, 'y', 'genCover');
       });
     }
+    // left-side cable grommet + feed cable
+    K.cyl(cover, 0.022, 0.024, 0.020, M.black, X0 - 0.004, 0.22, 0.98, { rz: Math.PI / 2, seg: lod ? 10 : 16, part: 'genCover' });
+    K.torus(cover, 0.022, 0.005, M.steelDark, X0 - 0.010, 0.22, 0.98, { ry: Math.PI / 2, seg: lod ? 12 : 18, tub: 5, part: 'genCover', cast: false });
 
     // ---- separate thin vertical control rack (XPV559 style) on the right ----
     const rk = new THREE.Group(); rk.name = 'ControlRack'; genRoot.add(rk);
@@ -719,10 +970,16 @@
     // XPV559 plate + Lam mark
     K.decal(rk, K.dynText('XPV559', { w: 512, h: 128, bg: '#2b3035', color: '#eef1f4', size: 66, weight: '800', border: '#aeb4b9', borderW: 6 }), 0.105, 0.034, RX, 0.862, RF + 0.002, { part: 'cb' });
     K.decal(rk, K.tex('lamKiyo'), 0.10, 0.022, RX, 0.822, RF + 0.002, { part: 'cb' });
+    K.decal(rk, K.tex('warnSmallC'), 0.10, 0.032, RX, 0.072, RF + 0.002, { part: 'cb' });
+    K.decal(rk, K.dynText('CONTROL RACK', { w: 512, h: 64, bg: '#22262a', color: '#eef1f4', size: 36, weight: '800', border: '#8b939b', borderW: 4 }), 0.105, 0.014, RX, 0.788, RF + 0.002, { part: 'cb' });
+    // top perf vent on the rack cap
+    const rtv = new THREE.Mesh(new THREE.PlaneGeometry(RW - 0.03, RD - 0.04), K.perfMat('genPerfHoles', 0.45, 0.56));
+    rtv.rotation.x = -Math.PI / 2; rtv.position.set(RX, RY1 + 0.018, RZ); rtv.userData.part = 'cb'; rtv.castShadow = false; rk.add(rtv);
     if (!lod) {
       [[RX - 0.05, 0.06], [RX + 0.05, 0.06], [RX - 0.05, 0.88], [RX + 0.05, 0.88]].forEach(function (b) {
-        K.bolt(rk, b[0], b[1], RF + 0.001, 0.0048, { part: 'cb' });
+        hexBolt(rk, b[0], b[1], RF + 0.001, 0.0046, 'z', 'cb');
       });
+      [0.16, 0.44, 0.70].forEach(function (by) { hexBolt(rk, RX - 0.064, by, RF + 0.001, 0.0044, 'z', 'cb'); });
     }
     out.genCallout = { p: [cx + 0.05, 0.38, 1.275], t: 'GEN Cover (경사 카트 + 수직 제어 랙)', s: '사다리꼴 경사 전면 커버 · 캐스터 ×4 · XPV559 제어 랙' };
     out.genFocusHint = 'sloped';
@@ -813,6 +1070,15 @@
       K.pbox(bm, BW - 0.12, 0.018, 0.010, M.pcbGreen, BX, BY0 + BH - 0.030, BF + 0.012, { r: 0.003, b: 0.002, part: 'biasMatch' });
     }
     K.decal(bm, K.dynText('CATHODE / BIAS MATCH', { w: 1024, h: 96, bg: '#2b3035', color: '#e9edf0', size: 44, weight: '800', border: '#aeb4b9', borderW: 5 }), BW - 0.10, 0.030, BX, BY0 + BH - 0.018, BF + 0.001, { part: 'biasMatch' });
+    /* ---- v35 interior : aluminium rack rails, rear wall fan guards, harness ties ---- */
+    [Y0 + 0.012, Y0 + 0.225].forEach(function (ry) {
+      K.pbox(genRoot, W - 0.06, 0.014, 0.020, M.alu, CX, ry, Z0 + 0.030, { r: 0.004, b: 0.0015, part: 'genCover', cast: false });
+    });
+    if (!lod) {
+      fanGuard(genRoot, -0.45, 0.36, Z0 + 0.022, 0.090, true, 'genCover', {});
+      fanGuard(genRoot, 0.12, 0.36, Z0 + 0.022, 0.090, true, 'genCover', {});
+      [X0 + 0.06, CX, X1 - 0.06].forEach(function (rx) { hexBolt(genRoot, rx, 0.50, Z0 + 0.022, 0.0048, 'z', 'genCover'); });
+    }
 
     /* ---- cover : outer perforated front panel + top lid ---- */
     const cover = new THREE.Group(); cover.name = 'GENCover'; genRoot.add(cover); out.cover = cover;
@@ -850,11 +1116,37 @@
         K.tube(cover, [[wx - 0.030, wy - 0.020, Z1 + 0.006], [wx + 0.020, wy - 0.030, Z1 + 0.006], [wx + 0.045, wy - 0.070, Z1 + 0.006]], 0.006, M.rubber, { segLen: 0.04, radial: 8, part: 'genCover' });
       }
     })();
+    // v35 : framed louvered intake grille between the service window and the round cutout
+    intakeGrille(cover, -0.330, 0.322, Z1, 0.240, 0.215, { frameMat: M.greyPanel, slats: lod ? 0 : 8, bolts: !lod, fw: 0.010, part: 'genCover' });
     // labels + Lam logo
     K.decal(cover, K.tex('lamKiyo'), 0.15, 0.035, 0.335, 0.105, Z1 + 0.001, { part: 'genCover' });
     K.decal(cover, K.tex('dangerLabelB'), 0.10, 0.045, -0.680, 0.115, Z1 + 0.001, { part: 'genCover' });
     K.decal(cover, K.tex('warnSmallC'), 0.105, 0.036, 0.335, 0.466, Z1 + 0.001, { part: 'genCover' });
     K.decal(cover, K.tex('labelStrip'), 0.09, 0.026, -0.66, 0.475, Z1 + 0.001, { part: 'genCover' });
+    K.decal(cover, K.dynText('KIYO F \u00B7 853-038269-624', { w: 640, h: 66, bg: '#22262a', color: '#eef1f4', size: 38, weight: '800', border: '#8b939b', borderW: 4 }), 0.20, 0.021, -0.330, 0.180, Z1 + 0.001, { part: 'genCover' });
+    if (!lod) {
+      // hex bolt ring around the front panel perimeter + side walls
+      for (let i = 0; i < 9; i++) {
+        const bx = X0 + 0.07 + i * ((W - 0.14) / 8);
+        hexBolt(cover, bx, 0.135, Z1 + 0.002, 0.0050, 'z', 'genCover');
+        hexBolt(cover, bx, 0.525, Z1 + 0.002, 0.0050, 'z', 'genCover');
+      }
+      [0.20, 0.40].forEach(function (by) {
+        hexBolt(cover, X0 + 0.015, by, Z1 + 0.002, 0.0050, 'z', 'genCover');
+        hexBolt(cover, X1 - 0.015, by, Z1 + 0.002, 0.0050, 'z', 'genCover');
+      });
+      [0.16, 0.34, 0.50].forEach(function (by) {
+        [Z0 + 0.07, CZ, Z1 - 0.07].forEach(function (bz) {
+          hexBolt(cover, X0 - 0.001, by, bz, 0.0048, '-x', 'genCover');
+          hexBolt(cover, X1 + 0.001, by, bz, 0.0048, 'x', 'genCover');
+        });
+      });
+      // service window latch + hinges
+      K.pbox(cover, 0.030, 0.042, 0.012, M.steelDark, -0.512, 0.315, Z1 + 0.010, { r: 0.004, b: 0.0015, part: 'genCover' });
+      [0.235, 0.395].forEach(function (hy) {
+        K.pbox(cover, 0.026, 0.052, 0.010, M.steel, -0.684, hy, Z1 + 0.006, { r: 0.004, b: 0.0015, part: 'genCover' });
+      });
+    }
     // top lid perforated field + lifting handles
     const tp = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), K.perfMat('genPerfHoles', 2.88, 1.6));
     tp.rotation.x = -Math.PI / 2; tp.position.set(CX, LID_Y + TH + 0.0012, CZ); tp.userData.part = 'genCover'; tp.castShadow = false; cover.add(tp);
@@ -963,6 +1255,29 @@
       K.pbox(bp, 0.086, 0.026, 0.092, M.steelDark, bx, TOPY + 0.012 + 0.013, bz, { r: 0.004, b: 0.002, part: 'genCover' });
       if (!lod) K.pbox(bp, 0.036, 0.022, 0.048, M.navy, bx, TOPY + 0.012 + 0.034, bz, { r: 0.004, b: 0.002, part: 'genCover', rx: i % 2 ? -0.12 : 0.12 });
     }
+    /* ---- v35 : breaker panel hardware — hex bolt ring, 3D AC PWR rocker, seam strips ---- */
+    if (!lod) {
+      for (let i = 0; i < 6; i++) {
+        const bx = PAX0 + 0.03 + i * ((PAW - 0.06) / 5);
+        hexBolt(bp, bx, TOPY + 0.012, PAZ0 + 0.022, 0.0052, 'y', 'genCover');
+        hexBolt(bp, bx, TOPY + 0.012, PAZ1 - 0.022, 0.0052, 'y', 'genCover');
+      }
+      [0.30, 0.55].forEach(function (t) {
+        hexBolt(bp, PAX0 + 0.022, TOPY + 0.012, PAZ0 + t * PAD, 0.0052, 'y', 'genCover');
+        hexBolt(bp, PAX1 - 0.022, TOPY + 0.012, PAZ0 + t * PAD, 0.0052, 'y', 'genCover');
+      });
+      // 3D AC PWR green rocker + white push button (top panel, left-bottom of texture)
+      K.pbox(bp, 0.064, 0.014, 0.048, M.steelDark, PAX0 + 0.058, TOPY + 0.019, PAZ0 + 0.650 * PAD, { r: 0.004, b: 0.0015, part: 'genCover' });
+      K.pbox(bp, 0.040, 0.014, 0.026, M.ledGreen, PAX0 + 0.058, TOPY + 0.026, PAZ0 + 0.650 * PAD, { r: 0.004, b: 0.0015, part: 'genCover', rx: 0.10 });
+      K.pbox(bp, 0.048, 0.014, 0.044, M.whiteCable, PAX0 + 0.058, TOPY + 0.019, PAZ0 + 0.612 * PAD, { r: 0.004, b: 0.0015, part: 'genCover' });
+      // edge trim strips along the top breaker panel
+      K.b(bp, PAW - 0.02, 0.003, 0.004, M.seam, PACX, TOPY + 0.0128, PAZ0 + 0.012, { cast: false, part: 'genCover' });
+      K.b(bp, PAW - 0.02, 0.003, 0.004, M.seam, PACX, TOPY + 0.0128, PAZ1 - 0.012, { cast: false, part: 'genCover' });
+      // side wing hex bolts
+      [0.10, 0.26, 0.42, 0.56].forEach(function (t) {
+        hexBolt(bp, wingX - 0.007, Y1 - 0.16 + 0.17, CZ + (t - 0.33) * (D - 0.12), 0.0050, '-x', 'genCover');
+      });
+    }
 
     /* ---- rack-mount RF generators (Bias Gen 1 / Bias Gen 2) ---- */
     const lvbp = new THREE.Group(); lvbp.name = 'GEN_LVBP'; genRoot.add(lvbp); out.genLvbp = lvbp;   // Bias Gen 1 single
@@ -971,7 +1286,7 @@
     function rackEars(mod, part, label) {
       [-1, 1].forEach(function (s) {
         K.pbox(mod, 0.030, 0.240, 0.016, M.steelDark, s * 0.285, 0.120, 0.294, { r: 0.004, b: 0.002, part: part });
-        if (!lod) [0.045, 0.195].forEach(function (ey) { K.bolt(mod, s * 0.285, ey, 0.304, 0.0052, { part: part }); });
+        if (!lod) [0.045, 0.195].forEach(function (ey) { hexBolt(mod, s * 0.285, ey, 0.301, 0.0050, 'z', part); });
       });
       // top id plate (front strip of the module top)
       K.decal(mod, K.dynText(label, { w: 512, h: 96, bg: '#1d2126', color: '#f0f3f6', size: 52, weight: '800', border: '#8b939b', borderW: 5 }), 0.19, 0.028, 0, 0.2408, 0.258, { rx: -Math.PI / 2, part: part });
@@ -989,8 +1304,8 @@
       K.decal(lvbp, K.dynText('BIAS GEN 1', { w: 512, h: 96, bg: '#1d2126', color: '#f0f3f6', size: 52, weight: '800', border: '#8b939b', borderW: 5 }), 0.20, 0.038, CX, 0.585, Z0 + 0.0268, { part: 'lvbp' });
       // cables from each module deck to the right side wall
       const cc = function (mod, P, part) {
-        K.tube(mod, [P.rf, [P.rf[0], P.rf[1] + 0.09, P.rf[2] - 0.02], [P.rf[0] + 0.10, P.rf[1] + 0.12, P.rf[2] - 0.12], [P.rf[0] + 0.17, P.rf[1] + 0.09, P.rf[2] - 0.24]], 0.0155, M.cableBlack, { segLen: 0.05, radial: 12, part: part });
-        K.tube(mod, [P.ac, [P.ac[0], P.ac[1] + 0.08, P.ac[2]], [P.ac[0] - 0.06, P.ac[1] + 0.10, P.ac[2] - 0.12], [P.ac[0] - 0.08, P.ac[1] + 0.07, P.ac[2] - 0.22]], 0.0135, M.greySleeve, { segLen: 0.05, radial: 10, part: part });
+        K.tube(mod, [P.rf, [P.rf[0], P.rf[1] + 0.05, P.rf[2] - 0.06], [P.rf[0] + 0.08, P.rf[1] + 0.07, P.rf[2] - 0.17], [P.rf[0] + 0.15, P.rf[1] + 0.05, Z0 + 0.09]], 0.0155, M.cableBlack, { segLen: 0.05, radial: 12, part: part });
+        K.tube(mod, [P.ac, [P.ac[0], P.ac[1] + 0.04, P.ac[2] - 0.02], [P.ac[0] - 0.05, P.ac[1] + 0.06, P.ac[2] - 0.12], [P.ac[0] - 0.07, P.ac[1] + 0.04, Z0 + 0.07]], 0.0135, M.greySleeve, { segLen: 0.05, radial: 10, part: part });
       };
       cc(m1, paramountPorts(CX, MY, MZ), 'lvbp');
       cc(d1, paramountPorts(-0.49, MY, MZ), 'lvbp');
@@ -1003,14 +1318,40 @@
     K.pbox(cover, W - 0.05, SH - 0.02, 0.024, DM, CX, Y0 + SH / 2, FPZ, { r: 0.010, b: 0.004, part: 'genCover', name: 'GxFrontPanel' });
     [-0.40, 0.0, 0.40].forEach(function (dx) { coolingFan(cover, CX + dx, 0.345, Z1 + 0.001, 0.155, lod, 'genCover'); });
     [[0.582, 0.046], [0.108, 0.046]].forEach(function (v) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.96, v[1]), K.perfMat('genVent', 4, 1));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.96, v[1]), K.perfMat('genPerfHoles', 4.4, 0.22));
       m.position.set(CX, v[0], Z1 + 0.0012); m.userData.part = 'genCover'; m.castShadow = false; cover.add(m);
+      K.pbox(cover, 0.976, 0.008, 0.008, M.steelDark, CX, v[0] + v[1] / 2 + 0.004, Z1 + 0.004, { r: 0.003, b: 0.0015, part: 'genCover', cast: false });
+      K.pbox(cover, 0.976, 0.008, 0.008, M.steelDark, CX, v[0] - v[1] / 2 - 0.004, Z1 + 0.004, { r: 0.003, b: 0.0015, part: 'genCover', cast: false });
     });
     K.decal(cover, K.tex('warnSmallC'), 0.10, 0.034, 0.335, 0.582, Z1 + 0.0016, { part: 'genCover' });
     K.decal(cover, K.tex('lamKiyo'), 0.11, 0.026, 0.335, 0.108, Z1 + 0.0016, { part: 'genCover' });
+    K.decal(cover, K.dynText('2300 KIYO GX \u00B7 GEN BAY', { w: 640, h: 64, bg: '#1d2126', color: '#eef1f4', size: 38, weight: '800', border: '#8b939b', borderW: 4 }), 0.21, 0.020, -0.56, 0.582, Z1 + 0.0016, { part: 'genCover' });
     if (!lod) {
-      [[X0 + 0.04, 0.10], [X1 - 0.04, 0.10], [X0 + 0.04, 0.60], [X1 - 0.04, 0.60], [CX - 0.20, 0.60], [CX + 0.20, 0.60]].forEach(function (b) {
-        K.bolt(cover, b[0], b[1], Z1 + 0.001, 0.0056, { part: 'genCover' });
+      // front door hex bolt ring (top / bottom / sides)
+      for (let i = 0; i < 9; i++) {
+        const bx = X0 + 0.06 + i * ((W - 0.12) / 8);
+        hexBolt(cover, bx, 0.090, Z1 + 0.002, 0.0052, 'z', 'genCover');
+        hexBolt(cover, bx, 0.603, Z1 + 0.002, 0.0052, 'z', 'genCover');
+      }
+      [0.20, 0.40].forEach(function (by) {
+        hexBolt(cover, X0 + 0.030, by, Z1 + 0.002, 0.0052, 'z', 'genCover');
+        hexBolt(cover, X1 - 0.030, by, Z1 + 0.002, 0.0052, 'z', 'genCover');
+      });
+      // left hinges + right door latch handles
+      [0.20, 0.48].forEach(function (hy) {
+        K.pbox(cover, 0.036, 0.070, 0.016, M.steelDark, X0 + 0.025, hy, Z1 + 0.004, { r: 0.004, b: 0.0015, part: 'genCover' });
+        K.cyl(cover, 0.008, 0.008, 0.056, M.steel, X0 + 0.025, hy, Z1 + 0.010, { seg: 10, part: 'genCover' });
+      });
+      [0.26, 0.46].forEach(function (hy) {
+        K.pbox(cover, 0.024, 0.070, 0.018, M.steelDark, X1 - 0.034, hy, Z1 + 0.006, { r: 0.004, b: 0.0015, part: 'genCover' });
+        K.pbox(cover, 0.014, 0.048, 0.014, M.alu, X1 - 0.034, hy, Z1 + 0.017, { r: 0.003, b: 0.0015, part: 'genCover' });
+      });
+      // side-wall hex bolt rows + framed side vent overlays
+      [Z0 + 0.08, CZ, Z1 - 0.08].forEach(function (bz) {
+        [0.11, 0.31, 0.51].forEach(function (by) {
+          hexBolt(cover, X0 - 0.001, by, bz, 0.0050, '-x', 'genCover');
+          hexBolt(cover, X1 + 0.001, by, bz, 0.0050, 'x', 'genCover');
+        });
       });
     }
     out.genCallout = { p: [CX, 0.60, 1.235], t: 'GEN Cover (풀폭 랙 섀시 · 쿨링 팬 3열)', s: '바닥 밀착 풀폭 랙 · 원형 팬 ×3 · CB11~CB15 인터록 패널 · Bias Gen 1·2' };
@@ -1048,5 +1389,12 @@
     return true;
   }
 
-  global.KiyoGen = { build: build, focusOf: focusOf };
+  global.KiyoGen = {
+    build: build, focusOf: focusOf,
+    /* v35 : shared v35 building blocks used by the Kiyo E wheeled cart in cb.js */
+    apexModule: apexModule, paramountModule: paramountModule, paramountEarly: paramountEarly,
+    intakeGrille: intakeGrille, perfBand: perfBand, fanGuard: fanGuard, hexBolt: hexBolt,
+    operatorStrip: operatorStrip, sideBracket: sideBracket,
+    plateXY: plateXY, plateYZ: plateYZ, seamZ: seamZ, addCaster: addCaster, cartBase: cartBase
+  };
 })(window);
