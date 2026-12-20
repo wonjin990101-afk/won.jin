@@ -602,8 +602,6 @@
     K.decal(hood, K.tex('warnHot'), 0.106, 0.057, hx(CF), 0.008, hz(coverZ), { ry: Math.PI / 2, part: part });
     K.decal(hood, K.tex('triSticker'), 0.042, 0.042, hx(CF), 0.008, hz(coverZ - 0.104), { ry: Math.PI / 2, part: part });
     K.decal(hood, K.tex('triSticker'), 0.042, 0.042, hx(CF), 0.008, hz(coverZ + 0.104), { ry: Math.PI / 2, part: part });
-    // narrow vertical flank sticker near the non-hinge edge (920817 left-flank label)
-    K.decal(hood, K.tex('triSticker'), 0.024, 0.050, hx(CF), -0.004, hz(coverZ - hs * (CW / 2 - 0.020)), { ry: Math.PI / 2, part: part });
 
     // vertical hinge barrel on the hinge edge + fixed ears on the panel + moving leaves on the hood
     const hY0 = -0.040, hY1 = 0.072;
