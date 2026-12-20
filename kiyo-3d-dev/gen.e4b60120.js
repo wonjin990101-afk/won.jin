@@ -905,21 +905,21 @@
     }
     (function () {
       const gw = 0.30, gh = 0.225;
-      const p = onSlope(0, 0.055, 0.002);
+      const p = onSlope(0, 0.055, 0.0078);
       const gv = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), K.perfMat('genPerfHoles', 1.25, 0.95));
       gv.position.set(p[0], p[1], p[2]); gv.rotation.x = ang; gv.userData.part = 'genCover'; gv.castShadow = false; cover.add(gv);
       // frame strips around the sloped perf band
       [[0, gh / 2 + 0.006, gw + 0.024, 0.011], [0, -gh / 2 - 0.006, gw + 0.024, 0.011]].forEach(function (s) {
-        const q = onSlope(0, 0.055 + s[1], 0.006);
+        const q = onSlope(0, 0.055 + s[1], 0.012);
         K.pbox(cover, s[2], s[3], 0.012, M.greyPanel, q[0], q[1], q[2], { rx: ang, r: 0.004, b: 0.0015, part: 'genCover' });
       });
       [-gw / 2 - 0.006, gw / 2 + 0.006].forEach(function (ux) {
-        const q = onSlope(ux, 0.055, 0.006);
+        const q = onSlope(ux, 0.055, 0.012);
         K.pbox(cover, 0.011, gh, 0.012, M.greyPanel, q[0], q[1], q[2], { rx: ang, r: 0.004, b: 0.0015, part: 'genCover' });
       });
       if (!lod) {
         [[-gw / 2 - 0.020, gh / 2 + 0.020], [gw / 2 + 0.020, gh / 2 + 0.020], [-gw / 2 - 0.020, -gh / 2 - 0.020], [gw / 2 + 0.020, -gh / 2 - 0.020]].forEach(function (c) {
-          const q = onSlope(c[0], 0.055 + c[1], 0.008);
+          const q = onSlope(c[0], 0.055 + c[1], 0.014);
           const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.004, 6), M.hexStainless);
           hexMats(); m.position.set(q[0], q[1], q[2]); m.rotation.x = Math.PI / 2 + ang; m.castShadow = false; m.userData.part = 'genCover'; cover.add(m);
         });
