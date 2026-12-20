@@ -131,6 +131,13 @@
     K.decal(parent, K.dynText('TOP HEAVY', { w: 256, h: 48, color: '#1b1b1b', size: 38, weight: '900' }), w * 0.86, h * 0.14, x + (ry ? (ry > 0 ? d : -d) : 0), y - h * 0.33, z + (ry ? 0 : d), { ry: ry, part: opts.part });
   }
 
+  /* v34 — bright white painted perforated sheet (L4 pedestal + right white chassis, 920817/920819) */
+  function whitePerfMat(rx, ry) {
+    const key = 'perfWhiteSheet@' + rx + 'x' + ry;
+    if (!K.M[key]) K.M[key] = new THREE.MeshStandardMaterial({ color: 0xf7f6f0, map: K.texRep('perfFine', rx, ry), roughness: 0.56, metalness: 0.06, bumpMap: K.texRep('perfBump', rx, ry), bumpScale: 0.004, envMapIntensity: 0.8 });
+    return K.M[key];
+  }
+
   /* =====================================================================
      Real Lam Kiyo Bias Match — 832-038915-101 (slide-out drawer matcher)
      Rebuilt 1:1 from field photos bias-match-1.jpg / bias-match-2.jpg /
@@ -858,12 +865,13 @@
     /* v31 — real brushed-metal / grey sheet-metal tones (920817 / 920819)
        v34 — 실물 사진 색조에 맞춘 전면 재질 교정: 밝고 약간 따뜻한 뉴트럴 브러시드 스테인리스
        (#b4ac9d~#d6d2c8) + 짙은 회색 분체도장 패널 (#8e9092), 푸른 캐스트 제거·금속 반사 강화 */
-    if (!M.brushSteel) M.brushSteel = new THREE.MeshStandardMaterial({ color: 0xd6d2c6, roughness: 0.30, metalness: 0.72, roughnessMap: K.tex('brushed'), envMapIntensity: 1.25 });
-    if (!M.brushAlu) M.brushAlu = new THREE.MeshStandardMaterial({ color: 0xc2beb3, roughness: 0.34, metalness: 0.70, roughnessMap: K.tex('brushed'), envMapIntensity: 1.15 });
-    if (!M.greyMetal) M.greyMetal = new THREE.MeshStandardMaterial({ color: 0x979894, roughness: 0.42, metalness: 0.58, roughnessMap: K.tex('paintNoise'), bumpMap: K.tex('paintNoise'), bumpScale: 0.0012, envMapIntensity: 1.0 });
-    if (!M.lightSteel) M.lightSteel = new THREE.MeshStandardMaterial({ color: 0xd8d5cc, roughness: 0.40, metalness: 0.48, roughnessMap: K.tex('paintNoise'), envMapIntensity: 1.0 });
+    if (!M.brushSteel) M.brushSteel = new THREE.MeshStandardMaterial({ color: 0xe0ddd3, roughness: 0.30, metalness: 0.52, roughnessMap: K.tex('brushed'), envMapIntensity: 1.15 });
+    if (!M.brushAlu) M.brushAlu = new THREE.MeshStandardMaterial({ color: 0xccc8bd, roughness: 0.34, metalness: 0.50, roughnessMap: K.tex('brushed'), envMapIntensity: 1.05 });
+    if (!M.greyMetal) M.greyMetal = new THREE.MeshStandardMaterial({ color: 0x90918d, roughness: 0.42, metalness: 0.46, roughnessMap: K.tex('paintNoise'), bumpMap: K.tex('paintNoise'), bumpScale: 0.0012, envMapIntensity: 0.98 });
+    if (!M.lightSteel) M.lightSteel = new THREE.MeshStandardMaterial({ color: 0xe2dfd5, roughness: 0.40, metalness: 0.38, roughnessMap: K.tex('paintNoise'), envMapIntensity: 1.0 });
     if (!M.polishSteel) M.polishSteel = new THREE.MeshStandardMaterial({ color: 0xe6e4dd, roughness: 0.17, metalness: 0.94, envMapIntensity: 1.4 });
-    if (!M.chamberSteel) M.chamberSteel = new THREE.MeshStandardMaterial({ color: 0xc6c2b8, roughness: 0.30, metalness: 0.82, roughnessMap: K.tex('brushed'), envMapIntensity: 1.2 });
+    if (!M.chamberSteel) M.chamberSteel = new THREE.MeshStandardMaterial({ color: 0xcfcbc1, roughness: 0.30, metalness: 0.55, roughnessMap: K.tex('brushed'), envMapIntensity: 1.1 });
+    if (!M._perfW) M._perfW = {};
   }
 
   /* ---- tier-1 TCP Match left side inspection panel (920817 top) ----
@@ -907,12 +915,12 @@
     }
     const LX = SX - 0.0012;
     // ATTENTION! big notice (centre) + service note
-    K.decal(g, K.dynText('ATTENTION!', { w: 640, h: 150, bg: '#f1f0ea', color: '#141414', size: 92, weight: '900', border: '#141414', borderW: 8 }), 0.186, 0.044, LX, 2.152, -0.150, { ry: -Math.PI / 2, part: part });
-    K.decal(g, K.dynText('Refer to service manual', { w: 512, h: 96, bg: '#f1f0ea', color: '#333333', size: 38, weight: '600' }), 0.150, 0.028, LX, 2.118, -0.150, { ry: -Math.PI / 2, part: part });
+    K.decal(g, K.dynText('ATTENTION!', { w: 640, h: 150, bg: '#f1f0ea', color: '#141414', size: 92, weight: '900', border: '#141414', borderW: 8 }), 0.186, 0.044, LX, 2.152, -0.175, { ry: -Math.PI / 2, part: part });
+    K.decal(g, K.dynText('Refer to service manual', { w: 512, h: 96, bg: '#f1f0ea', color: '#333333', size: 38, weight: '600' }), 0.150, 0.028, LX, 2.118, -0.175, { ry: -Math.PI / 2, part: part });
     // WARNING (upper-front) + ATTENTION interlocked panel (yellow)
-    K.decal(g, K.tex('warnLabelA'), 0.118, 0.050, LX, 2.228, 0.005, { ry: -Math.PI / 2, part: part });
-    K.decal(g, K.dynText('ATTENTION', { w: 512, h: 112, bg: '#f1c21d', color: '#141414', size: 60, weight: '900', border: '#141414', borderW: 8 }), 0.112, 0.030, LX, 2.162, 0.005, { ry: -Math.PI / 2, part: part });
-    K.decal(g, K.dynText('INTERLOCKED PANEL', { w: 512, h: 96, bg: '#f1c21d', color: '#141414', size: 40, weight: '800' }), 0.112, 0.022, LX, 2.132, 0.005, { ry: -Math.PI / 2, part: part });
+    K.decal(g, K.tex('warnLabelA'), 0.118, 0.050, LX, 2.228, 0.010, { ry: -Math.PI / 2, part: part });
+    K.decal(g, K.dynText('ATTENTION', { w: 512, h: 112, bg: '#f1c21d', color: '#141414', size: 60, weight: '900', border: '#141414', borderW: 8 }), 0.112, 0.030, LX, 2.162, 0.010, { ry: -Math.PI / 2, part: part });
+    K.decal(g, K.dynText('INTERLOCKED PANEL', { w: 512, h: 96, bg: '#f1c21d', color: '#141414', size: 40, weight: '800' }), 0.112, 0.022, LX, 2.132, 0.010, { ry: -Math.PI / 2, part: part });
     // notes (lower-left) + caution label
     K.decal(g, K.tex('whiteNote'), 0.112, 0.062, LX, 2.058, -0.330, { ry: -Math.PI / 2, part: part });
     K.decal(g, K.tex('dangerLabelB'), 0.106, 0.046, LX, 2.058, -0.130, { ry: -Math.PI / 2, part: part });
@@ -1529,12 +1537,12 @@
     if (!M.urethane) M.urethane = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.88, metalness: 0.05, envMapIntensity: 0.35 });
     // --- copper pipe loops (two U-loops at the lower rear + one insulated copper-brown loop) ---
     const cop1 = [[0.560, 0.140, -0.430], [0.630, 0.110, -0.415], [0.705, 0.115, -0.385], [0.755, 0.165, -0.350], [0.760, 0.250, -0.330], [0.715, 0.305, -0.320], [0.650, 0.300, -0.335], [0.620, 0.240, -0.350]];
-    K.tube(g, cop1, 0.0155, M.copper, { segLen: 0.05, radial: lod ? 7 : 11, part: part });
+    K.tube(g, cop1, 0.0155, M.copperDark, { segLen: 0.05, radial: lod ? 7 : 11, part: part });
     const cop2 = [[0.575, 0.600, -0.435], [0.655, 0.640, -0.440], [0.735, 0.625, -0.420], [0.782, 0.555, -0.390], [0.770, 0.465, -0.365], [0.700, 0.420, -0.370], [0.635, 0.450, -0.390], [0.610, 0.520, -0.405]];
     K.tube(g, cop2, 0.0135, M.copper, { segLen: 0.05, radial: lod ? 7 : 11, part: part });
     // insulated copper-brown service loop arching behind the harness
     const cop3 = [[0.530, 0.920, -0.240], [0.610, 0.890, -0.265], [0.695, 0.840, -0.285], [0.750, 0.750, -0.295], [0.752, 0.640, -0.305], [0.695, 0.550, -0.315], [0.625, 0.505, -0.325]];
-    K.tube(g, cop3, 0.019, M.copperDark, { segLen: 0.05, radial: lod ? 7 : 12, part: part });
+    K.tube(g, cop3, 0.019, M.copper, { segLen: 0.05, radial: lod ? 7 : 12, part: part });
     // --- big grey corrugated hose arch (920819 centre) ---
     const hoseG = [[0.545, 0.935, -0.080], [0.650, 0.900, -0.085], [0.745, 0.810, -0.095], [0.780, 0.690, -0.105], [0.760, 0.560, -0.120], [0.700, 0.470, -0.140], [0.630, 0.430, -0.160], [0.590, 0.420, -0.185]];
     K.tube(g, hoseG, 0.027, M.greySleeve, { segLen: 0.05, radial: lod ? 8 : 12, part: part });
@@ -2310,7 +2318,7 @@
       function perfX(px, w, h, rx, ry, py, pz) {
         const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M.innerDark);
         back.rotation.y = Math.PI / 2; back.position.set(px + 0.0006, py, pz); back.castShadow = false; back.userData.part = 'cb'; rb.add(back);
-        const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, h), K.perfMat('perfFine', rx, ry, 'perfBump'));
+        const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, h), whitePerfMat(rx, ry));
         sheet.rotation.y = Math.PI / 2; sheet.position.set(px + 0.0022, py, pz); sheet.userData.part = 'cb'; rb.add(sheet);
       }
       perfX(0.552, 0.420, 0.150, 4.2, 1.6, 0.230, -0.190);
@@ -2369,7 +2377,7 @@
       const nx = Math.sin(rotY || 0), nz = Math.cos(rotY || 0);
       const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M.innerDark);
       back.position.set(px, py, pz); back.rotation.y = rotY || 0; back.castShadow = false; back.userData.part = 'cb'; parent.add(back);
-      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, h), K.perfMat('perfFine', rx, ry, 'perfBump'));
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(w, h), whitePerfMat(rx, ry));
       sheet.position.set(px + nx * 0.0014, py, pz + nz * 0.0014); sheet.rotation.y = rotY || 0;
       sheet.userData.part = 'cb'; parent.add(sheet);
     }
