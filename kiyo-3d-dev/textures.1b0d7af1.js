@@ -1277,5 +1277,72 @@
     return tex(perfCanvas('#e8e8e4', '#2f3439', 2.9, 11.2, '#f7f7f4'), { repeat: [1, 1] });
   };
 
+  /* ---------- v35 : Kiyo E wheeled GEN cart intake grille (field photo 1000012872) ----------
+     tall dark rectangular louver grille : deep black well, horizontal dark louver
+     slats with a thin top highlight, fine protective mesh raster and a deep
+     inner shadow at the bottom of the well.  Drawn 384 x 768 (1 : 2). */
+  T.genCartGrille = function () {
+    const W = 384, H = 768, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#090b0d'; x.fillRect(0, 0, W, H);
+    const vg = x.createLinearGradient(0, 0, 0, H);
+    vg.addColorStop(0, 'rgba(40,46,52,0.55)'); vg.addColorStop(0.18, 'rgba(16,19,22,0.2)');
+    vg.addColorStop(0.72, 'rgba(0,0,0,0.15)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
+    x.fillStyle = vg; x.fillRect(0, 0, W, H);
+    // horizontal louver slats (14 rows) with dark gap + top edge highlight
+    const rows = 14, rh = H / rows;
+    for (let i = 0; i < rows; i++) {
+      const y0 = i * rh;
+      const g = x.createLinearGradient(0, y0, 0, y0 + rh);
+      g.addColorStop(0.00, '#050607');
+      g.addColorStop(0.16, '#12161a');
+      g.addColorStop(0.42, '#2a3138');
+      g.addColorStop(0.62, '#1a2026');
+      g.addColorStop(0.80, '#0c0f12');
+      g.addColorStop(1.00, '#040506');
+      x.fillStyle = g; x.fillRect(10, y0 + 1, W - 20, rh - 2);
+      x.fillStyle = 'rgba(120,132,142,0.22)'; x.fillRect(16, y0 + rh * 0.40, W - 32, 2.2);
+    }
+    // inner shadow along the left / right / top edges of the well
+    const lg = x.createLinearGradient(0, 0, 44, 0); lg.addColorStop(0, 'rgba(0,0,0,0.92)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = lg; x.fillRect(0, 0, 44, H);
+    const rg = x.createLinearGradient(W - 44, 0, W, 0); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,0.92)');
+    x.fillStyle = rg; x.fillRect(W - 44, 0, 44, H);
+    const tg = x.createLinearGradient(0, 0, 0, 40); tg.addColorStop(0, 'rgba(0,0,0,0.95)'); tg.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = tg; x.fillRect(0, 0, W, 40);
+    // fine protective wire-mesh raster over the slats
+    x.strokeStyle = 'rgba(150,160,170,0.10)'; x.lineWidth = 1;
+    for (let i = 0; i <= 26; i++) { x.beginPath(); x.moveTo(i * (W / 26), 0); x.lineTo(i * (W / 26), H); x.stroke(); }
+    for (let j = 0; j <= 52; j++) { x.beginPath(); x.moveTo(0, j * (H / 52)); x.lineTo(W, j * (H / 52)); x.stroke(); }
+    // center vertical mullion bar behind the mesh
+    x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillRect(W / 2 - 5, 0, 10, H);
+    // dust / patina at the bottom corner
+    x.fillStyle = 'rgba(150,148,138,0.05)';
+    for (let i = 0; i < 160; i++) x.fillRect(Math.random() * W, H - Math.random() * 140, 2 + Math.random() * 26, 1.5);
+    return tex(c);
+  };
+
+  /* ---------- v35 : AE generator front-panel status LCD strips ----------
+     dark teal backlit LCD with bright phosphor text (two lines), frame dots. */
+  function genLcd(line1, line2, ledOn) {
+    const W = 384, H = 96, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#0a1512'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(80,200,150,0.16)'); g.addColorStop(0.5, 'rgba(20,60,45,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0.35)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(150,220,195,0.35)'; x.lineWidth = 3; x.strokeRect(4, 4, W - 8, H - 8);
+    x.fillStyle = '#7ef2c6'; x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.font = '700 30px "Courier New", monospace'; x.fillText(line1, 16, 30);
+    x.fillStyle = '#5cd3aa'; x.font = '600 22px "Courier New", monospace'; x.fillText(line2, 16, 68);
+    // small bargraph
+    for (let i = 0; i < 7; i++) {
+      x.fillStyle = i < 5 ? (ledOn ? '#5be0a0' : '#2a4a3c') : '#1d3a30';
+      x.fillRect(W - 112 + i * 13, 20, 9, 20);
+    }
+    return tex(c);
+  }
+  T.genLcdApex = function () { return genLcd('APEX 1513  RF ON', '1500 W  13.56 MHz', true); };
+  T.genLcdParamount = function () { return genLcd('PARAMOUNT 3013', '3.0 kW  13.56 MHz', true); };
+  T.genLcdEarly = function () { return genLcd('PARAMOUNT  RF ON', '13.56 MHz  208 V', true); };
+
   global.KiyoTex = T;
 })(window);
