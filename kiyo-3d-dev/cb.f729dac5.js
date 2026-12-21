@@ -2654,7 +2654,7 @@
          black anodised base plate (0.435..0.457) + red integrated controller (0.365..0.435)
            with recessed black connector panel (v42 tmpPanel texture) + water fittings both sides
     */
-    if (!M.tmpBrushed) M.tmpBrushed = new THREE.MeshStandardMaterial({ color: 0xd2d4d4, roughness: 0.33, metalness: 0.92, roughnessMap: K.tex('brushed'), envMapIntensity: 1.3 });
+    if (!M.tmpBrushed) M.tmpBrushed = new THREE.MeshStandardMaterial({ color: 0xe0e2e1, roughness: 0.26, metalness: 0.94, roughnessMap: K.tex('brushed'), envMapIntensity: 1.6 });
 
     // inlet ISO-F flange Ø 0.42, y 0.752..0.770 — bolted to the TGV bottom flange (0.770..0.786)
     K.lathe(core, [[0.001, 0.752], [0.202, 0.752], [0.210, 0.755], [0.210, 0.766], [0.202, 0.770], [0.001, 0.770]], 48, M.tmpSteel, BX, 0, BZ, { part: TP });
@@ -2798,12 +2798,12 @@
     K.pbox(core, 0.360, 0.022, 0.352, M.vatBlack, BX, 0.446, BZ, { r: 0.020, b: 0.007, part: TP });
     K.pbox(core, 0.344, 0.070, 0.338, M.tmpRed, BX, 0.400, BZ, { r: 0.018, b: 0.006, part: TP });
     // recessed black connector panel strip across the red controller front (v42 tmpPanel texture)
-    K.pbox(core, 0.332, 0.056, 0.006, M.black, BX, 0.402, BZ + 0.1705, { r: 0.005, b: 0.002, part: TP });
-    K.decal(core, K.tex('tmpPanel'), 0.324, 0.0532, BX, 0.402, BZ + 0.1743, { part: TP });
+    K.pbox(core, 0.318, 0.0545, 0.006, M.black, BX, 0.402, BZ + 0.1705, { r: 0.005, b: 0.002, part: TP });
+    K.decal(core, K.tex('tmpPanel'), 0.310, 0.0509, BX, 0.402, BZ + 0.1743, { part: TP });
     (function () {
       // panel coordinate helpers: texture (u,v in 0..1, v from top) → world x,y on the front face
-      function pX(u) { return BX - 0.162 + u * 0.324; }
-      function pY(v) { return 0.4286 - v * 0.0532; }
+      function pX(u) { return BX - 0.155 + u * 0.310; }
+      function pY(v) { return 0.42545 - v * 0.0509; }
       const FZ = BZ + 0.1752;
       // [left panel] main power rocker switch (u 0.088, v 0.50)
       K.pbox(core, 0.032, 0.030, 0.008, M.vatBlack, pX(0.088), pY(0.50), FZ - 0.001, { r: 0.004, b: 0.002, part: TP });
@@ -2837,8 +2837,8 @@
       K.cyl(core, 0.0055, 0.0055, 0.010, M.steelDark, pX(0.913), pY(0.73), FZ + 0.008, { rx: Math.PI / 2, seg: 10, part: TP });
       if (!lod) {
         // PE earth stud + four panel fixing screws
-        K.cyl(core, 0.006, 0.006, 0.012, M.brass, BX - 0.158, 0.380, FZ + 0.002, { rx: Math.PI / 2, seg: 10, part: TP });
-        [[-0.152, 0.4235], [0.152, 0.4235], [-0.152, 0.3805], [0.152, 0.3805]].forEach(function (p) {
+        K.cyl(core, 0.0055, 0.0055, 0.012, M.brass, BX - 0.158, 0.380, FZ + 0.002, { rx: Math.PI / 2, seg: 10, part: TP });
+        [[-0.145, 0.4235], [0.145, 0.4235], [-0.145, 0.3805], [0.145, 0.3805]].forEach(function (p) {
           K.bolt(core, BX + p[0], p[1], BZ + 0.1738, 0.0034, { part: TP });
         });
       }
