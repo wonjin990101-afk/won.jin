@@ -1593,6 +1593,30 @@
   };
 
 
+  /* VAT TGV opening indicator window scale (vertical : 100 at top, 0 at bottom, ticks) */
+  T.tgvScale = function () {
+    const W = 128, H = 320, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#101315'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#2c3136'; x.lineWidth = 4; x.strokeRect(2, 2, W - 4, H - 4);
+    x.strokeStyle = '#cfd4d8'; x.fillStyle = '#cfd4d8';
+    for (let i = 0; i <= 20; i++) {
+      const y = 246 - i * 9.6;
+      const long = i % 5 === 0;
+      x.lineWidth = long ? 3 : 1.6;
+      x.beginPath(); x.moveTo(10, y); x.lineTo(long ? 46 : 30, y); x.stroke();
+    }
+    x.save(); x.translate(78, 150); x.rotate(-Math.PI / 2);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '800 26px Arial, sans-serif'; x.fillText('OPEN %', 0, 0);
+    x.restore();
+    x.font = '800 20px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('100', 78, 246); x.fillText('0', 86, 51);
+    // yellow pointer sitting near 20% opening
+    x.fillStyle = '#f2c21c';
+    x.beginPath(); x.moveTo(40, 246 - 4 * 9.6 - 9); x.lineTo(62, 246 - 4 * 9.6 - 4); x.lineTo(62, 246 - 4 * 9.6 + 4); x.lineTo(40, 246 - 4 * 9.6 + 9); x.closePath(); x.fill();
+    return tex(c);
+  };
+
   /* ================= 40. v37 : TMP · TGV · MKS heater jacket ================= */
   /* orange/terracotta silicone-coated glass-cloth MKS heater jacket (woven cloth + stitching) */
   T.heaterJacket = function () {

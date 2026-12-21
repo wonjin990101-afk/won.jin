@@ -2589,9 +2589,8 @@
     (function () {
       const ang = 0.48, R = 0.2285;
       const ix = BX + Math.sin(ang) * R, iz = BZ + Math.cos(ang) * R;
-      K.pbox(core, 0.036, 0.086, 0.014, M.vatBlack, ix, 0.700, iz, { r: 0.005, b: 0.002, ry: ang, part: TP });
-      K.decal(core, K.dynText('0   OPEN %   100', { w: 256, h: 128, bg: '#14171a', color: '#dfe3e6', size: 34, weight: '700' }), 0.030, 0.072, ix + Math.sin(ang) * 0.0075, 0.700, iz + Math.cos(ang) * 0.0075, { ry: ang, rz: Math.PI / 2, part: TP });
-      K.pbox(core, 0.006, 0.012, 0.006, M.yellow, ix + Math.sin(ang) * 0.0105, 0.722, iz + Math.cos(ang) * 0.0105, { r: 0.001, b: 0.001, ry: ang, part: TP });
+      K.pbox(core, 0.040, 0.094, 0.014, M.vatBlack, ix, 0.700, iz, { r: 0.005, b: 0.002, ry: ang, part: TP });
+      K.decal(core, K.tex('tgvScale'), 0.032, 0.080, ix + Math.sin(ang) * 0.0075, 0.700, iz + Math.cos(ang) * 0.0075, { ry: ang, part: TP });
       if (!lod) K.bolt(core, ix - Math.cos(ang) * 0.012, 0.749, iz + Math.sin(ang) * 0.012, 0.0038, { axis: 'y', part: TP });
     })();
     // offset stepper actuator housing (+X): black body, heatsink fins, D-Sub, grey band, yellow VAT tag, cable gland
@@ -2762,8 +2761,8 @@
       K.tube(core, bpts, 0.037, M.steel, { segLen: 0.03, radial: 16, part: TP });
       if (!lod) ringsAt(core, bpts, 0.0405, 0.0052, M.steelDark, [0.12, 0.24, 0.36, 0.48, 0.60], { part: TP, seg: 20 });
       // silver elbow at the top of the jacket
-      K.mesh(new THREE.SphereGeometry(0.050, 20, 14), M.steel, 0.245, 0.328, 0.270, { parent: core, part: TP });
-      K.torus(core, 0.052, 0.006, M.steelDark, 0.245, 0.304, 0.272, { rx: Math.PI / 2, part: TP });
+      K.mesh(new THREE.SphereGeometry(0.047, 20, 14), M.tmpSteel, 0.245, 0.328, 0.270, { parent: core, part: TP });
+      K.torus(core, 0.050, 0.006, M.steelDark, 0.245, 0.304, 0.272, { rx: Math.PI / 2, part: TP });
 
       // terracotta MKS silicone heater jacket runs (horizontal run lowered to y 0.150)
       const J_V = [[0.245, 0.308, 0.272], [0.245, 0.250, 0.276], [0.245, 0.188, 0.284]];
@@ -2889,7 +2888,6 @@
       [[0.19, 0.330, 0.060], [0.260, 0.340, 0.020], [0.300, 0.420, 0.000], [0.305, 0.560, 0.020], [0.300, 0.720, 0.060], [0.290, 0.860, 0.100], [0.270, 0.915, 0.120]],
       [[0.225, 0.330, 0.040], [0.280, 0.340, -0.010], [0.315, 0.440, -0.020], [0.320, 0.580, 0.000], [0.315, 0.720, 0.050], [0.300, 0.860, 0.080], [0.280, 0.915, 0.100]],
       [[0.10, 0.320, 0.150], [0.200, 0.325, 0.120], [0.285, 0.350, 0.060], [0.330, 0.420, 0.030], [0.350, 0.550, 0.010], [0.340, 0.720, 0.030], [0.300, 0.915, 0.080]],
-      [[0.09, 0.318, 0.165], [0.150, 0.360, 0.175], [0.200, 0.440, 0.165], [0.225, 0.520, 0.140], [0.238, 0.585, 0.130]],
       [[-0.10, 0.318, 0.160], [-0.190, 0.330, 0.130], [-0.250, 0.390, 0.100], [-0.270, 0.520, 0.070], [-0.265, 0.680, 0.050], [-0.250, 0.820, 0.050], [-0.245, 0.915, 0.040]],
       [[0.30, 0.330, 0.020], [0.345, 0.400, -0.020], [0.360, 0.520, -0.040], [0.352, 0.620, -0.030], [0.345, 0.780, -0.020], [0.330, 0.915, 0.000]]
     ].forEach(function (pts, i) {
