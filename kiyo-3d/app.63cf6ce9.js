@@ -40,7 +40,7 @@
     tmp: { ko: 'TMP (터보분자펌프 — Edwards STP 마그레브)', en: 'Edwards STP-iXA3306C Magnetically Levitated Turbomolecular Pump — cutaway v37', role: '챔버·APC 아래(y 0.10~0.47 m)에 수직 직결된 Edwards STP-iXA3306C 마그레브 터보분자펌프. v37 단면도는 평평한 원판 4장을 폐기하고 실제 터보펌프 구조로 다시 세웠다: 절개된 스테인리스 케이싱(외벽 0.188·내벽 0.162 m, 하단 플랜지에 청/적 워터쿨링 채널) 안에 중앙 회전 샤프트와 원뿔형 로터 허브, 5단 방사형 경사 로터 블레이드(22/22/20/18/16매, 20~29° 피치, 팁 반경 0.158→0.146 m), 로터 단 사이에 고정된 5단 스테이터 블레이드 링(20매씩, 반대 경사)이 번갈아 들어간다. 상·하 래디얼 마그네틱 베어링과 스러스트 디스크의 구리 코일 권선, 하단 드라이브 모터(로터 캔 + 부분 절개된 스테이터 + 구리 권선 24개)가 단면으로 보이며, 오른쪽 아래 KF40 배기 포트에서 벨로우즈 → 주황/적갈색 MKS 실리콘 히터 재킷 포라인(스트랩·리드선)이 이어진다. 제원은 배기속도 3,200 L/s(N₂, ISO320F), 27,700 rpm, 궁극압 10⁻⁷ Pa, 200~240 V, 80~83 kg.', specs: [['모델', 'Edwards STP-iXA3306C 마그레브 (5축 자기베어링)'], ['배기속도', '3,200 L/s N₂ · 2,800 L/s Ar · 2,300 L/s H₂ (ISO320F)'], ['회전수', '27,700 rpm · 기동 < 10 min'], ['베어링', '상·하 래디얼 + 스러스트(축방향) 구리 코일 + 디스크'], ['로터/스테이터', '5단 경사 로터 블레이드(최대 22매) + 5단 고정 스테이터 ×20'], ['모터·냉각', '하단 드라이브 모터 + 하단 플랜지 워터쿨링 채널(청/적)'], ['배기 포트', 'KF40 · 벨로우즈 · MKS 히터 재킷 포라인'], ['궁극압', '10⁻⁷ Pa (10⁻⁹ Torr)']], tag: 'Chamber' },
     chamber: { ko: '프로세스 챔버 바디', en: 'Anodized Al Chamber + Y₂O₃ Liner', role: '양극산화 알루미늄 바디에 Y₂O₃ 세라믹 라이너를 입힌 진공 챔버. 내벽 온도를 60~80°C로 유지해 부산물 증착을 억제한다.', specs: [['재질', '양극산화 Al + Y₂O₃'], ['내벽온도', '60 ~ 80 °C'], ['압력', '2 ~ 100 mTorr'], ['슬릿밸브', 'VAT']], tag: 'Chamber' },
     pipe: { ko: '보온 배관', en: 'Thermal-insulated process line', role: '챔버 하부 왼쪽으로 내려와 TMP 상부 몸체(x −0.17, y 0.47 m)에 꽂히는 회색 단열 공정 배관. v37에서 굵기를 0.068 m로 줄이고 끝단을 새 TMP 몸체 표면에 맞춰 다시 쟀다(기존에는 TMP 왼쪽 어깨를 뚫고 들어갔다).', specs: [['단열', '실리콘 폼 랩 (Ø 0.068 m)'], ['연결', '3단 하부 → TMP 상부 몸체 왼쪽']], tag: 'Cb' },
-    turbopump: { ko: 'VAT 펜듈럼 TGV + Edwards STP-iXA3306C TMP + 포라인 (v39)', en: 'Compact 0.53x VAT Pendulum TGV (ceiling-suspended) · Edwards STP TMP · MKS-jacket foreline (v39)', role: 'Cb 하부 오픈 프레임 중앙, 챔버 천장(y 0.910 m)에 매달린 콤팩트 진공 펌핑 스택. v39에서 v38 대비 TGV·TMP 스택 전체를 천장 앵커 (0.04, 0.910, -0.02) 기준 균일 0.53배로 축소해 실물 비율에 맞췄다 — 외경 Ø 0.26 m, 스택 전체 y 0.527~0.910 m(총 높이 ~0.38 m). 바닥까지 내려오던 검은 받침대(마운트 플린스 y 0.103)와 스페이서 칼라(y 0.171)는 제거하고, TMP가 TGV를 통해 챔버 천장에 직결로 매달려 있다. 위에서부터: ① VAT Series 65.0 펜듈럼 TGV(y 0.754~0.910 m) — 상단 ISO-F 플랜지 윗면(y 0.910)이 Cb 천장판 밑면에 틈 없이 밀착, 하드 아노다이즈드 바디(y 0.762~0.901 m)와 VAT 로고·개도 인디케이터(y 0.831 m), +X 오프셋 스텝퍼 액추에이터(방열 핀 6매·D-Sub·노란 VAT 명판·케이블), 왼쪽 공압 실린더+솔레노이드+파란 공압 튜브, 하단 ISO-F 플랜지 ② Edwards STP-iXA3306C 마그레브 TMP(y 0.527~0.754 m) — 브러시드 스테인리스 몸체, 마룬 이중 클램프 밴드와 EDWARDS STP-iXA3306C 명판, 냉각 핀 7매, 16볼트 하단 플랜지, 빨간 일체형 컨트롤러 + 검은 커넥터 패널(D-Sub 3개·LED 4개·전원 스위치·STP-Link·접지 스터드·HOT SURFACE 경고), 왼쪽 앞 수냉 매니폴드와 천장까지 올라가는 청/적 냉각 호스, 32° 방향 KF40 배기 포트 ③ 포라인 — 축소된 KF40 배기 포트(y ~0.625 m)에서 시작하는 KF40 벨로우즈 → 실버 엘보 → 슬림해진(r 0.044 m) 주황/적갈색 MKS 실리콘 히터 재킷(무광 검정 스트랩 6개·버클·적/백 히터 리드 2줄·커넥터·흰 MKS 라벨 HTR1,5 LAM 678-901128-001) → 2차 아이솔레이션 게이트 밸브(가공 알루미늄 바디·VAT 마크·공압 실린더 액추에이터·노란 개도 플래그·솔레노이드 매니폴드·파란 공압 튜브) → 흰 베이스 레일 위 바닥 드롭 플랜지(8볼트 링) ④ 왼쪽 옆면 포라인 압력계 클러스터 — 스테인리스 라이저와 핸드 밸브 노브, Ø 112 mm 아날로그 마노미터 게이지(mTorr), 은색 BARATRON 커패시턴스 마노미터, 신호 케이블, 스탠드오프 브래킷. Bias Match는 하부 프레임이 아니라 2단 TCP Coil 상자 전면 베이에 있다.', specs: [['구성', 'VAT 펜듈럼 TGV(맨 위, 상단 플랜지가 Cb 천장판 y 0.91에 직결) → Edwards STP-iXA3306C TMP → MKS 히터 재킷 포라인 → 2차 아이소레이션 게이트 밸브 → 바닥 드롭 플랜지'], ['스케일', 'v39 콤팩트 0.53× — 천장 앵커 (0.04, 0.910, -0.02) 기준 균일 축소 · 외경 Ø 0.26 m · 컨트롤러 0.21 m · 스택 y 0.527~0.910 m(천장 직결 현수, 바닥 받침대 없음)'], ['TGV', 'VAT Series 65.0 · 하드 아노다이즈드 바디 · y 0.754~0.910(상단 플랜지 0.910 천장 직결) · ISO-F 12볼트 플랜지 · 스텝퍼 액추에이터(+X) · 개도 인디케이터'], ['TMP', 'Edwards STP-iXA3306C 마그레브 (y 0.527~0.754) · 브러시드 스테인리스 · 마룬 더블 밴드 · 냉각 핀 7매 · 빨간 일체형 컨트롤러'], ['냉각·공압', '수냉 매니폴드 + 청/적 호스(천장까지 상승) · 공압 실린더 + 솔레노이드 + 파란 공압 튜브'], ['포라인', 'KF40 벨로우즈 → MKS 실리콘 히터 재킷(r 0.044, 스트랩·리드선·라벨) → 2차 게이트 밸브 → 드롭 플랜지'], ['계기', '포라인 아날로그 마노미터(mTorr) + BARATRON 커패시턴스 마노미터 · 스탠드오프 브래킷'], ['위치', 'Cb 하부 오픈 프레임 중앙 · 왼쪽 페데스탈과 오른쪽 섀시 사이 · 챔버 천장 현수']], tag: 'Cb' },
+    turbopump: { ko: 'VAT 펜듈럼 TGV + Edwards STP-iXA3306C TMP + 포라인 (v40)', en: 'Full-diameter Ø 0.49 m VAT Pendulum TGV (ceiling-suspended, half-height) · Edwards STP TMP · MKS-jacket foreline (v40)', role: 'Cb 하부 오픈 프레임 중앙, 챔버 천장(y 0.910 m)에 매달린 진공 펌핑 스택. v40은 진원님 피드백("두께는 괜찮았어 아까가 / 근데 높이가 너무 크다 이거지")대로 v38의 굵직한 직경(플랜지 Ø 0.49 m, 컨트롤러 폭 0.400 m)은 그대로 유지하고 세로 높이만 v38의 약 절반으로 납작하게 압축했다 — 스택 전체 y 0.505~0.910 m(총 높이 ~0.405 m), 천장 직결 현수이며 바닥 받침대는 없다. 위에서부터: ① VAT Series 65.0 펜듈럼 TGV(y 0.760~0.910 m, 높이 0.150 m) — 상단 ISO-F 플랜지(Ø 0.49 m, y 0.892~0.910) 윗면이 Cb 천장판 밑면에 틈 없이 밀착하고 12볼트 링은 플랜지 밑면 림(y 0.8945)에 있다. 하드 아노다이즈드 바디(y 0.777~0.892)와 offset shaft housing은 납작해졌고 VAT 로고·개도 인디케이터·소켓 스크류는 중앙 y 0.835에 찌그러짐 없이 배치, +X 스텝퍼 액추에이터는 0.61배로 컴팩트하게(AY 0.814, 방열 핀 6매·D-Sub·노란 VAT 명판·케이블, 최고부 y 0.903), 하단 ISO-F 플랜지(y 0.760~0.777), 왼쪽 공압 실린더+솔레노이드+파란 공압 튜브(y ~0.76~0.89) ② Edwards STP-iXA3306C 마그레브 TMP(y 0.505~0.760 m, 높이 0.255 m) — 입구 ISO-F 플랜지(Ø 0.488 m, y 0.745~0.760)가 TGV 하단 플랜지와 12볼트로 체결, 브러시드 스테인리스 상부 바디+원추 넥(y 0.678~0.746), 마룬 이중 클램프 밴드와 EDWARDS STP-iXA3306C 명판(y 0.622~0.678), 냉각 핀 6매+16볼트 하단 플랜지(y 0.580~0.622), 빨간 일체형 컨트롤러(폭 0.400×깊이 0.390×높이 0.075, y 0.505~0.580) — 슬림 전면 검은 커넥터 패널(새 1024×168 텍스처)에 D-Sub 3개·전원 스위치·STP-Link·LED 4개·PE 스터드·HOT SURFACE 경고 라벨이 찌그러짐 없이 중앙 정렬, 왼쪽 앞 수냉 매니폴드(y ~0.59)와 왼쪽 옆면을 따라 천장(y 0.902)까지 올라가는 청/적 냉각 호스, 32° 방향 KF40 배기 포트(y ~0.606) ③ 포라인 — KF40 배기 포트에서 시작하는 KF40 벨로우즈 → 실버 엘보 → 주황/적갈색 MKS 실리콘 히터 재킷 수직관(r 0.053, 스트랩 7개·버클·적/백 히터 리드·흰 MKS 라벨) → 수평관(y 0.150) → 2차 아이솔레이션 게이트 밸브(가공 알루미늄 바디·VAT 마크·공압 실린더·노란 개도 플래그·솔레노이드·파란 튜브) → 흰 베이스 레일 위 바닥 드롭 플랜지 ④ 왼쪽 옆면 포라인 압력계 클러스터 — 라이저·핸드 밸브·Ø 112 mm 마노미터(mTorr)·BARATRON 커패시턴스 마노미터·신호 케이블·컨트롤러 왼쪽 면(y ~0.55)에서 라이저로 이어지는 스탠드오프 브래킷. Bias Match는 하부 프레임이 아니라 2단 TCP Coil 상자 전면 베이에 있다.', specs: [['구성', 'VAT 펜듈럼 TGV(맨 위, 상단 플랜지가 Cb 천장판 y 0.91에 직결) → Edwards STP-iXA3306C TMP → MKS 히터 재킷 포라인 → 2차 아이소레이션 게이트 밸브 → 바닥 드롭 플랜지'], ['스케일', 'v40 — v38 직경 1.0× 유지 + 높이 절반(≈0.52×) · 플랜지 Ø 0.49 m · 컨트롤러 0.400×0.390×0.075 m · 스택 y 0.505~0.910 m(총 높이 0.405 m, 천장 직결 현수·바닥 받침대 없음)'], ['TGV', 'VAT Series 65.0 · 하드 아노다이즈드 바디 · y 0.760~0.910(상단 플랜지 0.892~0.910 천장 직결, 하단 플랜지 0.760~0.777) · ISO-F 12볼트 플랜지 Ø 0.49 m · 스텝퍼 액추에이터(+X, 0.61× 컴팩트, 최고부 0.903) · 개도 인디케이터'], ['TMP', 'Edwards STP-iXA3306C 마그레브 (y 0.505~0.760) · 브러시드 스테인리스 · 마룬 더블 밴드 · 냉각 핀 6매 · 빨간 일체형 컨트롤러(높이 0.075·슬림 커넥터 패널)'], ['냉각·공압', '수냉 매니폴드(y ~0.59) + 청/적 호스(천장 y 0.902까지 상승) · 공압 실린더 + 솔레노이드 + 파란 공압 튜브'], ['포라인', 'KF40 벨로우즈(y ~0.606 포트) → MKS 실리콘 히터 재킷(r 0.053, 스트랩 7개·리드선·라벨) → 2차 게이트 밸브 → 드롭 플랜지'], ['계기', '포라인 아날로그 마노미터(mTorr) + BARATRON 커패시턴스 마노미터 · 스탠드오프 브래킷'], ['위치', 'Cb 하부 오픈 프레임 중앙 · 왼쪽 페데스탈과 오른쪽 섀시 사이 · 챔버 천장 현수']], tag: 'Cb' },
   };
 
   /* ---------- v27: per-generation GEN UI (toggle labels, chips, part sheets) ---------- */
@@ -518,7 +518,7 @@
       heater: { p: [-1.51, 2.03, -0.54], t: [-0.575, 1.79, -0.285] },
       gen: { p: [-1.28, 0.94, 2.52], t: [-0.34, 0.30, 0.95] },
       tcp: { p: [1.62, 3.02, 4.52], t: [0.02, 1.82, 0.30] },
-      tmp: { p: [0.42, 0.95, 1.78], t: [0.02, 0.52, 0.11] }
+      tmp: { p: [0.42, 1.02, 1.86], t: [0.03, 0.645, 0.11] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
@@ -658,7 +658,7 @@
         if ((c[0] === 'biasMatch' || c[0] === 'heaters') && state.mode === 'cb') focusSelected();
         // v26: GEN cover / LVBP / HVBP chip: dedicated GEN cart close-up
         if ((c[0] === 'genCover' || c[0] === 'lvbp' || c[0] === 'hvbp') && state.mode === 'cb') focusGen();
-        // v38/v39: TGV + TMP chip: dedicated lower-stack (TGV · TMP · foreline) close-up
+        // v38/v40: TGV + TMP chip: dedicated lower-stack (TGV · TMP · foreline) close-up
         if (c[0] === 'turbopump' && state.mode === 'cb') focusSelected();
       });
       box.appendChild(b);
@@ -706,7 +706,7 @@
     }
     // v26: dedicated close-up for the GEN cart (cover + casters / LVBP / HVBP internals)
     if (state.mode === 'cb' && (state.selected === 'genCover' || state.selected === 'lvbp' || state.selected === 'hvbp')) { focusGen(); return; }
-    // v38/v39: dedicated close-up for the lower stack (VAT TGV · Edwards STP TMP · MKS-jacket foreline · gauges)
+    // v38/v40: dedicated close-up for the lower stack (VAT TGV · Edwards STP TMP · MKS-jacket foreline · gauges)
     if (state.mode === 'cb' && state.selected === 'turbopump') {
       const P = PRESETS.cb.tmp, aspect = camera.aspect || 1;
       let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
@@ -871,9 +871,22 @@
   animate();
   window.__kiyo = { state: state, scene: scene, camera: camera, renderer: renderer, controls: controls, setMode: setMode, framePreset: framePreset, rebuild: rebuild, applyToggles: applyToggles, applyExplode: applyExplode, showPart: showPart, V: V, setInspect: setInspect, frameInspect: frameInspect };
   // ?inspect=tier1 | tier2 | tier2-cut | tier2-closed | tier3 | upper (standalone part views)
+  // QA hooks (v40): ?mode=cb|cluster|chamber  ?sel=<partId> (opens part sheet / focus)
+  //   ?cam=px,py,pz,tx,ty,tz (explicit camera + target, for review screenshots)
   try {
     const qs = new URLSearchParams(window.location.search);
     const insp = qs.get('inspect');
     if (insp) { setMode('cb', true); setInspect(insp, { hood: qs.get('hood') === '1', instant: true }); }
+    const qm = qs.get('mode');
+    if (qm === 'cb' || qm === 'cluster' || qm === 'chamber') setMode(qm, true);
+    const qsel = qs.get('sel');
+    if (qsel && PARTS[qsel]) { showPart(qsel); if (state.mode === 'cb' && qsel === 'turbopump' && !qs.get('cam')) focusSelected(); }
+    const qcam = qs.get('cam');
+    if (qcam) {
+      const a = qcam.split(',').map(Number);
+      if (a.length === 6 && a.every(function (x) { return isFinite(x); })) {
+        camera.position.set(a[0], a[1], a[2]); controls.target.set(a[3], a[4], a[5]); controls.update();
+      }
+    }
   } catch (e) {}
 })();
