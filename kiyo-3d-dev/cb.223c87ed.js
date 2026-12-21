@@ -2654,7 +2654,7 @@
          black anodised base plate (0.435..0.457) + red integrated controller (0.365..0.435)
            with recessed black connector panel (v42 tmpPanel texture) + water fittings both sides
     */
-    if (!M.tmpBrushed) M.tmpBrushed = new THREE.MeshStandardMaterial({ color: 0xe0e2e1, roughness: 0.26, metalness: 0.94, roughnessMap: K.tex('brushed'), envMapIntensity: 1.6 });
+    if (!M.tmpBrushed) M.tmpBrushed = new THREE.MeshStandardMaterial({ color: 0xeceeee, roughness: 0.22, metalness: 0.95, roughnessMap: K.tex('brushed'), envMapIntensity: 1.8 });
 
     // inlet ISO-F flange Ø 0.42, y 0.752..0.770 — bolted to the TGV bottom flange (0.770..0.786)
     K.lathe(core, [[0.001, 0.752], [0.202, 0.752], [0.210, 0.755], [0.210, 0.766], [0.202, 0.770], [0.001, 0.770]], 48, M.tmpSteel, BX, 0, BZ, { part: TP });
@@ -2807,10 +2807,10 @@
       const FZ = BZ + 0.1752;
       // [left panel] main power rocker switch (u 0.088, v 0.50)
       K.pbox(core, 0.032, 0.030, 0.008, M.vatBlack, pX(0.088), pY(0.50), FZ - 0.001, { r: 0.004, b: 0.002, part: TP });
-      K.pbox(core, 0.017, 0.022, 0.006, M.lightSteel, pX(0.088), pY(0.50), FZ + 0.004, { r: 0.002, b: 0.001, part: TP });
+      K.pbox(core, 0.016, 0.020, 0.006, M.steel, pX(0.088), pY(0.50), FZ + 0.004, { r: 0.002, b: 0.001, part: TP });
       K.pbox(core, 0.007, 0.014, 0.003, M.dark, pX(0.088), pY(0.50) - 0.005, FZ + 0.0075, { r: 0.001, b: 0.0006, part: TP });
       // [left panel] AC power inlet (u 0.195, v 0.50) — silver flange + 3-pin socket
-      K.pbox(core, 0.034, 0.026, 0.008, M.steel, pX(0.195), pY(0.50), FZ - 0.001, { r: 0.005, b: 0.002, part: TP });
+      K.pbox(core, 0.032, 0.024, 0.008, M.steelDark, pX(0.195), pY(0.50), FZ - 0.001, { r: 0.005, b: 0.002, part: TP });
       K.pbox(core, 0.024, 0.017, 0.006, M.deep, pX(0.195), pY(0.50), FZ + 0.0045, { r: 0.003, b: 0.0012, part: TP });
       [[-0.006, 0.003], [0.006, 0.003], [0, -0.004]].forEach(function (o) {
         K.pbox(core, 0.0028, 0.005, 0.004, M.steel, pX(0.195) + o[0], pY(0.50) + o[1], FZ + 0.0075, { r: 0.0008, b: 0.0004, part: TP });
@@ -2819,12 +2819,12 @@
       K.cyl(core, 0.012, 0.012, 0.012, M.steelDark, pX(0.313), pY(0.49), FZ + 0.002, { rx: Math.PI / 2, seg: 16, part: TP });
       K.cyl(core, 0.008, 0.008, 0.008, M.deep, pX(0.313), pY(0.49), FZ + 0.0075, { rx: Math.PI / 2, seg: 14, part: TP });
       // [right panel] K1 REMOTE 25-pin D-Sub (u 0.576, v 0.39)
-      K.pbox(core, 0.058, 0.017, 0.010, M.steel, pX(0.576), pY(0.39), FZ, { r: 0.004, b: 0.002, part: TP });
-      K.pbox(core, 0.044, 0.009, 0.008, M.deep, pX(0.576), pY(0.39), FZ + 0.004, { r: 0.002, b: 0.001, part: TP });
+      K.pbox(core, 0.056, 0.015, 0.009, M.steelDark, pX(0.576), pY(0.39), FZ, { r: 0.004, b: 0.0018, part: TP });
+      K.pbox(core, 0.043, 0.008, 0.008, M.deep, pX(0.576), pY(0.39), FZ + 0.0038, { r: 0.002, b: 0.001, part: TP });
       // [right panel] K4 COM2 / K5 COM1 9-pin D-Sub (u 0.532 / 0.664, v 0.67)
       [[0.532], [0.664]].forEach(function (u) {
-        K.pbox(core, 0.030, 0.012, 0.008, M.steel, pX(u[0]), pY(0.67), FZ - 0.001, { r: 0.003, b: 0.0015, part: TP });
-        K.pbox(core, 0.021, 0.006, 0.008, M.deep, pX(u[0]), pY(0.67), FZ + 0.0025, { r: 0.0015, b: 0.0008, part: TP });
+        K.pbox(core, 0.028, 0.011, 0.007, M.steelDark, pX(u[0]), pY(0.67), FZ - 0.001, { r: 0.003, b: 0.0014, part: TP });
+        K.pbox(core, 0.020, 0.0055, 0.007, M.deep, pX(u[0]), pY(0.67), FZ + 0.0022, { r: 0.0015, b: 0.0008, part: TP });
       });
       // [right panel] POWER FAILURE DETECTION LEDs (u 0.771 / 0.797 / 0.822, v 0.31)
       [[M.ledGreen, 0.771], [M.ledAmber, 0.797], [M.ledRed, 0.822]].forEach(function (l) {

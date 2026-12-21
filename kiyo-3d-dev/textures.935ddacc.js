@@ -1701,10 +1701,10 @@
     // ---- right panel : K1 REMOTE · POWER FAILURE DETECTION · K4/K5 · E1/X4 ----
     x.fillStyle = '#c7ccd1'; x.font = '700 15px Arial, sans-serif';
     x.fillText('K1 REMOTE', 590, 20);
-    x.fillText('K4 COM2', 545, 94); x.fillText('K5 COM1', 680, 94);
+    x.fillText('K4 COM2', 545, 88); x.fillText('K5 COM1', 680, 88);
     x.font = '700 12px Arial, sans-serif'; x.fillText('POWER FAILURE DETECTION', 818, 20);
     x.font = '700 14px Arial, sans-serif';
-    x.fillText('E1 STP-LINK', 815, 82); x.fillText('X4 OPTION', 935, 82);
+    x.fillText('E1 STP-LINK', 815, 80); x.fillText('X4 OPTION', 935, 80);
     x.fillStyle = '#0a0b0d';
     rr(x, 502, 34, 176, 50, 10); x.fill();
     rr(x, 500, 102, 90, 34, 8); x.fill();
