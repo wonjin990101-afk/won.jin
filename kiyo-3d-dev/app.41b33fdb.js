@@ -871,9 +871,22 @@
   animate();
   window.__kiyo = { state: state, scene: scene, camera: camera, renderer: renderer, controls: controls, setMode: setMode, framePreset: framePreset, rebuild: rebuild, applyToggles: applyToggles, applyExplode: applyExplode, showPart: showPart, V: V, setInspect: setInspect, frameInspect: frameInspect };
   // ?inspect=tier1 | tier2 | tier2-cut | tier2-closed | tier3 | upper (standalone part views)
+  // QA hooks (v40): ?mode=cb|cluster|chamber  ?sel=<partId> (opens part sheet / focus)
+  //   ?cam=px,py,pz,tx,ty,tz (explicit camera + target, for review screenshots)
   try {
     const qs = new URLSearchParams(window.location.search);
     const insp = qs.get('inspect');
     if (insp) { setMode('cb', true); setInspect(insp, { hood: qs.get('hood') === '1', instant: true }); }
+    const qm = qs.get('mode');
+    if (qm === 'cb' || qm === 'cluster' || qm === 'chamber') setMode(qm, true);
+    const qsel = qs.get('sel');
+    if (qsel && PARTS[qsel]) { showPart(qsel); if (state.mode === 'cb' && qsel === 'turbopump') focusSelected(); }
+    const qcam = qs.get('cam');
+    if (qcam) {
+      const a = qcam.split(',').map(Number);
+      if (a.length === 6 && a.every(function (x) { return isFinite(x); })) {
+        camera.position.set(a[0], a[1], a[2]); controls.target.set(a[3], a[4], a[5]); controls.update();
+      }
+    }
   } catch (e) {}
 })();
