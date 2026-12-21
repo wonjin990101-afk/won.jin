@@ -2729,19 +2729,19 @@
         hexBolt(core, BX + p[0], 0.157, BZ + p[1], 0.0056, 'y', TP);
       });
     }
-    // water-cooling manifold block on the left side of the pump body + blue/red coolant hoses
+    // water-cooling manifold block on the front-left shoulder of the pump + blue/red coolant hoses
     (function () {
-      const mx = BX - 0.232, my = 0.378, mz = BZ - 0.030;
-      K.pbox(core, 0.056, 0.072, 0.120, M.alu, mx, my, mz, { r: 0.010, b: 0.004, part: TP });
-      // two Swagelok-style elbow fittings (blue OUT top, red IN bottom)
-      [[my + 0.020, M.coolBlue, -0.075, [[mx - 0.010, my + 0.020, mz - 0.062], [mx - 0.042, my + 0.052, mz - 0.030], [mx - 0.070, 0.530, mz + 0.045], [mx - 0.080, 0.690, mz + 0.075], [mx - 0.082, 0.840, mz + 0.090]]],
-       [my - 0.020, M.coolRed, -0.015, [[mx - 0.010, my - 0.020, mz - 0.002], [mx - 0.038, my + 0.012, mz + 0.030], [mx - 0.060, 0.520, mz + 0.085], [mx - 0.070, 0.690, mz + 0.105], [mx - 0.072, 0.840, mz + 0.118]]]].forEach(function (h) {
-        K.cyl(core, 0.014, 0.014, 0.030, M.steel, mx - 0.034, h[0], mz + h[2], { rz: Math.PI / 2, seg: 14, part: TP });
-        K.cyl(core, 0.017, 0.017, 0.012, M.brass, mx - 0.050, h[0], mz + h[2], { rz: Math.PI / 2, seg: 14, part: TP });
-        K.tube(core, h[3], 0.0085, h[1], { segLen: 0.05, radial: 10, part: TP });
+      const mx = BX - 0.150, my = 0.336, mz = 0.150;
+      K.pbox(core, 0.085, 0.036, 0.058, M.alu, mx, my, mz, { r: 0.008, b: 0.003, part: TP });
+      // two Swagelok-style elbow fittings on its left face (blue OUT top, red IN bottom) + hoses rising along the left flank
+      [[M.coolBlue, +0.016, [[mx - 0.040, my + 0.004, mz + 0.016], [mx - 0.085, my + 0.010, mz + 0.016], [-0.270, 0.42, 0.168], [-0.292, 0.54, 0.158], [-0.296, 0.70, 0.150], [-0.292, 0.84, 0.142]]],
+       [M.coolRed, -0.016, [[mx - 0.040, my - 0.004, mz - 0.016], [mx - 0.085, my - 0.010, mz - 0.018], [-0.262, 0.40, 0.126], [-0.284, 0.54, 0.116], [-0.288, 0.70, 0.108], [-0.284, 0.84, 0.100]]]].forEach(function (h) {
+        K.cyl(core, 0.013, 0.013, 0.030, M.steel, mx - 0.056, my, mz + h[1], { rz: Math.PI / 2, seg: 14, part: TP });
+        K.cyl(core, 0.016, 0.016, 0.012, M.brass, mx - 0.072, my, mz + h[1], { rz: Math.PI / 2, seg: 14, part: TP });
+        K.tube(core, h[2], 0.0085, h[0], { segLen: 0.05, radial: 10, part: TP });
       });
       if (!lod) {
-        K.decal(core, K.dynText('H2O IN/OUT', { w: 256, h: 64, bg: '#d8dcdd', color: '#1a1c1e', size: 34, weight: '800' }), 0.056, 0.014, mx - 0.0288, my, mz + 0.062, { ry: -Math.PI / 2, part: TP });
+        K.decal(core, K.dynText('H2O OUT / IN', { w: 512, h: 96, bg: '#d8dcdd', color: '#1a1c1e', size: 52, weight: '800' }), 0.074, 0.016, mx, my + 0.0185, mz, { rx: -Math.PI / 2, part: TP });
       }
     })();
     // KF40 backing port (front-right, angled 32°) + clamp
@@ -2884,16 +2884,16 @@
 
     /* ---- interior cable bundle of the lower frame ---- */
     /* v37: interior cable harness re-routed around the new foreline / gauge cluster
-       (keeps the front bay clear — cables climb the right side toward the tier-3 front) */
+       (smooth arcs up the right side and left flank — front bay left clear) */
     [
-      [[0.20, 0.335, BZ + 0.16], [0.300, 0.415, 0.200], [0.345, 0.475, 0.300], [0.310, 0.530, 0.440], [0.230, 0.560, 0.610]],
-      [[0.24, 0.330, BZ + 0.14], [0.340, 0.425, 0.190], [0.385, 0.485, 0.300], [0.345, 0.540, 0.440], [0.300, 0.570, 0.610]],
-      [[0.08, 0.325, BZ + 0.13], [0.280, 0.345, 0.120], [0.385, 0.380, 0.165], [0.400, 0.425, 0.300], [0.365, 0.460, 0.500], [0.310, 0.490, 0.620]],
-      [[0.070, 0.318, 0.170], [0.090, 0.360, 0.200], [0.105, 0.420, 0.220], [0.135, 0.500, 0.300], [0.190, 0.560, 0.440], [0.230, 0.590, 0.600]],
-      [[-0.090, 0.318, 0.170], [-0.150, 0.350, 0.150], [-0.235, 0.420, 0.110], [-0.250, 0.520, 0.080], [-0.240, 0.620, 0.060], [-0.225, 0.720, 0.040]],
-      [[0.28, 0.330, BZ + 0.10], [0.375, 0.415, 0.140], [0.405, 0.468, 0.260], [0.375, 0.508, 0.400], [0.330, 0.540, 0.560]]
+      [[0.19, 0.330, 0.130], [0.270, 0.360, 0.160], [0.330, 0.420, 0.220], [0.355, 0.520, 0.300], [0.340, 0.620, 0.380], [0.300, 0.720, 0.440]],
+      [[0.23, 0.330, 0.110], [0.300, 0.360, 0.130], [0.360, 0.420, 0.190], [0.385, 0.520, 0.270], [0.370, 0.620, 0.360], [0.330, 0.720, 0.420]],
+      [[0.10, 0.320, 0.150], [0.200, 0.330, 0.130], [0.300, 0.360, 0.100], [0.380, 0.400, 0.140], [0.410, 0.480, 0.240], [0.390, 0.580, 0.360]],
+      [[0.07, 0.318, 0.170], [0.160, 0.340, 0.180], [0.240, 0.400, 0.200], [0.300, 0.500, 0.240], [0.330, 0.620, 0.280]],
+      [[-0.10, 0.318, 0.160], [-0.190, 0.330, 0.130], [-0.250, 0.390, 0.100], [-0.270, 0.520, 0.070], [-0.265, 0.680, 0.050]],
+      [[0.30, 0.330, 0.090], [0.360, 0.380, 0.120], [0.395, 0.460, 0.200], [0.380, 0.560, 0.300], [0.350, 0.640, 0.360]]
     ].forEach(function (pts, i) {
-      K.tube(core, pts, i < 2 ? 0.024 : (i === 4 ? 0.016 : 0.018), i === 5 ? M.redCable : (i < 2 ? M.greyPanel : M.rubber),
+      K.tube(core, pts, i < 2 ? 0.020 : (i === 4 ? 0.014 : 0.016), i === 5 ? M.redCable : (i < 2 ? M.greyPanel : M.rubber),
         { segLen: 0.07, radial: 10, part: TP });
     });
     // black/red loose cables looping inside the frame
