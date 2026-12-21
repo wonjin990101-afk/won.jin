@@ -1592,5 +1592,117 @@
     return tex(c, { repeat: [1, 1] });
   };
 
+
+  /* ================= 40. v37 : TMP · TGV · MKS heater jacket ================= */
+  /* orange/terracotta silicone-coated glass-cloth MKS heater jacket (woven cloth + stitching) */
+  T.heaterJacket = function () {
+    const W = 512, H = 512, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#a94e2c'; x.fillRect(0, 0, W, H);
+    // woven cloth: fine cross-hatch
+    for (let i = 0; i < H; i += 6) {
+      x.fillStyle = 'rgba(64,20,8,0.20)'; x.fillRect(0, i, W, 2);
+      x.fillStyle = 'rgba(255,176,128,0.12)'; x.fillRect(0, i + 2, W, 1);
+    }
+    for (let j = 0; j < W; j += 6) {
+      x.fillStyle = 'rgba(64,20,8,0.13)'; x.fillRect(j, 0, 2, H);
+    }
+    // silicone rubber speckle grain
+    for (let i = 0; i < 5600; i++) {
+      const v = Math.random();
+      x.fillStyle = v > 0.5 ? 'rgba(255,196,156,0.07)' : 'rgba(54,16,4,0.09)';
+      x.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+    }
+    // stitched seams (two vertical seam rows + top/bottom hems)
+    x.strokeStyle = 'rgba(240,202,176,0.62)'; x.lineWidth = 2.4; x.setLineDash([11, 7]);
+    [74, 438].forEach(function (px) { x.beginPath(); x.moveTo(px, 10); x.lineTo(px, H - 10); x.stroke(); });
+    x.beginPath(); x.moveTo(8, 28); x.lineTo(W - 8, 28); x.stroke();
+    x.beginPath(); x.moveTo(8, H - 24); x.lineTo(W - 8, H - 24); x.stroke();
+    x.setLineDash([]);
+    // darker slit for the hook-and-loop flap
+    const g = x.createLinearGradient(58, 0, 116, 0);
+    g.addColorStop(0, 'rgba(46,14,4,0)'); g.addColorStop(0.5, 'rgba(46,14,4,0.42)'); g.addColorStop(1, 'rgba(46,14,4,0)');
+    x.fillStyle = g; x.fillRect(58, 0, 58, H);
+    // subtle heat discoloration bands
+    const g2 = x.createLinearGradient(0, 0, 0, H);
+    g2.addColorStop(0, 'rgba(255,210,150,0.10)'); g2.addColorStop(0.5, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,0.16)');
+    x.fillStyle = g2; x.fillRect(0, 0, W, H);
+    return tex(c, { repeat: [1, 1] });
+  };
+  /* white MKS heater part label (part # 9515-0302 · HTR1,5, LAM 678-901128-001) */
+  T.heaterLabel = function () {
+    const W = 512, H = 256, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#f3f2ee'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#1b1b1b'; x.lineWidth = 5; x.strokeRect(5, 5, W - 10, H - 10);
+    x.fillStyle = '#161616'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '800 34px Arial, sans-serif';
+    x.fillText('PART # 9515-0302', W / 2, 42);
+    // barcode
+    let bx = 96; const by = 66, bh = 42;
+    for (let i = 0; i < 46; i++) { const w = 1 + ((i * 7 + 3) % 4); x.fillRect(bx, by, w, bh); bx += w + 2 + ((i * 3) % 3); if (bx > W - 96) break; }
+    x.font = '700 26px Arial, sans-serif';
+    x.fillText('SN: 1537C3751016', W / 2, 132);
+    x.font = '700 30px Arial, sans-serif';
+    x.fillText('HTR1,5, LAM 678-901128-001', W / 2, 176);
+    x.font = '600 22px Arial, sans-serif';
+    x.fillText('MKS · Silicone Heater Jacket · 120 V', W / 2, 216);
+    return tex(c);
+  };
+  /* Edwards STP-iXA3306C integrated controller front connector panel (black panel on red housing) */
+  T.tmpPanel = function () {
+    const W = 1024, H = 280, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#141619'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#2a2e33'; x.lineWidth = 4; x.strokeRect(6, 6, W - 12, H - 12);
+    // divider lines like the real 4-bay connector panel
+    x.strokeStyle = '#3a3f45'; x.lineWidth = 3;
+    [250, 520, 760].forEach(function (px) { x.beginPath(); x.moveTo(px, 10); x.lineTo(px, H - 10); x.stroke(); });
+    x.fillStyle = '#e8ebee'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '800 30px Arial, sans-serif';
+    x.fillText('EDWARDS', 128, 34); x.font = '700 22px Arial, sans-serif'; x.fillText('STP-iXA3306C', 128, 62);
+    x.font = '700 17px Arial, sans-serif'; x.fillStyle = '#c7ccd1';
+    x.fillText('I/O REMOTE', 385, 34);
+    x.fillText('X3 REMOTE', 640, 34);
+    x.fillText('RS232', 890, 34);
+    x.font = '600 15px Arial, sans-serif'; x.fillStyle = '#9aa1a8';
+    x.fillText('POWER', 60, 246); x.fillText('STP-LINK', 128, 246); x.fillText('X2 OPTION', 200, 246);
+    x.fillText('PWR  NORM  WARN  FAIL', 385, 250); x.fillText('SYNC', 640, 250); x.fillText('SERVICE', 890, 250);
+    // connector cut-out backdrops for the 3D connectors mounted over them
+    x.fillStyle = '#0a0b0d'; x.fillRect(300, 62, 172, 54); x.fillRect(556, 56, 170, 52); x.fillRect(838, 58, 104, 50);
+    // red accent strip on the left (thermal warning block)
+    x.fillStyle = '#b3291f'; x.fillRect(16, 86, 218, 34);
+    x.fillStyle = '#fff'; x.font = '700 18px Arial, sans-serif'; x.fillText('HIGH TEMPERATURE — DO NOT TOUCH', 125, 104);
+    hazardTriangle(x, 66, 168, 46); hazardTriangle(x, 186, 168, 46);
+    return tex(c);
+  };
+  /* brushed nameplate for the Edwards STP maglev TMP */
+  T.tmpNameplate = function () {
+    const W = 640, H = 300, c = mk(W, H), x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#d9dad5'); g.addColorStop(0.5, '#f1f1ec'); g.addColorStop(1, '#c9cac4');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#22262a'; x.lineWidth = 8; x.strokeRect(6, 6, W - 12, H - 12);
+    x.fillStyle = '#14161a'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.font = '900 70px Arial, sans-serif'; x.fillText('EDWARDS', 36, 66);
+    x.fillStyle = '#1f4f9c'; x.fillRect(466, 34, 140, 62); x.fillStyle = '#fff'; x.font = '800 30px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('STP', 536, 66);
+    x.fillStyle = '#14161a'; x.textAlign = 'left'; x.font = '800 46px Arial, sans-serif'; x.fillText('STP-iXA3306C', 36, 146);
+    x.font = '600 24px Arial, sans-serif'; x.fillText('MAGNETICALLY LEVITATED TURBOMOLECULAR PUMP', 36, 192);
+    x.font = '600 22px Arial, sans-serif'; x.fillText('27700 rpm · 3200 L/s N₂ · 2650 L/s (ISO250F) · 200-240 V · KF40', 36, 232);
+    x.fillText('S/N 042716 · YT820Z020 · made for LAM Research', 36, 266);
+    return tex(c);
+  };
+  /* yellow VAT fabrication tag for the pendulum TGV actuator */
+  T.vatTag = function () {
+    const W = 384, H = 220, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#f2d21f'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#161616'; x.lineWidth = 6; x.strokeRect(5, 5, W - 10, H - 10);
+    x.fillStyle = '#161616'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '900 46px Arial, sans-serif'; x.fillText('VAT', W / 2, 42);
+    x.font = '700 20px Arial, sans-serif'; x.fillText('made in Switzerland  CE', W / 2, 82);
+    x.font = '600 18px Arial, sans-serif'; x.fillText('Fabrication No.', W / 2, 110);
+    x.fillText('65048-PA52-AFA1', W / 2, 136);
+    x.font = '700 20px Arial, sans-serif'; x.fillText('Series 65.0 · Type 98801-R1', W / 2, 168);
+    x.font = '600 16px Arial, sans-serif'; x.fillText('Stepper actuator · 24 VDC', W / 2, 196);
+    return tex(c);
+  };
+
   global.KiyoTex = T;
 })(window);
