@@ -115,13 +115,13 @@
         const rOut = 0.1615, rIn = 0.085;
         const len = rOut - rIn;
         const rMid = rIn + len / 2;
-        const N = 34;
-        const geo = new THREE.BoxGeometry(len, 0.0022, 0.0105);
+        const N = 30;
+        const geo = new THREE.BoxGeometry(len, 0.0024, 0.0125);
         for (let i = 0; i < N; i++) {
           const th = (i / N) * Math.PI * 2 + si * 0.17;
           const m = new THREE.Mesh(geo, M.aluDark);
           m.position.set(Math.cos(th) * rMid, y, Math.sin(th) * rMid);
-          m.rotation.order = 'YXZ'; m.rotation.y = -th; m.rotation.x = -(0.50 - si * 0.02);
+          m.rotation.order = 'YXZ'; m.rotation.y = -th; m.rotation.x = -(0.40 - si * 0.01);
           m.castShadow = false; m.userData.part = 'tmp'; L6.add(m);
         }
         K.torus(L6, rIn, 0.0038, M.steelDark, 0, y, 0, { rx: Math.PI / 2, seg: 34, tub: 6, part: 'tmp', cast: false });
