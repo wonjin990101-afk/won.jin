@@ -44,6 +44,7 @@
     if (!M.fanBlade) M.fanBlade = new THREE.MeshStandardMaterial({ color: 0x0b0d0f, roughness: 0.72, metalness: 0.12, envMapIntensity: 0.18 });
     if (!M.lcdGlass) M.lcdGlass = new THREE.MeshStandardMaterial({ color: 0x0c1a16, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.26, envMapIntensity: 1.5 });
     if (!M.anodNoise) M.anodNoise = K.tex('brushed');
+    if (!M.harnessGrey) M.harnessGrey = new THREE.MeshStandardMaterial({ color: 0x474d54, roughness: 0.78, metalness: 0.08, bumpMap: K.tex('paintNoise'), bumpScale: 0.002, envMapIntensity: 0.5 });
   }
 
   /* =========================================================
