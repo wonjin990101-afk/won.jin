@@ -2926,7 +2926,9 @@
         { segLen: 0.07, radial: 10, part: TP });
     });
     // black/red loose cables looping inside the frame
-    K.tube(core, [[-0.30, 0.86, -0.09], [-0.24, 0.60, -0.04], [-0.12, 0.46, -0.02], [-0.02, 0.40, -0.06], [0.07, 0.42, -0.09], [0.13, 0.50, -0.095], [0.135, 0.575, -0.080]], 0.028, M.insulation, { segLen: 0.05, radial: 10, part: 'pipe' });
+    // v39: the loose insulation loop is tucked behind the scaled TMP controller (no U-shaped
+    // loop hanging in the now-empty bay below the smaller controller).
+    K.tube(core, [[-0.30, 0.86, -0.09], [-0.275, 0.70, -0.065], [-0.225, 0.60, -0.095], [-0.155, 0.555, -0.115], [-0.095, 0.540, -0.110], [-0.050, 0.555, -0.095]], 0.028, M.insulation, { segLen: 0.05, radial: 10, part: 'pipe' });
 
     /* ============================================================
        v26 GEN — wheeled mobile-cart cover + AE Apex 1513 (LVBP) /
