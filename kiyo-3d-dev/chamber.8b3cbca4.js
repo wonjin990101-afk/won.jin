@@ -23,11 +23,12 @@
     const root = new THREE.Group(); root.name = 'ChamberCutaway';
     const out = { group: root, layers: {}, parts: {} };
 
-    /* ---------- plinth ---------- */
+    /* ---------- plinth (v37: grouped so the explode view lowers it with the TMP layer) ---------- */
+    const plinthG = new THREE.Group(); plinthG.name = 'ChamberPlinth'; root.add(plinthG); out.plinth = plinthG;
     const pl = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.12, 0.10, 48), M.greyPanel);
-    pl.position.y = 0.05; pl.receiveShadow = true; pl.castShadow = true; root.add(pl);
-    K.lathe(root, [[0.001, 0.10], [0.98, 0.10], [0.98, 0.125], [0.001, 0.125]], 48, M.steelDark, 0, 0, 0, { cast: false });
-    K.decal(root, K.dynText(V.chip + ' · Kiyo TCP Chamber', { w: 1024, h: 96, color: '#3a3f45', size: 52, weight: '800' }), 0.70, 0.064, -0.330, 0.135, 0.800, { rx: -Math.PI / 2 });
+    pl.position.y = 0.05; pl.receiveShadow = true; pl.castShadow = true; plinthG.add(pl);
+    K.lathe(plinthG, [[0.001, 0.10], [0.98, 0.10], [0.98, 0.125], [0.001, 0.125]], 48, M.steelDark, 0, 0, 0, { cast: false });
+    K.decal(plinthG, K.dynText(V.chip + ' · Kiyo TCP Chamber', { w: 1024, h: 96, color: '#3a3f45', size: 52, weight: '800' }), 0.70, 0.064, -0.330, 0.135, 0.800, { rx: -Math.PI / 2 });
 
     /* ---------- layer 6 : TMP + APC / TGV (v37 precision cutaway) ----------
        Turbo pump (Edwards STP maglev): cut-open casing → 5-stage radial
