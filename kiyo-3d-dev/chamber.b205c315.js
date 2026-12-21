@@ -90,8 +90,8 @@
       // 5 rotor blade stages (radial blades, pitched 20°–29° from the disc plane)
       const stY = [0.408, 0.368, 0.328, 0.288, 0.248];
       const stTip = [0.158, 0.156, 0.153, 0.150, 0.146];
-      const stN = [22, 22, 20, 18, 16];
-      const stBeta = [0.50, 0.46, 0.42, 0.38, 0.34];
+      const stN = [34, 34, 30, 28, 24];
+      const stBeta = [0.44, 0.42, 0.40, 0.38, 0.36];
       stY.forEach(function (y, si) {
         const rHub = 0.060 - si * 0.0035;
         const rTip = stTip[si];
@@ -99,7 +99,7 @@
         const rMid = rHub + 0.006 + len / 2;
         // hub disc for the stage
         K.cyl(L6, rHub + 0.009, rHub + 0.009, 0.012, M.steelDark, 0, y, 0, { seg: 28, part: 'tmp' });
-        const geo = new THREE.BoxGeometry(len, 0.0028, 0.022);
+        const geo = new THREE.BoxGeometry(len, 0.0024, 0.015);
         for (let i = 0; i < stN[si]; i++) {
           const th = (i / stN[si]) * Math.PI * 2 + si * 0.19;
           const m = new THREE.Mesh(geo, M.tmpSteel);
@@ -115,13 +115,13 @@
         const rOut = 0.1615, rIn = 0.078;
         const len = rOut - rIn;
         const rMid = rIn + len / 2;
-        const N = 20;
-        const geo = new THREE.BoxGeometry(len, 0.0024, 0.018);
+        const N = 30;
+        const geo = new THREE.BoxGeometry(len, 0.0022, 0.012);
         for (let i = 0; i < N; i++) {
           const th = (i / N) * Math.PI * 2 + si * 0.17;
           const m = new THREE.Mesh(geo, M.aluDark);
           m.position.set(Math.cos(th) * rMid, y, Math.sin(th) * rMid);
-          m.rotation.order = 'YXZ'; m.rotation.y = -th; m.rotation.x = -(0.58 - si * 0.02);
+          m.rotation.order = 'YXZ'; m.rotation.y = -th; m.rotation.x = -(0.56 - si * 0.02);
           m.castShadow = false; m.userData.part = 'tmp'; L6.add(m);
         }
         K.torus(L6, rIn, 0.0038, M.steelDark, 0, y, 0, { rx: Math.PI / 2, seg: 34, tub: 6, part: 'tmp', cast: false });
@@ -145,10 +145,10 @@
       // bottom drive motor: rotor can + partially cut stator with copper windings
       K.cyl(L6, 0.050, 0.050, 0.036, M.tmpSteel, 0, 0.148, 0, { seg: 28, part: 'tmp' });
       K.lathe(L6, [[0.064, 0.130], [0.088, 0.130], [0.088, 0.166], [0.064, 0.166], [0.064, 0.130]], 40, M.aluDark, 0, 0, 0, { phiStart: TPH0 + 0.14, phiLength: TPHL - 0.28, part: 'tmp' });
-      for (let i = 0; i < 24; i++) {
-        const a = Math.PI * (46 / 180) + (i / 23) * Math.PI * (230 / 180);   // only on the covered arc
-        const m = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.026, 0.007), M.tmpCoil);
-        m.position.set(Math.cos(a) * 0.071, 0.148, Math.sin(a) * 0.071);
+      for (let i = 0; i < 30; i++) {
+        const a = Math.PI * (46 / 180) + (i / 29) * Math.PI * (230 / 180);   // only on the covered arc
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.0055, 0.022, 0.0055), M.tmpCoil);
+        m.position.set(Math.cos(a) * 0.0735, 0.148, Math.sin(a) * 0.0735);
         m.rotation.y = -a; m.castShadow = false; m.userData.part = 'tmp'; L6.add(m);
       }
       // motor end bell + shaft cap
