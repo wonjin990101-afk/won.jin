@@ -68,8 +68,14 @@
         K.bolt(L6, Math.cos(a) * 0.193, 0.4705, Math.sin(a) * 0.193, 0.0062, { axis: 'y', part: 'tmp' });
       }
       // water-cooling channels embedded in the bottom flange (blue supply / red return — section dots at the cut)
-      K.torus(L6, 0.194, 0.0068, M.coolBlue, 0, 0.116, 0, { rx: Math.PI / 2, seg: 46, tub: 8, part: 'tmp' });
-      K.torus(L6, 0.194, 0.0068, M.coolRed, 0, 0.121, 0, { rx: Math.PI / 2, seg: 46, tub: 8, part: 'tmp' });
+      [0.116, 0.121].forEach(function (cy, ci) {
+        const arcGeo = new THREE.TorusGeometry(0.194, 0.0068, 8, 46, TPHL);
+        const am = new THREE.Mesh(arcGeo, ci ? M.coolRed : M.coolBlue);
+        am.position.set(0, cy, 0);
+        am.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -(Math.PI * 48 / 180))
+          .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));
+        am.castShadow = false; am.userData.part = 'tmp'; L6.add(am);
+      });
       // coolant fittings + hoses at the back-right side
       cY(K.cyl(L6, 0.011, 0.011, 0.034, M.brass, 0.212, 0.116, -0.040, { seg: 12, part: 'tmp' }), 0.9, 0, -0.35);
       cY(K.cyl(L6, 0.011, 0.011, 0.034, M.brass, 0.212, 0.122, -0.062, { seg: 12, part: 'tmp' }), 0.9, 0, -0.42);
@@ -81,19 +87,19 @@
       K.lathe(L6, [[0.001, 0.460], [0.020, 0.460], [0.030, 0.466], [0.024, 0.470], [0.001, 0.471]], 24, M.tmpSteel, 0, 0, 0, { part: 'tmp' });
       K.lathe(L6, [[0.016, 0.204], [0.034, 0.208], [0.038, 0.250], [0.044, 0.292], [0.049, 0.332], [0.053, 0.372], [0.057, 0.412], [0.060, 0.446], [0.016, 0.446]], 32, M.tmpSteel, 0, 0, 0, { part: 'tmp' });
 
-      // 5 rotor blade stages (radial blades, pitched 22°–35° from the disc plane)
-      const stY = [0.412, 0.372, 0.332, 0.292, 0.252];
+      // 5 rotor blade stages (radial blades, pitched 20°–29° from the disc plane)
+      const stY = [0.408, 0.368, 0.328, 0.288, 0.248];
       const stTip = [0.158, 0.156, 0.153, 0.150, 0.146];
-      const stN = [16, 16, 14, 12, 12];
-      const stBeta = [0.40, 0.46, 0.52, 0.58, 0.64];
+      const stN = [22, 22, 20, 18, 16];
+      const stBeta = [0.50, 0.46, 0.42, 0.38, 0.34];
       stY.forEach(function (y, si) {
-        const rHub = 0.057 - si * 0.0045;
+        const rHub = 0.060 - si * 0.0035;
         const rTip = stTip[si];
         const len = rTip - rHub - 0.004;
         const rMid = rHub + 0.006 + len / 2;
         // hub disc for the stage
-        K.cyl(L6, rHub + 0.008, rHub + 0.008, 0.011, M.steelDark, 0, y, 0, { seg: 28, part: 'tmp' });
-        const geo = new THREE.BoxGeometry(len, 0.0034, 0.030);
+        K.cyl(L6, rHub + 0.009, rHub + 0.009, 0.012, M.steelDark, 0, y, 0, { seg: 28, part: 'tmp' });
+        const geo = new THREE.BoxGeometry(len, 0.0028, 0.022);
         for (let i = 0; i < stN[si]; i++) {
           const th = (i / stN[si]) * Math.PI * 2 + si * 0.19;
           const m = new THREE.Mesh(geo, M.tmpSteel);
@@ -104,21 +110,21 @@
       });
 
       // fixed stator rings on the casing inner wall (between the rotor stages) + stiffening rings
-      const stStY = [0.432, 0.392, 0.352, 0.312, 0.272];
+      const stStY = [0.428, 0.388, 0.348, 0.308, 0.268];
       stStY.forEach(function (y, si) {
-        const rOut = 0.1615, rIn = 0.080;
+        const rOut = 0.1615, rIn = 0.078;
         const len = rOut - rIn;
         const rMid = rIn + len / 2;
-        const N = 18;
-        const geo = new THREE.BoxGeometry(len, 0.0028, 0.022);
+        const N = 20;
+        const geo = new THREE.BoxGeometry(len, 0.0024, 0.018);
         for (let i = 0; i < N; i++) {
           const th = (i / N) * Math.PI * 2 + si * 0.17;
-          const m = new THREE.Mesh(geo, M.steelDark);
+          const m = new THREE.Mesh(geo, M.aluDark);
           m.position.set(Math.cos(th) * rMid, y, Math.sin(th) * rMid);
-          m.rotation.order = 'YXZ'; m.rotation.y = -th; m.rotation.x = -(0.50 + si * 0.03);
+          m.rotation.order = 'YXZ'; m.rotation.y = -th; m.rotation.x = -(0.58 - si * 0.02);
           m.castShadow = false; m.userData.part = 'tmp'; L6.add(m);
         }
-        K.torus(L6, rIn, 0.0040, M.steelDark, 0, y, 0, { rx: Math.PI / 2, seg: 34, tub: 6, part: 'tmp', cast: false });
+        K.torus(L6, rIn, 0.0038, M.steelDark, 0, y, 0, { rx: Math.PI / 2, seg: 34, tub: 6, part: 'tmp', cast: false });
       });
 
       // maglev bearing coil packs (copper windings) — upper radial, lower radial, axial thrust
@@ -139,10 +145,10 @@
       // bottom drive motor: rotor can + partially cut stator with copper windings
       K.cyl(L6, 0.050, 0.050, 0.036, M.tmpSteel, 0, 0.148, 0, { seg: 28, part: 'tmp' });
       K.lathe(L6, [[0.064, 0.130], [0.088, 0.130], [0.088, 0.166], [0.064, 0.166], [0.064, 0.130]], 40, M.aluDark, 0, 0, 0, { phiStart: TPH0 + 0.14, phiLength: TPHL - 0.28, part: 'tmp' });
-      for (let i = 0; i < 18; i++) {
-        const a = Math.PI * (48 / 180) + (i / 17) * Math.PI * (226 / 180);   // only on the covered arc
-        const m = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.028, 0.012), M.tmpCoil);
-        m.position.set(Math.cos(a) * 0.074, 0.148, Math.sin(a) * 0.074);
+      for (let i = 0; i < 24; i++) {
+        const a = Math.PI * (46 / 180) + (i / 23) * Math.PI * (230 / 180);   // only on the covered arc
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.026, 0.007), M.tmpCoil);
+        m.position.set(Math.cos(a) * 0.071, 0.148, Math.sin(a) * 0.071);
         m.rotation.y = -a; m.castShadow = false; m.userData.part = 'tmp'; L6.add(m);
       }
       // motor end bell + shaft cap
@@ -168,40 +174,46 @@
 
     /* ===== TGV / APC (VAT Series 65.0 pendulum throttle gate valve) ===== */
     (function () {
-      // bottom ISO-F flange (mounted on the TMP inlet)
-      K.lathe(L6, [[0.001, 0.470], [0.204, 0.470], [0.212, 0.474], [0.212, 0.480], [0.202, 0.483], [0.001, 0.483]], 48, M.brushAlu, 0, 0, 0, { part: 'apc' });
-      // valve body housing — cut open on the camera-side window
-      K.lathe(L6, [[0.168, 0.483], [0.196, 0.483], [0.196, 0.547], [0.168, 0.547], [0.168, 0.483]], 46, M.vatBody, 0, 0, 0, { phiStart: TPH0, phiLength: TPHL, part: 'apc' });
-      // flared top adapter flange meeting the chamber body (Ø 0.60 at y 0.570)
-      K.lathe(L6, [[0.168, 0.545], [0.205, 0.545], [0.300, 0.558], [0.300, 0.570], [0.168, 0.570], [0.168, 0.545]], 48, M.brushAlu, 0, 0, 0, { part: 'apc' });
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2 + 0.26;
-        K.bolt(L6, Math.cos(a) * 0.262, 0.5705, Math.sin(a) * 0.262, 0.0064, { axis: 'y', part: 'apc' });
-        K.bolt(L6, Math.cos(a) * 0.207, 0.4770, Math.sin(a) * 0.207, 0.0058, { axis: 'y', part: 'apc' });
+      const CUT = { phiStart: TPH0, phiLength: TPHL };
+      // bottom ISO-F flange (mounted on the TMP inlet) — cut on the camera-side sector
+      K.lathe(L6, [[0.001, 0.470], [0.204, 0.470], [0.214, 0.474], [0.214, 0.480], [0.202, 0.483], [0.001, 0.483]], 46, M.brushAlu, 0, 0, 0, Object.assign({ part: 'apc' }, CUT));
+      // hard-anodised valve body housing — cut open on the camera-side window
+      K.lathe(L6, [[0.168, 0.483], [0.198, 0.483], [0.198, 0.548], [0.168, 0.548], [0.168, 0.483]], 46, M.vatBody, 0, 0, 0, Object.assign({ part: 'apc' }, CUT));
+      // flared top adapter flange meeting the chamber body (Ø 0.60 at y 0.570) — cut
+      K.lathe(L6, [[0.168, 0.548], [0.205, 0.548], [0.300, 0.560], [0.300, 0.570], [0.168, 0.570], [0.168, 0.548]], 48, M.brushAlu, 0, 0, 0, Object.assign({ part: 'apc' }, CUT));
+      // adapter flange bolt ring (covered arc only, so the cut sector stays clean)
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        let deg = Math.round(a * 180 / Math.PI); if (deg > 180) deg -= 360;
+        if (deg > -84 && deg < 42) continue;
+        K.bolt(L6, Math.sin(a) * 0.262, 0.5705, Math.cos(a) * 0.262, 0.0064, { axis: 'y', part: 'apc' });
+        K.bolt(L6, Math.sin(a) * 0.207, 0.4770, Math.cos(a) * 0.207, 0.0058, { axis: 'y', part: 'apc' });
       }
 
-      // valve seat housing: annular seat ring with O-ring grooves + movable sealing ring
-      K.lathe(L6, [[0.134, 0.534], [0.166, 0.534], [0.166, 0.558], [0.134, 0.558], [0.134, 0.534]], 48, M.alu, 0, 0, 0, { part: 'apc' });
-      K.torus(L6, 0.158, 0.0042, M.deep, 0, 0.548, 0, { rx: Math.PI / 2, seg: 40, tub: 6, part: 'apc' });     // outer O-ring groove
-      K.torus(L6, 0.142, 0.0042, M.deep, 0, 0.548, 0, { rx: Math.PI / 2, seg: 40, tub: 6, part: 'apc' });     // inner O-ring groove
-      K.torus(L6, 0.150, 0.0052, M.rubber, 0, 0.538, 0, { rx: Math.PI / 2, seg: 40, tub: 8, part: 'apc' });   // Viton sealing ring (spring-loaded)
+      // valve seat housing: stepped annular seat ring with two O-ring grooves (sculpted in the lathe profile)
+      const seatProf = [[0.132, 0.536], [0.132, 0.556], [0.139, 0.556], [0.139, 0.549], [0.145, 0.549], [0.145, 0.556],
+        [0.153, 0.556], [0.153, 0.549], [0.159, 0.549], [0.159, 0.556], [0.168, 0.556], [0.168, 0.548], [0.168, 0.536], [0.132, 0.536]];
+      K.lathe(L6, seatProf, 48, M.alu, 0, 0, 0, { part: 'apc' });
+      K.torus(L6, 0.142, 0.0034, M.deep, 0, 0.552, 0, { rx: Math.PI / 2, seg: 40, tub: 6, part: 'apc' });      // inner O-ring in groove
+      K.torus(L6, 0.156, 0.0034, M.deep, 0, 0.552, 0, { rx: Math.PI / 2, seg: 40, tub: 6, part: 'apc' });      // outer O-ring in groove
+      K.torus(L6, 0.150, 0.0052, M.rubber, 0, 0.539, 0, { rx: Math.PI / 2, seg: 40, tub: 8, part: 'apc' });    // spring-loaded Viton sealing ring
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2 + 0.39;
-        K.cyl(L6, 0.0040, 0.0040, 0.014, M.steel, Math.cos(a) * 0.150, 0.548, Math.sin(a) * 0.150, { seg: 8, part: 'apc' });
+        K.cyl(L6, 0.0040, 0.0040, 0.013, M.steel, Math.cos(a) * 0.150, 0.533, Math.sin(a) * 0.150, { seg: 8, part: 'apc' });
       }
 
-      // pendulum swing arm + throttle plate (pivots on the offset shaft at x = +0.175)
+      // pendulum swing arm + throttle plate (pivots on the offset shaft at x = +0.175, throttled 0.36 rad)
       const PIVX = 0.175, ARM = 0.175;
       const pend = new THREE.Group(); pend.position.set(PIVX, 0, 0); pend.rotation.y = 0.36; L6.add(pend);
       K.pbox(pend, ARM + 0.022, 0.016, 0.052, M.aluDark, -ARM / 2 - 0.004, 0.520, 0, { r: 0.008, b: 0.004, part: 'apc' });
       K.cyl(pend, 0.026, 0.026, 0.030, M.steelDark, 0, 0.520, 0, { seg: 20, part: 'apc' });
-      const plate = K.cyl(pend, 0.144, 0.144, 0.012, M.tmpSteel, -ARM, 0.520, 0, { seg: 44, part: 'apc' });
+      K.cyl(pend, 0.144, 0.144, 0.012, M.tmpSteel, -ARM, 0.520, 0, { seg: 44, part: 'apc' });
       K.torus(pend, 0.137, 0.0045, M.steelDark, -ARM, 0.5145, 0, { rx: Math.PI / 2, seg: 40, tub: 6, part: 'apc' });
       K.cyl(pend, 0.032, 0.032, 0.022, M.steelDark, -ARM, 0.5275, 0, { seg: 20, part: 'apc' });
       K.bolt(pend, -ARM + 0.10, 0.527, 0.0, 0.006, { axis: 'y', part: 'apc' });
       K.bolt(pend, -ARM - 0.09, 0.527, 0.0, 0.006, { axis: 'y', part: 'apc' });
 
-      // offset pivot shaft + rotary feedthrough boss (inside the housing wall)
+      // offset pivot shaft + rotary feedthrough boss (inside the housing wall on +X)
       K.cyl(L6, 0.015, 0.015, 0.070, M.steel, PIVX, 0.534, 0, { seg: 18, part: 'apc' });
       K.cyl(L6, 0.030, 0.030, 0.020, M.brushAlu, PIVX, 0.556, 0, { seg: 22, part: 'apc' });
       K.torus(L6, 0.030, 0.0045, M.deep, PIVX, 0.566, 0, { rx: Math.PI / 2, seg: 22, tub: 6, part: 'apc' });
