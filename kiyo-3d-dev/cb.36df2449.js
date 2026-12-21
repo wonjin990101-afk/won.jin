@@ -2786,7 +2786,7 @@
       // horizontal foreline run from the lower jacket elbow toward the front white base rail:
       //   P0 (0.248, 0.287) → foreline isolation gate valve → exhaust manifold tee TEE (0.03, 0.482)
       const P0x = 0.248, P0z = 0.287, HY = 0.150;
-      const TEE = { x: 0.03, y: 0.162, z: 0.482 };
+      const TEE = { x: 0.075, y: 0.162, z: 0.482 };
       const Dx = TEE.x - P0x, Dz = TEE.z - P0z;
       const LEN = Math.sqrt(Dx * Dx + Dz * Dz);
       const UX = Dx / LEN, UZ = Dz / LEN;           // (−0.745, 0.667) main-run direction
@@ -2902,7 +2902,7 @@
       }
 
       /* ===== (4B) roughing valve bypass line ===== */
-      const RX = 0.432, RZ = -0.200, RY = 0.162;
+      const RX = 0.375, RZ = -0.170, RY = 0.162;
       // chamber roughing port flange under the Cb ceiling plate (y 0.910), behind-right of the stack
       K.lathe(core, [[0.001, 0.892], [0.050, 0.892], [0.060, 0.895], [0.060, 0.906], [0.054, 0.910], [0.001, 0.910]], 40, M.brushAlu, RX, 0, RZ, { part: TP });
       if (!lod) {
@@ -2963,8 +2963,8 @@
       K.cyl(core, 0.006, 0.006, 0.010, M.yellow, SX - 0.010, SY + 0.059, SZ, { seg: 10, part: TP });
       K.tube(core, [[SX + 0.012, SY + 0.056, SZ], [SX + 0.026, 0.336, SZ + 0.020], [RX - 0.022, 0.326, RZ + 0.070], [RX - 0.014, 0.302, RZ + 0.082], [RX - 0.008, 0.290, RZ + 0.090]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: TP });
       K.tube(core, [[SX - 0.010, SY + 0.056, SZ], [SX - 0.006, 0.344, SZ - 0.006], [RX - 0.010, 0.336, RZ + 0.050], [RX - 0.006, 0.300, RZ + 0.088], [RX - 0.004, 0.288, RZ + 0.100]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: TP });
-      // air supply tube from the solenoid up along the pipe flank to the ceiling (y 0.905)
-      K.tube(core, [[SX - 0.006, SY - 0.018, SZ - 0.016], [SX - 0.012, 0.224, SZ - 0.040], [SX - 0.016, 0.300, SZ - 0.058], [SX - 0.010, 0.500, SZ - 0.062], [SX + 0.010, 0.700, SZ - 0.050], [SX + 0.022, 0.850, SZ - 0.040], [SX + 0.024, 0.905, SZ - 0.038]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: TP });
+      // air supply tube from the solenoid around the right flank of the valve up to the ceiling (y 0.905)
+      K.tube(core, [[SX + 0.006, SY - 0.026, SZ - 0.006], [SX + 0.020, 0.216, SZ - 0.012], [RX + 0.050, 0.232, RZ + 0.020], [RX + 0.056, 0.320, RZ + 0.000], [RX + 0.050, 0.500, RZ - 0.006], [RX + 0.048, 0.700, RZ - 0.012], [RX + 0.046, 0.850, RZ - 0.010], [RX + 0.046, 0.905, RZ - 0.010]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: TP });
       // 'ROUGHING VLV' label plate on the lower front of the body
       K.pbox(core, 0.090, 0.016, 0.004, M.vatBlack, RX, 0.229, RZ + 0.048, { r: 0.003, b: 0.001, part: TP });
       K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.084, 0.0158, RX, 0.229, RZ + 0.0502, { part: TP });
@@ -3532,7 +3532,7 @@
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (∪-커버 내장)', s: '평평한 상판 + 둥근 ∪자형 판금 커버 안쪽에 내장된 원통형 CDA 히터', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '2단 전면 직사각 도어 · Lam 832-038915-101' },
       { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(Ø 0.46 m, Cb 천장 직결) · Edwards STP-iXA3306C 마그레브 TMP · 이그져스트 포라인 + 공압 러핑 밸브 + KF10 N2 퍼지' },
-      { p: [0.432, 0.262, -0.110], t: '러핑 밸브 (Roughing Valve)', s: '챔버 러핑 포트 → 공압 러핑 밸브 바이패스 → 이그져스트 매니폴드 티 → 드롭 플랜지' },
+      { p: [0.375, 0.268, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '챔버 러핑 포트 → 공압 러핑 밸브 바이패스 → 이그져스트 매니폴드 티 → 드롭 플랜지' },
       out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (바퀴형 카트)', s: 'LVBP Apex 1513 / HVBP Paramount 3013' }
     ];
 
