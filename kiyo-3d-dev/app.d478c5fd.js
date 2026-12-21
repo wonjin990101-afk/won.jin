@@ -880,7 +880,7 @@
     const qm = qs.get('mode');
     if (qm === 'cb' || qm === 'cluster' || qm === 'chamber') setMode(qm, true);
     const qsel = qs.get('sel');
-    if (qsel && PARTS[qsel]) { showPart(qsel); if (state.mode === 'cb' && qsel === 'turbopump') focusSelected(); }
+    if (qsel && PARTS[qsel]) { showPart(qsel); if (state.mode === 'cb' && qsel === 'turbopump' && !qs.get('cam')) focusSelected(); }
     const qcam = qs.get('cam');
     if (qcam) {
       const a = qcam.split(',').map(Number);
