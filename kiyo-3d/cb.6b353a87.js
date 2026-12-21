@@ -11,8 +11,9 @@
      tier 3 (Cb lower cover) h 0.58  w 0.96   y 0.93 .. 1.51  (perf vents ×2 + EMO)
    Left pillar: full-height frame column, x -0.735..-0.515, y 0..2.50 (+top box)
    Right lift pillar: x 0.545..0.745, y 0.74..2.86 + lower pedestal 0..0.95
-   Lower frame: black ESC lower drum + maroon-band TMP + foreline / gate valve /
-         manometer / insulated hose (no matcher drawer in the lower frame)
+   Lower frame: VAT pendulum TGV (top flange flush to the Cb ceiling plate) +
+         maroon-band TMP + foreline / gate valve / manometer / insulated hose
+         (no matcher drawer in the lower frame)
    GEN cover: asymmetric stepped sheet-metal open housing x -0.68..0.00, z 0.54..1.32
    ===================================================================== */
 (function (global) {
@@ -2497,13 +2498,18 @@
     buildLeftLowerExtras(low, lod);
 
     /* ============================================================
-       v37 — LOWER STACK REBUILD (field photo 920818 + Edwards STP-iXA3306C
+       v38 — LOWER STACK: TGV TOP CLEAN (field photo 920818 + Edwards STP-iXA3306C
        maglev TMP + VAT Series 65.0 pendulum throttle gate valve):
-         · ESC lower drum (black anodised, y 0.790 .. 0.906)
+         · (removed) the black ESC lower drum that sat above the TGV in v37 —
+           nothing sits on top of the VAT valve any more
          · VAT pendulum TGV (hard-anodised body, ISO-F bolt rings, offset
            stepper actuator + heatsink + controller connector, opening
-           indicator, pneumatic actuator + solenoid + blue air tubes)
-         · Edwards STP maglev TMP: brushed stainless body, maroon clamp
+           indicator, pneumatic actuator + solenoid + blue air tubes): body
+           stretched upward so the top ISO-F flange (y 0.892 .. 0.910) bears
+           flush against the Cb ceiling plate (plate bottom y 0.910); bottom
+           flange stays at 0.615, mated to the TMP inlet flange. Stack top = TGV.
+         · Edwards STP maglev TMP (y 0.187 .. 0.615, unchanged in v38):
+           brushed stainless body, maroon clamp
            band + nameplate, annular cooling fins, bolted bottom flange,
            red integrated controller + black connector panel, water
            manifold with blue/red hoses, KF40 backing port
@@ -2531,67 +2537,46 @@
     function orientY(mesh, dx, dy, dz) { mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize()); return mesh; }
     function orientZ(mesh, dx, dy, dz) { mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(dx, dy, dz).normalize()); return mesh; }
 
-    /* ---- (1) ESC lower drum (black anodised) y 0.790 .. 0.906 ---- */
-    K.lathe(core, [[0.001, 0.790], [0.202, 0.790], [0.210, 0.800], [0.210, 0.862], [0.238, 0.872], [0.240, 0.900], [0.226, 0.906], [0.001, 0.906]], 40, M.black, BX, 0, BZ, { part: TP });
-    K.torus(core, 0.2115, 0.0058, M.steelDark, BX, 0.826, BZ, { rx: Math.PI / 2, cast: false, part: TP });
-    K.torus(core, 0.2405, 0.007, M.steelDark, BX, 0.886, BZ, { rx: Math.PI / 2, cast: false, seg: 40, part: TP });
-    if (!lod) {
-      [-0.16, -0.10, -0.04, 0.02, 0.08, 0.14].forEach(function (dx) {
-        const zz = BZ + Math.sqrt(Math.max(0.01, 0.240 * 0.240 - dx * dx));
-        hexBolt(core, BX + dx, 0.8888, zz, 0.0058, 'y', TP);
-      });
-      [0, 45, 90, 135, 180, 225, 270, 315].forEach(function (deg) {
-        const a = deg * Math.PI / 180;
-        K.bolt(core, BX + Math.cos(a) * 0.2115, 0.7915, BZ + Math.sin(a) * 0.2115, 0.0052, { axis: 'y', part: TP });
-      });
-    }
-    // labels wrapped tangentially on the drum front (radius 0.2115)
-    (function () {
-      const R = 0.2118;
-      function drumDecal(tex, w, h, y, ang) {
-        K.decal(core, tex, w, h, BX + Math.sin(ang) * R, y, BZ + Math.cos(ang) * R, { ry: ang, part: TP });
-      }
-      drumDecal(K.tex('triSticker'), 0.040, 0.040, 0.862, -0.44);
-      drumDecal(K.tex('goldLabel'), 0.046, 0.038, 0.860, -0.17);
-      drumDecal(K.tex('warnLabelA'), 0.104, 0.040, 0.852, 0.10);
-      drumDecal(K.tex('dangerLabelB'), 0.090, 0.040, 0.812, -0.22);
-      drumDecal(K.tex('triSticker'), 0.038, 0.038, 0.808, 0.27);
-    })();
-
-    /* ---- (2) VAT Series 65.0 pendulum throttle gate valve (TGV) y 0.615 .. 0.790 ---- */
+    /* ---- (1) VAT Series 65.0 pendulum throttle gate valve (TGV) y 0.615 .. 0.910 ---- */
+    // v38: the ESC lower drum (0.790 .. 0.906) is removed. The TGV body is
+    // stretched upward so its top ISO-F flange top face (y 0.910) bears flush
+    // against the Cb ceiling plate underside (STACK_BOT 0.95 - 0.06/2 = 0.910).
+    // Bottom ISO-F flange stays at 0.615 (mated to the TMP inlet flange).
     // top / bottom ISO-F flanges with dense hex-bolt rings
-    K.lathe(core, [[0.001, 0.774], [0.228, 0.774], [0.246, 0.778], [0.246, 0.788], [0.238, 0.790], [0.001, 0.790]], 44, M.brushAlu, BX, 0, BZ, { part: TP });
+    K.lathe(core, [[0.001, 0.892], [0.228, 0.892], [0.246, 0.896], [0.246, 0.906], [0.238, 0.910], [0.001, 0.910]], 44, M.brushAlu, BX, 0, BZ, { part: TP });
     K.lathe(core, [[0.001, 0.615], [0.238, 0.615], [0.246, 0.618], [0.246, 0.629], [0.236, 0.632], [0.001, 0.632]], 44, M.brushAlu, BX, 0, BZ, { part: TP });
     // hard-anodised valve body (teardrop becomes lathe barrel + offset shaft housing toward +X)
-    K.lathe(core, [[0.214, 0.630], [0.228, 0.638], [0.228, 0.768], [0.214, 0.774]], 44, M.vatBody, BX, 0, BZ, { part: TP });
-    K.pbox(core, 0.150, 0.122, 0.290, M.vatBody, BX + 0.205, 0.703, BZ, { r: 0.026, b: 0.010, part: TP });
-    K.pbox(core, 0.140, 0.010, 0.270, M.vatBlack, BX + 0.205, 0.768, BZ, { r: 0.006, b: 0.003, part: TP });
+    K.lathe(core, [[0.214, 0.630], [0.228, 0.638], [0.228, 0.886], [0.214, 0.892]], 44, M.vatBody, BX, 0, BZ, { part: TP });
+    K.pbox(core, 0.150, 0.242, 0.290, M.vatBody, BX + 0.205, 0.763, BZ, { r: 0.026, b: 0.010, part: TP });
+    K.pbox(core, 0.140, 0.010, 0.270, M.vatBlack, BX + 0.205, 0.879, BZ, { r: 0.006, b: 0.003, part: TP });
     if (!lod) {
-      // top flange bolt ring (12)
+      // top flange bolt ring (12) — v38: the flange top face is bolted flush to the
+      // ceiling plate, so the hex heads now sit on the underside rim of the top flange
+      // (facing down, all below y 0.910)
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2 + 0.26;
-        hexBolt(core, BX + Math.cos(a) * 0.227, 0.7905, BZ + Math.sin(a) * 0.227, 0.0052, 'y', TP);
+        hexBolt(core, BX + Math.cos(a) * 0.2385, 0.8945, BZ + Math.sin(a) * 0.2385, 0.0052, '-y', TP);
       }
       // body perimeter socket screws (radial, around the barrel waist)
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2 + 0.39;
         const bx = BX + Math.cos(a) * 0.2285, bz = BZ + Math.sin(a) * 0.2285;
-        orientY(K.cyl(core, 0.0052, 0.0052, 0.006, M.steelDark, bx, 0.668, bz, { seg: 10, part: TP }), Math.cos(a), 0, Math.sin(a));
+        orientY(K.cyl(core, 0.0052, 0.0052, 0.006, M.steelDark, bx, 0.760, bz, { seg: 10, part: TP }), Math.cos(a), 0, Math.sin(a));
       }
       // shaft-housing cover screws
       [[-0.055, -0.115], [-0.055, 0.115], [0.055, -0.115], [0.055, 0.115]].forEach(function (p) {
-        K.bolt(core, BX + 0.205 + p[0], 0.7735, BZ + p[1], 0.0050, { axis: 'y', part: TP });
+        K.bolt(core, BX + 0.205 + p[0], 0.8845, BZ + p[1], 0.0050, { axis: 'y', part: TP });
       });
     }
     // VAT embossed logo on the front of the barrel
-    K.decal(core, K.dynText('VAT', { w: 256, h: 128, color: '#82888d', weight: '900', size: 108, dy: 6 }), 0.090, 0.045, BX - 0.042, 0.706, BZ + 0.2288, { part: TP });
+    K.decal(core, K.dynText('VAT', { w: 256, h: 128, color: '#82888d', weight: '900', size: 108, dy: 6 }), 0.090, 0.045, BX - 0.042, 0.760, BZ + 0.2288, { part: TP });
     // opening indicator (front-right of the body, tangential bezel + yellow pointer + scale)
     (function () {
       const ang = 0.48, R = 0.2285;
       const ix = BX + Math.sin(ang) * R, iz = BZ + Math.cos(ang) * R;
-      K.pbox(core, 0.040, 0.094, 0.014, M.vatBlack, ix, 0.700, iz, { r: 0.005, b: 0.002, ry: ang, part: TP });
-      K.decal(core, K.tex('tgvScale'), 0.032, 0.080, ix + Math.sin(ang) * 0.0075, 0.700, iz + Math.cos(ang) * 0.0075, { ry: ang, part: TP });
-      if (!lod) K.bolt(core, ix - Math.cos(ang) * 0.012, 0.749, iz + Math.sin(ang) * 0.012, 0.0038, { axis: 'y', part: TP });
+      K.pbox(core, 0.040, 0.094, 0.014, M.vatBlack, ix, 0.760, iz, { r: 0.005, b: 0.002, ry: ang, part: TP });
+      K.decal(core, K.tex('tgvScale'), 0.032, 0.080, ix + Math.sin(ang) * 0.0075, 0.760, iz + Math.cos(ang) * 0.0075, { ry: ang, part: TP });
+      if (!lod) K.bolt(core, ix - Math.cos(ang) * 0.012, 0.809, iz + Math.sin(ang) * 0.012, 0.0038, { axis: 'y', part: TP });
     })();
     // offset stepper actuator housing (+X): black body, heatsink fins, D-Sub, grey band, yellow VAT tag, cable gland
     (function () {
@@ -2639,7 +2624,7 @@
       }
     })();
 
-    /* ---- (3) Edwards STP-iXA3306C maglev turbomolecular pump  y 0.187 .. 0.615 ---- */
+    /* ---- (2) Edwards STP-iXA3306C maglev turbomolecular pump  y 0.187 .. 0.615 ---- */
     // inlet ISO-F flange (Ø ~0.48) — paired with the TGV bottom flange
     K.lathe(core, [[0.001, 0.600], [0.240, 0.600], [0.244, 0.604], [0.244, 0.611], [0.238, 0.615], [0.001, 0.615]], 48, M.tmpSteel, BX, 0, BZ, { part: TP });
     if (!lod) {
@@ -2885,12 +2870,15 @@
     /* ---- interior cable bundle of the lower frame ---- */
     /* v37: interior cable harness re-routed around the new foreline / gauge cluster
        (smooth arcs tucked to the right slot / left flank — front bay left clear) */
+    // v38: the upper runs are re-routed behind the stretched TGV and terminate at the
+    // ceiling plate underside (tube tops <= y 0.910) — the old 0.915 endings and the
+    // right-flank rise now collide with the enlarged TGV body / shaft housing.
     [
-      [[0.19, 0.330, 0.060], [0.260, 0.340, 0.020], [0.300, 0.420, 0.000], [0.305, 0.560, 0.020], [0.300, 0.720, 0.060], [0.290, 0.860, 0.100], [0.270, 0.915, 0.120]],
-      [[0.225, 0.330, 0.040], [0.280, 0.340, -0.010], [0.315, 0.440, -0.020], [0.320, 0.580, 0.000], [0.315, 0.720, 0.050], [0.300, 0.860, 0.080], [0.280, 0.915, 0.100]],
-      [[0.10, 0.320, 0.150], [0.200, 0.325, 0.120], [0.285, 0.350, 0.060], [0.330, 0.420, 0.030], [0.350, 0.550, 0.010], [0.340, 0.720, 0.030], [0.300, 0.915, 0.080]],
-      [[-0.10, 0.318, 0.160], [-0.190, 0.330, 0.130], [-0.250, 0.390, 0.100], [-0.270, 0.520, 0.070], [-0.265, 0.680, 0.050], [-0.250, 0.820, 0.050], [-0.245, 0.915, 0.040]],
-      [[0.30, 0.330, 0.020], [0.345, 0.400, -0.020], [0.360, 0.520, -0.040], [0.352, 0.620, -0.030], [0.345, 0.780, -0.020], [0.330, 0.915, 0.000]]
+      [[0.19, 0.330, 0.060], [0.260, 0.340, 0.020], [0.300, 0.420, 0.000], [0.312, 0.540, -0.060], [0.302, 0.620, -0.170], [0.285, 0.720, -0.300], [0.272, 0.820, -0.350], [0.265, 0.889, -0.370]],
+      [[0.225, 0.330, 0.040], [0.280, 0.340, -0.010], [0.315, 0.440, -0.020], [0.326, 0.540, -0.080], [0.318, 0.630, -0.200], [0.298, 0.740, -0.320], [0.288, 0.830, -0.365], [0.282, 0.889, -0.385]],
+      [[0.10, 0.320, 0.150], [0.200, 0.325, 0.120], [0.285, 0.350, 0.060], [0.330, 0.420, 0.030], [0.348, 0.520, -0.040], [0.345, 0.600, -0.140], [0.325, 0.690, -0.270], [0.313, 0.790, -0.335], [0.305, 0.893, -0.365]],
+      [[-0.10, 0.318, 0.160], [-0.190, 0.330, 0.130], [-0.250, 0.390, 0.100], [-0.270, 0.520, 0.070], [-0.265, 0.680, 0.050], [-0.250, 0.820, 0.050], [-0.245, 0.893, 0.040]],
+      [[0.30, 0.330, 0.020], [0.345, 0.400, -0.020], [0.365, 0.500, -0.090], [0.365, 0.590, -0.210], [0.345, 0.680, -0.330], [0.330, 0.790, -0.380], [0.322, 0.895, -0.400]]
     ].forEach(function (pts, i) {
       K.tube(core, pts, i < 2 ? 0.020 : (i === 4 ? 0.014 : 0.016), i === 5 ? M.redCable : (i < 2 ? M.greyPanel : M.rubber),
         { segLen: 0.07, radial: 10, part: TP });
@@ -3395,7 +3383,7 @@
       { p: [-0.34, 1.46, 0.56], t: 'Cb (3-Stack Chamber)', s: 'TCP Coil 상자 + 3단 하단 커버', left: true },
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (∪-커버 내장)', s: '평평한 상판 + 둥근 ∪자형 판금 커버 안쪽에 내장된 원통형 CDA 히터', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '2단 전면 직사각 도어 · Lam 832-038915-101' },
-      { p: [0.04, 0.66, 0.14], t: 'ESC + TMP', s: 'VAT 펜듈럼 TGV · Edwards STP 마그레브 TMP · MKS 히터 재킷 포라인' },
+      { p: [0.04, 0.76, 0.14], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(상단 플랜지 Cb 천장 직결) · Edwards STP 마그레브 TMP · MKS 히터 재킷 포라인' },
       out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (바퀴형 카트)', s: 'LVBP Apex 1513 / HVBP Paramount 3013' }
     ];
 
