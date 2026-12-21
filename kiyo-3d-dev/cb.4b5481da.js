@@ -1405,22 +1405,22 @@
       curvedLabel(g, K.tex('cmBand' + (i + 1)), 0.0422, 0.0245, 0, Math.PI * 2, XC, 1.229, zi, part, true);
       // big equipment sticker facing left-front (theta −45° → visible from the left side & left 3/4)
       curvedLabel(g, K.tex('cm' + (i + 1)), 0.0406, 0.054, -Math.PI / 4, 1.42, XC, 1.193, zi, part, true);
-      // black top cap ring + brushed silver top disc + dark gap ring
-      K.cyl(g, 0.0412, 0.0415, 0.018, M.cmKnob, XC, 1.257, zi, { seg: 40, part: part });
-      K.cyl(g, 0.0300, 0.0300, 0.003, M.steel, XC, 1.2645, zi, { seg: 28, part: part });
-      K.torus(g, 0.0355, 0.0042, M.black, XC, 1.2665, zi, { rx: Math.PI / 2, seg: 28, tub: 6, part: part });
+      // black top cap ring + brushed silver top disc + dark gap ring (sits flush on the band collar, y 1.243..1.261)
+      K.cyl(g, 0.0412, 0.0415, 0.018, M.cmKnob, XC, 1.252, zi, { seg: 40, part: part });
+      K.cyl(g, 0.0300, 0.0300, 0.003, M.steel, XC, 1.2595, zi, { seg: 28, part: part });
+      K.torus(g, 0.0355, 0.0042, M.black, XC, 1.2615, zi, { rx: Math.PI / 2, seg: 28, tub: 6, part: part });
       // 'at temperature' status LED on the left side of the top disc (E27H status option)
-      K.cyl(g, 0.0022, 0.0022, 0.0016, M.ledGreen, XC - 0.0215, 1.2666, zi + 0.013, { seg: 10, part: part, cast: false });
-      K.cyl(g, 0.0022, 0.0022, 0.0016, M.ledGreen, XC - 0.0215, 1.2666, zi - 0.013, { seg: 10, part: part, cast: false });
+      K.cyl(g, 0.0022, 0.0022, 0.0016, M.ledGreen, XC - 0.0215, 1.2616, zi + 0.013, { seg: 10, part: part, cast: false });
+      K.cyl(g, 0.0022, 0.0022, 0.0016, M.ledGreen, XC - 0.0215, 1.2616, zi - 0.013, { seg: 10, part: part, cast: false });
       // 15-pin D-Sub connector on top (flange · D shell · dark pin insert · 2 jackscrew posts)
-      K.pbox(g, 0.025, 0.003, 0.046, M.steel, xD, 1.2670, zi, { r: 0.0015, b: 0.0008, part: part });
-      K.pbox(g, 0.010, 0.011, 0.031, M.steel, xD, 1.2735, zi, { r: 0.002, b: 0.001, part: part });
-      K.b(g, 0.0075, 0.004, 0.026, M.deep, xD, 1.2778, zi, { cast: false, part: part });
-      [zi - 0.0205, zi + 0.0205].forEach(function (jz) { K.cyl(g, 0.0026, 0.0026, 0.012, M.steel, xD, 1.274, jz, { seg: 10, part: part }); });
+      K.pbox(g, 0.025, 0.003, 0.046, M.steel, xD, 1.2620, zi, { r: 0.0015, b: 0.0008, part: part });
+      K.pbox(g, 0.010, 0.011, 0.031, M.steel, xD, 1.2685, zi, { r: 0.002, b: 0.001, part: part });
+      K.b(g, 0.0075, 0.004, 0.026, M.deep, xD, 1.2728, zi, { cast: false, part: part });
+      [zi - 0.0205, zi + 0.0205].forEach(function (jz) { K.cyl(g, 0.0026, 0.0026, 0.012, M.steel, xD, 1.269, jz, { seg: 10, part: part }); });
       // mating plug hood + strain relief + cable ferrule + cable to the L3 side harness
-      K.pbox(g, 0.030, 0.022, 0.038, M.black, xD, 1.288, zi, { r: 0.006, b: 0.002, part: part });
-      K.cyl(g, 0.0072, 0.0086, 0.014, M.black, xD, 1.306, zi, { seg: 12, part: part });
-      K.cyl(g, 0.0068, 0.0068, 0.012, ferruleMat[i], xD, 1.321, zi, { seg: 12, part: part });
+      K.pbox(g, 0.030, 0.022, 0.038, M.black, xD, 1.283, zi, { r: 0.006, b: 0.002, part: part });
+      K.cyl(g, 0.0072, 0.0086, 0.014, M.black, xD, 1.301, zi, { seg: 12, part: part });
+      K.cyl(g, 0.0068, 0.0068, 0.012, ferruleMat[i], xD, 1.316, zi, { seg: 12, part: part });
       K.tube(g, cablePaths[i], 0.0052, M.rubber, { segLen: 0.05, radial: 8, part: part });
     });
     // white tie wrap where the 3 CM cables + heater leads meet the L3 side harness
