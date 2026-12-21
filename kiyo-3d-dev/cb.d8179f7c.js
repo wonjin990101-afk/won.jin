@@ -1366,35 +1366,35 @@
     cmMats();
     const g = new THREE.Group(); g.name = 'CM1_LeftChamber'; t3.add(g);
     const part = 'manometers';
-    const Y = 1.337, Z = -0.094, XC = -0.585, GZ = -0.045, CY = 1.403;
+    const Y = 1.337, Z = -0.094, XC = -0.585, GZ = -0.050, CY = 1.403;
     // compact elbow adapter on the existing KF-50 port face (elbow ball centred (x −0.503, y 1.342))
     K.mesh(new THREE.SphereGeometry(0.0165, 16, 10), M.steel, -0.503, 1.342, Z, { parent: g, part: part });
     if (!lod) K.torus(g, 0.0170, 0.0032, M.steelDark, -0.498, 1.339, Z, { ry: Math.PI / 2, seg: 20, tub: 6, part: part });
     // short stainless spool → valve block
     K.cyl(g, 0.0115, 0.0115, 0.064, M.steel, -0.531, Y, Z, { rz: Math.PI / 2, seg: lod ? 10 : 20, part: part });
     if (!lod) K.torus(g, 0.0135, 0.0028, M.steelDark, -0.545, Y, Z, { ry: Math.PI / 2, seg: 20, tub: 6, part: part });
-    // compact isolation valve block bridging the port line (z −0.094) to the gauge axis (z −0.045)
-    K.pbox(g, 0.048, 0.040, 0.078, M.steel, XC, 1.322, -0.070, { r: 0.007, b: 0.003, part: part, name: 'CmValve1' });
+    // compact isolation valve block bridging the port line (z −0.094) to the gauge axis (z −0.050)
+    K.pbox(g, 0.048, 0.040, 0.070, M.steel, XC, 1.322, -0.077, { r: 0.007, b: 0.003, part: part, name: 'CmValve1' });
     if (!lod) {
-      K.b(g, 0.044, 0.003, 0.072, M.seam, XC, 1.336, -0.070, { cast: false, part: part });
-      K.decal(g, K.dynText('CM1 · ISOLATION', { w: 384, h: 96, bg: '#262b31', color: '#eef2f5', size: 36, weight: '800', border: '#98a1a9', borderW: 6 }), 0.042, 0.0105, XC, 1.322, -0.0304, { part: part, opaque: true });
+      K.b(g, 0.044, 0.003, 0.064, M.seam, XC, 1.336, -0.077, { cast: false, part: part });
+      K.decal(g, K.dynText('CM1 · ISOLATION', { w: 384, h: 96, bg: '#262b31', color: '#eef2f5', size: 36, weight: '800', border: '#98a1a9', borderW: 6 }), 0.042, 0.0105, XC, 1.322, -0.0414, { part: part, opaque: true });
       // valve bonnet + packing nut + knurled hand knob facing −X (toward the viewer from the left)
-      K.cyl(g, 0.0100, 0.0100, 0.020, M.steel, XC - 0.034, 1.322, -0.070, { rz: Math.PI / 2, seg: 18, part: part });
-      K.cyl(g, 0.0120, 0.0120, 0.008, M.steelDark, XC - 0.048, 1.322, -0.070, { rz: Math.PI / 2, seg: 14, part: part });
-      K.cyl(g, 0.0190, 0.0190, 0.014, M.cmKnob, XC - 0.059, 1.322, -0.070, { rz: Math.PI / 2, seg: 26, part: part });
+      K.cyl(g, 0.0100, 0.0100, 0.020, M.steel, XC - 0.034, 1.322, -0.077, { rz: Math.PI / 2, seg: 18, part: part });
+      K.cyl(g, 0.0120, 0.0120, 0.008, M.steelDark, XC - 0.048, 1.322, -0.077, { rz: Math.PI / 2, seg: 14, part: part });
+      K.cyl(g, 0.0190, 0.0190, 0.014, M.cmKnob, XC - 0.059, 1.322, -0.077, { rz: Math.PI / 2, seg: 26, part: part });
       for (let k = 0; k < 8; k++) {
         const a = k * Math.PI / 4 + 0.2;
-        K.b(g, 0.016, 0.0045, 0.0045, M.cmKnob, XC - 0.059, 1.322 + Math.sin(a) * 0.019, -0.070 + Math.cos(a) * 0.019, { cast: false, part: part });
+        K.b(g, 0.016, 0.0045, 0.0045, M.cmKnob, XC - 0.059, 1.322 + Math.sin(a) * 0.019, -0.077 + Math.cos(a) * 0.019, { cast: false, part: part });
       }
-      K.cyl(g, 0.0095, 0.0095, 0.002, M.steel, XC - 0.0668, 1.322, -0.070, { rz: Math.PI / 2, seg: 14, part: part });
-      K.pbox(g, 0.002, 0.0030, 0.013, M.whiteCable, XC - 0.0678, 1.326, -0.070, { r: 0.0004, b: 0.0004, part: part });
+      K.cyl(g, 0.0095, 0.0095, 0.002, M.steel, XC - 0.0668, 1.322, -0.077, { rz: Math.PI / 2, seg: 14, part: part });
+      K.pbox(g, 0.002, 0.0030, 0.013, M.whiteCable, XC - 0.0678, 1.326, -0.077, { r: 0.0004, b: 0.0004, part: part });
       // 8 VCR nut + neck up to the gauge base
       K.cyl(g, 0.0165, 0.0165, 0.012, M.polishSteel, XC, 1.348, GZ, { seg: 6, part: part });
       K.cyl(g, 0.0092, 0.0092, 0.006, M.steel, XC, 1.351, GZ, { seg: 16, part: part });
     }
     buildCmTransducer(g, XC, CY, GZ, {
       idx: 1, lod: lod, thetaC: -Math.PI / 4, xDOff: 0.010, ferrule: M.regBlue,
-      cable: [[-0.575, 1.533, -0.045], [-0.576, 1.536, -0.070], [-0.578, 1.534, -0.110], [-0.580, 1.524, -0.155], [-0.583, 1.512, -0.205], [-0.586, 1.498, -0.255], [-0.588, 1.484, -0.305], [-0.589, 1.474, -0.350], [-0.588, 1.470, -0.395]]
+      cable: [[-0.575, 1.533, -0.050], [-0.576, 1.536, -0.075], [-0.578, 1.534, -0.115], [-0.580, 1.524, -0.158], [-0.583, 1.512, -0.207], [-0.586, 1.498, -0.255], [-0.588, 1.484, -0.305], [-0.589, 1.474, -0.350], [-0.588, 1.470, -0.395]]
     });
     if (!lod) {
       // white tie wrap where the CM1 cable joins the L3 side harness spine (y 1.470, z −0.396)
