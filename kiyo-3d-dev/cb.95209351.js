@@ -2914,14 +2914,14 @@
       // short SS spool + KF clamp → MKS terracotta heater-jacket bypass pipe (r 0.031) down to the roughing valve
       K.cyl(core, 0.033, 0.033, 0.026, M.tmpSteel, RX, 0.879, RZ, { seg: 22, part: TP });
       K.torus(core, 0.036, 0.006, M.steel, RX, 0.866, RZ, { rx: Math.PI / 2, seg: 22, tub: 8, part: TP });
-      K.tube(core, [[RX, 0.862, RZ], [RX, 0.720, RZ], [RX, 0.540, RZ], [RX, 0.400, RZ], [RX, 0.318, RZ]], 0.031, M.jacket, { segLen: 0.04, radial: 16, part: TP });
-      [0.800, 0.660, 0.520, 0.400].forEach(function (y) { K.cyl(core, 0.0335, 0.0335, 0.020, M.jacketStrap, RX, y, RZ, { seg: 20, open: true, part: TP }); });
+      K.tube(core, [[RX, 0.862, RZ], [RX, 0.780, RZ], [RX, 0.680, RZ], [RX, 0.578, RZ]], 0.031, M.jacket, { segLen: 0.04, radial: 16, part: TP });
+      [0.800, 0.700, 0.620].forEach(function (y) { K.cyl(core, 0.0335, 0.0335, 0.020, M.jacketStrap, RX, y, RZ, { seg: 20, open: true, part: TP }); });
       if (!lod) {
-        [0.800, 0.660, 0.520, 0.400].forEach(function (y) {
+        [0.800, 0.700, 0.620].forEach(function (y) {
           K.pbox(core, 0.024, 0.024, 0.010, M.jacketStrap, RX, y, RZ + 0.036, { r: 0.003, b: 0.0015, part: TP });
           K.pbox(core, 0.012, 0.012, 0.005, M.steelDark, RX, y, RZ + 0.042, { r: 0.002, b: 0.001, part: TP });
         });
-        K.decal(core, K.tex('heaterLabel'), 0.052, 0.026, RX, 0.585, RZ + 0.0325, { part: TP });
+        K.decal(core, K.tex('heaterLabel'), 0.052, 0.026, RX, 0.660, RZ + 0.0325, { part: TP });
         // CHAMBER ROUGHING label plate on the spool front
         K.pbox(core, 0.066, 0.014, 0.004, M.vatBlack, RX, 0.884, RZ + 0.035, { r: 0.002, b: 0.001, part: TP });
         K.decal(core, K.dynText('CHAMBER ROUGHING', { w: 512, h: 80, bg: '#1c1f23', color: '#e8ecef', size: 52, weight: '800' }), 0.062, 0.0097, RX, 0.884, RZ + 0.0372, { part: TP });
@@ -2932,14 +2932,15 @@
         K.cyl(core, 0.0080, 0.0080, 0.032, M.vatBlack, RX + l[0] * 1.4, 0.700, RZ + 0.052, { seg: 12, part: TP });
         K.cyl(core, 0.0055, 0.0055, 0.012, M.brass, RX + l[0] * 1.4, 0.678, RZ + 0.052, { seg: 12, part: TP });
       });
-      // ---- pneumatic ROUGHING VALVE at y 0.208..0.316 (angle body + front-facing air cylinder) ----
-      K.cyl(core, 0.044, 0.044, 0.012, M.brushAlu, RX, 0.214, RZ, { seg: 24, part: TP });      // bottom flange
-      K.torus(core, 0.046, 0.0055, M.steelDark, RX, 0.220, RZ, { rx: Math.PI / 2, seg: 24, tub: 8, part: TP });
-      K.cyl(core, 0.044, 0.044, 0.012, M.brushAlu, RX, 0.310, RZ, { seg: 24, part: TP });      // top bonnet flange
-      K.torus(core, 0.034, 0.0055, M.steelDark, RX, 0.318, RZ, { rx: Math.PI / 2, seg: 22, tub: 8, part: TP });
-      K.pbox(core, 0.094, 0.084, 0.092, M.aluDark, RX, 0.262, RZ, { r: 0.012, b: 0.005, part: TP });
+      // ---- pneumatic ROUGHING VALVE at y 0.474..0.574 (angle body + front-facing air cylinder) ----
+      const VY = 0.520;
+      K.cyl(core, 0.044, 0.044, 0.012, M.brushAlu, RX, VY - 0.048, RZ, { seg: 24, part: TP });      // bottom flange
+      K.torus(core, 0.046, 0.0055, M.steelDark, RX, VY - 0.042, RZ, { rx: Math.PI / 2, seg: 24, tub: 8, part: TP });
+      K.cyl(core, 0.044, 0.044, 0.012, M.brushAlu, RX, VY + 0.048, RZ, { seg: 24, part: TP });      // top bonnet flange
+      K.torus(core, 0.034, 0.0055, M.steelDark, RX, VY + 0.056, RZ, { rx: Math.PI / 2, seg: 22, tub: 8, part: TP });
+      K.pbox(core, 0.094, 0.084, 0.092, M.aluDark, RX, VY, RZ, { r: 0.012, b: 0.005, part: TP });
       // silver pneumatic actuator cylinder on the front (+Z) face, axis along Z
-      const AY = 0.266, AZc = RZ + 0.095;
+      const AY = VY + 0.004, AZc = RZ + 0.095;
       K.pbox(core, 0.070, 0.058, 0.014, M.alu, RX, AY, RZ + 0.053, { r: 0.008, b: 0.003, part: TP });          // mount block
       K.pbox(core, 0.022, 0.022, 0.020, M.steelDark, RX, AY, RZ + 0.050, { r: 0.004, b: 0.002, part: TP });     // piston rod
       K.cyl(core, 0.024, 0.024, 0.066, M.tmpSteel, RX, AY, AZc, { rx: Math.PI / 2, seg: 20, part: TP });        // barrel
@@ -2955,25 +2956,25 @@
         K.decal(core, K.dynText('OPEN - CLOSE', { w: 384, h: 64, bg: '#1c1f23', color: '#e8ecef', size: 40, weight: '800' }), 0.044, 0.0073, RX, AY + 0.0322, AZc, { rx: -Math.PI / 2, part: TP });
       }
       // solenoid manifold block on the left (−X) side of the valve body + two coils + blue air tubes
-      const SX = RX - 0.074, SY = 0.258, SZ = RZ + 0.012;
+      const SX = RX - 0.074, SY = VY - 0.004, SZ = RZ + 0.012;
       K.pbox(core, 0.050, 0.052, 0.048, M.steelDark, SX, SY, SZ, { r: 0.006, b: 0.002, part: TP });
       K.pbox(core, 0.016, 0.040, 0.040, M.alu, SX + 0.030, SY, SZ, { r: 0.004, b: 0.002, part: TP });
       K.cyl(core, 0.013, 0.013, 0.030, M.airBlue, SX - 0.010, SY + 0.040, SZ, { seg: 14, part: TP });
       K.cyl(core, 0.013, 0.013, 0.030, M.vatBlack, SX + 0.012, SY + 0.040, SZ, { seg: 14, part: TP });
       K.cyl(core, 0.006, 0.006, 0.010, M.yellow, SX - 0.010, SY + 0.059, SZ, { seg: 10, part: TP });
-      K.tube(core, [[SX + 0.012, SY + 0.056, SZ], [SX + 0.026, 0.336, SZ + 0.020], [RX - 0.022, 0.326, RZ + 0.070], [RX - 0.014, 0.302, RZ + 0.082], [RX - 0.008, 0.290, RZ + 0.090]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: TP });
-      K.tube(core, [[SX - 0.010, SY + 0.056, SZ], [SX - 0.006, 0.344, SZ - 0.006], [RX - 0.010, 0.336, RZ + 0.050], [RX - 0.006, 0.300, RZ + 0.088], [RX - 0.004, 0.288, RZ + 0.100]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: TP });
+      K.tube(core, [[SX + 0.012, SY + 0.056, SZ], [SX + 0.026, 0.594, SZ + 0.020], [RX - 0.022, 0.584, RZ + 0.070], [RX - 0.014, 0.560, RZ + 0.082], [RX - 0.008, 0.548, RZ + 0.090]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: TP });
+      K.tube(core, [[SX - 0.010, SY + 0.056, SZ], [SX - 0.006, 0.602, SZ - 0.006], [RX - 0.010, 0.594, RZ + 0.050], [RX - 0.006, 0.558, RZ + 0.088], [RX - 0.004, 0.546, RZ + 0.100]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: TP });
       // air supply tube from the solenoid around the right flank of the valve up to the ceiling (y 0.905)
-      K.tube(core, [[SX + 0.006, SY - 0.026, SZ - 0.006], [SX + 0.020, 0.216, SZ - 0.012], [RX + 0.050, 0.232, RZ + 0.020], [RX + 0.056, 0.320, RZ + 0.000], [RX + 0.050, 0.500, RZ - 0.006], [RX + 0.048, 0.700, RZ - 0.012], [RX + 0.046, 0.850, RZ - 0.010], [RX + 0.046, 0.905, RZ - 0.010]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: TP });
+      K.tube(core, [[SX + 0.006, SY + 0.030, SZ - 0.006], [RX + 0.050, 0.580, RZ + 0.020], [RX + 0.056, 0.640, RZ + 0.000], [RX + 0.050, 0.740, RZ - 0.004], [RX + 0.048, 0.850, RZ - 0.008], [RX + 0.046, 0.905, RZ - 0.008]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: TP });
       // 'ROUGHING VLV' label plate on the lower front of the body
-      K.pbox(core, 0.090, 0.016, 0.004, M.vatBlack, RX, 0.229, RZ + 0.048, { r: 0.003, b: 0.001, part: TP });
-      K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.084, 0.0158, RX, 0.229, RZ + 0.0502, { part: TP });
+      K.pbox(core, 0.090, 0.016, 0.004, M.vatBlack, RX, VY - 0.033, RZ + 0.048, { r: 0.003, b: 0.001, part: TP });
+      K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.084, 0.0158, RX, VY - 0.033, RZ + 0.0502, { part: TP });
       // second 'ROUGHING VLV' tag on the +X cheek of the valve body
-      K.pbox(core, 0.086, 0.016, 0.004, M.vatBlack, RX + 0.0485, 0.270, RZ, { r: 0.003, b: 0.001, ry: Math.PI / 2, part: TP });
-      K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.080, 0.015, RX + 0.0508, 0.270, RZ, { ry: Math.PI / 2, part: TP });
-      // roughing line below the valve : y 0.208 → elbow → y 0.162 run forward along the right side → tee +X branch
-      K.tube(core, [[RX, 0.210, RZ], [RX, 0.190, RZ], [RX, 0.170, RZ + 0.022], [RX, RY, RZ + 0.060], [RX, RY, -0.080], [RX, RY, 0.100], [RX - 0.004, RY, 0.300], [RX - 0.020, RY, 0.396], [RX - 0.060, RY, 0.452], [RX - 0.140, RY, 0.478], [0.190, RY, 0.482], [TEE.x + 0.056, TEE.y, TEE.z]], 0.030, M.tmpSteel, { segLen: 0.04, radial: 16, part: TP });
-      K.torus(core, 0.033, 0.0055, M.steelDark, RX, 0.202, RZ, { rx: Math.PI / 2, seg: 22, tub: 8, part: TP });
+      K.pbox(core, 0.086, 0.016, 0.004, M.vatBlack, RX + 0.0485, VY, RZ, { r: 0.003, b: 0.001, ry: Math.PI / 2, part: TP });
+      K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.080, 0.015, RX + 0.0508, VY, RZ, { ry: Math.PI / 2, part: TP });
+      // roughing line below the valve : y 0.466 → vertical SS drop → elbow → y 0.162 run forward along the right side → tee +X branch
+      K.tube(core, [[RX, 0.468, RZ], [RX, 0.456, RZ], [RX, 0.380, RZ], [RX, 0.290, RZ], [RX, 0.220, RZ], [RX, 0.190, RZ], [RX, 0.170, RZ + 0.022], [RX, RY, RZ + 0.060], [RX, RY, -0.080], [RX, RY, 0.100], [RX - 0.004, RY, 0.300], [RX - 0.020, RY, 0.396], [RX - 0.060, RY, 0.452], [RX - 0.140, RY, 0.478], [0.190, RY, 0.482], [TEE.x + 0.056, TEE.y, TEE.z]], 0.030, M.tmpSteel, { segLen: 0.04, radial: 16, part: TP });
+      K.torus(core, 0.033, 0.0055, M.steelDark, RX, 0.460, RZ, { rx: Math.PI / 2, seg: 22, tub: 8, part: TP });
     })();
 
     /* ---- (5) foreline manometer / Baratron gauge cluster on the left flank (re-fitted to the v41 stack) ---- */
@@ -3535,7 +3536,7 @@
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (∪-커버 내장)', s: '평평한 상판 + 둥근 ∪자형 판금 커버 안쪽에 내장된 원통형 CDA 히터', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '2단 전면 직사각 도어 · Lam 832-038915-101' },
       { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(Ø 0.46 m, Cb 천장 직결) · Edwards STP-iXA3306C 마그레브 TMP · 이그져스트 포라인 + 공압 러핑 밸브 + KF10 N2 퍼지' },
-      { p: [0.375, 0.268, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '챔버 러핑 포트 → 공압 러핑 밸브 바이패스 → 이그져스트 매니폴드 티 → 드롭 플랜지' },
+      { p: [0.375, 0.530, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '챔버 러핑 포트 → 공압 러핑 밸브 바이패스 → 이그져스트 매니폴드 티 → 드롭 플랜지' },
       out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (바퀴형 카트)', s: 'LVBP Apex 1513 / HVBP Paramount 3013' }
     ];
 
