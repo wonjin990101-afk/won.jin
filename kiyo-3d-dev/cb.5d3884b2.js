@@ -1342,6 +1342,7 @@
     // MANOMETER MANIFOLD nameplate (front −X face of the jacket) + heater tag at the bare −Z end
     K.decal(g, K.tex('cmManifoldTag'), 0.178, 0.039, -0.7756, 1.019, -0.150, { ry: -Math.PI / 2, part: part, opaque: true });
     K.decal(g, K.tex('cmHeaterTag'), 0.036, 0.030, MB.x0 - 0.0008, 1.018, -0.2835, { ry: -Math.PI / 2, part: part, opaque: true });
+    K.decal(g, K.tex('warnHot'), 0.038, 0.019, MB.x0 - 0.0008, 1.018, -0.0155, { ry: -Math.PI / 2, part: part, opaque: true });
     // heater lead gland on the +Z end face of the jacket + 2 leads (red / white)
     K.cyl(g, 0.0075, 0.0075, 0.016, M.brass, -0.722, 1.030, -0.032, { rx: Math.PI / 2, seg: 14, part: part });
     const leadA = [[-0.722, 1.030, -0.024], [-0.746, 1.072, 0.010], [-0.752, 1.140, 0.042], [-0.738, 1.230, 0.058], [-0.710, 1.330, 0.044], [-0.690, 1.430, -0.010], [-0.682, 1.505, -0.105], [-0.666, 1.522, -0.205], [-0.640, 1.508, -0.305], [-0.600, 1.484, -0.378], [-0.580, 1.474, -0.396]];
@@ -1391,7 +1392,7 @@
       K.cyl(g, 0.0095, 0.0095, 0.002, M.steel, XC, 1.072, zi + 0.0738, { rx: Math.PI / 2, seg: 14, part: part });
       K.pbox(g, 0.0030, 0.014, 0.002, M.whiteCable, XC, 1.076, zi + 0.0748, { r: 0.0008, b: 0.0004, part: part });
       // valve id tag on the −X face
-      K.decal(g, K.dynText(valveTag[i] + ' · ISOLATION', { w: 320, h: 96, bg: '#262b31', color: '#eef2f5', size: 44, weight: '800', border: '#98a1a9', borderW: 6 }), 0.042, 0.0126, XC - 0.0286, 1.072, zi, { ry: -Math.PI / 2, part: part, opaque: true });
+      K.decal(g, K.dynText(valveTag[i] + ' · ISOLATION', { w: 384, h: 96, bg: '#262b31', color: '#eef2f5', size: 38, weight: '800', border: '#98a1a9', borderW: 6 }), 0.046, 0.0115, XC - 0.0286, 1.072, zi, { ry: -Math.PI / 2, part: part, opaque: true });
       /* 8 VCR nut + neck + stem above the valve */
       K.cyl(g, 0.0175, 0.0175, 0.018, M.polishSteel, XC, 1.106, zi, { seg: 6, part: part });
       K.cyl(g, 0.010, 0.010, 0.012, M.steel, XC, 1.121, zi, { seg: 16, part: part });
@@ -1408,6 +1409,9 @@
       K.cyl(g, 0.0412, 0.0415, 0.018, M.cmKnob, XC, 1.257, zi, { seg: 40, part: part });
       K.cyl(g, 0.0300, 0.0300, 0.003, M.steel, XC, 1.2645, zi, { seg: 28, part: part });
       K.torus(g, 0.0355, 0.0042, M.black, XC, 1.2665, zi, { rx: Math.PI / 2, seg: 28, tub: 6, part: part });
+      // 'at temperature' status LED on the left side of the top disc (E27H status option)
+      K.cyl(g, 0.0022, 0.0022, 0.0016, M.ledGreen, XC - 0.0215, 1.2666, zi + 0.013, { seg: 10, part: part, cast: false });
+      K.cyl(g, 0.0022, 0.0022, 0.0016, M.ledGreen, XC - 0.0215, 1.2666, zi - 0.013, { seg: 10, part: part, cast: false });
       // 15-pin D-Sub connector on top (flange · D shell · dark pin insert · 2 jackscrew posts)
       K.pbox(g, 0.025, 0.003, 0.046, M.steel, xD, 1.2670, zi, { r: 0.0015, b: 0.0008, part: part });
       K.pbox(g, 0.010, 0.011, 0.031, M.steel, xD, 1.2735, zi, { r: 0.002, b: 0.001, part: part });

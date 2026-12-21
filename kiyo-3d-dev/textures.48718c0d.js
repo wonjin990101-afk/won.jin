@@ -1855,7 +1855,11 @@
     x.fillStyle = '#f1f4f6'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = '900 74px Arial, sans-serif'; x.fillText('MANOMETER MANIFOLD', W / 2, 78);
     x.fillStyle = '#f2c21c'; x.fillRect(46, 126, W - 92, 4);
-    x.fillStyle = '#d5dce2'; x.font = '700 38px Arial, sans-serif'; x.fillText('CM1 · CM2 · CM3   ·   HEATED 100°C   ·   1 / 10 / 1000 TORR', W / 2, 172);
+    x.fillStyle = '#d5dce2';
+    const sub = 'CM1 · CM2 · CM3   ·   HEATED 100°C   ·   1 / 10 / 1000 TORR';
+    let sz = 38; x.font = '700 ' + sz + 'px Arial, sans-serif';
+    while (x.measureText(sub).width > W - 92 && sz > 16) { sz -= 2; x.font = '700 ' + sz + 'px Arial, sans-serif'; }
+    x.fillText(sub, W / 2, 172);
     return tex(c);
   };
   /* manifold silicone heater jacket tag */
