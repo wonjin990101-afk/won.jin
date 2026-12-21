@@ -516,7 +516,8 @@
       bias: { p: [0.52, 1.98, 1.76], t: [0.000, 1.700, 0.320] },
       heater: { p: [-1.51, 2.03, -0.54], t: [-0.575, 1.79, -0.285] },
       gen: { p: [-1.28, 0.94, 2.52], t: [-0.34, 0.30, 0.95] },
-      tcp: { p: [1.62, 3.02, 4.52], t: [0.02, 1.82, 0.30] }
+      tcp: { p: [1.62, 3.02, 4.52], t: [0.02, 1.82, 0.30] },
+      tmp: { p: [0.42, 1.18, 1.62], t: [0.04, 0.47, 0.08] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
@@ -656,6 +657,8 @@
         if ((c[0] === 'biasMatch' || c[0] === 'heaters') && state.mode === 'cb') focusSelected();
         // v26: GEN cover / LVBP / HVBP chip: dedicated GEN cart close-up
         if ((c[0] === 'genCover' || c[0] === 'lvbp' || c[0] === 'hvbp') && state.mode === 'cb') focusGen();
+        // v37: ESC + TMP chip: dedicated lower-stack (TGV · TMP · foreline) close-up
+        if (c[0] === 'turbopump' && state.mode === 'cb') focusSelected();
       });
       box.appendChild(b);
     });
@@ -702,6 +705,17 @@
     }
     // v26: dedicated close-up for the GEN cart (cover + casters / LVBP / HVBP internals)
     if (state.mode === 'cb' && (state.selected === 'genCover' || state.selected === 'lvbp' || state.selected === 'hvbp')) { focusGen(); return; }
+    // v37: dedicated close-up for the lower stack (VAT TGV · Edwards STP TMP · MKS-jacket foreline · gauges)
+    if (state.mode === 'cb' && state.selected === 'turbopump') {
+      const P = PRESETS.cb.tmp, aspect = camera.aspect || 1;
+      let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
+      const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
+      const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
+      const off = toP.clone().sub(toT).multiplyScalar(k);
+      toP.copy(toT).add(off);
+      tween = { t0: performance.now(), dur: 650, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
+      return;
+    }
     // generic focus: union bounding box of every mesh tagged with the selected part
     const root = state.mode === 'cluster' ? clusterRoot : state.mode === 'cb' ? cbRoot : chamberRoot;
     const box = new THREE.Box3(); let found = false;
