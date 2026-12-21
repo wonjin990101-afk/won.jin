@@ -3797,7 +3797,7 @@
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '2단 전면 직사각 도어 · Lam 832-038915-101' },
       { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(Ø 0.46 m, Cb 천장 직결) · Edwards STP-iXA3306C 브러시드 스테인리스 일체형 TMP · 이그져스트 포라인 + 공압 러핑 밸브 + KF10 N2 퍼지' },
       { p: [0.375, 0.530, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '챔버 러핑 포트 → 공압 러핑 밸브 바이패스 → 이그져스트 매니폴드 티 → 드롭 플랜지' },
-      { p: [-0.615, 1.360, -0.050], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · L3 좌측 챔버 진공 포트 · 격리 밸브', left: true },
+      { p: [-0.605, 1.312, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · L3 좌측 챔버 진공 포트 · 격리 밸브', left: true },
       { p: [0.600, 1.220, 0.030], t: 'CM2 (우측 챔버)', s: 'MKS Baratron E27H · 10 Torr · R3 우측 챔버 진공 포트 · 격리 밸브' },
       { p: [-0.270, 0.440, 0.372], t: 'CM3 (포라인)', s: 'MKS Baratron E27H · 1000 Torr · 하부 포라인 임펄스 라인 · 격리 밸브', left: true },
       out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (바퀴형 카트)', s: 'LVBP Apex 1513 / HVBP Paramount 3013' }
