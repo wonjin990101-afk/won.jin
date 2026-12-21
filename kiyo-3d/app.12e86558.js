@@ -41,6 +41,7 @@
     chamber: { ko: '프로세스 챔버 바디', en: 'Anodized Al Chamber + Y₂O₃ Liner', role: '양극산화 알루미늄 바디에 Y₂O₃ 세라믹 라이너를 입힌 진공 챔버. 내벽 온도를 60~80°C로 유지해 부산물 증착을 억제한다.', specs: [['재질', '양극산화 Al + Y₂O₃'], ['내벽온도', '60 ~ 80 °C'], ['압력', '2 ~ 100 mTorr'], ['슬릿밸브', 'VAT']], tag: 'Chamber' },
     pipe: { ko: '보온 배관', en: 'Thermal-insulated process line', role: '챔버 하부 왼쪽으로 내려와 TMP 상부 몸체(x −0.17, y 0.47 m)에 꽂히는 회색 단열 공정 배관. v37에서 굵기를 0.068 m로 줄이고 끝단을 새 TMP 몸체 표면에 맞춰 다시 쟀다(기존에는 TMP 왼쪽 어깨를 뚫고 들어갔다).', specs: [['단열', '실리콘 폼 랩 (Ø 0.068 m)'], ['연결', '3단 하부 → TMP 상부 몸체 왼쪽']], tag: 'Cb' },
     turbopump: { ko: 'VAT TGV + Edwards STP-iXA3306C TMP + 러핑 밸브·이그져스트 (v42)', en: 'Ø 0.46 m VAT Pendulum TGV (ceiling-flush) · smooth brushed-stainless Edwards STP-iXA3306C TMP rebuilt from the real photo · foreline + pneumatic roughing valve bypass + KF10 N2 purge (v42)', role: 'Cb 하부 오픈 프레임 중앙, 챔버 천장(y 0.910 m)에 매달린 진공 펌핑 스택과 뒷단 배기 계통. v42는 v41의 Edwards STP-iXA3306C TMP 본체를 실물 사진(PROVAC STP-iXA3306C) 기준으로 전면 재구축했다(스택 y 0.365~0.910 m, TMP 높이 0.405 m) — 없던 마룬 이중 클램프 밴드와 냉각 핀 7매를 전부 제거하고, 매끈한 브러시드 스테인리스 원통 바디(입구 플랜지 → 넥 → 원추 숄더 → 메인 원통 → 홈 → 하단 링 밴드 → 타원창 링 → 볼트 체결 하부 스커트)와 검정 베이스 + 빨간 일체형 컨트롤러로 실제 비율을 맞췄다. 위에서부터: ① VAT Series 65.0 펜듈럼 TGV(y 0.770~0.910 m, 높이 0.140 m, 플랜지 Ø 0.46 m) — 상단 ISO-F 플랜지(0.892~0.910) 윗면이 Cb 천장판 밑면에 틈 없이 밀착(12볼트 링 아래쪽 림 y 0.8945), 하단 ISO-F 플랜지(0.770~0.786)가 TMP 입구 플랜지와 12볼트 체결, 하드 아노다이즈드 바디(y 0.786~0.892)와 +X 오프셋 샤프트 하우징, VAT 로고·개도 인디케이터·소켓 스크류 y 0.839 중앙 배치, +X 스텝퍼 액추에이터(0.58× 컴팩트, 방열 핀 6매, D-Sub, 노란 VAT 명판, 최고부 y 0.904), 왼쪽 앞 공압 실린더+솔레노이드+파란 공압 튜브 ② Edwards STP-iXA3306C 마그레브 TMP(y 0.365~0.770 m, 높이 0.405 m, 입구 플랜지 Ø 0.42 m·메인 원통 Ø 0.37 m) — 실물 사진처럼 마룬 밴드·냉각 핀이 없는 매끈한 브러시드 스테인리스 일체형 바디: 입구 ISO-F 플랜지(0.752~0.770) → 넥 r 0.174(0.725~0.752) → 원추 숄더(0.682~0.725) → 메인 원통(0.571~0.682, 전면 하단 ROTATION 스티커·왼쪽 앞 EDWARDS STP-iXA3306C 소형 명판) → 어두운 원주 홈(0.564~0.573) → 하단 링 밴드 r 0.1865(0.536~0.566, 오른쪽 측면 소켓 캡 스크류 2개) → 타원창 링 r 0.163(0.502~0.536, 사각 타원 창 16개) → 하부 스커트 r 0.162(0.457~0.502, 상·하단 6각 볼트 열). 스커트 정면 중앙에 4볼트 직사각형 HOT SURFACE 경고 라벨 브래킷(일어 高温注意 + 노란 열기 삼각 + WARNING), 왼쪽 앞(−42°) 원형 커넥터 피드스루 브래킷, 오른쪽 32° KF40 배기 포트(y 0.512, Ø 55 mm 실물 크기), 왼쪽 KF10 퍼지 포트(y 0.470). 아래로 검정 아노다이즈드 베이스 플레이트(0.435~0.457, 양옆 스테인리스 수냉 티 피팅 — 왼쪽에서 청/적 냉각 호스가 천장 y 0.902까지 상승) + 빨간 일체형 컨트롤러(0.344×0.338×0.070, y 0.365~0.435) — 전면 매립 검정 커넥터 패널(MAIN POWER 스위치·AC 인렛·X3·K1 REMOTE 25p·K4 COM2·K5 COM1·POWER FAILURE DETECTION LED 3개·E1 STP-Link·X4 OPTION). 바닥 받침대 없이 천장 현수라 y 0.12~0.365 하부에 배기 배관이 훤히 보인다. ③ (4A) 메인 포라인/이그져스트 — KF40 배기 포트 → KF40 벨로우즈 → 실버 엘보 → 주황/적갈색 MKS 실리콘 히터 재킷 수직관(r 0.053, 스트랩 3개·적/백 히터 리드·흰 MKS 라벨) → 아래 엘보 → 수평관(y 0.150, 오른쪽 베이스 레일 방향) → 포라인 격리 게이트 밸브(가공 알루미늄 바디·VAT 마크·공압 실린더·노란 개도 플래그·솔레노이드·파란 공기 튜브) → 이그져스트 매니폴드 티(스테인리스 3방 티) → 오른쪽 흰 베이스 레일(y 0.120) 위 바닥 드롭 플랜지(서브팹 드라이 러핑 펌프 연결구, 8볼트·EXHAUST 라벨). ④ (4B) 러핑 밸브 바이패스 라인 — 챔버 천장판 밑면 뒤/우측 빈 공간(x +0.375, z −0.170, y 0.894~0.910)에 챔버 러핑 포트 플랜지(8볼트·CHAMBER ROUGHING 라벨) → 스테인리스 스풀 → MKS 히터 재킷 바이패스 배관(r 0.031, 스트랩 3개·히터 리드) → 공압식 러핑 밸브(y 0.474~0.574: 가공 알루미늄 앵글 바디, 전면(+Z) 은색 공압 액추에이터 실린더·타이로드, 노란 OPEN/CLOSE 위치 인디케이터, 솔레노이드 블록·파란 공압 튜브, 노란 글자 ROUGHING VLV 라벨 데칼) → 스테인리스 배관(y 0.162)으로 오른쪽 옆을 따라 앞으로 → 이그져스트 매니폴드 티(격리 게이트 밸브 후단·드롭 플랜지 직전)로 합류. ⑤ KF10 N2 퍼지 — TMP 하단 왼쪽 측면(y 0.470) KF10 퍼지 포트 피팅(클램프·KF10 라벨) → 소형 퍼지 밸브(N2 PURGE 라벨·솔레노이드 코일·수동 니플) → 얇은 스테인리스 N2 퍼지 라인(r 0.006)이 바닥을 따라 앞쪽 흰 베이스 레일(y 0.120) 벌크헤드 피팅까지 이어진다. ⑥ 왼쪽 옆면 포라인 압력계 클러스터(임펄스 라인·핸드 밸브·Ø 112 mm 마노미터·BARATRON 커패시턴스 마노미터·신호 케이블·컨트롤러 왼쪽 면 스탠드오프 브래킷)와 5가닥 하네스(컨트롤러 상면 y 0.455에서 출발), v31 공정 라인은 새 TMP 높이에 맞춰 재정합. Bias Match는 하부 프레임이 아니라 2단 TCP Coil 상자 전면 베이에 있다.', specs: [['구성', 'VAT 펜듈럼 TGV(천장 y 0.91 직결) → Edwards STP-iXA3306C TMP → KF40 벨로우즈 → MKS 히터 재킷 포라인 → 포라인 격리 게이트 밸브 → 이그져스트 매니폴드 티 → 드롭 플랜지 / 챔버 러핑 포트 → 공압 러핑 밸브 → 같은 티 / KF10 N2 퍼지 라인'], ['스케일', 'v42 — 스택 y 0.365~0.910 m (TGV 0.140 + TMP 0.405) · TGV 플랜지 Ø 0.46 m · TMP 입구 플랜지 Ø 0.42 m·메인 원통 Ø 0.37 m · 컨트롤러 0.344×0.338×0.070 m + 검정 베이스 0.360×0.352 m · 천장 현수(바닥 받침대 없음)'], ['TGV', 'VAT Series 65.0 · 하드 아노다이즈드 바디 · y 0.770~0.910(상단 플랜지 0.892~0.910 천장 밀착, 하단 플랜지 0.770~0.786) · ISO-F 12볼트 플랜지 Ø 0.46 m · +X 스텝퍼 액추에이터(0.58×, 최고부 0.904) · 개도 인디케이터'], ['TMP', 'Edwards STP-iXA3306C 실물 사진 기준 (y 0.365~0.770, 높이 0.405 m) · 매끈한 브러시드 스테인리스 원통 일체형 바디(마룬 밴드·냉각 핀 없음) · 넥·원추 숄더·메인 원통·홈·하단 링 밴드·타원창 링·볼트 스커트 · 전면 HOT SURFACE 경고 라벨 브래킷 · KF40 배기 포트(32°, y 0.512) · 검정 베이스 + 빨간 컨트롤러(높이 0.070, 매립 커넥터 패널)'], ['이그져스트(4A)', 'KF40 배기 포트(32°, y 0.512, Ø 55 mm) → KF40 벨로우즈(Ø 49) → 실버 엘보 → MKS 히터 재킷 수직관(r 0.053)·수평관(y 0.150) → 포라인 격리 게이트 밸브 → 이그져스트 매니폴드 티 → 오른쪽 베이스 레일 드롭 플랜지(y 0.120)'], ['러핑 밸브(4B)', '챔버 러핑 포트 플랜지(천장 y 0.910 밑면, x 0.375·z −0.170) → SS 스풀 → MKS 히터 재킷 바이패스관(r 0.031) → 공압식 러핑 밸브(은색 실린더·노란 OPEN/CLOSE 인디케이터·솔레노이드·파란 공압 튜브·ROUGHING VLV 라벨) → y 0.162 배관 → 매니폴드 티 합류'], ['N2 퍼지', 'KF10 퍼지 포트 피팅(TMP 하단 왼쪽 y 0.470) → 소형 퍼지 밸브(N2 PURGE) → 얇은 스테인리스 N2 퍼지 라인(r 0.006) → 앞쪽 흰 베이스 레일 벌크헤드'], ['냉각·계기', '검정 베이스 양옆 스테인리스 수냉 티 피팅(y 0.446) + 왼쪽 청/적 호스(천장 y 0.902) · 왼쪽 옆면 포라인 마노미터(mTorr) + BARATRON 커패시턴스 마노미터 · 스탠드오프 브래킷'], ['위치', 'Cb 하부 오픈 프레임 중앙 · 왼쪽 페데스탈과 오른쪽 섀시 사이 · 챔버 천장 현수 · 러핑 라인은 뒤/우측(x +0.375, z −0.170)에서 오른쪽 레일로']], tag: 'Cb' },
+    manometers: { ko: 'CM1 · CM2 · CM3 (진공 게이지 3연 — MKS Baratron E27H)', en: 'MKS Baratron E27H Heated Capacitance Manometer 3-Range Bank — 1 / 10 / 1000 Torr', role: 'v43에서 Cb 3단 좌측 L3 진공 포트(KF-50) 라인에 추가한 커패시턴스 마노미터 3연 어셈블리. KF-50 챔버 진공 포트에서 스테인리스 스풀이 옆으로 나와 수직 강하관으로 내려가고, 100°C 실리콘 히팅 재킷을 두른 스테인리스 분배 매니폴드(MANOMETER MANIFOLD) 위에 3개 스테이션이 나란히 서 있다. 각 스테이션은 매니폴드 → 8 VCR 너트 → 개별 격리 밸브(전면 +Z 노브 핸들 · V1~V3) → VCR 너트·스템 → E27H 센서(브러시드 스테인리스 원통 Ø 80 × 100 mm · 상단 밴드 라벨 · 검정 캡) 순으로 쌓이고, 캡 윗면의 15핀 D-Sub 커넥터에서 케이블 3가닥이 위로 올라가 L3 좌측 메인 하네스로 합류한다. 실물 Lam 2300 Kiyo 표준 3-range 구성대로 CM1 = 1 Torr(저압 공정제어), CM2 = 10 Torr(중압 크로스오버), CM3 = 1000 Torr(대기압 · 벤트/러핑 확인)이며, 기존 좌측 하단 포라인 마노미터/Baratron 클러스터는 그대로 유지된다.', specs: [['구성', 'MKS Baratron E27H 3-range ×3 + 가열 분배 매니폴드 + 격리 밸브 ×3'], ['CM1', '1 Torr — 저압 공정제어 (Low range · process control)'], ['CM2', '10 Torr — 중압 전환 (Crossover · mid range)'], ['CM3', '1000 Torr — 대기압/벤트 확인 (ATM · vent & rough check)'], ['센서', 'E27H 원통 Ø 0.080 × 0.100 m · 45°C 히터 · 상단 15핀 D-Sub'], ['밸브', '개별 격리 밸브 V1~V3 (8 VCR · 전면 노브 핸들)'], ['매니폴드', '스테인리스 분배관 + 100°C 실리콘 히팅 재킷 · 스트랩 ×2 · 히터 리드선'], ['연결', 'KF-50 챔버 진공 포트 → 스풀 → 수직 강하관 → 매니폴드 → L3 하네스로 케이블 3가닥'], ['위치', 'Cb 3단 좌측 옆면 x −0.61 ~ −0.78 m · y 0.99 ~ 1.31 m (L3 진공 포트 라인)']], tag: 'Cb' },
   };
 
   /* ---------- v27: per-generation GEN UI (toggle labels, chips, part sheets) ---------- */
@@ -518,7 +519,8 @@
       heater: { p: [-1.51, 2.03, -0.54], t: [-0.575, 1.79, -0.285] },
       gen: { p: [-1.28, 0.94, 2.52], t: [-0.34, 0.30, 0.95] },
       tcp: { p: [1.62, 3.02, 4.52], t: [0.02, 1.82, 0.30] },
-      tmp: { p: [0.52, 0.98, 2.95], t: [0.06, 0.500, 0.09] }
+      tmp: { p: [0.52, 0.98, 2.95], t: [0.06, 0.500, 0.09] },
+      cm: { p: [-1.50, 1.38, 0.44], t: [-0.71, 1.19, -0.145] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
@@ -638,7 +640,7 @@
   /* ---------- part chips ---------- */
   const CHIPS = {
     cluster: [['efem', 'EFEM'], ['loadport', 'Load Port'], ['foup', 'FOUP'], ['loadlock', 'Load Lock'], ['vtm', 'VTM'], ['acRack', 'AC 랙'], ['cb', 'Cb 챔버'], ['tcpMatch', 'TCP Match'], ['biasMatch', 'Bias Match'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일']],
-    cb: [['tcpMatch', 'TCP Match'], ['cb', 'Cb 3-Stack'], ['biasMatch', 'Bias Match'], ['heaters', 'CDA 히터 커버'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일'], ['turbopump', 'TGV + TMP']],
+    cb: [['tcpMatch', 'TCP Match'], ['cb', 'Cb 3-Stack'], ['biasMatch', 'Bias Match'], ['heaters', 'CDA 히터 커버'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일'], ['turbopump', 'TGV + TMP'], ['manometers', 'CM1·2·3']],
     chamber: [['tcpCoil', 'TCP 코일'], ['window', '유전체 윈도우'], ['injector', '가스 인젝터'], ['plasma', '플라즈마'], ['esc', 'ESC'], ['edgering', '에지링'], ['wafer', '웨이퍼'], ['lifpin', 'Lift Pin'], ['apc', 'APC 밸브'], ['tmp', 'TMP'], ['biasMatch', 'Bias Match'], ['chamber', '챔버 바디']]
   };
   function buildChips() {
@@ -660,6 +662,8 @@
         if ((c[0] === 'genCover' || c[0] === 'lvbp' || c[0] === 'hvbp') && state.mode === 'cb') focusGen();
         // v38/v40: TGV + TMP chip: dedicated lower-stack (TGV · TMP · foreline) close-up
         if (c[0] === 'turbopump' && state.mode === 'cb') focusSelected();
+        // v43: CM1·2·3 chip: dedicated close-up of the 3-range capacitance manometer bank on the left L3 line
+        if (c[0] === 'manometers' && state.mode === 'cb') focusSelected();
       });
       box.appendChild(b);
     });
@@ -709,6 +713,17 @@
     // v38/v40: dedicated close-up for the lower stack (VAT TGV · Edwards STP TMP · MKS-jacket foreline · gauges)
     if (state.mode === 'cb' && state.selected === 'turbopump') {
       const P = PRESETS.cb.tmp, aspect = camera.aspect || 1;
+      let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
+      const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
+      const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
+      const off = toP.clone().sub(toT).multiplyScalar(k);
+      toP.copy(toT).add(off);
+      tween = { t0: performance.now(), dur: 650, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
+      return;
+    }
+    // v43: dedicated close-up for the CM1 · CM2 · CM3 capacitance manometer bank on the left L3 vacuum line
+    if (state.mode === 'cb' && state.selected === 'manometers') {
+      const P = PRESETS.cb.cm, aspect = camera.aspect || 1;
       let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
       const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
       const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
@@ -880,7 +895,7 @@
     const qm = qs.get('mode');
     if (qm === 'cb' || qm === 'cluster' || qm === 'chamber') setMode(qm, true);
     const qsel = qs.get('sel');
-    if (qsel && PARTS[qsel]) { showPart(qsel); if (state.mode === 'cb' && qsel === 'turbopump' && !qs.get('cam')) focusSelected(); }
+    if (qsel && PARTS[qsel]) { showPart(qsel); if (state.mode === 'cb' && (qsel === 'turbopump' || qsel === 'manometers') && !qs.get('cam')) focusSelected(); }
     const qcam = qs.get('cam');
     if (qcam) {
       const a = qcam.split(',').map(Number);

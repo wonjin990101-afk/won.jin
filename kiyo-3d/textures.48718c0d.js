@@ -1798,5 +1798,86 @@
     return tex(c);
   };
 
+  /* =====================================================================
+     v43 — CM1 · CM2 · CM3 capacitance manometer bank (MKS Baratron E27H)
+     ===================================================================== */
+  /* E27H body sticker (curved decal on the Ø 80 mm transducer body): big CM id + range */
+  function cmSticker(id, range, role, accent) {
+    const W = 512, H = 512, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#f3f1e9'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#16191c'; x.lineWidth = 14; x.strokeRect(7, 7, W - 14, H - 14);
+    x.fillStyle = accent; x.fillRect(20, 20, W - 40, 92);
+    x.fillStyle = '#ffffff'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.font = '900 44px Arial, sans-serif'; x.fillText('MKS BARATRON®', 40, 68);
+    x.textAlign = 'right'; x.font = '700 30px Arial, sans-serif'; x.fillText('E27H · 45°C', W - 36, 68);
+    x.fillStyle = '#121417'; x.textAlign = 'center';
+    x.font = '900 208px Arial, sans-serif'; x.fillText(id, W / 2, 244);
+    x.font = '800 92px Arial, sans-serif'; x.fillText('(' + range + ')', W / 2, 390);
+    x.fillStyle = '#2a2e33'; x.font = '700 30px Arial, sans-serif'; x.fillText(role, W / 2, 462);
+    return tex(c);
+  }
+  T.cm1 = function () { return cmSticker('CM1', '1 Torr', 'LOW RANGE · PROCESS CONTROL', '#1f5fb0'); };
+  T.cm2 = function () { return cmSticker('CM2', '10 Torr', 'CROSSOVER · MID RANGE', '#c98214'); };
+  T.cm3 = function () { return cmSticker('CM3', '1000 Torr', 'ATM · VENT / ROUGH CHECK', '#1f7d4b'); };
+  /* MKS band-label collar (full 360° wrap, repeated ×2 around the Ø 83 mm band on the body top) */
+  function cmBand(id, range, accent) {
+    const W = 2048, H = 200, c = mk(W, H), x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#dadde1'); g.addColorStop(0.45, '#b6bbc1'); g.addColorStop(1, '#cdd1d5');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(22,26,30,0.28)'; x.fillRect(0, 0, W, 9); x.fillRect(0, H - 9, W, 9);
+    x.textBaseline = 'middle';
+    for (let k = 0; k < 2; k++) {
+      const ox = k * 1024;
+      // oval MKS logo
+      x.strokeStyle = '#17191c'; x.lineWidth = 9;
+      x.beginPath(); x.ellipse(ox + 168, 100, 142, 66, 0, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = '#17191c'; x.textAlign = 'center'; x.font = '900 78px Arial, sans-serif'; x.fillText('MKS', ox + 168, 102);
+      x.textAlign = 'left';
+      if (k === 0) {
+        x.font = '900 62px Arial, sans-serif'; x.fillText('BARATRON®', ox + 340, 70);
+        x.font = '700 40px Arial, sans-serif'; x.fillText('ETCH MANOMETER · 45°C HEATED · 15-PIN D-SUB', ox + 340, 140);
+      } else {
+        x.fillStyle = accent; x.font = '900 66px Arial, sans-serif'; x.fillText(id + ' · FULL SCALE ' + range.toUpperCase(), ox + 340, 72);
+        x.fillStyle = '#17191c'; x.font = '700 40px Arial, sans-serif'; x.fillText('CAPACITANCE MANOMETER · INCONEL® · VERTICAL CAL', ox + 340, 140);
+      }
+    }
+    return tex(c);
+  }
+  T.cmBand1 = function () { return cmBand('CM1', '1 Torr', '#1f5fb0'); };
+  T.cmBand2 = function () { return cmBand('CM2', '10 Torr', '#c98214'); };
+  T.cmBand3 = function () { return cmBand('CM3', '1000 Torr', '#1f7d4b'); };
+  /* heated distribution manifold nameplate */
+  T.cmManifoldTag = function () {
+    const W = 1024, H = 224, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#1d2227'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#c9d0d6'; x.lineWidth = 8; x.strokeRect(5, 5, W - 10, H - 10);
+    x.fillStyle = '#f1f4f6'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '900 74px Arial, sans-serif'; x.fillText('MANOMETER MANIFOLD', W / 2, 78);
+    x.fillStyle = '#f2c21c'; x.fillRect(46, 126, W - 92, 4);
+    x.fillStyle = '#d5dce2';
+    const sub = 'CM1 · CM2 · CM3   ·   HEATED 100°C   ·   1 / 10 / 1000 TORR';
+    let sz = 38; x.font = '700 ' + sz + 'px Arial, sans-serif';
+    while (x.measureText(sub).width > W - 92 && sz > 16) { sz -= 2; x.font = '700 ' + sz + 'px Arial, sans-serif'; }
+    x.fillText(sub, W / 2, 172);
+    return tex(c);
+  };
+  /* manifold silicone heater jacket tag */
+  T.cmHeaterTag = function () {
+    const W = 384, H = 320, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#f3f2ee'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#1b1b1b'; x.lineWidth = 6; x.strokeRect(5, 5, W - 10, H - 10);
+    x.fillStyle = '#161616'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '800 40px Arial, sans-serif'; x.fillText('MANIFOLD HEATER', W / 2, 56);
+    x.font = '700 32px Arial, sans-serif'; x.fillText('100°C · 120 VAC · 80 W', W / 2, 118);
+    x.fillStyle = '#f2c21c'; x.fillRect(34, 150, W - 68, 8);
+    x.fillStyle = '#161616'; x.font = '700 30px Arial, sans-serif';
+    x.fillText('MKS SILICONE JACKET', W / 2, 200);
+    x.font = '600 26px Arial, sans-serif';
+    x.fillText('HTR-CM · LAM 678-901442-001', W / 2, 248);
+    x.fillText('S/N 1537C42107', W / 2, 290);
+    return tex(c);
+  };
+
   global.KiyoTex = T;
 })(window);
