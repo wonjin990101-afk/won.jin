@@ -669,10 +669,10 @@
   }
   function paramountPorts(mx, my, mz) {
     return {
-      rf: [mx - 0.010, my + 0.306, mz - 0.098],
-      ac: [mx - 0.172, my + 0.312, mz - 0.102],
-      w1: [mx + 0.125, my + 0.288, mz - 0.106],
-      w2: [mx + 0.198, my + 0.288, mz - 0.106],
+      rf: [mx - 0.010, my + 0.277, mz - 0.111],
+      ac: [mx - 0.167, my + 0.277, mz - 0.112],
+      w1: [mx + 0.086, my + 0.274, mz - 0.111],
+      w2: [mx + 0.152, my + 0.274, mz - 0.111],
       cc: [mx - 0.161, my + 0.260, mz + 0.046]
     };
   }
@@ -761,10 +761,10 @@
       return pts;
     };
     const rfc = mk('rf', 0); K.tube(parent, rfc, 0.0155, M.cableBlack, { segLen: 0.05, radial: 12, part: part });
-    const w1 = mk('w1', 2); K.tube(parent, w1, 0.0105, M.clearTube, { segLen: 0.05, radial: 10, part: part });
-    ringsAt(parent, w1, 0.0112, 0.0030, M.teal, [0.22, 0.78], { part: part, seg: 14 });
-    const w2 = mk('w2', 3); K.tube(parent, w2, 0.0105, M.clearTube, { segLen: 0.05, radial: 10, part: part });
-    ringsAt(parent, w2, 0.0112, 0.0030, M.redCable, [0.22, 0.78], { part: part, seg: 14 });
+    const w1 = mk('w1', 2); K.tube(parent, w1, 0.0095, M.hoseBlue, { segLen: 0.05, radial: 10, part: part });
+    ringsAt(parent, w1, 0.0102, 0.0022, M.steelBrite, [0.22, 0.78], { part: part, seg: 14 });
+    const w2 = mk('w2', 3); K.tube(parent, w2, 0.0095, M.hoseRed, { segLen: 0.05, radial: 10, part: part });
+    ringsAt(parent, w2, 0.0102, 0.0022, M.steelBrite, [0.22, 0.78], { part: part, seg: 14 });
     const pw = mk('pw', 2); K.tube(parent, pw, 0.0135, M.greySleeve, { segLen: 0.05, radial: 10, part: part });
     const cc = mk('cc', 4); K.tube(parent, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 8, part: part });
     return true;

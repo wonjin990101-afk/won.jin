@@ -1331,12 +1331,12 @@
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.strokeStyle = 'rgba(150,220,195,0.35)'; x.lineWidth = 3; x.strokeRect(4, 4, W - 8, H - 8);
     x.fillStyle = '#7ef2c6'; x.textBaseline = 'middle'; x.textAlign = 'left';
-    x.font = '700 30px "Courier New", monospace'; x.fillText(line1, 16, 30);
-    x.fillStyle = '#5cd3aa'; x.font = '600 22px "Courier New", monospace'; x.fillText(line2, 16, 68);
-    // small bargraph
-    for (let i = 0; i < 7; i++) {
-      x.fillStyle = i < 5 ? (ledOn ? '#5be0a0' : '#2a4a3c') : '#1d3a30';
-      x.fillRect(W - 112 + i * 13, 20, 9, 20);
+    x.font = '700 25px "Courier New", monospace'; x.fillText(line1, 14, 28);
+    x.fillStyle = '#5cd3aa'; x.font = '600 20px "Courier New", monospace'; x.fillText(line2, 14, 68);
+    // small bargraph (top-right)
+    for (let i = 0; i < 6; i++) {
+      x.fillStyle = i < 4 ? (ledOn ? '#5be0a0' : '#2a4a3c') : '#1d3a30';
+      x.fillRect(W - 78 + i * 11, 16, 7, 16);
     }
     return tex(c);
   }

@@ -2675,37 +2675,38 @@
         rear-lower corner → Cb lower frame; omitted in cluster LOD towers) */
     if (!lod) (function () {
       const T = [
-        [-0.357, 0.141, 1.232], [-0.357, 0.130, 1.252], [-0.320, 0.125, 1.266], [-0.200, 0.126, 1.270],
-        [-0.090, 0.128, 1.258], [-0.050, 0.136, 1.228], [-0.050, 0.152, 1.150], [-0.050, 0.168, 1.000],
-        [-0.050, 0.182, 0.840], [-0.050, 0.194, 0.700], [-0.048, 0.200, 0.610], [-0.012, 0.200, 0.590],
-        [0.040, 0.205, 0.560], [0.046, 0.265, 0.470], [0.040, 0.340, 0.370], [0.032, 0.410, 0.300], [0.028, 0.440, 0.245]
+        [-0.357, 0.143, 1.208], [-0.357, 0.140, 1.232], [-0.357, 0.126, 1.250], [-0.320, 0.123, 1.262],
+        [-0.200, 0.123, 1.266], [-0.090, 0.123, 1.254], [-0.052, 0.128, 1.226], [-0.050, 0.150, 1.150],
+        [-0.050, 0.168, 1.000], [-0.050, 0.182, 0.840], [-0.050, 0.194, 0.700], [-0.048, 0.200, 0.610],
+        [-0.012, 0.200, 0.590], [0.040, 0.205, 0.560], [0.046, 0.265, 0.470], [0.040, 0.340, 0.370],
+        [0.032, 0.410, 0.300], [0.028, 0.440, 0.245]
       ];
       function strand(stub, off, from) {
         const pts = stub.slice();
         for (let i = from; i < T.length; i++) { const p = T[i]; pts.push([p[0] + off[0], p[1] + off[1], p[2]]); }
         return pts;
       }
-      // RF coax from the N-type output
+      // RF coax from the N-type output (drops to the deck strip, runs right at deck level)
       const rf = strand([], [0, 0], 0);
-      K.tube(lvbp, rf, 0.0155, M.cableBlack, { segLen: 0.05, radial: 14, part: 'lvbp' });
-      // water OUT (from left fitting; clear tube + teal band)
-      const w1 = strand([[-0.557, 0.150, 1.214], [-0.557, 0.146, 1.246], [-0.506, 0.133, 1.258]], [0.014, 0.008], 2);
-      K.tube(lvbp, w1, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'lvbp' });
-      ringsAt(lvbp, w1, 0.0112, 0.0030, M.teal, [0.14, 0.80], { part: 'lvbp', seg: 14 });
-      // water IN (from right fitting; clear tube + red band)
-      const w2 = strand([[-0.164, 0.150, 1.214], [-0.164, 0.145, 1.250], [-0.142, 0.131, 1.262]], [0.024, -0.006], 3);
-      K.tube(lvbp, w2, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'lvbp' });
-      ringsAt(lvbp, w2, 0.0112, 0.0030, M.redCable, [0.14, 0.80], { part: 'lvbp', seg: 14 });
+      K.tube(lvbp, rf, 0.0140, M.cableBlack, { segLen: 0.05, radial: 14, part: 'lvbp' });
+      // water OUT (from the blue left quick-disconnect; blue hose)
+      const w1 = strand([[-0.554, 0.152, 1.208], [-0.554, 0.146, 1.228], [-0.552, 0.130, 1.248], [-0.506, 0.125, 1.260]], [0.023, 0.0], 3);
+      K.tube(lvbp, w1, 0.0095, M.hoseBlue, { segLen: 0.05, radial: 12, part: 'lvbp' });
+      ringsAt(lvbp, w1, 0.0102, 0.0022, M.steelBrite, [0.10, 0.55], { part: 'lvbp', seg: 14 });
+      // water IN (from the red right quick-disconnect; red hose)
+      const w2 = strand([[-0.167, 0.152, 1.208], [-0.167, 0.146, 1.228], [-0.165, 0.131, 1.250], [-0.142, 0.125, 1.262]], [0.043, 0.0], 4);
+      K.tube(lvbp, w2, 0.0095, M.hoseRed, { segLen: 0.05, radial: 12, part: 'lvbp' });
+      ringsAt(lvbp, w2, 0.0102, 0.0022, M.steelBrite, [0.10, 0.55], { part: 'lvbp', seg: 14 });
       // 208 V power harness from the 4-pin input
-      const pw = strand([[-0.535, 0.165, 1.214], [-0.535, 0.152, 1.246], [-0.500, 0.140, 1.272]], [-0.016, 0.009], 2);
-      K.tube(lvbp, pw, 0.0135, M.greySleeve, { segLen: 0.05, radial: 12, part: 'lvbp' });
-      // control cable from the Host 9-pin D-Sub (steps right first, clear of the water fitting)
-      const cc = strand([[-0.163, 0.203, 1.196], [-0.155, 0.203, 1.230], [-0.118, 0.196, 1.250], [-0.114, 0.160, 1.262]], [-0.020, -0.004], 4);
-      K.tube(lvbp, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 10, part: 'lvbp' });
-      // white cable-tie straps around the bundle (front strip + side drop)
-      K.pbox(lvbp, 0.016, 0.052, 0.048, M.whiteCable, -0.200, 0.130, 1.270, { r: 0.005, b: 0.002, part: 'lvbp' });
-      K.pbox(lvbp, 0.062, 0.062, 0.016, M.whiteCable, -0.050, 0.166, 1.040, { r: 0.005, b: 0.002, part: 'lvbp' });
-      K.pbox(lvbp, 0.062, 0.060, 0.016, M.whiteCable, -0.050, 0.192, 0.760, { r: 0.005, b: 0.002, part: 'lvbp' });
+      const pw = strand([[-0.532, 0.168, 1.206], [-0.532, 0.152, 1.230], [-0.520, 0.131, 1.250], [-0.500, 0.125, 1.266]], [-0.027, 0.0], 3);
+      K.tube(lvbp, pw, 0.0115, M.greySleeve, { segLen: 0.05, radial: 12, part: 'lvbp' });
+      // control cable from the Host 9-pin D-Sub
+      const cc = strand([[-0.166, 0.203, 1.192], [-0.156, 0.200, 1.226], [-0.118, 0.180, 1.246], [-0.114, 0.140, 1.260]], [0.062, 0.0], 4);
+      K.tube(lvbp, cc, 0.0068, M.cableBlack, { segLen: 0.055, radial: 10, part: 'lvbp' });
+      // slim white cable-tie straps around the bundle (front strip + side drop)
+      K.pbox(lvbp, 0.112, 0.026, 0.012, M.whiteCable, -0.230, 0.123, 1.266, { r: 0.003, b: 0.001, part: 'lvbp' });
+      K.pbox(lvbp, 0.056, 0.056, 0.014, M.whiteCable, -0.050, 0.164, 1.040, { r: 0.004, b: 0.0015, part: 'lvbp' });
+      K.pbox(lvbp, 0.056, 0.054, 0.014, M.whiteCable, -0.050, 0.190, 0.760, { r: 0.004, b: 0.0015, part: 'lvbp' });
     })();
 
     /* ============================================================
@@ -2737,22 +2738,22 @@
         T.forEach(function (p) { pts.push([p[0] + off[0], p[1] + off[1], p[2]]); });
         return pts;
       }
-      const rf = strand([[-0.360, 0.408, 0.784], [-0.360, 0.440, 0.776], [-0.332, 0.456, 0.750], [-0.260, 0.456, 0.728], [-0.160, 0.438, 0.712], [-0.088, 0.392, 0.700], [-0.046, 0.336, 0.690]], [0, 0]);
-      K.tube(hvbp, rf, 0.0155, M.cableBlack, { segLen: 0.05, radial: 14, part: 'hvbp' });
-      const w1 = strand([[-0.225, 0.398, 0.776], [-0.225, 0.432, 0.768], [-0.204, 0.448, 0.744], [-0.150, 0.450, 0.722], [-0.090, 0.412, 0.706], [-0.050, 0.342, 0.692]], [0.010, 0.006]);
-      K.tube(hvbp, w1, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'hvbp' });
-      ringsAt(hvbp, w1, 0.0112, 0.0030, M.teal, [0.18, 0.82], { part: 'hvbp', seg: 14 });
-      const w2 = strand([[-0.152, 0.398, 0.776], [-0.152, 0.432, 0.766], [-0.132, 0.446, 0.740], [-0.088, 0.440, 0.716], [-0.050, 0.342, 0.694]], [0.018, -0.004]);
-      K.tube(hvbp, w2, 0.0105, M.clearTube, { segLen: 0.05, radial: 12, part: 'hvbp' });
-      ringsAt(hvbp, w2, 0.0112, 0.0030, M.redCable, [0.18, 0.82], { part: 'hvbp', seg: 14 });
-      const pw = strand([[-0.521, 0.408, 0.780], [-0.520, 0.438, 0.768], [-0.500, 0.452, 0.736], [-0.430, 0.456, 0.718], [-0.330, 0.456, 0.706], [-0.200, 0.444, 0.696], [-0.100, 0.400, 0.692], [-0.058, 0.332, 0.688]], [-0.010, 0.008]);
-      K.tube(hvbp, pw, 0.0135, M.greySleeve, { segLen: 0.05, radial: 12, part: 'hvbp' });
-      const cc = strand([[-0.511, 0.372, 0.928], [-0.530, 0.398, 0.885], [-0.535, 0.436, 0.800], [-0.520, 0.452, 0.744], [-0.460, 0.452, 0.716], [-0.330, 0.446, 0.704], [-0.200, 0.440, 0.696], [-0.110, 0.398, 0.690], [-0.066, 0.330, 0.688]], [-0.018, -0.008]);
-      K.tube(hvbp, cc, 0.0075, M.cableBlack, { segLen: 0.055, radial: 10, part: 'hvbp' });
-      // white cable-tie straps around the exit bundle
-      K.pbox(hvbp, 0.082, 0.050, 0.014, M.whiteCable, -0.300, 0.452, 0.708, { r: 0.005, b: 0.002, part: 'hvbp' });
-      K.pbox(hvbp, 0.062, 0.062, 0.016, M.whiteCable, -0.044, 0.192, 0.700, { r: 0.005, b: 0.002, part: 'hvbp' });
-      K.pbox(hvbp, 0.062, 0.060, 0.016, M.whiteCable, -0.044, 0.200, 0.560, { r: 0.005, b: 0.002, part: 'hvbp' });
+      const rf = strand([[-0.360, 0.388, 0.772], [-0.360, 0.412, 0.762], [-0.332, 0.424, 0.744], [-0.260, 0.424, 0.724], [-0.160, 0.408, 0.708], [-0.088, 0.370, 0.696], [-0.046, 0.318, 0.688]], [0, 0]);
+      K.tube(hvbp, rf, 0.0140, M.cableBlack, { segLen: 0.05, radial: 14, part: 'hvbp' });
+      const w1 = strand([[-0.264, 0.386, 0.772], [-0.264, 0.410, 0.760], [-0.243, 0.420, 0.738], [-0.180, 0.420, 0.718], [-0.090, 0.385, 0.704], [-0.050, 0.320, 0.692]], [0.000, 0.008]);
+      K.tube(hvbp, w1, 0.0095, M.hoseBlue, { segLen: 0.05, radial: 12, part: 'hvbp' });
+      ringsAt(hvbp, w1, 0.0102, 0.0022, M.steelBrite, [0.14, 0.78], { part: 'hvbp', seg: 14 });
+      const w2 = strand([[-0.198, 0.386, 0.772], [-0.198, 0.410, 0.758], [-0.178, 0.418, 0.736], [-0.120, 0.410, 0.714], [-0.050, 0.320, 0.694]], [0.016, 0.004]);
+      K.tube(hvbp, w2, 0.0095, M.hoseRed, { segLen: 0.05, radial: 12, part: 'hvbp' });
+      ringsAt(hvbp, w2, 0.0102, 0.0022, M.steelBrite, [0.14, 0.78], { part: 'hvbp', seg: 14 });
+      const pw = strand([[-0.517, 0.386, 0.770], [-0.516, 0.414, 0.756], [-0.496, 0.428, 0.730], [-0.430, 0.432, 0.712], [-0.330, 0.432, 0.702], [-0.200, 0.420, 0.694], [-0.100, 0.378, 0.690], [-0.058, 0.312, 0.686]], [-0.008, 0.006]);
+      K.tube(hvbp, pw, 0.0115, M.greySleeve, { segLen: 0.05, radial: 12, part: 'hvbp' });
+      const cc = strand([[-0.508, 0.370, 0.930], [-0.525, 0.394, 0.892], [-0.528, 0.418, 0.820], [-0.512, 0.430, 0.756], [-0.460, 0.430, 0.716], [-0.330, 0.422, 0.700], [-0.200, 0.418, 0.692], [-0.110, 0.376, 0.688], [-0.066, 0.308, 0.684]], [-0.020, -0.004]);
+      K.tube(hvbp, cc, 0.0068, M.cableBlack, { segLen: 0.055, radial: 10, part: 'hvbp' });
+      // slim white cable-tie straps around the exit bundle
+      K.pbox(hvbp, 0.068, 0.034, 0.012, M.whiteCable, -0.300, 0.420, 0.718, { r: 0.004, b: 0.0015, part: 'hvbp' });
+      K.pbox(hvbp, 0.054, 0.054, 0.014, M.whiteCable, -0.044, 0.190, 0.700, { r: 0.004, b: 0.0015, part: 'hvbp' });
+      K.pbox(hvbp, 0.054, 0.052, 0.014, M.whiteCable, -0.044, 0.198, 0.560, { r: 0.004, b: 0.0015, part: 'hvbp' });
     })();
 
     /* ---- v36 GEN cover : wheeled sheet-metal cart rebuilt from the field photo
