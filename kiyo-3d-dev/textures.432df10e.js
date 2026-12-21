@@ -1391,8 +1391,8 @@
     x.fillStyle = '#e3e7ea'; x.font = '700 40px Arial, sans-serif'; x.fillText('208 V', u(0.283), t(0.588));
     x.fillStyle = '#c8ced3'; x.font = '600 17px Arial, sans-serif';
     x.fillText('1.5 kW', u(0.408), t(0.558)); x.fillText('13.56 MHz', u(0.408), t(0.590)); x.fillText('200-240 V~', u(0.408), t(0.622));
-    x.fillStyle = '#d3d8dc'; x.font = '600 22px Arial, sans-serif'; x.fillText('Water Control', u(0.283), t(0.648));
-    x.fillStyle = '#cfd4d8'; x.font = '600 17px Arial, sans-serif'; x.fillText('3.0 A Max', u(0.286), t(0.748));
+    x.fillStyle = '#d3d8dc'; x.font = '600 22px Arial, sans-serif'; x.fillText('Water Control', u(0.283), t(0.676));
+    x.fillStyle = '#cfd4d8'; x.font = '600 17px Arial, sans-serif'; x.fillText('3.0 A Max', u(0.326), t(0.762));
     x.strokeStyle = '#dfe3e6'; x.lineWidth = 4; x.lineJoin = 'round';
     x.beginPath(); x.moveTo(u(0.262), t(0.700)); x.lineTo(u(0.310), t(0.812)); x.lineTo(u(0.214), t(0.812)); x.closePath(); x.stroke();
     x.fillStyle = '#dfe3e6'; x.font = '900 28px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('!', u(0.262), t(0.775));

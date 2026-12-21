@@ -2698,8 +2698,13 @@
       K.tube(lvbp, w2, 0.0090, M.hoseRed, { segLen: 0.05, radial: 12, part: 'lvbp' });
       ringsAt(lvbp, w2, 0.0097, 0.0020, M.steelBrite, [0.10, 0.55], { part: 'lvbp', seg: 14 });
       // 208 V power harness from the 4-pin input (drops straight down beside the fitting)
-      const pw = strand([[-0.532, 0.168, 1.206], [-0.530, 0.146, 1.224], [-0.527, 0.125, 1.246], [-0.512, 0.122, 1.262]], [-0.027, 0.0], 3);
-      K.tube(lvbp, pw, 0.0105, M.greySleeve, { segLen: 0.05, radial: 12, part: 'lvbp' });
+      // 208 V power harness from the 4-pin input (drops straight down, runs behind the RF/hose bundle)
+      const pw = [[-0.532, 0.168, 1.202], [-0.531, 0.144, 1.214], [-0.520, 0.124, 1.224], [-0.400, 0.120, 1.228],
+        [-0.250, 0.120, 1.226], [-0.120, 0.124, 1.222], [-0.066, 0.140, 1.200], [-0.050, 0.158, 1.140],
+        [-0.050, 0.170, 1.000], [-0.050, 0.184, 0.840], [-0.050, 0.195, 0.700], [-0.048, 0.200, 0.610],
+        [-0.012, 0.200, 0.590], [0.040, 0.205, 0.560], [0.046, 0.265, 0.470], [0.040, 0.340, 0.370],
+        [0.032, 0.410, 0.300], [0.028, 0.440, 0.245]];
+      K.tube(lvbp, pw, 0.0095, M.harnessGrey, { segLen: 0.05, radial: 12, part: 'lvbp' });
       // control cable from the Host 9-pin D-Sub
       const cc = strand([[-0.166, 0.203, 1.192], [-0.156, 0.200, 1.226], [-0.118, 0.178, 1.246], [-0.114, 0.138, 1.260]], [0.062, 0.0], 4);
       K.tube(lvbp, cc, 0.0066, M.cableBlack, { segLen: 0.055, radial: 10, part: 'lvbp' });
