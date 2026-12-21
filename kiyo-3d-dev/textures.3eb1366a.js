@@ -1674,32 +1674,100 @@
   /* Edwards STP-iXA3306C integrated controller front connector panel (black panel on red housing)
      v40: slimmer 1024×168 layout (6.1:1) for the 0.075 m-tall controller — text kept at
      undistorted aspect (decal 0.360 × 0.0591 m), elements re-banded to fit. */
+  /* Edwards STP-iXA3306C integrated controller front panel (black recessed panels on the red housing)
+     v42: redrawn from the real PROVAC STP-iXA3306C photo — left panel (MAIN POWER rocker · X1 AC inlet ·
+     X3 connector) and right panel (K1 REMOTE 25p D-Sub · POWER FAILURE DETECTION LEDs ×3 · K4 COM2 /
+     K5 COM1 9p D-Sub · E1 STP-LINK / X4 OPTION round connectors). Single 1024×168 strip mapped to the
+     recessed panel (0.324 × 0.0532 m, 6.1:1, text kept undistorted); the red gap between the panels is
+     the controller red showing through, as in the photo. */
   T.tmpPanel = function () {
     const W = 1024, H = 168, c = mk(W, H), x = c.getContext('2d');
-    x.fillStyle = '#141619'; x.fillRect(0, 0, W, H);
-    x.strokeStyle = '#2a2e33'; x.lineWidth = 4; x.strokeRect(5, 5, W - 10, H - 10);
-    // divider lines like the real 4-bay connector panel
-    x.strokeStyle = '#3a3f45'; x.lineWidth = 3;
-    [250, 520, 760].forEach(function (px) { x.beginPath(); x.moveTo(px, 8); x.lineTo(px, H - 8); x.stroke(); });
-    x.fillStyle = '#e8ebee'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = '800 27px Arial, sans-serif';
-    x.fillText('EDWARDS', 128, 25); x.font = '700 17px Arial, sans-serif'; x.fillText('STP-iXA3306C', 128, 49);
-    x.font = '700 14px Arial, sans-serif'; x.fillStyle = '#c7ccd1';
-    x.fillText('I/O REMOTE', 386, 20);
-    x.fillText('X3 REMOTE', 641, 20);
-    x.fillText('RS232', 890, 20);
-    x.font = '600 12px Arial, sans-serif'; x.fillStyle = '#9aa1a8';
-    x.fillText('POWER', 58, 154); x.fillText('STP-LINK', 128, 154); x.fillText('X2 OPTION', 202, 154);
-    x.fillText('PWR  NORM  WARN  FAIL', 386, 154); x.fillText('SYNC', 641, 154); x.fillText('SERVICE', 890, 154);
-    // connector cut-out backdrops for the 3D connectors mounted over them
-    x.fillStyle = '#0a0b0d'; x.fillRect(300, 32, 172, 44); x.fillRect(556, 32, 170, 44); x.fillRect(838, 32, 104, 44);
-    // red accent strip on the left (thermal warning block)
-    x.fillStyle = '#b3291f'; x.fillRect(14, 66, 222, 26);
-    x.fillStyle = '#fff'; x.font = '700 13px Arial, sans-serif'; x.fillText('HIGH TEMPERATURE — DO NOT TOUCH', 125, 79);
-    hazardTriangle(x, 62, 124, 32); hazardTriangle(x, 188, 124, 32);
+    x.fillStyle = '#8d221c'; x.fillRect(0, 0, W, H);
+    function panel(x0, x1) {
+      x.fillStyle = '#141619'; rr(x, x0, 6, x1 - x0, H - 12, 10); x.fill();
+      x.strokeStyle = '#2a2e33'; x.lineWidth = 3; rr(x, x0 + 2, 8, x1 - x0 - 4, H - 16, 9); x.stroke();
+    }
+    panel(4, 396); panel(438, 1020);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    // ---- left panel : MAIN POWER switch · X1 AC inlet · X3 connector ----
+    x.fillStyle = '#c7ccd1'; x.font = '700 15px Arial, sans-serif';
+    x.fillText('MAIN POWER', 90, 24); x.fillText('X1 AC POWER', 200, 24); x.fillText('X3', 320, 24);
+    x.fillStyle = '#0a0b0d';
+    rr(x, 60, 56, 60, 58, 8); x.fill();
+    rr(x, 160, 62, 80, 44, 6); x.fill();
+    x.beginPath(); x.arc(320, 84, 24, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#9aa1a8'; x.font = '600 11px Arial, sans-serif';
+    x.fillText('ON / OFF', 90, 152); x.fillText('AC 200-240 V', 200, 152); x.fillText('X3 CONNECTOR', 320, 152);
+    // ---- right panel : K1 REMOTE · POWER FAILURE DETECTION · K4/K5 · E1/X4 ----
+    x.fillStyle = '#c7ccd1'; x.font = '700 15px Arial, sans-serif';
+    x.fillText('K1 REMOTE', 590, 20);
+    x.fillText('K4 COM2', 545, 94); x.fillText('K5 COM1', 680, 94);
+    x.font = '700 12px Arial, sans-serif'; x.fillText('POWER FAILURE DETECTION', 818, 20);
+    x.font = '700 14px Arial, sans-serif';
+    x.fillText('E1 STP-LINK', 815, 82); x.fillText('X4 OPTION', 935, 82);
+    x.fillStyle = '#0a0b0d';
+    rr(x, 502, 34, 176, 50, 10); x.fill();
+    rr(x, 500, 102, 90, 34, 8); x.fill();
+    rr(x, 635, 102, 90, 34, 8); x.fill();
+    x.beginPath(); x.arc(815, 126, 34, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(935, 126, 36, 0, Math.PI * 2); x.fill();
+    // small legend strip under the COM ports
+    x.fillStyle = '#9aa1a8'; x.font = '600 11px Arial, sans-serif';
+    x.fillText('RS232C', 545, 150); x.fillText('RS232C', 680, 150);
+    x.fillText('SYNC', 766, 150); x.fillText('TRIG', 800, 150);
     return tex(c);
   };
-  /* brushed nameplate for the Edwards STP maglev TMP */
+  /* v42: wide HOT SURFACE warning label on the bolted bracket of the Edwards STP-iXA3306C lower skirt.
+     Real label: left black block (red header 高温注意 + Japanese caution text) · centre yellow
+     hot-surface triangle on white · right black block (red header WARNING + 'Hot Surface / Can burn
+     hands / Do not touch'). 1024×256 (4:1) mapped to 0.150 × 0.0375 m. */
+  T.tmpHotLabel = function () {
+    const W = 1024, H = 256, c = mk(W, H), x = c.getContext('2d');
+    x.fillStyle = '#e9e8e2'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#202224'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+    // ---- left : Japanese caution block ----
+    x.fillStyle = '#b3221b'; x.fillRect(10, 10, 258, 44);
+    x.fillStyle = '#ffffff'; x.font = '900 30px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('\u9AD8\u6E29\u6CE8\u610F', 139, 33);
+    x.fillStyle = '#141619'; x.fillRect(10, 58, 258, 188);
+    x.fillStyle = '#f2f1ec'; x.textAlign = 'left'; x.font = '800 30px Arial, sans-serif';
+    x.fillText('\u9AD8\u6E29\u90E8', 26, 88);
+    x.font = '700 23px Arial, sans-serif';
+    x.fillText('\u3084\u3051\u3069\u306B\u6CE8\u610F', 26, 132);
+    x.fillText('\u89E6\u3089\u306A\u3044\u3067\u4E0B\u3055\u3044', 26, 168);
+    x.fillStyle = '#e2571b'; x.fillRect(26, 196, 226, 34);
+    x.fillStyle = '#ffffff'; x.font = '700 21px Arial, sans-serif';
+    x.textAlign = 'center';
+    x.fillText('HOT SURFACE', 139, 214);
+    // ---- centre : yellow hot-surface triangle on white ----
+    x.fillStyle = '#f4f2ec'; x.fillRect(276, 10, 470, 236);
+    x.strokeStyle = '#202224'; x.lineWidth = 5; x.strokeRect(276, 10, 470, 236);
+    // triangle outline (rounded black border + yellow fill)
+    x.save();
+    x.beginPath(); x.moveTo(511, 34); x.lineTo(676, 214); x.lineTo(346, 214); x.closePath();
+    x.fillStyle = '#f5c518'; x.fill(); x.lineWidth = 12; x.lineJoin = 'round'; x.strokeStyle = '#141619'; x.stroke();
+    // steam waves over a hot surface bar
+    x.strokeStyle = '#141619'; x.lineWidth = 10; x.lineCap = 'round';
+    [462, 511, 560].forEach(function (sx) {
+      x.beginPath(); x.moveTo(sx, 176); x.bezierCurveTo(sx - 14, 160, sx + 14, 148, sx, 130); x.stroke();
+    });
+    x.beginPath(); x.moveTo(422, 190); x.lineTo(600, 190); x.stroke();
+    x.restore();
+    // ---- right : English WARNING block ----
+    x.fillStyle = '#b3221b'; x.fillRect(756, 10, 258, 44);
+    x.fillStyle = '#ffffff'; x.font = '900 30px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('WARNING', 885, 33);
+    x.fillStyle = '#141619'; x.fillRect(756, 58, 258, 188);
+    x.fillStyle = '#f2f1ec'; x.textAlign = 'left'; x.font = '800 30px Arial, sans-serif';
+    x.fillText('Hot Surface', 776, 92);
+    x.font = '700 24px Arial, sans-serif';
+    x.fillText('Can burn hands', 776, 136);
+    x.fillText('Do not touch', 776, 174);
+    x.fillStyle = '#f5c518'; x.fillRect(776, 200, 218, 30);
+    x.fillStyle = '#141619'; x.font = '800 20px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('EDWARDS  STP-iXA3306C', 885, 216);
+    return tex(c);
+  };
   T.tmpNameplate = function () {
     const W = 640, H = 300, c = mk(W, H), x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, W, H);
