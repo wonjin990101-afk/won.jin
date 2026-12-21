@@ -85,21 +85,21 @@
       // central shaft + top spinner + conical rotor hub
       K.cyl(L6, 0.016, 0.016, 0.336, M.steel, 0, 0.296, 0, { seg: 20, part: 'tmp' });
       K.lathe(L6, [[0.001, 0.460], [0.020, 0.460], [0.030, 0.466], [0.024, 0.470], [0.001, 0.471]], 24, M.tmpSteel, 0, 0, 0, { part: 'tmp' });
-      K.lathe(L6, [[0.016, 0.204], [0.034, 0.208], [0.038, 0.250], [0.044, 0.292], [0.049, 0.332], [0.053, 0.372], [0.057, 0.412], [0.060, 0.446], [0.016, 0.446]], 32, M.tmpSteel, 0, 0, 0, { part: 'tmp' });
+      K.lathe(L6, [[0.016, 0.200], [0.050, 0.204], [0.057, 0.248], [0.064, 0.288], [0.071, 0.328], [0.078, 0.368], [0.085, 0.408], [0.091, 0.446], [0.016, 0.446]], 36, M.tmpSteel, 0, 0, 0, { part: 'tmp' });
 
-      // 5 rotor blade stages (radial blades, pitched 20°–29° from the disc plane)
+      // 5 rotor blade stages (radial blades on the conical hub, pitched ~19–22° from the disc plane)
       const stY = [0.408, 0.368, 0.328, 0.288, 0.248];
       const stTip = [0.158, 0.156, 0.153, 0.150, 0.146];
-      const stN = [34, 34, 30, 28, 24];
-      const stBeta = [0.44, 0.42, 0.40, 0.38, 0.36];
+      const stN = [38, 38, 34, 30, 28];
+      const stBeta = [0.36, 0.35, 0.34, 0.33, 0.32];
       stY.forEach(function (y, si) {
-        const rHub = 0.060 - si * 0.0035;
+        const rHub = 0.089 - si * 0.007;
         const rTip = stTip[si];
-        const len = rTip - rHub - 0.004;
+        const len = rTip - rHub - 0.006;
         const rMid = rHub + 0.006 + len / 2;
-        // hub disc for the stage
-        K.cyl(L6, rHub + 0.009, rHub + 0.009, 0.012, M.steelDark, 0, y, 0, { seg: 28, part: 'tmp' });
-        const geo = new THREE.BoxGeometry(len, 0.0024, 0.015);
+        // stage hub disc (anchors the blade roots)
+        K.cyl(L6, rHub + 0.013, rHub + 0.013, 0.014, M.steelDark, 0, y, 0, { seg: 30, part: 'tmp' });
+        const geo = new THREE.BoxGeometry(len, 0.0026, 0.013);
         for (let i = 0; i < stN[si]; i++) {
           const th = (i / stN[si]) * Math.PI * 2 + si * 0.19;
           const m = new THREE.Mesh(geo, M.tmpSteel);
@@ -112,16 +112,16 @@
       // fixed stator rings on the casing inner wall (between the rotor stages) + stiffening rings
       const stStY = [0.428, 0.388, 0.348, 0.308, 0.268];
       stStY.forEach(function (y, si) {
-        const rOut = 0.1615, rIn = 0.078;
+        const rOut = 0.1615, rIn = 0.085;
         const len = rOut - rIn;
         const rMid = rIn + len / 2;
-        const N = 30;
-        const geo = new THREE.BoxGeometry(len, 0.0022, 0.012);
+        const N = 34;
+        const geo = new THREE.BoxGeometry(len, 0.0022, 0.0105);
         for (let i = 0; i < N; i++) {
           const th = (i / N) * Math.PI * 2 + si * 0.17;
           const m = new THREE.Mesh(geo, M.aluDark);
           m.position.set(Math.cos(th) * rMid, y, Math.sin(th) * rMid);
-          m.rotation.order = 'YXZ'; m.rotation.y = -th; m.rotation.x = -(0.56 - si * 0.02);
+          m.rotation.order = 'YXZ'; m.rotation.y = -th; m.rotation.x = -(0.50 - si * 0.02);
           m.castShadow = false; m.userData.part = 'tmp'; L6.add(m);
         }
         K.torus(L6, rIn, 0.0038, M.steelDark, 0, y, 0, { rx: Math.PI / 2, seg: 34, tub: 6, part: 'tmp', cast: false });
