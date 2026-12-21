@@ -452,8 +452,9 @@
      W 0.520 × H 0.208 × D 0.568  (local origin bottom-centre)
      ========================================================= */
   function apexModule(lod, part) {
+    ensureMats();
     const g = new THREE.Group(); g.name = 'Apex1513';
-    const W = 0.520, H = 0.208, D = 0.568, FZ = D / 2 + 0.010;
+    const W = 0.520, H = 0.208, D = 0.568, FZ = D / 2 + 0.012;
     const DW = W - 0.008, DH = H - 0.008;
     const fx = function (u) { return -DW / 2 + u * DW; };
     const fy = function (t) { return (H + DH) / 2 - t * DH; };
@@ -551,6 +552,7 @@
      W 0.540 × H 0.240 × D 0.580  (local origin bottom-centre)
      ========================================================= */
   function paramountModule(lod, part) {
+    ensureMats();
     const g = new THREE.Group(); g.name = 'Paramount3013';
     const W = 0.540, H = 0.240, D = 0.580, FZ = D / 2 + 0.010;
     const DW = W - 0.008, DH = H - 0.008;
@@ -682,6 +684,7 @@
      W 0.520 × H 0.216 × D 0.550, local origin bottom-centre
      ========================================================= */
   function paramountEarly(lod, part) {
+    ensureMats();
     const g = new THREE.Group(); g.name = 'ParamountEarly';
     const W = 0.520, H = 0.216, D = 0.550, FZ = D / 2 + 0.010;
     const DW = W - 0.008, DH = H - 0.008;
