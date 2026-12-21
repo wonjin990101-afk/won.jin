@@ -2968,6 +2968,9 @@
       // 'ROUGHING VLV' label plate on the lower front of the body
       K.pbox(core, 0.090, 0.016, 0.004, M.vatBlack, RX, 0.229, RZ + 0.048, { r: 0.003, b: 0.001, part: TP });
       K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.084, 0.0158, RX, 0.229, RZ + 0.0502, { part: TP });
+      // second 'ROUGHING VLV' tag on the +X cheek of the valve body
+      K.pbox(core, 0.086, 0.016, 0.004, M.vatBlack, RX + 0.0485, 0.270, RZ, { r: 0.003, b: 0.001, ry: Math.PI / 2, part: TP });
+      K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.080, 0.015, RX + 0.0508, 0.270, RZ, { ry: Math.PI / 2, part: TP });
       // roughing line below the valve : y 0.208 → elbow → y 0.162 run forward along the right side → tee +X branch
       K.tube(core, [[RX, 0.210, RZ], [RX, 0.190, RZ], [RX, 0.170, RZ + 0.022], [RX, RY, RZ + 0.060], [RX, RY, -0.080], [RX, RY, 0.100], [RX - 0.004, RY, 0.300], [RX - 0.020, RY, 0.396], [RX - 0.060, RY, 0.452], [RX - 0.140, RY, 0.478], [0.190, RY, 0.482], [TEE.x + 0.056, TEE.y, TEE.z]], 0.030, M.tmpSteel, { segLen: 0.04, radial: 16, part: TP });
       K.torus(core, 0.033, 0.0055, M.steelDark, RX, 0.202, RZ, { rx: Math.PI / 2, seg: 22, tub: 8, part: TP });
