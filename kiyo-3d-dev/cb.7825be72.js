@@ -2596,7 +2596,7 @@
     })();
     // offset stepper actuator housing (+X): black body, heatsink fins, D-Sub, grey band, yellow VAT tag, cable gland
     (function () {
-      const AX = BX + 0.345, AY = 0.716, AZ = BZ;      // 0.385 → x 0.335 .. 0.435
+      const AX = BX + 0.335, AY = 0.716, AZ = BZ;      // 0.375 → x 0.325 .. 0.425
       K.pbox(core, 0.100, 0.150, 0.130, M.vatBlack, AX, AY, AZ, { r: 0.016, b: 0.006, part: TP });
       K.pbox(core, 0.104, 0.014, 0.134, M.lightSteel, AX, AY + 0.062, AZ, { r: 0.004, b: 0.002, part: TP });
       // stepper motor cap + vertical heatsink fin stack
@@ -2610,9 +2610,9 @@
       // VAT fabrication tag on the front face
       K.decal(core, K.tex('vatTag'), 0.070, 0.040, AX - 0.004, AY - 0.010, AZ + 0.0658, { part: TP });
       // cable gland on +X side + armoured control cable down to the TMP controller
-      K.cyl(core, 0.013, 0.013, 0.028, M.steelDark, AX + 0.062, AY - 0.036, AZ, { rz: Math.PI / 2, seg: 14, part: TP });
-      K.cyl(core, 0.016, 0.016, 0.014, M.brass, AX + 0.072, AY - 0.036, AZ, { rz: Math.PI / 2, seg: 14, part: TP });
-      K.tube(core, [[AX + 0.078, AY - 0.036, AZ], [0.452, 0.665, -0.040], [0.448, 0.590, -0.062], [0.415, 0.470, -0.070], [0.370, 0.372, -0.082], [0.300, 0.318, -0.092], [0.252, 0.300, -0.090]], 0.0078, M.rubber, { segLen: 0.05, radial: 10, part: TP });
+      K.cyl(core, 0.013, 0.013, 0.028, M.steelDark, AX + 0.056, AY - 0.036, AZ, { rz: Math.PI / 2, seg: 14, part: TP });
+      K.cyl(core, 0.016, 0.016, 0.014, M.brass, AX + 0.064, AY - 0.036, AZ, { rz: Math.PI / 2, seg: 14, part: TP });
+      K.tube(core, [[AX + 0.070, AY - 0.036, AZ], [0.438, 0.665, -0.040], [0.430, 0.590, -0.062], [0.410, 0.470, -0.070], [0.370, 0.372, -0.082], [0.300, 0.318, -0.092], [0.252, 0.300, -0.090]], 0.0078, M.rubber, { segLen: 0.05, radial: 10, part: TP });
       // small grey label strip on the housing side
       K.decal(core, K.tex('labelStrip'), 0.050, 0.014, AX + 0.0505, AY + 0.030, AZ + 0.030, { ry: Math.PI / 2, part: TP });
     })();
@@ -2768,13 +2768,13 @@
       // terracotta MKS silicone heater jacket runs (horizontal run lowered to y 0.150)
       const J_V = [[0.245, 0.308, 0.272], [0.245, 0.250, 0.276], [0.245, 0.188, 0.284]];
       const J_H1 = [[0.238, 0.152, 0.291], [0.170, 0.150, 0.297], [0.090, 0.150, 0.300]];
-      const J_H2 = [[-0.058, 0.152, 0.300], [-0.130, 0.152, 0.301], [-0.178, 0.154, 0.312], [-0.196, 0.168, 0.348], [-0.198, 0.190, 0.400], [-0.192, 0.205, 0.438], [-0.188, 0.210, 0.452]];
+      const J_H2 = [[-0.058, 0.152, 0.300], [-0.130, 0.152, 0.301], [-0.178, 0.154, 0.312], [-0.196, 0.168, 0.348], [-0.198, 0.190, 0.400], [-0.192, 0.205, 0.426], [-0.188, 0.210, 0.440]];
       [J_V, J_H1, J_H2].forEach(function (pts) {
         K.tube(core, pts, 0.060, M.jacket, { segLen: 0.035, radial: 18, part: TP });
       });
       // jacket elbows (same cloth material so the corners read seamless)
       K.mesh(new THREE.SphereGeometry(0.0605, 20, 14), M.jacket, 0.245, 0.181, 0.286, { parent: core, part: TP });
-      K.mesh(new THREE.SphereGeometry(0.0605, 20, 14), M.jacket, -0.188, 0.211, 0.453, { parent: core, part: TP });
+      K.mesh(new THREE.SphereGeometry(0.0605, 20, 14), M.jacket, -0.188, 0.211, 0.442, { parent: core, part: TP });
       // hook-and-loop strap clamps + buckles
       function strapY(x, y, z) { K.cyl(core, 0.0635, 0.0635, 0.026, M.jacketStrap, x, y, z, { seg: 22, open: true, part: TP }); }
       function strapX(x, y, z) { K.cyl(core, 0.0635, 0.0635, 0.026, M.jacketStrap, x, y, z, { seg: 22, rz: Math.PI / 2, open: true, part: TP }); }
@@ -2832,13 +2832,13 @@
       K.tube(core, [[sx - 0.020, sy, sz + 0.022], [sx - 0.050, 0.212, sz + 0.036], [sx - 0.072, 0.250, sz + 0.050], [sx - 0.090, 0.300, sz + 0.040], [BX - 0.142, 0.318, 0.150]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: TP });
 
       // floor drop flange on the white base rail (z 0.43..0.53, top y 0.120)
-      K.cyl(core, 0.042, 0.042, 0.070, M.steel, -0.187, 0.172, 0.462, { seg: 20, part: TP });
-      K.torus(core, 0.045, 0.006, M.steelDark, -0.187, 0.206, 0.460, { rx: Math.PI / 2, seg: 22, part: TP });
-      K.cyl(core, 0.084, 0.084, 0.020, M.brushAlu, -0.187, 0.130, 0.462, { seg: 28, part: TP });
+      K.cyl(core, 0.042, 0.042, 0.070, M.steel, -0.187, 0.172, 0.450, { seg: 20, part: TP });
+      K.torus(core, 0.045, 0.006, M.steelDark, -0.187, 0.206, 0.448, { rx: Math.PI / 2, seg: 22, part: TP });
+      K.cyl(core, 0.078, 0.078, 0.020, M.brushAlu, -0.187, 0.130, 0.450, { seg: 28, part: TP });
       if (!lod) {
         for (let i = 0; i < 8; i++) {
           const a = (i / 8) * Math.PI * 2 + 0.39;
-          hexBolt(core, -0.187 + Math.cos(a) * 0.068, 0.1405, 0.462 + Math.sin(a) * 0.068, 0.0046, 'y', TP);
+          hexBolt(core, -0.187 + Math.cos(a) * 0.062, 0.1405, 0.450 + Math.sin(a) * 0.062, 0.0046, 'y', TP);
         }
       }
     })();
