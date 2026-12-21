@@ -39,9 +39,9 @@
     if (!M.anodBlack) M.anodBlack = new THREE.MeshStandardMaterial({ color: 0x141619, roughness: 0.50, metalness: 0.55, envMapIntensity: 0.70 });
     if (!M.brushedSilver) M.brushedSilver = new THREE.MeshStandardMaterial({ color: 0xbabfc4, roughness: 0.34, metalness: 0.80, roughnessMap: K.tex('brushed'), envMapIntensity: 1.15 });
     if (!M.steelBrite) M.steelBrite = new THREE.MeshStandardMaterial({ color: 0xc9ced3, roughness: 0.26, metalness: 0.94, roughnessMap: K.tex('brushed'), envMapIntensity: 1.25 });
-    if (!M.hoseBlue) M.hoseBlue = new THREE.MeshStandardMaterial({ color: 0x1f63b0, roughness: 0.48, metalness: 0.06, envMapIntensity: 0.75 });
-    if (!M.hoseRed) M.hoseRed = new THREE.MeshStandardMaterial({ color: 0xba2f22, roughness: 0.48, metalness: 0.06, envMapIntensity: 0.75 });
-    if (!M.fanBlade) M.fanBlade = new THREE.MeshStandardMaterial({ color: 0x1c2024, roughness: 0.55, metalness: 0.18, envMapIntensity: 0.42 });
+    if (!M.hoseBlue || !M.hoseBlue._v36) { M.hoseBlue = new THREE.MeshStandardMaterial({ color: 0x1f63b0, roughness: 0.48, metalness: 0.06, envMapIntensity: 0.75 }); M.hoseBlue._v36 = true; }
+    if (!M.hoseRed || !M.hoseRed._v36) { M.hoseRed = new THREE.MeshStandardMaterial({ color: 0xba2f22, roughness: 0.48, metalness: 0.06, envMapIntensity: 0.75 }); M.hoseRed._v36 = true; }
+    if (!M.fanBlade) M.fanBlade = new THREE.MeshStandardMaterial({ color: 0x0b0d0f, roughness: 0.72, metalness: 0.12, envMapIntensity: 0.18 });
     if (!M.lcdGlass) M.lcdGlass = new THREE.MeshStandardMaterial({ color: 0x0c1a16, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.26, envMapIntensity: 1.5 });
     if (!M.anodNoise) M.anodNoise = K.tex('brushed');
   }
@@ -1479,8 +1479,11 @@
       K.decal(lvbp, K.dynText('BIAS GEN 1', { w: 512, h: 96, bg: '#1d2126', color: '#f0f3f6', size: 52, weight: '800', border: '#8b939b', borderW: 5 }), 0.160, 0.026, CX, 0.585, Z0 + 0.0268, { part: 'lvbp' });
       // cables from each module deck to the right side wall
       const cc = function (mod, P, part) {
-        K.tube(mod, [P.rf, [P.rf[0], P.rf[1] + 0.05, P.rf[2] - 0.06], [P.rf[0] + 0.08, P.rf[1] + 0.07, P.rf[2] - 0.17], [P.rf[0] + 0.15, P.rf[1] + 0.05, Z0 + 0.09]], 0.0155, M.cableBlack, { segLen: 0.05, radial: 12, part: part });
-        K.tube(mod, [P.ac, [P.ac[0], P.ac[1] + 0.04, P.ac[2] - 0.02], [P.ac[0] - 0.05, P.ac[1] + 0.06, P.ac[2] - 0.12], [P.ac[0] - 0.07, P.ac[1] + 0.04, Z0 + 0.07]], 0.0135, M.greySleeve, { segLen: 0.05, radial: 10, part: part });
+        // v36 : ports are absolute → convert to module-local before adding to the module group
+        const mp = mod.position;
+        const L = function (p) { return [p[0] - mp.x, p[1] - mp.y, p[2] - mp.z]; };
+        K.tube(mod, [L(P.rf), L([P.rf[0], P.rf[1] + 0.045, P.rf[2] - 0.05]), L([P.rf[0] + 0.06, P.rf[1] + 0.060, P.rf[2] - 0.13]), L([P.rf[0] + 0.12, P.rf[1] + 0.045, Z0 + 0.075])], 0.0140, M.cableBlack, { segLen: 0.05, radial: 12, part: part });
+        K.tube(mod, [L(P.ac), L([P.ac[0], P.ac[1] + 0.035, P.ac[2] - 0.02]), L([P.ac[0] - 0.045, P.ac[1] + 0.050, P.ac[2] - 0.10]), L([P.ac[0] - 0.06, P.ac[1] + 0.035, Z0 + 0.065])], 0.0105, M.greySleeve, { segLen: 0.05, radial: 10, part: part });
       };
       cc(m1, paramountPorts(CX, MY, MZ), 'lvbp');
       cc(d1, paramountPorts(-0.49, MY, MZ), 'lvbp');

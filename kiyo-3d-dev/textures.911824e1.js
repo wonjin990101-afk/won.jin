@@ -1576,7 +1576,7 @@
     const S = 256, c = mk(S, S), x = c.getContext('2d');
     x.clearRect(0, 0, S, S);
     const R = 7.2, dx = R * 1.7320508, dy = R * 1.5;
-    x.strokeStyle = 'rgba(118,130,140,0.72)'; x.lineWidth = 2.0;
+    x.strokeStyle = 'rgba(84,95,104,0.58)'; x.lineWidth = 1.8;
     for (let row = -1; row < 26; row++) {
       for (let col = -1; col < 24; col++) {
         const cx = col * dx + (row % 2 ? dx / 2 : 0), cy = row * dy;
