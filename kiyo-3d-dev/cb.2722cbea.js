@@ -2783,13 +2783,16 @@
 
     /* ---- (4) EXHAUST FORELINE (4A) + ROUGHING VALVE BYPASS LINE (4B) ---- */
     (function () {
-      // horizontal foreline run from the lower jacket elbow toward the right white rail:
-      //   P0 (0.248, 0.287) → isolation gate valve centre (s 0.112) → exhaust manifold tee (s 0.238)
-      const URY = 0.5167, UX = Math.cos(URY), UZ = -Math.sin(URY);   // u = (0.869, 0, −0.494) → world from local +X
+      // horizontal foreline run from the lower jacket elbow toward the front white base rail:
+      //   P0 (0.248, 0.287) → foreline isolation gate valve → exhaust manifold tee TEE (0.03, 0.482)
       const P0x = 0.248, P0z = 0.287, HY = 0.150;
+      const TEE = { x: 0.03, y: 0.162, z: 0.482 };
+      const Dx = TEE.x - P0x, Dz = TEE.z - P0z;
+      const LEN = Math.sqrt(Dx * Dx + Dz * Dz);
+      const UX = Dx / LEN, UZ = Dz / LEN;           // (−0.745, 0.667) main-run direction
+      const TEE_RY = Math.atan2(-UZ, UX);           // group ry so local +X maps to (UX, 0, UZ)
+      const NX = UZ, NZ = -UX, NRY = Math.atan2(NX, NZ);   // front-right perpendicular (buckles)
       function along(s) { return [P0x + UX * s, P0z + UZ * s]; }
-      const teeP = along(0.238);
-      const TEE = { x: teeP[0], y: 0.162, z: teeP[1] };
 
       /* ===== (4A) main foreline / exhaust ===== */
       // KF40 flexible bellows from the backing port (y ~0.490) down to the jacket elbow
@@ -2804,18 +2807,17 @@
       K.tube(core, J_V, 0.053, M.jacket, { segLen: 0.035, radial: 18, part: TP });
       K.mesh(new THREE.SphereGeometry(0.0535, 20, 14), M.jacket, 0.248, 0.182, 0.288, { parent: core, part: TP });
       // horizontal jacket runs (y 0.150) : elbow → gate valve front flange / gate valve rear flange → manifold tee
-      const h1 = along(0.014), h2 = along(0.046), h3 = along(0.178), h4 = along(0.214);
-      const h0 = along(0.028), hs = along(0.196);
-      K.tube(core, [[0.240, 0.152, 0.292], [h1[0], HY + 0.001, h1[1]], [h0[0], HY, h0[1]], [h2[0], HY, h2[1]]], 0.053, M.jacket, { segLen: 0.035, radial: 18, part: TP });
+      const h1 = along(0.010), h0 = along(0.020), h2 = along(0.032), h3 = along(0.178), hs = along(0.196), h4 = along(0.228);
+      K.tube(core, [[0.240, 0.152, 0.293], [h1[0], HY + 0.001, h1[1]], [h0[0], HY, h0[1]], [h2[0], HY, h2[1]]], 0.053, M.jacket, { segLen: 0.035, radial: 18, part: TP });
       K.tube(core, [[h3[0], HY, h3[1]], [hs[0], HY, hs[1]], [h4[0], HY, h4[1]]], 0.053, M.jacket, { segLen: 0.035, radial: 18, part: TP });
       // strap clamps around the horizontal jacket (cylinder axis along the run direction)
       function strapH(x, y, z) { const m = K.cyl(core, 0.0565, 0.0565, 0.024, M.jacketStrap, x, y, z, { seg: 22, open: true, part: TP }); orientY(m, UX, 0, UZ); }
       strapH(h0[0], HY, h0[1]); strapH(hs[0], HY, hs[1]);
       if (!lod) {
-        [[h0, 0], [hs, 1]].forEach(function (o) {
-          const s = o[0], px = s[0] + 0.494 * 0.060, pz = s[1] + 0.869 * 0.060;
-          K.pbox(core, 0.012, 0.030, 0.030, M.jacketStrap, px, HY, pz, { r: 0.004, b: 0.002, ry: URY, part: TP });
-          K.pbox(core, 0.004, 0.014, 0.014, M.steelDark, px + 0.494 * 0.0075, HY, pz + 0.869 * 0.0075, { r: 0.002, b: 0.001, ry: URY, part: TP });
+        [h0, hs].forEach(function (s) {
+          const px = s[0] + NX * 0.060, pz = s[1] + NZ * 0.060;
+          K.pbox(core, 0.012, 0.030, 0.030, M.jacketStrap, px, HY, pz, { r: 0.004, b: 0.002, ry: NRY, part: TP });
+          K.pbox(core, 0.004, 0.014, 0.014, M.steelDark, px + NX * 0.0075, HY, pz + NZ * 0.0075, { r: 0.002, b: 0.001, ry: NRY, part: TP });
         });
       }
       // vertical jacket strap clamps + buckles + white MKS heater label + heater leads
@@ -2835,10 +2837,10 @@
         K.cyl(core, 0.006, 0.006, 0.014, M.brass, 0.231 + l[0], 0.261, 0.369, { seg: 12, part: TP });
       });
 
-      // foreline isolation gate valve (VAT-style, pneumatic) centred on the horizontal run (s 0.112)
-      const gv = along(0.112);
+      // foreline isolation gate valve (VAT-style, pneumatic) centred on the horizontal run (s 0.105)
+      const gv = along(0.105);
       (function () {
-        const vg = new THREE.Group(); vg.position.set(gv[0], HY, gv[1]); vg.rotation.y = URY; core.add(vg);
+        const vg = new THREE.Group(); vg.position.set(gv[0], HY, gv[1]); vg.rotation.y = TEE_RY; core.add(vg);
         K.pbox(vg, 0.104, 0.098, 0.112, M.aluDark, 0, 0.004, 0, { r: 0.016, b: 0.006, part: TP });
         [-0.062, 0.062].forEach(function (dx) {
           K.cyl(vg, 0.056, 0.056, 0.020, M.brushAlu, dx, 0, 0, { rz: Math.PI / 2, seg: 24, part: TP });
@@ -2869,40 +2871,34 @@
         K.tube(vg, [[sx - 0.008, sy + 0.050, sz], [sx - 0.028, 0.118, sz - 0.018], [-0.018, 0.098, -0.026], [-0.012, 0.088, -0.022]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: TP });
       })();
       // actuator supply air tube : gate-valve solenoid → TMP controller top (y 0.455)
-      K.tube(core, [[0.269, 0.236, 0.080], [0.262, 0.245, 0.130], [0.250, 0.300, 0.175], [0.243, 0.380, 0.185], [0.236, 0.440, 0.150], [0.215, 0.456, 0.120]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: TP });
+      K.tube(core, [[0.228, 0.238, 0.262], [0.214, 0.250, 0.232], [0.198, 0.300, 0.206], [0.186, 0.380, 0.190], [0.192, 0.440, 0.165], [0.196, 0.456, 0.135]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: TP });
 
-      // exhaust manifold tee (SS) : main run (local X) + down outlet into the drop flange + roughing branch (−Z)
-      (function () {
-        const tg = new THREE.Group(); tg.position.set(TEE.x, TEE.y, TEE.z); tg.rotation.y = URY; core.add(tg);
-        K.cyl(tg, 0.042, 0.042, 0.096, M.tmpSteel, 0, 0, 0, { rz: Math.PI / 2, seg: 24, part: TP });
-        [-0.046, 0.046].forEach(function (dx) {
-          K.cyl(tg, 0.049, 0.049, 0.014, M.brushAlu, dx, 0, 0, { rz: Math.PI / 2, seg: 24, part: TP });
-        });
-        // down outlet into the drop flange
-        K.cyl(tg, 0.037, 0.037, 0.044, M.tmpSteel, 0, -0.022, 0, { seg: 20, part: TP });
-        K.torus(tg, 0.040, 0.005, M.steelDark, 0, -0.006, 0, { rx: Math.PI / 2, seg: 22, part: TP });
-        if (!lod) {
-          [-0.040, 0.040].forEach(function (dx) {
-            [0.032, -0.032].forEach(function (dy) {
-              K.bolt(tg, dx, dy, 0.049, 0.0042, { axis: 'z', part: TP });
-            });
-          });
-        }
-      })();
-      // roughing branch stub on the −Z side of the tee (world coords) + KF clamp
-      K.cyl(core, 0.032, 0.032, 0.058, M.tmpSteel, TEE.x, TEE.y, TEE.z - 0.046, { rx: Math.PI / 2, seg: 20, part: TP });
-      K.torus(core, 0.034, 0.0055, M.steelDark, TEE.x, TEE.y, TEE.z - 0.079, { seg: 20, tub: 8, part: TP });
-      // floor drop flange (Exhaust → sub-fab dry roughing pump) on the right white base rail (top y 0.120)
-      K.cyl(core, 0.056, 0.056, 0.020, M.brushAlu, TEE.x, 0.130, TEE.z, { seg: 28, part: TP });
-      K.cyl(core, 0.036, 0.036, 0.036, M.steel, TEE.x, 0.150, TEE.z, { seg: 20, part: TP });
-      K.torus(core, 0.040, 0.005, M.steelDark, TEE.x, 0.141, TEE.z, { rx: Math.PI / 2, seg: 22, part: TP });
+      // exhaust manifold tee (SS machined block) on the front rail axis :
+      //   main inlet (toward the main run) + roughing inlet (+X) + down outlet into the drop flange
+      K.pbox(core, 0.096, 0.086, 0.090, M.tmpSteel, TEE.x, TEE.y + 0.002, TEE.z, { r: 0.014, b: 0.006, ry: TEE_RY, part: TP });
+      // main inlet port flange (faces the main run)
+      orientY(K.cyl(core, 0.050, 0.050, 0.016, M.brushAlu, TEE.x - UX * 0.050, TEE.y, TEE.z - UZ * 0.050, { seg: 24, part: TP }), UX, 0, UZ);
+      orientZ(K.torus(core, 0.052, 0.006, M.steelDark, TEE.x - UX * 0.058, TEE.y, TEE.z - UZ * 0.058, { seg: 22, tub: 8, part: TP }), UX, 0, UZ);
+      // roughing inlet port (+X side) + KF clamp
+      K.cyl(core, 0.036, 0.036, 0.016, M.brushAlu, TEE.x + 0.052, TEE.y, TEE.z, { rz: Math.PI / 2, seg: 22, part: TP });
+      K.torus(core, 0.037, 0.0055, M.steelDark, TEE.x + 0.060, TEE.y, TEE.z, { ry: Math.PI / 2, seg: 20, tub: 8, part: TP });
+      // down outlet into the drop flange
+      K.cyl(core, 0.036, 0.036, 0.034, M.tmpSteel, TEE.x, 0.145, TEE.z, { seg: 20, part: TP });
+      K.torus(core, 0.039, 0.005, M.steelDark, TEE.x, 0.146, TEE.z, { rx: Math.PI / 2, seg: 22, part: TP });
+      // floor drop flange (Exhaust → sub-fab dry roughing pump) on the front white base rail (top y 0.120)
+      K.cyl(core, 0.052, 0.052, 0.020, M.brushAlu, TEE.x, 0.130, TEE.z, { seg: 28, part: TP });
       if (!lod) {
         for (let i = 0; i < 8; i++) {
           const a = (i / 8) * Math.PI * 2 + 0.39;
-          hexBolt(core, TEE.x + Math.cos(a) * 0.044, 0.1405, TEE.z + Math.sin(a) * 0.044, 0.0046, 'y', TP);
+          hexBolt(core, TEE.x + Math.cos(a) * 0.041, 0.1405, TEE.z + Math.sin(a) * 0.041, 0.0046, 'y', TP);
         }
-        K.pbox(core, 0.070, 0.022, 0.005, M.lightSteel, TEE.x, 0.131, TEE.z + 0.058, { r: 0.003, b: 0.001, part: TP });
-        K.decal(core, K.dynText('EXHAUST', { w: 384, h: 96, bg: '#e8e8e4', color: '#1a1c1e', size: 56, weight: '800' }), 0.064, 0.016, TEE.x, 0.131, TEE.z + 0.0612, { part: TP });
+        // label plate on the tee front face
+        K.pbox(core, 0.070, 0.020, 0.005, M.lightSteel, TEE.x, TEE.y + 0.002, TEE.z + 0.0465, { r: 0.003, b: 0.001, part: TP });
+        K.decal(core, K.dynText('EXHAUST', { w: 384, h: 96, bg: '#e8e8e4', color: '#1a1c1e', size: 56, weight: '800' }), 0.064, 0.016, TEE.x, TEE.y + 0.002, TEE.z + 0.0497, { part: TP });
+        // bolts on the tee top
+        [[-0.030, -0.030], [0.030, -0.030], [-0.030, 0.030], [0.030, 0.030]].forEach(function (p) {
+          K.bolt(core, TEE.x + p[0], TEE.y + 0.0465, TEE.z + p[1], 0.0044, { axis: 'y', part: TP });
+        });
       }
 
       /* ===== (4B) roughing valve bypass line ===== */
@@ -2972,8 +2968,8 @@
       // 'ROUGHING VLV' label plate on the lower front of the body
       K.pbox(core, 0.090, 0.016, 0.004, M.vatBlack, RX, 0.229, RZ + 0.048, { r: 0.003, b: 0.001, part: TP });
       K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.084, 0.0158, RX, 0.229, RZ + 0.0502, { part: TP });
-      // roughing line below the valve : y 0.208 → elbow → y 0.162 run forward along the right side → tee branch
-      K.tube(core, [[RX, 0.210, RZ], [RX, 0.190, RZ], [RX, 0.170, RZ + 0.022], [RX, RY, RZ + 0.060], [RX + 0.002, RY, -0.100], [RX + 0.014, RY, 0.010], [TEE.x - 0.006, RY, 0.062], [TEE.x, TEE.y, TEE.z - 0.060]], 0.030, M.tmpSteel, { segLen: 0.04, radial: 16, part: TP });
+      // roughing line below the valve : y 0.208 → elbow → y 0.162 run forward along the right side → tee +X branch
+      K.tube(core, [[RX, 0.210, RZ], [RX, 0.190, RZ], [RX, 0.170, RZ + 0.022], [RX, RY, RZ + 0.060], [RX, RY, -0.080], [RX, RY, 0.100], [RX - 0.004, RY, 0.300], [RX - 0.020, RY, 0.396], [RX - 0.060, RY, 0.452], [RX - 0.140, RY, 0.478], [0.190, RY, 0.482], [TEE.x + 0.056, TEE.y, TEE.z]], 0.030, M.tmpSteel, { segLen: 0.04, radial: 16, part: TP });
       K.torus(core, 0.033, 0.0055, M.steelDark, RX, 0.202, RZ, { rx: Math.PI / 2, seg: 22, tub: 8, part: TP });
     })();
 
@@ -2981,9 +2977,9 @@
     (function () {
       const GX = -0.185, GZ = 0.352;
       // impulse line from the foreline jacket (upstream of the isolation valve) across the lower front to the riser
-      K.tube(core, [[0.272, 0.152, 0.338], [0.258, 0.162, 0.364], [0.180, 0.168, 0.371], [0.040, 0.168, 0.368], [-0.100, 0.168, 0.362], [-0.165, 0.176, 0.356], [GX, 0.205, GZ], [GX, 0.250, GZ]], 0.0060, M.tmpSteel, { segLen: 0.05, radial: 8, part: TP });
-      // tapping fitting on the jacket front face
-      K.cyl(core, 0.011, 0.011, 0.026, M.brass, 0.272, 0.152, 0.326, { rx: Math.PI / 2, seg: 12, part: TP });
+      K.tube(core, [[0.283, 0.152, 0.359], [0.250, 0.162, 0.372], [0.180, 0.168, 0.374], [0.040, 0.168, 0.368], [-0.100, 0.168, 0.362], [-0.165, 0.176, 0.356], [GX, 0.205, GZ], [GX, 0.250, GZ]], 0.0060, M.tmpSteel, { segLen: 0.05, radial: 8, part: TP });
+      // tapping fitting on the foreline jacket (front-right side)
+      orientY(K.cyl(core, 0.011, 0.011, 0.030, M.brass, 0.273, 0.152, 0.348, { seg: 12, part: TP }), 0.667, 0, 0.745);
       // riser : hand isolation valve → Baratron → manometer
       K.tube(core, [[GX, 0.240, GZ], [GX, 0.300, GZ], [GX, 0.390, GZ + 0.001], [GX, 0.470, GZ + 0.002], [GX, 0.520, GZ + 0.002]], 0.0095, M.steel, { segLen: 0.05, radial: 10, part: TP });
       // isolation valve block + black hand knob
@@ -3026,11 +3022,11 @@
     // bottom-flange radius (0.212) and climbs around the right / rear flank of the stack (clear of
     // the Ø 0.46 TGV flanges, the stepper actuator and the roughing line at x 0.432) to the ceiling (<= 0.908).
     [
-      [[0.210, 0.456, 0.125], [0.255, 0.470, 0.110], [0.290, 0.505, 0.070], [0.302, 0.560, 0.015], [0.306, 0.640, -0.045], [0.310, 0.720, -0.115], [0.312, 0.800, -0.195], [0.311, 0.870, -0.275], [0.310, 0.895, -0.310], [0.310, 0.908, -0.318]],
-      [[0.170, 0.456, 0.140], [0.225, 0.466, 0.135], [0.268, 0.495, 0.100], [0.288, 0.550, 0.045], [0.294, 0.630, -0.015], [0.298, 0.710, -0.085], [0.300, 0.790, -0.165], [0.298, 0.865, -0.245], [0.296, 0.908, -0.270]],
-      [[0.215, 0.456, -0.185], [0.262, 0.472, -0.205], [0.298, 0.510, -0.230], [0.316, 0.580, -0.265], [0.322, 0.660, -0.300], [0.322, 0.750, -0.335], [0.318, 0.840, -0.365], [0.312, 0.895, -0.380], [0.310, 0.908, -0.385]],
-      [[0.185, 0.456, -0.190], [0.240, 0.470, -0.215], [0.282, 0.508, -0.245], [0.304, 0.575, -0.280], [0.312, 0.655, -0.315], [0.314, 0.745, -0.350], [0.310, 0.835, -0.378], [0.305, 0.895, -0.390], [0.303, 0.908, -0.392]],
-      [[-0.130, 0.456, -0.185], [-0.172, 0.470, -0.212], [-0.205, 0.510, -0.245], [-0.220, 0.580, -0.280], [-0.224, 0.660, -0.305], [-0.222, 0.750, -0.315], [-0.218, 0.850, -0.312], [-0.216, 0.908, -0.310]]
+      [[0.210, 0.456, 0.125], [0.255, 0.470, 0.110], [0.290, 0.505, 0.070], [0.302, 0.560, 0.015], [0.306, 0.640, -0.045], [0.310, 0.720, -0.115], [0.312, 0.800, -0.195], [0.311, 0.840, -0.270], [0.310, 0.875, -0.305], [0.310, 0.892, -0.310], [0.310, 0.905, -0.310]],
+      [[0.170, 0.456, 0.140], [0.225, 0.466, 0.135], [0.268, 0.495, 0.100], [0.288, 0.550, 0.045], [0.294, 0.630, -0.015], [0.298, 0.710, -0.085], [0.300, 0.790, -0.165], [0.298, 0.830, -0.235], [0.297, 0.870, -0.268], [0.296, 0.890, -0.272], [0.296, 0.905, -0.272]],
+      [[0.215, 0.456, -0.185], [0.262, 0.472, -0.205], [0.298, 0.510, -0.230], [0.316, 0.580, -0.265], [0.322, 0.660, -0.300], [0.322, 0.750, -0.335], [0.318, 0.820, -0.360], [0.312, 0.870, -0.383], [0.310, 0.890, -0.388], [0.310, 0.905, -0.388]],
+      [[0.185, 0.456, -0.190], [0.240, 0.470, -0.215], [0.282, 0.508, -0.245], [0.304, 0.575, -0.280], [0.312, 0.655, -0.315], [0.314, 0.745, -0.350], [0.310, 0.810, -0.375], [0.305, 0.865, -0.390], [0.303, 0.890, -0.393], [0.303, 0.905, -0.393]],
+      [[-0.130, 0.456, -0.185], [-0.172, 0.470, -0.212], [-0.205, 0.510, -0.245], [-0.220, 0.580, -0.280], [-0.224, 0.660, -0.305], [-0.222, 0.750, -0.315], [-0.218, 0.850, -0.312], [-0.216, 0.890, -0.310], [-0.216, 0.905, -0.310]]
     ].forEach(function (pts, i) {
       K.tube(core, pts, i < 2 ? 0.020 : (i === 4 ? 0.014 : 0.016), i === 5 ? M.redCable : (i < 2 ? M.greyPanel : M.rubber),
         { segLen: 0.07, radial: 10, part: TP });
