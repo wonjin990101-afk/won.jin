@@ -12,13 +12,15 @@
    Left pillar: full-height frame column, x -0.735..-0.515, y 0..2.50 (+top box)
    Right lift pillar: x 0.545..0.745, y 0.74..2.86 + lower pedestal 0..0.95
    Lower frame: VAT pendulum TGV (top flange flush to the Cb ceiling plate) +
-         maroon-band TMP + foreline / gate valve / manometer / insulated hose
+         smooth stainless Edwards STP-iXA3306C TMP + foreline / gate valve / manometer / insulated hose
          (no matcher drawer in the lower frame)
-   v41: VAT TGV (y 0.770..0.910, Ø 0.46 m) + full-height Edwards STP-iXA3306C/XA3203CV TMP
-         (y 0.365..0.770, Ø 0.42 flange / 0.38 body, controller 0.370×0.090×0.360) + rear exhaust
+   v42: VAT TGV (y 0.770..0.910, Ø 0.46 m) + Edwards STP-iXA3306C TMP rebuilt from the real photo
+         (y 0.365..0.770, smooth brushed stainless cylinder Ø 0.42 flange / 0.37 body — no maroon band,
+         no cooling fins; neck + conical shoulder + main cylinder + groove + lower ring band + window ring
+         + bolted HOT SURFACE skirt + black base + red controller 0.344×0.070×0.338) + rear exhaust
          foreline (KF40 bellows → MKS heater jacket → isolation gate valve → exhaust manifold tee →
          floor drop flange on the right white rail) + pneumatic ROUGHING VALVE bypass line from a
-         chamber roughing port under the ceiling (x 0.432, z −0.200) into the tee + KF10 N2 purge line
+         chamber roughing port under the ceiling (x 0.375, z −0.170) into the tee + KF10 N2 purge line
    GEN cover: asymmetric stepped sheet-metal open housing x -0.68..0.00, z 0.54..1.32
    ===================================================================== */
 (function (global) {
@@ -2513,14 +2515,13 @@
              hard-anodised barrel + offset shaft housing 0.786..0.892, VAT logo / opening
              indicator / socket screws centred y 0.839, +X stepper actuator compact 0.58× (top 0.905),
              pneumatic lift cylinder + solenoid + blue air tubes on the front-left
-         · Edwards STP-iXA3306C / XA3203CV maglev TMP (y 0.365 .. 0.770, h 0.405 m, Ø 0.42 flange / 0.38 body):
-             inlet ISO-F flange 0.752..0.770, brushed stainless upper body + conical throat 0.690..0.752,
-             maroon double clamp band + EDWARDS nameplate 0.598..0.690, annular cooling fins 7 매
-             + 16-bolt bottom flange 0.480..0.598, red integrated controller 0.370 × 0.090 × 0.360
-             (y 0.365..0.455) + red riser collar, slim black connector panel (v40 tmpPanel texture)
-             with D-Sub ×3 / switch / STP-Link / LEDs ×4 / PE stud, hot-surface + warning labels,
-             water manifold (y ~0.50) + blue/red coolant hoses to the ceiling, 32° KF40 exhaust port (y 0.490)
-             — no floor plinth: ceiling-suspended, the whole y 0.12..0.365 zone shows the back-end piping
+         · Edwards STP-iXA3306C maglev TMP (y 0.365 .. 0.770, h 0.405 m, Ø 0.42 flange / 0.37 body) — v42
+             rebuilt from the real photo: smooth brushed stainless cylinder (neck r 0.174, conical shoulder
+             0.682..0.725, main cylinder r 0.1855 0.571..0.682, groove, lower ring band r 0.1865 0.536..0.566
+             with 2 socket screws, window ring r 0.163 0.502..0.536 with 16 oblong windows, bolted skirt
+             r 0.162 0.457..0.502 with HOT SURFACE bracket, connector feedthrough, KF40 port y 0.512, KF10 port
+             y 0.470), black base 0.435..0.457 + red integrated controller 0.344 × 0.070 × 0.338 (0.365..0.435)
+             with recessed connector panel (v42 tmpPanel texture), water tees on both sides of the base
          · (4A) EXHAUST / FORELINE: KF40 exhaust port (32°, y 0.490) → KF40 bellows → silver elbow →
              MKS terracotta heater-jacket vertical pipe (r 0.053, straps + leads + MKS label) →
              lower elbow → horizontal run (y 0.150) heading to the right rail → foreline isolation
@@ -2637,10 +2638,26 @@
       }
     })();
 
-    /* ---- (2) Edwards STP-iXA3306C / XA3203CV maglev turbomolecular pump  y 0.365 .. 0.770 ---- */
-    // v41: full-height TMP body (h 0.405 m, Ø 0.42 m inlet flange / 0.38 m body) hanging below the TGV.
-    // inlet ISO-F flange (Ø 0.42) y 0.752..0.770 — bolted to the TGV bottom flange (0.770..0.786)
-    K.lathe(core, [[0.001, 0.752], [0.204, 0.752], [0.210, 0.755], [0.210, 0.766], [0.204, 0.770], [0.001, 0.770]], 48, M.tmpSteel, BX, 0, BZ, { part: TP });
+    /* ---- (2) Edwards STP-iXA3306C maglev turbomolecular pump  y 0.365 .. 0.770 ----
+       v42: rebuilt from the real Edwards STP-iXA3306C photo (PROVAC sales, v37 research
+       edwards_stp_ixa3306c_provac.jpg). The invented maroon double clamp band and the
+       7 accordion cooling fins of v37–v41 are GONE. Real exterior = one smooth brushed-
+       stainless cylinder:
+         inlet ISO-F flange Ø 0.42 (0.752..0.770)
+         neck r 0.174 (0.725..0.752) → shallow conical shoulder r 0.1855→0.174 (0.682..0.725)
+         main cylinder r 0.1855 (0.571..0.682) + dark circumferential groove (0.564..0.573)
+         lower ring band r 0.1865 (0.536..0.566) with two socket cap screws on the right flank
+         window ring r 0.163 (0.502..0.536) with 16 oblong recessed windows around
+         lower skirt r 0.162 (0.457..0.502): 4-bolt HOT SURFACE label bracket front centre,
+           round connector feedthrough left-front (−42°), KF40 exhaust port right (32°, y 0.512),
+           KF10 N2 purge port left (y 0.470), bolt rows top/bottom
+         black anodised base plate (0.435..0.457) + red integrated controller (0.365..0.435)
+           with recessed black connector panel (v42 tmpPanel texture) + water fittings both sides
+    */
+    if (!M.tmpBrushed) M.tmpBrushed = new THREE.MeshStandardMaterial({ color: 0xeceeee, roughness: 0.22, metalness: 0.95, roughnessMap: K.tex('brushed'), envMapIntensity: 1.8 });
+
+    // inlet ISO-F flange Ø 0.42, y 0.752..0.770 — bolted to the TGV bottom flange (0.770..0.786)
+    K.lathe(core, [[0.001, 0.752], [0.202, 0.752], [0.210, 0.755], [0.210, 0.766], [0.202, 0.770], [0.001, 0.770]], 48, M.tmpSteel, BX, 0, BZ, { part: TP });
     if (!lod) {
       // flange pair bolts: hex heads on the TGV bottom flange top (0.786), nuts below the TMP inlet flange (0.752)
       for (let i = 0; i < 12; i++) {
@@ -2649,113 +2666,109 @@
         K.bolt(core, BX + Math.cos(a) * 0.204, 0.7508, BZ + Math.sin(a) * 0.204, 0.0062, { axis: 'y', part: TP, mat: M.steelDark });
       }
     }
-    // brushed stainless maglev upper body + conical throat  y 0.690 .. 0.752
-    K.lathe(core, [[0.182, 0.690], [0.186, 0.696], [0.186, 0.712], [0.192, 0.718], [0.200, 0.726], [0.200, 0.742], [0.206, 0.746], [0.206, 0.752]], 48, M.tmpSteel, BX, 0, BZ, { part: TP });
-    K.torus(core, 0.1882, 0.0035, M.steelDark, BX, 0.706, BZ, { rx: Math.PI / 2, cast: false, seg: 44, part: TP });
-    // maroon clamp band (double-band signature) y 0.598 .. 0.690 + steel clamp rings + lugs
-    K.lathe(core, [[0.184, 0.598], [0.198, 0.606], [0.198, 0.684], [0.188, 0.690]], 44, M.maroon, BX, 0, BZ, { part: TP });
-    [0.620, 0.668].forEach(function (y) {
-      K.torus(core, 0.1995, 0.0052, M.steel, BX, y, BZ, { rx: Math.PI / 2, cast: false, seg: 44, part: TP });
-      [0.62, -0.55].forEach(function (ang) {
-        const lx = BX + Math.sin(ang) * 0.203, lz = BZ + Math.cos(ang) * 0.203;
-        K.pbox(core, 0.036, 0.020, 0.014, M.steel, lx, y, lz, { r: 0.003, b: 0.002, ry: ang, part: TP });
-        if (!lod) K.bolt(core, lx + Math.sin(ang) * 0.008, y, lz + Math.cos(ang) * 0.008, 0.0046, { ry: ang, part: TP });
-      });
-    });
-    // bolted nameplate boss on the maroon band front + Edwards nameplate (0.132 × 0.0603 same aspect)
-    K.pbox(core, 0.140, 0.060, 0.010, M.tmpSteel, BX, 0.644, BZ + 0.1978, { r: 0.006, b: 0.003, part: TP });
-    K.decal(core, K.tex('tmpNameplate'), 0.132, 0.0603, BX, 0.644, BZ + 0.2034, { part: TP });
-    if (!lod) {
-      K.bolt(core, BX - 0.058, 0.663, BZ + 0.2032, 0.0036, { part: TP });
-      K.bolt(core, BX + 0.058, 0.663, BZ + 0.2032, 0.0036, { part: TP });
+    // neck r 0.174 (0.725..0.752) + shallow conical shoulder up to the main cylinder (0.682..0.725)
+    K.lathe(core, [[0.1855, 0.682], [0.1852, 0.686], [0.1838, 0.696], [0.1802, 0.709], [0.1764, 0.721], [0.1745, 0.725], [0.1745, 0.750], [0.1762, 0.752]], 48, M.tmpBrushed, BX, 0, BZ, { part: TP });
+    // dark circumferential groove between the main cylinder and the lower ring band
+    K.lathe(core, [[0.1790, 0.5640], [0.1790, 0.5730]], 48, M.deep, BX, 0, BZ, { part: TP });
+    // main cylinder body r 0.1855 (0.571..0.682) — smooth brushed stainless steel, no bands, no fins
+    K.lathe(core, [[0.1828, 0.571], [0.1855, 0.5735], [0.1855, 0.6800], [0.1855, 0.682]], 48, M.tmpBrushed, BX, 0, BZ, { part: TP });
+    // lower ring band r 0.1865 (0.536..0.566), slightly proud of the cylinder
+    K.lathe(core, [[0.1835, 0.536], [0.1865, 0.5385], [0.1865, 0.5635], [0.1845, 0.566]], 48, M.tmpBrushed, BX, 0, BZ, { part: TP });
+    // window ring r 0.163 (0.502..0.536) : step down from the lower ring band
+    K.lathe(core, [[0.1605, 0.502], [0.1630, 0.5045], [0.1630, 0.5335], [0.1610, 0.536]], 48, M.tmpBrushed, BX, 0, BZ, { part: TP });
+    // lower skirt r 0.162 (0.457..0.502) : motor / sensor housing under the window ring
+    K.lathe(core, [[0.1590, 0.457], [0.1620, 0.4595], [0.1620, 0.4995], [0.1600, 0.502]], 48, M.tmpBrushed, BX, 0, BZ, { part: TP });
+
+    /* radial fastener helpers (azimuth measured from +Z toward +X) */
+    function tpRad(a) { return { sx: Math.sin(a), sz: Math.cos(a) }; }
+    function tpBolt(a, y, R, s, mat) {
+      const px = BX + Math.sin(a) * (R + s * 0.25), pz = BZ + Math.cos(a) * (R + s * 0.25);
+      orientY(K.cyl(core, s, s * 1.04, s * 0.92, mat || M.steel, px, y, pz, { seg: 6, part: TP }), Math.sin(a), 0, Math.cos(a));
     }
-    // annular cooling fins (7 machined ribs) y 0.502 .. 0.598
-    (function () {
-      const fp = [[0.001, 0.502], [0.188, 0.502]];
-      for (let i = 0; i < 7; i++) {
-        const y0 = 0.508 + i * 0.0125;
-        fp.push([0.188, y0], [0.204, y0 + 0.0012], [0.204, y0 + 0.0046], [0.188, y0 + 0.0058]);
-      }
-      fp.push([0.186, 0.598], [0.001, 0.598]);
-      K.lathe(core, fp, 44, M.brushAlu, BX, 0, BZ, { part: TP });
-    })();
-    // bolted bottom flange ring y 0.480 .. 0.502
-    K.lathe(core, [[0.001, 0.480], [0.202, 0.480], [0.212, 0.483], [0.212, 0.497], [0.202, 0.502], [0.001, 0.502]], 48, M.brushAlu, BX, 0, BZ, { part: TP });
     if (!lod) {
+      // 16 oblong recessed windows around the window ring (y 0.519), like the real machined pockets
       for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2 + 0.07;
-        K.bolt(core, BX + Math.cos(a) * 0.202, 0.5028, BZ + Math.sin(a) * 0.202, 0.0048, { axis: 'y', part: TP });
+        const a = (i / 16) * Math.PI * 2 + Math.PI / 16;
+        const px = BX + Math.sin(a) * 0.1630, pz = BZ + Math.cos(a) * 0.1630;
+        K.pbox(core, 0.032, 0.0105, 0.004, M.deep, px, 0.5185, pz, { r: 0.0042, b: 0.0014, ry: a, part: TP });
+        // bright machined lip above each pocket
+        K.pbox(core, 0.036, 0.0022, 0.005, M.tmpBrushed, px - Math.sin(a) * 0.0008, 0.5268, pz - Math.cos(a) * 0.0008, { r: 0.001, b: 0.0007, ry: a, part: TP });
       }
+      // two socket cap screws on the right flank of the lower ring band (photo)
+      [58, 80].forEach(function (d) {
+        const a = d * Math.PI / 180, R = 0.1865;
+        const px = BX + Math.sin(a) * R, pz = BZ + Math.cos(a) * R;
+        K.pbox(core, 0.015, 0.024, 0.006, M.tmpBrushed, px + Math.sin(a) * 0.0012, 0.5510, pz + Math.cos(a) * 0.0012, { r: 0.0028, b: 0.0014, ry: a, part: TP });
+        orientY(K.cyl(core, 0.0050, 0.0050, 0.005, M.steelDark, px + Math.sin(a) * 0.0042, 0.5510, pz + Math.cos(a) * 0.0042, { seg: 10, part: TP }), Math.sin(a), 0, Math.cos(a));
+      });
+      // tiny set screw on the left-front of the lower band
+      tpBolt(-56 * Math.PI / 180, 0.5505, 0.1865, 0.0042, M.steelDark);
+      // bolt rows around the lower skirt (top y 0.4965, bottom y 0.4620) — skip bracket / ports
+      [24, 58, 92, 128, 163, -22, -96, -132, -165].forEach(function (d) { tpBolt(d * Math.PI / 180, 0.4965, 0.1620, 0.0050); });
+      [14, 44, 74, 104, 134, 164, -14, -44, -96, -134, -164].forEach(function (d) { tpBolt(d * Math.PI / 180, 0.4620, 0.1620, 0.0050); });
     }
-    // integrated controller (red housing, 0.370 × 0.090 × 0.360) y 0.365 .. 0.455 + red riser collar up to the flange
-    K.pbox(core, 0.370, 0.090, 0.360, M.tmpRed, BX, 0.410, BZ, { r: 0.020, b: 0.008, part: TP });
-    K.cyl(core, 0.165, 0.165, 0.030, M.tmpRed, BX, 0.468, BZ, { seg: 40, part: TP });
-    K.torus(core, 0.166, 0.005, M.tmpRed, BX, 0.480, BZ, { rx: Math.PI / 2, cast: false, seg: 40, part: TP });
-    // slim black connector panel on the front (v40 1024×168 tmpPanel texture, 0.336 × 0.0551, no stretch)
-    K.pbox(core, 0.344, 0.072, 0.008, M.black, BX, 0.410, BZ + 0.1822, { r: 0.006, b: 0.003, part: TP });
-    K.decal(core, K.tex('tmpPanel'), 0.336, 0.0551, BX, 0.410, BZ + 0.1867, { part: TP });
+
+    // ROTATION arrow sticker at the bottom front centre of the main cylinder (photo y ≈ 0.580)
+    K.decal(core, K.dynText('\u25C0 ROTATION \u25B6', { w: 512, h: 128, bg: '#f2f2ee', color: '#111316', size: 58, weight: '900' }), 0.048, 0.012, BX, 0.5805, BZ + 0.1859, { part: TP });
+    // small EDWARDS STP-iXA3306C nameplate on the left-front flank of the main cylinder
     (function () {
-      const FZ = BZ + 0.1888;
-      // D-Sub connectors (I/O remote 25p · X3 remote · RS232 9p) centred y 0.4205
-      [[BX - 0.041, 0.056], [BX + 0.042, 0.050], [BX + 0.124, 0.038]].forEach(function (c) {
-        K.pbox(core, c[1], 0.019, 0.010, M.steel, c[0], 0.4205, FZ, { r: 0.004, b: 0.002, part: TP });
-        K.pbox(core, c[1] - 0.012, 0.010, 0.006, M.deep, c[0], 0.4205, FZ + 0.004, { r: 0.002, b: 0.001, part: TP });
-      });
-      // power inlet switch block + STP-Link round connector (centred y 0.4055)
-      K.pbox(core, 0.036, 0.030, 0.012, M.vatBlack, BX - 0.132, 0.4055, FZ - 0.001, { r: 0.004, b: 0.002, part: TP });
-      K.pbox(core, 0.012, 0.016, 0.010, M.lightSteel, BX - 0.132, 0.4055, FZ + 0.008, { r: 0.002, b: 0.001, part: TP });
-      K.cyl(core, 0.011, 0.011, 0.012, M.steelDark, BX - 0.066, 0.4055, FZ + 0.003, { rx: Math.PI / 2, seg: 14, part: TP });
-      K.cyl(core, 0.006, 0.006, 0.014, M.deep, BX - 0.066, 0.4055, FZ + 0.005, { rx: Math.PI / 2, seg: 10, part: TP });
-      // status LED lenses (PWR / NORM / WARN / FAIL) centred y 0.3935
-      [[M.ledGreen, -0.075], [M.ledGreen, -0.052], [M.ledAmber, -0.030], [M.ledRed, -0.007]].forEach(function (l) {
-        K.cyl(core, 0.0045, 0.0045, 0.007, l[0], BX + l[1], 0.3935, FZ + 0.002, { rx: Math.PI / 2, seg: 10, part: TP });
-      });
-      // PE earth stud
-      K.cyl(core, 0.006, 0.006, 0.012, M.brass, BX + 0.156, 0.3975, FZ + 0.003, { rx: Math.PI / 2, seg: 10, part: TP });
+      const a = -58 * Math.PI / 180, R = 0.1858;
+      K.decal(core, K.tex('tmpNameplate'), 0.086, 0.0403, BX + Math.sin(a) * R, 0.624, BZ + Math.cos(a) * R, { ry: a, part: TP });
+    })();
+
+    /* ---- HOT SURFACE warning-label bracket, bolted at the front centre of the lower skirt (photo) ---- */
+    (function () {
+      const by = 0.4915, bz = BZ + 0.1652;
+      K.pbox(core, 0.166, 0.046, 0.005, M.tmpBrushed, BX, by, bz, { r: 0.006, b: 0.002, part: TP });
+      K.decal(core, K.tex('tmpHotLabel'), 0.150, 0.0375, BX, by, bz + 0.0031, { part: TP });
       if (!lod) {
-        [[-0.150, 0.398], [0.150, 0.398], [-0.150, 0.422], [0.150, 0.422]].forEach(function (p) {
-          K.bolt(core, BX + p[0], p[1], BZ + 0.1862, 0.0042, { part: TP });
+        [[-0.074, 0.5095], [0.074, 0.5095], [-0.074, 0.4735], [0.074, 0.4735]].forEach(function (p) {
+          K.cyl(core, 0.0058, 0.0058, 0.0022, M.steel, BX + p[0], p[1], bz + 0.0026, { rx: Math.PI / 2, seg: 12, part: TP });
+          K.cyl(core, 0.0040, 0.0040, 0.0034, M.steelDark, BX + p[0], p[1], bz + 0.0038, { rx: Math.PI / 2, seg: 10, part: TP });
         });
       }
     })();
-    // housing labels (hot surface on the left cheek, warning on the right cheek) — scaled 0.9 uniformly, centred
-    K.decal(core, K.tex('warnHot'), 0.072, 0.036, BX - 0.1858, 0.410, BZ + 0.030, { ry: -Math.PI / 2, part: TP });
-    K.decal(core, K.tex('dangerLabelB'), 0.068, 0.030, BX + 0.1858, 0.420, BZ + 0.030, { ry: Math.PI / 2, part: TP });
-    K.decal(core, K.tex('warnSmallC'), 0.066, 0.024, BX + 0.1858, 0.393, BZ + 0.030, { ry: Math.PI / 2, part: TP });
-    // v41: NO mount base plinth — the TMP hangs from the Cb ceiling through the TGV; y 0.12..0.365 is open piping.
-    // water-cooling manifold block on the left-front shoulder (y ~0.50) + blue/red coolant hoses to the ceiling (y 0.902)
+
+    /* ---- round connector feedthrough bracket, left-front of the skirt (−42°) ---- */
     (function () {
-      const mx = BX - 0.150, my = 0.500, mz = BZ + 0.160;
-      K.pbox(core, 0.085, 0.036, 0.058, M.alu, mx, my, mz, { r: 0.008, b: 0.003, part: TP });
-      // two Swagelok-style elbow fittings on its left face (blue OUT top, red IN bottom) + hoses rising along the left flank
-      [[M.coolBlue, +0.016, [[mx - 0.042, my + 0.004, mz + 0.016], [mx - 0.085, my + 0.010, mz + 0.016], [-0.268, 0.580, 0.166], [-0.290, 0.700, 0.156], [-0.294, 0.830, 0.148], [-0.292, 0.885, 0.142], [-0.290, 0.902, 0.140]]],
-       [M.coolRed, -0.016, [[mx - 0.042, my - 0.004, mz - 0.016], [mx - 0.085, my - 0.010, mz - 0.018], [-0.262, 0.580, 0.128], [-0.284, 0.700, 0.118], [-0.288, 0.830, 0.110], [-0.286, 0.885, 0.104], [-0.284, 0.902, 0.102]]]].forEach(function (h) {
-        K.cyl(core, 0.013, 0.013, 0.030, M.steel, mx - 0.056, my, mz + h[1], { rz: Math.PI / 2, seg: 14, part: TP });
-        K.cyl(core, 0.016, 0.016, 0.012, M.brass, mx - 0.072, my, mz + h[1], { rz: Math.PI / 2, seg: 14, part: TP });
-        K.tube(core, h[2], 0.0085, h[0], { segLen: 0.05, radial: 10, part: TP });
-      });
+      const a = -42 * Math.PI / 180, R = 0.1632, dx = Math.sin(a), dz = Math.cos(a);
+      const px = BX + dx * R, pz = BZ + dz * R;
+      K.pbox(core, 0.052, 0.040, 0.006, M.tmpSteel, px, 0.499, pz, { r: 0.005, b: 0.002, ry: a, part: TP });
+      orientY(K.cyl(core, 0.0125, 0.0125, 0.014, M.steelDark, px + dx * 0.007, 0.4985, pz + dz * 0.007, { seg: 18, part: TP }), dx, 0, dz);
+      orientY(K.cyl(core, 0.0085, 0.0085, 0.006, M.deep, px + dx * 0.0125, 0.4985, pz + dz * 0.0125, { seg: 16, part: TP }), dx, 0, dz);
       if (!lod) {
-        K.decal(core, K.dynText('H2O OUT / IN', { w: 512, h: 96, bg: '#d8dcdd', color: '#1a1c1e', size: 52, weight: '800' }), 0.074, 0.016, mx, my + 0.0185, mz, { rx: -Math.PI / 2, part: TP });
+        [-0.019, 0.019].forEach(function (o) {
+          const ox = Math.cos(a) * o, oz = -Math.sin(a) * o;
+          orientY(K.cyl(core, 0.0040, 0.0040, 0.004, M.steelDark, px + ox + dx * 0.004, 0.499, pz + oz + dz * 0.004, { seg: 8, part: TP }), dx, 0, dz);
+        });
       }
     })();
-    // KF40 exhaust / backing port (front-right, angled 32°, y ~0.490) + clamp
+
+    /* ---- KF40 exhaust / backing port on the right flank (32°, y 0.512) — real KF40 Ø 55 mm flange ---- */
     (function () {
-      const ang = 32 * Math.PI / 180, dx = Math.sin(ang), dz = Math.cos(ang), py = 0.490;
-      orientY(K.cyl(core, 0.052, 0.052, 0.040, M.brushAlu, BX + dx * 0.198, py, BZ + dz * 0.198, { seg: 24, part: TP }), dx, 0, dz);
-      orientY(K.cyl(core, 0.048, 0.048, 0.016, M.tmpSteel, BX + dx * 0.240, py, BZ + dz * 0.240, { seg: 24, part: TP }), dx, 0, dz);
-      orientY(K.cyl(core, 0.033, 0.033, 0.020, M.deep, BX + dx * 0.246, py, BZ + dz * 0.246, { seg: 20, part: TP }), dx, 0, dz);
-      orientZ(K.torus(core, 0.048, 0.0075, M.steel, BX + dx * 0.252, py, BZ + dz * 0.252, { seg: 22, tub: 8, part: TP }), dx, 0, dz);
-      if (!lod) K.pbox(core, 0.020, 0.020, 0.026, M.steelDark, BX + dx * 0.252 + 0.030, py + 0.050, BZ + dz * 0.252, { r: 0.004, b: 0.002, ry: ang, part: TP });
+      const ang = 32 * Math.PI / 180, dx = Math.sin(ang), dz = Math.cos(ang), py = 0.512;
+      // boss + stub tube from the window ring (r 0.163) out to r 0.198
+      orientY(K.cyl(core, 0.030, 0.030, 0.022, M.tmpBrushed, BX + dx * 0.170, py, BZ + dz * 0.170, { seg: 22, part: TP }), dx, 0, dz);
+      orientY(K.cyl(core, 0.0235, 0.0235, 0.038, M.tmpBrushed, BX + dx * 0.188, py, BZ + dz * 0.188, { seg: 22, part: TP }), dx, 0, dz);
+      // KF40 flange Ø 55 (r 0.028) + bore + KF clamp ring at the outer face (r ≈ 0.210)
+      orientY(K.cyl(core, 0.0290, 0.0290, 0.007, M.tmpSteel, BX + dx * 0.2075, py, BZ + dz * 0.2075, { seg: 24, part: TP }), dx, 0, dz);
+      orientY(K.cyl(core, 0.0200, 0.0200, 0.008, M.deep, BX + dx * 0.2105, py, BZ + dz * 0.2105, { seg: 20, part: TP }), dx, 0, dz);
+      orientZ(K.torus(core, 0.0285, 0.0042, M.steel, BX + dx * 0.2125, py, BZ + dz * 0.2125, { seg: 22, tub: 8, part: TP }), dx, 0, dz);
+      if (!lod) {
+        // KF wing-nut clamp lug on top of the clamp ring
+        K.pbox(core, 0.020, 0.018, 0.024, M.steelDark, BX + dx * 0.2125 + Math.cos(ang) * 0.034, py + 0.026, BZ + dz * 0.2125 - Math.sin(ang) * 0.034, { r: 0.004, b: 0.002, ry: ang, part: TP });
+      }
     })();
+
     // (3) KF10 N2 PURGE port on the TMP lower-left flank (y 0.470) + small purge valve + thin SS N2 purge line
     (function () {
-      const py = 0.470, dx = -0.940, dz = 0.342;    // left flank, slightly toward the front
-      orientY(K.cyl(core, 0.021, 0.021, 0.016, M.tmpSteel, BX + dx * 0.170, py, BZ + dz * 0.170, { seg: 18, part: TP }), dx, 0, dz);
-      orientY(K.cyl(core, 0.014, 0.014, 0.030, M.steel, BX + dx * 0.185, py, BZ + dz * 0.185, { seg: 14, part: TP }), dx, 0, dz);
-      orientZ(K.torus(core, 0.021, 0.0055, M.steelDark, BX + dx * 0.196, py, BZ + dz * 0.196, { seg: 18, tub: 8, part: TP }), dx, 0, dz);
-      if (!lod) K.pbox(core, 0.016, 0.016, 0.022, M.steelDark, BX + dx * 0.196 + 0.020, py + 0.020, BZ + dz * 0.196, { r: 0.003, b: 0.0015, ry: 0.35, part: TP });
+      const py = 0.470, dx = -0.940, dz = 0.342;    // left flank, slightly toward the front (azimuth −70°)
+      orientY(K.cyl(core, 0.021, 0.021, 0.016, M.tmpSteel, BX + dx * 0.166, py, BZ + dz * 0.166, { seg: 18, part: TP }), dx, 0, dz);
+      orientY(K.cyl(core, 0.014, 0.014, 0.030, M.steel, BX + dx * 0.181, py, BZ + dz * 0.181, { seg: 14, part: TP }), dx, 0, dz);
+      orientZ(K.torus(core, 0.021, 0.0055, M.steelDark, BX + dx * 0.192, py, BZ + dz * 0.192, { seg: 18, tub: 8, part: TP }), dx, 0, dz);
+      if (!lod) K.pbox(core, 0.016, 0.016, 0.022, M.steelDark, BX + dx * 0.192 + 0.020, py + 0.020, BZ + dz * 0.192, { r: 0.003, b: 0.0015, ry: 0.35, part: TP });
       // thin stainless N2 purge line: port → small purge valve on the lower-left flank → front white base rail bulkhead
-      const P0 = [BX + dx * 0.200, py, BZ + dz * 0.200];
+      const P0 = [BX + dx * 0.196, py, BZ + dz * 0.196];
       const vx = -0.240, vy = 0.395, vz = 0.075;
       K.tube(core, [P0, [P0[0] - 0.026, 0.456, P0[2] + 0.010], [vx + 0.010, 0.440, vz + 0.004], [vx, 0.420, vz]], 0.0062, M.tmpSteel, { segLen: 0.03, radial: 10, part: TP });
       // small purge valve (miniature solenoid valve block) + coil + manual knob + N2 PURGE label
@@ -2768,7 +2781,7 @@
         K.bolt(core, vx - 0.016, vy - 0.020, vz + 0.0225, 0.0036, { part: TP });
         K.bolt(core, vx + 0.016, vy - 0.020, vz + 0.0225, 0.0036, { part: TP });
         K.decal(core, K.dynText('N2 PURGE', { w: 384, h: 96, bg: '#20242a', color: '#e8ecef', size: 56, weight: '800' }), 0.044, 0.011, vx, vy + 0.012, vz + 0.0225, { part: TP });
-        K.decal(core, K.dynText('KF10', { w: 256, h: 96, bg: '#d8dcdd', color: '#1a1c1e', size: 60, weight: '800' }), 0.030, 0.011, P0[0] - 0.012, 0.455, P0[2] + 0.020, { part: TP });
+        K.decal(core, K.dynText('KF10', { w: 256, h: 96, bg: '#d8dcdd', color: '#1a1c1e', size: 60, weight: '800' }), 0.030, 0.011, P0[0] - 0.012, 0.444, P0[2] + 0.020, { part: TP });
       }
       // N2 supply line: purge valve bottom → down → along the floor (y 0.136) → bulkhead on the front white rail (z 0.455)
       K.tube(core, [[vx, vy - 0.032, vz], [vx - 0.002, 0.320, vz + 0.004], [vx - 0.004, 0.230, vz + 0.008], [vx - 0.002, 0.160, vz + 0.012], [vx, 0.138, vz + 0.045], [vx, 0.136, 0.230], [vx, 0.136, 0.330], [vx, 0.136, 0.420], [vx, 0.142, 0.452]], 0.0062, M.tmpSteel, { segLen: 0.05, radial: 10, part: TP });
@@ -2777,6 +2790,80 @@
       if (!lod) {
         [[vx - 0.002, 0.260, vz + 0.007], [vx, 0.136, 0.290], [vx, 0.136, 0.380]].forEach(function (p) {
           K.pbox(core, 0.020, 0.010, 0.024, M.steelDark, p[0], p[1], p[2], { r: 0.003, b: 0.0015, part: TP });
+        });
+      }
+    })();
+
+    /* ---- black anodised base plate (0.435..0.457) + red integrated controller (0.365..0.435) ---- */
+    K.pbox(core, 0.360, 0.022, 0.352, M.vatBlack, BX, 0.446, BZ, { r: 0.020, b: 0.007, part: TP });
+    K.pbox(core, 0.344, 0.070, 0.338, M.tmpRed, BX, 0.400, BZ, { r: 0.018, b: 0.006, part: TP });
+    // recessed black connector panel strip across the red controller front (v42 tmpPanel texture)
+    K.pbox(core, 0.318, 0.0545, 0.006, M.black, BX, 0.402, BZ + 0.1705, { r: 0.005, b: 0.002, part: TP });
+    K.decal(core, K.tex('tmpPanel'), 0.310, 0.0509, BX, 0.402, BZ + 0.1743, { part: TP });
+    (function () {
+      // panel coordinate helpers: texture (u,v in 0..1, v from top) → world x,y on the front face
+      function pX(u) { return BX - 0.155 + u * 0.310; }
+      function pY(v) { return 0.42545 - v * 0.0509; }
+      const FZ = BZ + 0.1752;
+      // [left panel] main power rocker switch (u 0.088, v 0.50)
+      K.pbox(core, 0.032, 0.030, 0.008, M.vatBlack, pX(0.088), pY(0.50), FZ - 0.001, { r: 0.004, b: 0.002, part: TP });
+      K.pbox(core, 0.016, 0.020, 0.006, M.steel, pX(0.088), pY(0.50), FZ + 0.004, { r: 0.002, b: 0.001, part: TP });
+      K.pbox(core, 0.007, 0.014, 0.003, M.dark, pX(0.088), pY(0.50) - 0.005, FZ + 0.0075, { r: 0.001, b: 0.0006, part: TP });
+      // [left panel] AC power inlet (u 0.195, v 0.50) — silver flange + 3-pin socket
+      K.pbox(core, 0.032, 0.024, 0.008, M.steelDark, pX(0.195), pY(0.50), FZ - 0.001, { r: 0.005, b: 0.002, part: TP });
+      K.pbox(core, 0.024, 0.017, 0.006, M.deep, pX(0.195), pY(0.50), FZ + 0.0045, { r: 0.003, b: 0.0012, part: TP });
+      [[-0.006, 0.003], [0.006, 0.003], [0, -0.004]].forEach(function (o) {
+        K.pbox(core, 0.0028, 0.005, 0.004, M.steel, pX(0.195) + o[0], pY(0.50) + o[1], FZ + 0.0075, { r: 0.0008, b: 0.0004, part: TP });
+      });
+      // [left panel] X3 round connector (u 0.313, v 0.49)
+      K.cyl(core, 0.012, 0.012, 0.012, M.steelDark, pX(0.313), pY(0.49), FZ + 0.002, { rx: Math.PI / 2, seg: 16, part: TP });
+      K.cyl(core, 0.008, 0.008, 0.008, M.deep, pX(0.313), pY(0.49), FZ + 0.0075, { rx: Math.PI / 2, seg: 14, part: TP });
+      // [right panel] K1 REMOTE 25-pin D-Sub (u 0.576, v 0.39)
+      K.pbox(core, 0.056, 0.015, 0.009, M.steelDark, pX(0.576), pY(0.39), FZ, { r: 0.004, b: 0.0018, part: TP });
+      K.pbox(core, 0.043, 0.008, 0.008, M.deep, pX(0.576), pY(0.39), FZ + 0.0038, { r: 0.002, b: 0.001, part: TP });
+      // [right panel] K4 COM2 / K5 COM1 9-pin D-Sub (u 0.532 / 0.664, v 0.67)
+      [[0.532], [0.664]].forEach(function (u) {
+        K.pbox(core, 0.028, 0.011, 0.007, M.steelDark, pX(u[0]), pY(0.67), FZ - 0.001, { r: 0.003, b: 0.0014, part: TP });
+        K.pbox(core, 0.020, 0.0055, 0.007, M.deep, pX(u[0]), pY(0.67), FZ + 0.0022, { r: 0.0015, b: 0.0008, part: TP });
+      });
+      // [right panel] POWER FAILURE DETECTION LEDs (u 0.771 / 0.797 / 0.822, v 0.31)
+      [[M.ledGreen, 0.771], [M.ledAmber, 0.797], [M.ledRed, 0.822]].forEach(function (l) {
+        K.cyl(core, 0.0045, 0.0045, 0.007, l[0], pX(l[1]), pY(0.31), FZ - 0.0005, { rx: Math.PI / 2, seg: 10, part: TP });
+      });
+      // [right panel] E1 STP-LINK (u 0.796, v 0.73) + X4 OPTION key switch (u 0.913, v 0.73)
+      K.cyl(core, 0.010, 0.010, 0.012, M.steelDark, pX(0.796), pY(0.73), FZ + 0.002, { rx: Math.PI / 2, seg: 14, part: TP });
+      K.cyl(core, 0.0065, 0.0065, 0.008, M.deep, pX(0.796), pY(0.73), FZ + 0.0075, { rx: Math.PI / 2, seg: 12, part: TP });
+      K.cyl(core, 0.011, 0.011, 0.010, M.lightSteel, pX(0.913), pY(0.73), FZ + 0.002, { rx: Math.PI / 2, seg: 16, part: TP });
+      K.cyl(core, 0.0055, 0.0055, 0.010, M.steelDark, pX(0.913), pY(0.73), FZ + 0.008, { rx: Math.PI / 2, seg: 10, part: TP });
+      if (!lod) {
+        // PE earth stud + four panel fixing screws
+        K.cyl(core, 0.0055, 0.0055, 0.012, M.brass, BX - 0.158, 0.380, FZ + 0.002, { rx: Math.PI / 2, seg: 10, part: TP });
+        [[-0.145, 0.4235], [0.145, 0.4235], [-0.145, 0.3805], [0.145, 0.3805]].forEach(function (p) {
+          K.bolt(core, BX + p[0], p[1], BZ + 0.1738, 0.0034, { part: TP });
+        });
+      }
+    })();
+
+    // water cooling: stainless tee blocks on BOTH sides of the black base (photo), left block carries the
+    // blue/red coolant hoses rising along the left flank to the ceiling (y 0.902)
+    (function () {
+      const mx = BX - 0.196, my = 0.446, mz = BZ + 0.030;
+      K.pbox(core, 0.056, 0.030, 0.070, M.steel, mx, my, mz, { r: 0.006, b: 0.0025, part: TP });
+      // two Swagelok-style elbow fittings on its left face (blue OUT top, red IN bottom) + hoses rising along the left flank
+      [[M.coolBlue, +0.016, [[mx - 0.034, my, mz + 0.016], [mx - 0.070, my + 0.008, mz + 0.020], [-0.250, 0.510, 0.082], [-0.276, 0.600, 0.094], [-0.288, 0.720, 0.102], [-0.292, 0.820, 0.110], [-0.290, 0.885, 0.114], [-0.288, 0.902, 0.116]]],
+       [M.coolRed, -0.016, [[mx - 0.034, my, mz - 0.016], [mx - 0.070, my - 0.008, mz - 0.020], [-0.246, 0.510, 0.046], [-0.272, 0.600, 0.058], [-0.284, 0.720, 0.066], [-0.288, 0.820, 0.074], [-0.286, 0.885, 0.078], [-0.284, 0.902, 0.080]]]].forEach(function (h) {
+        K.cyl(core, 0.013, 0.013, 0.028, M.steel, mx - 0.040, my, mz + h[1], { rz: Math.PI / 2, seg: 14, part: TP });
+        K.cyl(core, 0.0155, 0.0155, 0.012, M.brass, mx - 0.056, my, mz + h[1], { rz: Math.PI / 2, seg: 14, part: TP });
+        K.tube(core, h[2], 0.0085, h[0], { segLen: 0.05, radial: 10, part: TP });
+      });
+      if (!lod) {
+        K.decal(core, K.dynText('H2O OUT / IN', { w: 512, h: 96, bg: '#d8dcdd', color: '#1a1c1e', size: 52, weight: '800' }), 0.058, 0.012, mx, my + 0.0158, mz, { rx: -Math.PI / 2, part: TP });
+        // right-side stainless tee + hex fittings (photo right of the black base)
+        const rx = BX + 0.196;
+        K.pbox(core, 0.052, 0.030, 0.048, M.steel, rx, my, mz, { r: 0.006, b: 0.0025, part: TP });
+        [0.011, -0.013].forEach(function (o) {
+          K.cyl(core, 0.0115, 0.0115, 0.034, M.steel, rx + 0.046, my, mz + o, { rz: Math.PI / 2, seg: 6, part: TP });
+          K.cyl(core, 0.0085, 0.0085, 0.020, M.brass, rx + 0.070, my, mz + o, { rz: Math.PI / 2, seg: 14, part: TP });
         });
       }
     })();
@@ -2795,10 +2882,11 @@
       function along(s) { return [P0x + UX * s, P0z + UZ * s]; }
 
       /* ===== (4A) main foreline / exhaust ===== */
-      // KF40 flexible bellows from the backing port (y ~0.490) down to the jacket elbow
-      const bpts = [[0.178, 0.489, 0.199], [0.205, 0.484, 0.221], [0.229, 0.466, 0.245], [0.245, 0.444, 0.263], [0.250, 0.426, 0.271]];
-      K.tube(core, bpts, 0.037, M.steel, { segLen: 0.03, radial: 16, part: TP });
-      if (!lod) ringsAt(core, bpts, 0.0405, 0.0052, M.steelDark, [0.12, 0.24, 0.36, 0.48, 0.60], { part: TP, seg: 20 });
+      // v42: KF40 flexible bellows (Ø 49, real KF40 scale) from the backing port on the new window ring
+      // (32°, y 0.512, flange face r 0.210) down to the jacket elbow
+      const bpts = [[0.152, 0.512, 0.160], [0.176, 0.510, 0.186], [0.203, 0.494, 0.214], [0.226, 0.470, 0.240], [0.243, 0.444, 0.262], [0.250, 0.426, 0.271]];
+      K.tube(core, bpts, 0.0245, M.steel, { segLen: 0.03, radial: 16, part: TP });
+      if (!lod) ringsAt(core, bpts, 0.0275, 0.0042, M.steelDark, [0.10, 0.22, 0.34, 0.46, 0.58, 0.70, 0.82], { part: TP, seg: 20 });
       // silver elbow + collar at the top of the jacket
       K.mesh(new THREE.SphereGeometry(0.047, 20, 14), M.tmpSteel, 0.249, 0.428, 0.271, { parent: core, part: TP });
       K.torus(core, 0.050, 0.006, M.steelDark, 0.248, 0.405, 0.273, { rx: Math.PI / 2, part: TP });
@@ -3005,15 +3093,15 @@
       // signal cable back to the TMP controller top-left (y 0.455)
       K.tube(core, [[GX, 0.452, GZ - 0.006], [GX + 0.016, 0.478, GZ - 0.030], [GX + 0.036, 0.486, 0.270], [GX + 0.050, 0.478, 0.220], [-0.120, 0.462, 0.168], [-0.112, 0.456, 0.145]], 0.0055, M.rubber, { segLen: 0.05, radial: 8, part: TP });
       // stainless standoff bracket from the TMP controller left flank (y ~0.43) + U-clamp around the riser
-      K.pbox(core, 0.016, 0.042, 0.042, M.steelDark, -0.146, 0.430, 0.152, { r: 0.004, b: 0.002, part: TP });
+      K.pbox(core, 0.016, 0.042, 0.042, M.steelDark, -0.140, 0.430, 0.152, { r: 0.004, b: 0.002, part: TP });
       K.pbox(core, 0.022, 0.020, 0.205, M.steelDark, -0.163, 0.430, 0.250, { r: 0.004, b: 0.002, ry: -0.14, part: TP });
       K.torus(core, 0.014, 0.0035, M.steelDark, GX, 0.430, GZ, { rx: Math.PI / 2, seg: 16, tub: 6, part: TP });
     })();
 
     /* ---- v31 slim insulated process line behind the lower-left enclosure ---- */
-    // v41: the line tucks into the left side of the TMP upper body (y ~0.706, body radius 0.186)
+    // v42: the line tucks into the left side of the TMP conical shoulder (y ~0.707, body radius 0.180)
     const pipePts = [[-0.302, 0.930, 0.095], [-0.298, 0.850, 0.100], [-0.290, 0.770, 0.095], [-0.270, 0.730, 0.070],
-      [-0.230, 0.712, 0.030], [-0.190, 0.707, 0.000], [-0.150, 0.706, -0.020]];
+      [-0.230, 0.712, 0.030], [-0.190, 0.707, 0.000], [-0.134, 0.707, -0.022]];
     K.tube(core, pipePts, 0.034, M.greySleeve, { segLen: 0.045, radial: 14, part: 'pipe' });
     ringsAt(core, pipePts, 0.0355, 0.0038, M.steel, [0.18, 0.52, 0.84], { part: 'pipe', seg: 18 });
     // secondary thinner insulated line behind
@@ -3535,7 +3623,7 @@
       { p: [-0.34, 1.46, 0.56], t: 'Cb (3-Stack Chamber)', s: 'TCP Coil 상자 + 3단 하단 커버', left: true },
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (∪-커버 내장)', s: '평평한 상판 + 둥근 ∪자형 판금 커버 안쪽에 내장된 원통형 CDA 히터', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '2단 전면 직사각 도어 · Lam 832-038915-101' },
-      { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(Ø 0.46 m, Cb 천장 직결) · Edwards STP-iXA3306C 마그레브 TMP · 이그져스트 포라인 + 공압 러핑 밸브 + KF10 N2 퍼지' },
+      { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(Ø 0.46 m, Cb 천장 직결) · Edwards STP-iXA3306C 브러시드 스테인리스 일체형 TMP · 이그져스트 포라인 + 공압 러핑 밸브 + KF10 N2 퍼지' },
       { p: [0.375, 0.530, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '챔버 러핑 포트 → 공압 러핑 밸브 바이패스 → 이그져스트 매니폴드 티 → 드롭 플랜지' },
       out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (바퀴형 카트)', s: 'LVBP Apex 1513 / HVBP Paramount 3013' }
     ];
