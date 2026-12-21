@@ -1331,18 +1331,266 @@
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.strokeStyle = 'rgba(150,220,195,0.35)'; x.lineWidth = 3; x.strokeRect(4, 4, W - 8, H - 8);
     x.fillStyle = '#7ef2c6'; x.textBaseline = 'middle'; x.textAlign = 'left';
-    x.font = '700 30px "Courier New", monospace'; x.fillText(line1, 16, 30);
-    x.fillStyle = '#5cd3aa'; x.font = '600 22px "Courier New", monospace'; x.fillText(line2, 16, 68);
-    // small bargraph
-    for (let i = 0; i < 7; i++) {
-      x.fillStyle = i < 5 ? (ledOn ? '#5be0a0' : '#2a4a3c') : '#1d3a30';
-      x.fillRect(W - 112 + i * 13, 20, 9, 20);
+    x.font = '700 25px "Courier New", monospace'; x.fillText(line1, 14, 28);
+    x.fillStyle = '#5cd3aa'; x.font = '600 20px "Courier New", monospace'; x.fillText(line2, 14, 68);
+    // small bargraph (top-right)
+    for (let i = 0; i < 6; i++) {
+      x.fillStyle = i < 4 ? (ledOn ? '#5be0a0' : '#2a4a3c') : '#1d3a30';
+      x.fillRect(W - 78 + i * 11, 16, 7, 16);
     }
     return tex(c);
   }
   T.genLcdApex = function () { return genLcd('APEX 1513  RF ON', '1500 W  13.56 MHz', true); };
   T.genLcdParamount = function () { return genLcd('PARAMOUNT 3013', '3.0 kW  13.56 MHz', true); };
   T.genLcdEarly = function () { return genLcd('PARAMOUNT  RF ON', '13.56 MHz  208 V', true); };
+
+  /* ==================================================================
+     v36 — clean hardware-free generator panel graphics (text & stickers
+     only; every connector / breaker / LED / louver is real 3D geometry in
+     gen.js) + Kiyo E honeycomb intake mesh.
+     ================================================================== */
+  T.apexFaceV36 = function () {
+    const W = 1280, H = 512;
+    const c = mk(W, H), x = c.getContext('2d');
+    const u = function (v) { return v * W; }, t = function (v) { return v * H; };
+    const R = function (x0, t0, x1, t1, rad) { rr(x, u(x0), t(t0), (x1 - x0) * W, (t1 - t0) * H, rad || 0); };
+    // charcoal anodised aluminium with fine vertical brushed grain
+    x.fillStyle = '#2d3135'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(0.45, 'rgba(255,255,255,0.015)'); g.addColorStop(1, 'rgba(0,0,0,0.26)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2200; i++) {
+      const v = 48 + Math.random() * 26 | 0;
+      x.fillStyle = 'rgba(' + v + ',' + (v + 3) + ',' + (v + 6) + ',0.16)';
+      x.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 18 + Math.random() * 120);
+    }
+    // pressed perimeter seam groove (thin, crisp)
+    x.strokeStyle = 'rgba(10,12,14,0.85)'; x.lineWidth = 3; R(0.008, 0.020, 0.992, 0.980, 10); x.stroke();
+    x.strokeStyle = 'rgba(170,178,186,0.14)'; x.lineWidth = 1.5; R(0.011, 0.028, 0.989, 0.972, 8); x.stroke();
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    // CE mark + "Input"
+    x.strokeStyle = 'rgba(200,206,212,0.55)'; x.lineWidth = 3; R(0.135, 0.045, 0.197, 0.120, 5); x.stroke();
+    x.fillStyle = 'rgba(205,211,217,0.80)'; x.font = '700 26px Arial, sans-serif'; x.fillText('CE', u(0.166), t(0.085));
+    x.fillStyle = '#c9cfd4'; x.font = '600 20px Arial, sans-serif'; x.fillText('Input', u(0.166), t(0.170));
+    // Apex 1513 logo plate (painted onto panel, thin)
+    x.fillStyle = '#0e1012'; R(0.245, 0.022, 0.492, 0.125, 8); x.fill();
+    x.strokeStyle = 'rgba(140,148,156,0.45)'; x.lineWidth = 2; R(0.245, 0.022, 0.492, 0.125, 8); x.stroke();
+    x.fillStyle = '#d3272e'; x.beginPath(); x.moveTo(u(0.258), t(0.108)); x.lineTo(u(0.276), t(0.040)); x.lineTo(u(0.290), t(0.108)); x.closePath(); x.fill();
+    x.fillStyle = '#0e1012'; x.beginPath(); x.moveTo(u(0.265), t(0.098)); x.lineTo(u(0.276), t(0.056)); x.lineTo(u(0.285), t(0.098)); x.closePath(); x.fill();
+    x.textAlign = 'left'; x.fillStyle = '#e8ebee'; x.font = '900 44px Arial, Helvetica, sans-serif';
+    x.fillText('Apex', u(0.281), t(0.078));
+    x.fillStyle = '#e0362f'; x.fillText('1513', u(0.384), t(0.078));
+    x.textAlign = 'center';
+    // breaker ON / OFF marks (text only — 3D breaker body sits over them)
+    [0.305, 0.388, 0.471].forEach(function (cx) {
+      x.fillStyle = '#b9c0c6'; x.font = '700 13px Arial, sans-serif';
+      x.fillText('ON', u(cx), t(0.470)); x.fillText('OFF', u(cx), t(0.545));
+    });
+    // 208 V + ratings + Water Control
+    x.textAlign = 'left';
+    x.fillStyle = '#e3e7ea'; x.font = '700 40px Arial, sans-serif'; x.fillText('208 V', u(0.283), t(0.588));
+    x.fillStyle = '#c8ced3'; x.font = '600 17px Arial, sans-serif';
+    x.fillText('1.5 kW', u(0.408), t(0.558)); x.fillText('13.56 MHz', u(0.408), t(0.590)); x.fillText('200-240 V~', u(0.408), t(0.622));
+    x.fillStyle = '#d3d8dc'; x.font = '600 22px Arial, sans-serif'; x.fillText('Water Control', u(0.283), t(0.676));
+    x.fillStyle = '#cfd4d8'; x.font = '600 17px Arial, sans-serif'; x.fillText('3.0 A Max', u(0.326), t(0.762));
+    x.strokeStyle = '#dfe3e6'; x.lineWidth = 4; x.lineJoin = 'round';
+    x.beginPath(); x.moveTo(u(0.262), t(0.700)); x.lineTo(u(0.310), t(0.812)); x.lineTo(u(0.214), t(0.812)); x.closePath(); x.stroke();
+    x.fillStyle = '#dfe3e6'; x.font = '900 28px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('!', u(0.262), t(0.775));
+    // Max Pressure label (white sticker)
+    x.fillStyle = '#e9e7df'; R(0.070, 0.912, 0.238, 0.965, 4); x.fill();
+    x.strokeStyle = '#1b1b1b'; x.lineWidth = 2; R(0.070, 0.912, 0.238, 0.965, 4); x.stroke();
+    x.fillStyle = '#151515'; x.font = '700 13px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('Max Pressure', u(0.154), t(0.930)); x.fillText('80 psi (345 kPa)', u(0.154), t(0.951));
+    // User / CEX / Host labels
+    x.save(); x.translate(u(0.594), t(0.430)); x.rotate(-Math.PI / 2); x.fillStyle = '#cfd4d8'; x.font = '600 19px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('User', 0, 0); x.restore();
+    [[0.106, 'In'], [0.224, 'Out']].forEach(function (p) {
+      x.fillStyle = '#cfd4d8'; x.font = '600 18px Arial, sans-serif'; x.textAlign = 'right'; x.fillText(p[1], u(0.612), t(p[0]));
+    });
+    x.textAlign = 'right'; x.fillStyle = '#d3d8dc'; x.font = '700 21px Arial, sans-serif'; x.fillText('CEX', u(0.612), t(0.168));
+    // calibration stickers
+    function calSticker(x0, t0, x1, t1, rows) {
+      x.fillStyle = '#e7e7e2'; R(x0, t0, x1, t1, 6); x.fill();
+      x.fillStyle = '#55595d';
+      for (let i = 0; i < rows; i++) { const yy = t(t0 + 0.018) + i * ((t1 - t0) * H - 22) / rows; x.fillRect(u(x0 + 0.13), yy, (x1 - x0 - 0.27) * W, 2.4); }
+    }
+    calSticker(0.696, 0.100, 0.733, 0.452, 15); calSticker(0.740, 0.108, 0.777, 0.452, 15);
+    // BIAS RF GEN A45 sticker
+    x.fillStyle = '#f1f0ea'; R(0.672, 0.485, 0.766, 0.625, 6); x.fill();
+    x.strokeStyle = '#1c1c1c'; x.lineWidth = 2; R(0.672, 0.485, 0.766, 0.625, 6); x.stroke();
+    x.fillStyle = '#d3272e'; x.font = '900 18px Arial, sans-serif'; x.textAlign = 'left'; x.fillText('AE', u(0.684), t(0.514));
+    x.fillStyle = '#161616'; x.font = '800 21px Arial, sans-serif';
+    x.fillText('BIAS', u(0.697), t(0.545)); x.fillText('RF GEN', u(0.684), t(0.575)); x.fillText('A45', u(0.697), t(0.605));
+    // LED labels (lenses are 3D)
+    ['AC On', 'RF On', 'Interlock', 'Power Limit', 'Overtemp', 'Alarm'].forEach(function (nm, i) {
+      const cy = 0.095 + i * 0.060;
+      x.fillStyle = '#dfe3e6'; x.font = '700 19px Arial, sans-serif'; x.textAlign = 'left'; x.fillText(nm, u(0.848), t(cy + 0.001));
+    });
+    x.save(); x.translate(u(0.828), t(0.550)); x.rotate(-Math.PI / 2); x.fillStyle = '#cfd4d8'; x.font = '600 19px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Host', 0, 0); x.restore();
+    // earth symbol
+    x.strokeStyle = '#e8ebee'; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(u(0.660), t(0.858)); x.lineTo(u(0.660), t(0.895)); x.moveTo(u(0.640), t(0.900)); x.lineTo(u(0.680), t(0.900));
+    x.moveTo(u(0.648), t(0.920)); x.lineTo(u(0.672), t(0.920)); x.moveTo(u(0.656), t(0.940)); x.lineTo(u(0.664), t(0.940)); x.stroke();
+    return tex(c);
+  };
+
+  T.paramountFaceV36 = function () {
+    const W = 1280, H = 512;
+    const c = mk(W, H), x = c.getContext('2d');
+    const u = function (v) { return v * W; }, t = function (v) { return v * H; };
+    const R = function (x0, t0, x1, t1, rad) { rr(x, u(x0), t(t0), (x1 - x0) * W, (t1 - t0) * H, rad || 0); };
+    // brushed silver-grey painted sheet metal (fine horizontal grain)
+    x.fillStyle = '#b9bec2'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(255,255,255,0.30)'); g.addColorStop(0.35, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0.20)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2200; i++) {
+      const v = 150 + Math.random() * 50 | 0;
+      x.fillStyle = 'rgba(' + v + ',' + (v + 2) + ',' + (v + 4) + ',0.12)';
+      x.fillRect(Math.random() * W, Math.random() * H, 20 + Math.random() * 120, 1 + Math.random() * 1.6);
+    }
+    x.strokeStyle = 'rgba(40,44,48,0.50)'; x.lineWidth = 3; R(0.006, 0.016, 0.994, 0.984, 14); x.stroke();
+    x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1.5; R(0.010, 0.026, 0.990, 0.974, 10); x.stroke();
+    // louvre well dark backdrop (3D slats + frame sit over this)
+    x.fillStyle = '#0d0f11'; R(0.235, 0.090, 0.800, 0.970, 52); x.fill();
+    // right black status strip (text labels only; LEDs & D-Sub are 3D)
+    x.fillStyle = '#131517'; R(0.806, 0.115, 0.968, 0.965, 14); x.fill();
+    x.strokeStyle = '#3c4146'; x.lineWidth = 2; R(0.806, 0.115, 0.968, 0.965, 14); x.stroke();
+    x.textBaseline = 'middle';
+    ['AC On', 'RF On', 'Interlock', 'Power Limit', 'Over Temp', 'Alarm'].forEach(function (nm, i) {
+      const cy = 0.205 + i * 0.088;
+      x.fillStyle = '#d5d9dc'; x.font = '700 19px Arial, sans-serif'; x.textAlign = 'left';
+      x.fillText(nm, u(0.852), t(cy + 0.003));
+    });
+    x.fillStyle = '#c3c8cc'; x.font = '600 17px Arial, sans-serif'; x.textAlign = 'center';
+    x.fillText('Service', u(0.888), t(0.742));
+    // QR / barcode sticker (left column, bottom)
+    x.fillStyle = '#f1f1ee'; R(0.038, 0.640, 0.094, 0.940, 5); x.fill();
+    x.fillStyle = '#16181a';
+    (function () {
+      const qx = u(0.046), qy = t(0.660), cell = 9;
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) if ((i * 5 + j * 3 + i * j) % 3 !== 0) x.fillRect(qx + i * cell, qy + j * cell, cell - 1.5, cell - 1.5);
+      for (let i = 0; i < 3; i++) { x.fillRect(qx, qy + 60 + i * 8, 20, 5); x.fillRect(qx + 30, qy + 60 + i * 8, 24, 5); }
+      for (let i = 0; i < 16; i++) x.fillRect(qx, qy + 92 + i * 8, 40 + ((i * 7) % 3) * 8, 3);
+      x.fillStyle = '#16181a'; x.fillRect(u(0.086), t(0.640), u(0.006), t(0.300));
+    })();
+    // AE badge (top-right)
+    x.fillStyle = '#9aa0a5'; R(0.840, 0.028, 0.958, 0.100, 6); x.fill();
+    x.strokeStyle = '#6e7479'; x.lineWidth = 2; R(0.846, 0.040, 0.952, 0.088, 4); x.stroke();
+    x.fillStyle = '#4c5155'; x.font = '900 24px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('AE', u(0.899), t(0.066));
+    return tex(c);
+  };
+
+  T.paramountEarlyFaceV36 = function () {
+    const W = 1024, H = 416;
+    const c = mk(W, H), x = c.getContext('2d');
+    const u = function (v) { return v * W; }, t = function (v) { return v * H; };
+    const R = function (x0, t0, x1, t1, rad) { rr(x, u(x0), t(t0), (x1 - x0) * W, (t1 - t0) * H, rad || 0); };
+    x.fillStyle = '#b1b6ba'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(255,255,255,0.28)'); g.addColorStop(0.4, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0.22)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1600; i++) {
+      const v = 150 + Math.random() * 50 | 0;
+      x.fillStyle = 'rgba(' + v + ',' + (v + 2) + ',' + (v + 4) + ',0.12)';
+      x.fillRect(Math.random() * W, Math.random() * H, 26 + Math.random() * 120, 1 + Math.random() * 1.6);
+    }
+    x.strokeStyle = 'rgba(40,44,48,0.50)'; x.lineWidth = 3; R(0.006, 0.018, 0.994, 0.982, 14); x.stroke();
+    // louvre well dark backdrop
+    x.fillStyle = '#0e1012'; R(0.062, 0.095, 0.700, 0.735, 40); x.fill();
+    // right black status strip (labels only)
+    x.fillStyle = '#131517'; R(0.715, 0.105, 0.965, 0.955, 12); x.fill();
+    x.strokeStyle = '#3c4146'; x.lineWidth = 2; R(0.715, 0.105, 0.965, 0.955, 12); x.stroke();
+    x.textBaseline = 'middle';
+    ['AC On', 'RF On', 'Interlock', 'Power Limit', 'Over Temp', 'Alarm'].forEach(function (nm, i) {
+      const cy = 0.185 + i * 0.082;
+      x.fillStyle = '#d5d9dc'; x.font = '700 16px Arial, sans-serif'; x.textAlign = 'left'; x.fillText(nm, u(0.764), t(cy + 0.002));
+    });
+    x.fillStyle = '#c3c8cc'; x.font = '600 15px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('Service', u(0.840), t(0.700));
+    // AE badge
+    x.fillStyle = '#9aa0a5'; R(0.800, 0.030, 0.952, 0.095, 6); x.fill();
+    x.fillStyle = '#4c5155'; x.font = '900 22px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('AE', u(0.876), t(0.064));
+    return tex(c);
+  };
+
+  T.paramountDeckV36 = function () {
+    const W = 1024, H = 768;
+    const c = mk(W, H), x = c.getContext('2d');
+    const u = function (v) { return v * W; }, t = function (v) { return v * H; };
+    x.fillStyle = '#25292d'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, 'rgba(255,255,255,0.08)'); g.addColorStop(0.5, 'rgba(255,255,255,0.01)'); g.addColorStop(1, 'rgba(0,0,0,0.20)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    // fine perforation field
+    x.fillStyle = 'rgba(7,9,11,0.85)';
+    for (let j = 0; j < 46; j++) for (let i = 0; i < 61; i++) {
+      const cx = 6 + i * 17 + (j % 2 ? 8.5 : 0), cy = 6 + j * 17;
+      x.beginPath(); x.arc(cx, cy, 3.4, 0, Math.PI * 2); x.fill();
+    }
+    x.strokeStyle = 'rgba(8,10,12,0.9)'; x.lineWidth = 4; x.strokeRect(10, 10, W - 20, H - 20);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#dfe4e8'; x.font = '700 20px Arial, sans-serif';
+    x.fillText('AC INPUT  208 V  3~  50/60 Hz', u(0.172), t(0.200));
+    x.fillText('RF OUTPUT  13.56 MHz', u(0.480), t(0.200));
+    x.fillText('WATER  OUT / IN', u(0.735), t(0.200));
+    x.fillText('USER I/O  25P', u(0.190), t(0.720));
+    x.fillText('CEX / SYNC', u(0.265), t(0.030));
+    x.fillText('CFG', u(0.640), t(0.030));
+    x.fillText('HOST 9P', u(0.870), t(0.030));
+    x.fillStyle = '#c9d0d6'; x.font = '600 16px Arial, sans-serif';
+    x.fillText('OUT', u(0.670), t(0.560)); x.fillText('IN', u(0.800), t(0.560));
+    x.fillText('PE', u(0.520), t(0.955));
+    x.fillStyle = '#f0c23a'; x.font = '700 15px Arial, sans-serif';
+    x.fillText('208 VAC 3-PHASE  13.2 A/PH', u(0.172), t(0.620));
+    x.fillStyle = '#d5dade'; x.font = '600 15px Arial, sans-serif';
+    x.fillText('AC IN', u(0.172), t(0.555)); x.fillText('N-TYPE', u(0.480), t(0.560)); x.fillText('MAINS EARTH', u(0.520), t(0.745));
+    return tex(c);
+  };
+
+  /* dense dark honeycomb intake mesh for the Kiyo E cart cut-outs */
+  T.genHoneycomb = function () {
+    const S = 256, c = mk(S, S), x = c.getContext('2d');
+    x.fillStyle = '#050709'; x.fillRect(0, 0, S, S);
+    const R = 7.2, dx = R * 1.7320508, dy = R * 1.5;
+    x.strokeStyle = 'rgba(96,108,118,0.62)'; x.lineWidth = 1.7;
+    for (let row = -1; row < 26; row++) {
+      for (let col = -1; col < 24; col++) {
+        const cx = col * dx + (row % 2 ? dx / 2 : 0), cy = row * dy;
+        x.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = Math.PI / 6 + k * Math.PI / 3;
+          const px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R;
+          if (k === 0) x.moveTo(px, py); else x.lineTo(px, py);
+        }
+        x.closePath(); x.stroke();
+      }
+    }
+    // faint inner shading for depth
+    const g = x.createLinearGradient(0, 0, 0, S);
+    g.addColorStop(0, 'rgba(0,0,0,0.10)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.28)');
+    x.fillStyle = g; x.fillRect(0, 0, S, S);
+    return tex(c, { repeat: [1, 1] });
+  };
+
+  /* transparent honeycomb wire-mesh overlay (fan silhouettes show through) */
+  T.genHoneycombA = function () {
+    const S = 256, c = mk(S, S), x = c.getContext('2d');
+    x.clearRect(0, 0, S, S);
+    const R = 7.2, dx = R * 1.7320508, dy = R * 1.5;
+    x.strokeStyle = 'rgba(84,95,104,0.58)'; x.lineWidth = 1.8;
+    for (let row = -1; row < 26; row++) {
+      for (let col = -1; col < 24; col++) {
+        const cx = col * dx + (row % 2 ? dx / 2 : 0), cy = row * dy;
+        x.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = Math.PI / 6 + k * Math.PI / 3;
+          const px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R;
+          if (k === 0) x.moveTo(px, py); else x.lineTo(px, py);
+        }
+        x.closePath(); x.stroke();
+      }
+    }
+    return tex(c, { repeat: [1, 1] });
+  };
 
   global.KiyoTex = T;
 })(window);
