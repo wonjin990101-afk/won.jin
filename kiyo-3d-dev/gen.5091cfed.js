@@ -39,8 +39,8 @@
     if (!M.anodBlack) M.anodBlack = new THREE.MeshStandardMaterial({ color: 0x141619, roughness: 0.50, metalness: 0.55, envMapIntensity: 0.70 });
     if (!M.brushedSilver) M.brushedSilver = new THREE.MeshStandardMaterial({ color: 0xbabfc4, roughness: 0.34, metalness: 0.80, roughnessMap: K.tex('brushed'), envMapIntensity: 1.15 });
     if (!M.steelBrite) M.steelBrite = new THREE.MeshStandardMaterial({ color: 0xc9ced3, roughness: 0.26, metalness: 0.94, roughnessMap: K.tex('brushed'), envMapIntensity: 1.25 });
-    if (!M.hoseBlue) M.hoseBlue = new THREE.MeshStandardMaterial({ color: 0x2f74b8, roughness: 0.48, metalness: 0.06, envMapIntensity: 0.75 });
-    if (!M.hoseRed) M.hoseRed = new THREE.MeshStandardMaterial({ color: 0xb23428, roughness: 0.48, metalness: 0.06, envMapIntensity: 0.75 });
+    if (!M.hoseBlue) M.hoseBlue = new THREE.MeshStandardMaterial({ color: 0x1f63b0, roughness: 0.48, metalness: 0.06, envMapIntensity: 0.75 });
+    if (!M.hoseRed) M.hoseRed = new THREE.MeshStandardMaterial({ color: 0xba2f22, roughness: 0.48, metalness: 0.06, envMapIntensity: 0.75 });
     if (!M.fanBlade) M.fanBlade = new THREE.MeshStandardMaterial({ color: 0x1c2024, roughness: 0.55, metalness: 0.18, envMapIntensity: 0.42 });
     if (!M.lcdGlass) M.lcdGlass = new THREE.MeshStandardMaterial({ color: 0x0c1a16, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.26, envMapIntensity: 1.5 });
     if (!M.anodNoise) M.anodNoise = K.tex('brushed');

@@ -2675,8 +2675,8 @@
         rear-lower corner → Cb lower frame; omitted in cluster LOD towers) */
     if (!lod) (function () {
       const T = [
-        [-0.357, 0.143, 1.208], [-0.357, 0.140, 1.232], [-0.357, 0.126, 1.250], [-0.320, 0.123, 1.262],
-        [-0.200, 0.123, 1.266], [-0.090, 0.123, 1.254], [-0.052, 0.128, 1.226], [-0.050, 0.150, 1.150],
+        [-0.357, 0.143, 1.208], [-0.357, 0.139, 1.228], [-0.357, 0.124, 1.248], [-0.320, 0.122, 1.262],
+        [-0.200, 0.122, 1.266], [-0.090, 0.122, 1.254], [-0.052, 0.127, 1.226], [-0.050, 0.150, 1.150],
         [-0.050, 0.168, 1.000], [-0.050, 0.182, 0.840], [-0.050, 0.194, 0.700], [-0.048, 0.200, 0.610],
         [-0.012, 0.200, 0.590], [0.040, 0.205, 0.560], [0.046, 0.265, 0.470], [0.040, 0.340, 0.370],
         [0.032, 0.410, 0.300], [0.028, 0.440, 0.245]
@@ -2688,23 +2688,23 @@
       }
       // RF coax from the N-type output (drops to the deck strip, runs right at deck level)
       const rf = strand([], [0, 0], 0);
-      K.tube(lvbp, rf, 0.0140, M.cableBlack, { segLen: 0.05, radial: 14, part: 'lvbp' });
+      K.tube(lvbp, rf, 0.0135, M.cableBlack, { segLen: 0.05, radial: 14, part: 'lvbp' });
       // water OUT (from the blue left quick-disconnect; blue hose)
-      const w1 = strand([[-0.554, 0.152, 1.208], [-0.554, 0.146, 1.228], [-0.552, 0.130, 1.248], [-0.506, 0.125, 1.260]], [0.023, 0.0], 3);
-      K.tube(lvbp, w1, 0.0095, M.hoseBlue, { segLen: 0.05, radial: 12, part: 'lvbp' });
-      ringsAt(lvbp, w1, 0.0102, 0.0022, M.steelBrite, [0.10, 0.55], { part: 'lvbp', seg: 14 });
+      const w1 = strand([[-0.554, 0.152, 1.208], [-0.554, 0.144, 1.226], [-0.552, 0.127, 1.246], [-0.506, 0.123, 1.260]], [0.023, 0.0], 3);
+      K.tube(lvbp, w1, 0.0090, M.hoseBlue, { segLen: 0.05, radial: 12, part: 'lvbp' });
+      ringsAt(lvbp, w1, 0.0097, 0.0020, M.steelBrite, [0.10, 0.55], { part: 'lvbp', seg: 14 });
       // water IN (from the red right quick-disconnect; red hose)
-      const w2 = strand([[-0.167, 0.152, 1.208], [-0.167, 0.146, 1.228], [-0.165, 0.131, 1.250], [-0.142, 0.125, 1.262]], [0.043, 0.0], 4);
-      K.tube(lvbp, w2, 0.0095, M.hoseRed, { segLen: 0.05, radial: 12, part: 'lvbp' });
-      ringsAt(lvbp, w2, 0.0102, 0.0022, M.steelBrite, [0.10, 0.55], { part: 'lvbp', seg: 14 });
-      // 208 V power harness from the 4-pin input
-      const pw = strand([[-0.532, 0.168, 1.206], [-0.532, 0.152, 1.230], [-0.520, 0.131, 1.250], [-0.500, 0.125, 1.266]], [-0.027, 0.0], 3);
-      K.tube(lvbp, pw, 0.0115, M.greySleeve, { segLen: 0.05, radial: 12, part: 'lvbp' });
+      const w2 = strand([[-0.167, 0.152, 1.208], [-0.167, 0.144, 1.228], [-0.165, 0.127, 1.248], [-0.142, 0.123, 1.262]], [0.043, 0.0], 4);
+      K.tube(lvbp, w2, 0.0090, M.hoseRed, { segLen: 0.05, radial: 12, part: 'lvbp' });
+      ringsAt(lvbp, w2, 0.0097, 0.0020, M.steelBrite, [0.10, 0.55], { part: 'lvbp', seg: 14 });
+      // 208 V power harness from the 4-pin input (drops straight down beside the fitting)
+      const pw = strand([[-0.532, 0.168, 1.206], [-0.530, 0.146, 1.224], [-0.527, 0.125, 1.246], [-0.512, 0.122, 1.262]], [-0.027, 0.0], 3);
+      K.tube(lvbp, pw, 0.0105, M.greySleeve, { segLen: 0.05, radial: 12, part: 'lvbp' });
       // control cable from the Host 9-pin D-Sub
-      const cc = strand([[-0.166, 0.203, 1.192], [-0.156, 0.200, 1.226], [-0.118, 0.180, 1.246], [-0.114, 0.140, 1.260]], [0.062, 0.0], 4);
-      K.tube(lvbp, cc, 0.0068, M.cableBlack, { segLen: 0.055, radial: 10, part: 'lvbp' });
+      const cc = strand([[-0.166, 0.203, 1.192], [-0.156, 0.200, 1.226], [-0.118, 0.178, 1.246], [-0.114, 0.138, 1.260]], [0.062, 0.0], 4);
+      K.tube(lvbp, cc, 0.0066, M.cableBlack, { segLen: 0.055, radial: 10, part: 'lvbp' });
       // slim white cable-tie straps around the bundle (front strip + side drop)
-      K.pbox(lvbp, 0.112, 0.026, 0.012, M.whiteCable, -0.230, 0.123, 1.266, { r: 0.003, b: 0.001, part: 'lvbp' });
+      K.pbox(lvbp, 0.116, 0.026, 0.012, M.whiteCable, -0.230, 0.123, 1.266, { r: 0.003, b: 0.001, part: 'lvbp' });
       K.pbox(lvbp, 0.056, 0.056, 0.014, M.whiteCable, -0.050, 0.164, 1.040, { r: 0.004, b: 0.0015, part: 'lvbp' });
       K.pbox(lvbp, 0.056, 0.054, 0.014, M.whiteCable, -0.050, 0.190, 0.760, { r: 0.004, b: 0.0015, part: 'lvbp' });
     })();
