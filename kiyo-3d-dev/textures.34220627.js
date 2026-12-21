@@ -1671,30 +1671,32 @@
     x.fillText('MKS · Silicone Heater Jacket · 120 V', W / 2, 216);
     return tex(c);
   };
-  /* Edwards STP-iXA3306C integrated controller front connector panel (black panel on red housing) */
+  /* Edwards STP-iXA3306C integrated controller front connector panel (black panel on red housing)
+     v40: slimmer 1024×168 layout (6.1:1) for the 0.075 m-tall controller — text kept at
+     undistorted aspect (decal 0.360 × 0.0591 m), elements re-banded to fit. */
   T.tmpPanel = function () {
-    const W = 1024, H = 280, c = mk(W, H), x = c.getContext('2d');
+    const W = 1024, H = 168, c = mk(W, H), x = c.getContext('2d');
     x.fillStyle = '#141619'; x.fillRect(0, 0, W, H);
-    x.strokeStyle = '#2a2e33'; x.lineWidth = 4; x.strokeRect(6, 6, W - 12, H - 12);
+    x.strokeStyle = '#2a2e33'; x.lineWidth = 4; x.strokeRect(5, 5, W - 10, H - 10);
     // divider lines like the real 4-bay connector panel
     x.strokeStyle = '#3a3f45'; x.lineWidth = 3;
-    [250, 520, 760].forEach(function (px) { x.beginPath(); x.moveTo(px, 10); x.lineTo(px, H - 10); x.stroke(); });
+    [250, 520, 760].forEach(function (px) { x.beginPath(); x.moveTo(px, 8); x.lineTo(px, H - 8); x.stroke(); });
     x.fillStyle = '#e8ebee'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = '800 30px Arial, sans-serif';
-    x.fillText('EDWARDS', 128, 34); x.font = '700 22px Arial, sans-serif'; x.fillText('STP-iXA3306C', 128, 62);
-    x.font = '700 17px Arial, sans-serif'; x.fillStyle = '#c7ccd1';
-    x.fillText('I/O REMOTE', 385, 34);
-    x.fillText('X3 REMOTE', 640, 34);
-    x.fillText('RS232', 890, 34);
-    x.font = '600 15px Arial, sans-serif'; x.fillStyle = '#9aa1a8';
-    x.fillText('POWER', 60, 246); x.fillText('STP-LINK', 128, 246); x.fillText('X2 OPTION', 200, 246);
-    x.fillText('PWR  NORM  WARN  FAIL', 385, 250); x.fillText('SYNC', 640, 250); x.fillText('SERVICE', 890, 250);
+    x.font = '800 27px Arial, sans-serif';
+    x.fillText('EDWARDS', 128, 25); x.font = '700 17px Arial, sans-serif'; x.fillText('STP-iXA3306C', 128, 49);
+    x.font = '700 14px Arial, sans-serif'; x.fillStyle = '#c7ccd1';
+    x.fillText('I/O REMOTE', 386, 20);
+    x.fillText('X3 REMOTE', 641, 20);
+    x.fillText('RS232', 890, 20);
+    x.font = '600 12px Arial, sans-serif'; x.fillStyle = '#9aa1a8';
+    x.fillText('POWER', 58, 154); x.fillText('STP-LINK', 128, 154); x.fillText('X2 OPTION', 202, 154);
+    x.fillText('PWR  NORM  WARN  FAIL', 386, 154); x.fillText('SYNC', 641, 154); x.fillText('SERVICE', 890, 154);
     // connector cut-out backdrops for the 3D connectors mounted over them
-    x.fillStyle = '#0a0b0d'; x.fillRect(300, 62, 172, 54); x.fillRect(556, 56, 170, 52); x.fillRect(838, 58, 104, 50);
+    x.fillStyle = '#0a0b0d'; x.fillRect(300, 32, 172, 44); x.fillRect(556, 32, 170, 44); x.fillRect(838, 32, 104, 44);
     // red accent strip on the left (thermal warning block)
-    x.fillStyle = '#b3291f'; x.fillRect(16, 86, 218, 34);
-    x.fillStyle = '#fff'; x.font = '700 18px Arial, sans-serif'; x.fillText('HIGH TEMPERATURE — DO NOT TOUCH', 125, 104);
-    hazardTriangle(x, 66, 168, 46); hazardTriangle(x, 186, 168, 46);
+    x.fillStyle = '#b3291f'; x.fillRect(14, 66, 222, 26);
+    x.fillStyle = '#fff'; x.font = '700 13px Arial, sans-serif'; x.fillText('HIGH TEMPERATURE — DO NOT TOUCH', 125, 79);
+    hazardTriangle(x, 62, 124, 32); hazardTriangle(x, 188, 124, 32);
     return tex(c);
   };
   /* brushed nameplate for the Edwards STP maglev TMP */
