@@ -36,11 +36,11 @@
     wafer: { ko: '300 mm 웨이퍼', en: 'Silicon Wafer — 300 mm', role: '식각 공정이 진행되는 실리콘 기판. ESC 위에 놓이며 Lift Pin으로 승하강한다.', specs: [['크기', '300 mm (Ø)'], ['두께', '775 µm'], ['노치', '하단 정렬']], tag: 'Chamber' },
     edgering: { ko: '에지링 (포커스 링)', en: 'Top / Cover Edge Ring', role: '웨이퍼 외곽 3mm 영역의 플라즈마 시스를 평탄화해 이온 입사를 수직으로 유지하는 소모성 링.', specs: [['재질', '단결정 Si / 쿼츠'], ['역할', '시스 평탄화'], ['소모품', '두께 마모 관리'], ['교체', '로봇 자동 교체(GX)']], tag: 'Chamber' },
     lifpin: { ko: 'Lift Pin ×3', en: 'Wafer Lift Pin', role: '웨이퍼를 ESC 위에서 들어올려 로봇 블레이드와 주고받게 하는 3개의 세라믹 핀.', specs: [['수량', '3개'], ['재질', '세라믹'], ['승강', '약 10 ~ 15 mm']], tag: 'Chamber' },
-    apc: { ko: 'APC 밸브', en: 'Automatic Pressure Control (pendulum valve)', role: '가스 유량과 함께 챔버 압력(mTorr)을 일정하게 유지하도록 개도율을 실시간 제어하는 진자형 스로틀 밸브.', specs: [['제어', '0 ~ 100 % 개도'], ['형식', '펜듈럼 밸브'], ['피드백', 'Baratron / CM 게이지'], ['압력', '2 ~ 100 mTorr']], tag: 'Chamber' },
-    tmp: { ko: 'TMP (터보분자펌프)', en: 'Turbomolecular Pump — Edwards STP', role: '챔버 하부에 수직 직결된 대용량 터보분자펌프. 다단 블레이드로 고진공을 형성하고 드라이 펌프로 배기한다.', specs: [['배기속도', '2,000 ~ 3,200 L/s'], ['모델', 'Edwards STP 시리즈'], ['베이스 압력', '< 10⁻⁶ Torr'], ['백킹', '드라이 펌프']], tag: 'Chamber' },
+    apc: { ko: 'APC 밸브 (TGV · 펜듈럼 스로틀 게이트 밸브)', en: 'VAT Series 65.0 Pendulum Throttle Gate Valve (TGV) — cutaway v37', role: '챔버 출구와 TMP 입구 사이(y 0.47~0.57 m)에 직결된 VAT Series 65.0 펜듈럼 스로틀 게이트 밸브. v37에서 기울어진 원판 1장과 막대기 1개만 있던 v36 단면을 폐기하고 실제 밸브 구조로 다시 세웠다: 상·하 ISO-F 플랜지(Ø 0.42~0.60 m, 12볼트 링)와 하드 아노다이즈드 밸브 바디를 챔버 절개창과 같은 각도로 잘라 안쪽을 드러냈고, 상단에는 O-ring 홈 2줄이 파인 밸브 시트 링과 스프링식 Viton 실링 링·가이드 핀이 들어 있다. 측면(+X)으로 오프셋된 회전 피벗 축(x +0.175 m)에 펜듈럼 스윙 암과 원형 쓰로틀 플레이트(Ø 0.288 m)가 달려 약 20° 개도(스로틀) 위치에서 초승달 모양 유로를 남긴다. 바깥(+X)에는 스텝퍼 모터 액추에이터(수직 실린더 + 방열 핀 7매 · D-Sub 15 커넥터 · 검은 케이블 글랜드 · VAT 노란 명판 · 개도 인디케이터 창)와 공압 솔레노이드 블록·파란 공압 튜브가 붙는다.', specs: [['형식', 'VAT Series 65.0 펜듈럼 스로틀·아이솔레이션 (TGV)'], ['바디', '하드 아노다이즈드 알루미늄(EN AW-6082) · ISO-F 플랜지'], ['구동', '스텝퍼 모터 + 엔코더 (24 VDC) · 공압 실링링 리프트'], ['밸브 시트', 'O-ring 홈 ×2 · Viton 실링 링 · 가이드 핀 ×8'], ['플레이트', 'Ø 0.288 m 펜듈럼 원판 · 오프셋 피벗 축(+X) · 스윙 암'], ['개도', '0 ~ 100 % (모델은 약 20 % 스로틀 위치)']], tag: 'Chamber' },
+    tmp: { ko: 'TMP (터보분자펌프 — Edwards STP 마그레브)', en: 'Edwards STP-iXA3306C Magnetically Levitated Turbomolecular Pump — cutaway v37', role: '챔버·APC 아래(y 0.10~0.47 m)에 수직 직결된 Edwards STP-iXA3306C 마그레브 터보분자펌프. v37 단면도는 평평한 원판 4장을 폐기하고 실제 터보펌프 구조로 다시 세웠다: 절개된 스테인리스 케이싱(외벽 0.188·내벽 0.162 m, 하단 플랜지에 청/적 워터쿨링 채널) 안에 중앙 회전 샤프트와 원뿔형 로터 허브, 5단 방사형 경사 로터 블레이드(22/22/20/18/16매, 20~29° 피치, 팁 반경 0.158→0.146 m), 로터 단 사이에 고정된 5단 스테이터 블레이드 링(20매씩, 반대 경사)이 번갈아 들어간다. 상·하 래디얼 마그네틱 베어링과 스러스트 디스크의 구리 코일 권선, 하단 드라이브 모터(로터 캔 + 부분 절개된 스테이터 + 구리 권선 24개)가 단면으로 보이며, 오른쪽 아래 KF40 배기 포트에서 벨로우즈 → 주황/적갈색 MKS 실리콘 히터 재킷 포라인(스트랩·리드선)이 이어진다. 제원은 배기속도 3,200 L/s(N₂, ISO320F), 27,700 rpm, 궁극압 10⁻⁷ Pa, 200~240 V, 80~83 kg.', specs: [['모델', 'Edwards STP-iXA3306C 마그레브 (5축 자기베어링)'], ['배기속도', '3,200 L/s N₂ · 2,800 L/s Ar · 2,300 L/s H₂ (ISO320F)'], ['회전수', '27,700 rpm · 기동 < 10 min'], ['베어링', '상·하 래디얼 + 스러스트(축방향) 구리 코일 + 디스크'], ['로터/스테이터', '5단 경사 로터 블레이드(최대 22매) + 5단 고정 스테이터 ×20'], ['모터·냉각', '하단 드라이브 모터 + 하단 플랜지 워터쿨링 채널(청/적)'], ['배기 포트', 'KF40 · 벨로우즈 · MKS 히터 재킷 포라인'], ['궁극압', '10⁻⁷ Pa (10⁻⁹ Torr)']], tag: 'Chamber' },
     chamber: { ko: '프로세스 챔버 바디', en: 'Anodized Al Chamber + Y₂O₃ Liner', role: '양극산화 알루미늄 바디에 Y₂O₃ 세라믹 라이너를 입힌 진공 챔버. 내벽 온도를 60~80°C로 유지해 부산물 증착을 억제한다.', specs: [['재질', '양극산화 Al + Y₂O₃'], ['내벽온도', '60 ~ 80 °C'], ['압력', '2 ~ 100 mTorr'], ['슬릿밸브', 'VAT']], tag: 'Chamber' },
-    pipe: { ko: '보온 배관', en: 'Thermal-insulated process line', role: '챔버 하부로 연결되는 보온 처리된 공정 배관. 회색 단열재로 감싸여 있다.', specs: [['단열', '실리콘 폼 랩'], ['연결', '챔버 ↔ 펌프/밸브']], tag: 'Cb' },
-    turbopump: { ko: 'ESC 하부 어셈블리 + TMP (터보분자펌프) + 포라인', en: 'Lower ESC Assembly / Turbomolecular Pump stack + foreline', role: 'Cb 하부 오픈 프레임 중앙에 어둡고 깊게 자리잡은 검은 상부 드럼(하부 척 ESC 어셈블리)과 적갈색 띠 터보분자펌프(TMP). 아래로는 TMP 배기구에서 좌측 게이트 밸브(수직 액추에이터)와 바닥 배관으로 이어지는 포라인, 그리고 포라인 마노미터 게이지(라운드 압력계)가 달려 있다. Bias Match는 하부 프레임이 아니라 2단 TCP Coil 상자 전면 베이에 있다.', specs: [['구성', 'ESC 하부 드럼 + 마룬 밴드 TMP + 포라인'], ['밸브', '아이솔레이션 게이트 밸브 (액추에이터)'], ['계기', '포라인 마노미터 (라운드 게이지)'], ['위치', 'Cb 하부 오픈 프레임 중앙']], tag: 'Cb' }
+    pipe: { ko: '보온 배관', en: 'Thermal-insulated process line', role: '챔버 하부 왼쪽으로 내려와 TMP 상부 몸체(x −0.17, y 0.47 m)에 꽂히는 회색 단열 공정 배관. v37에서 굵기를 0.068 m로 줄이고 끝단을 새 TMP 몸체 표면에 맞춰 다시 쟀다(기존에는 TMP 왼쪽 어깨를 뚫고 들어갔다).', specs: [['단열', '실리콘 폼 랩 (Ø 0.068 m)'], ['연결', '3단 하부 → TMP 상부 몸체 왼쪽']], tag: 'Cb' },
+    turbopump: { ko: 'ESC 하부 어셈블리 + TGV + TMP + 포라인 (v37)', en: 'Lower ESC Assembly · VAT Pendulum TGV · Edwards STP TMP · MKS-jacket foreline (v37)', role: 'Cb 하부 오픈 프레임 중앙(y 0.19~0.906 m)의 진공 펌핑 스택. v37에서 920818 현장 사진과 Edwards STP-iXA3306C·VAT Series 65.0 실물 자료로 전면 재구축했다. 위에서부터: ① ESC 하부 드럼(검정 아노다이즈드, y 0.79~0.906 m, 경고 라벨 5종) ② VAT Series 65.0 펜듈럼 TGV(y 0.615~0.79 m) — 하드 아노다이즈드 바디와 VAT 로고, 전면 개도 인디케이터, +X 오프셋 스텝퍼 액추에이터(방열 핀 6매·D-Sub·노란 VAT 명판·케이블), 왼쪽 공압 실린더+솔레노이드+파란 공압 튜브, 상하 ISO-F 12볼트 플랜지 ③ Edwards STP-iXA3306C 마그레브 TMP(y 0.19~0.615 m) — 브러시드 스테인리스 몸체, 마룬 이중 클램프 밴드와 EDWARDS STP-iXA3306C 명판, 냉각 핀 7매, 16볼트 하단 플랜지, 빨간 일체형 컨트롤러 + 검은 커넥터 패널(D-Sub 3개·LED 4개·전원 스위치·STP-Link·접지 스터드·HOT SURFACE 경고), 왼쪽 앞 수냉 매니폴드와 청/적 냉각 호스, 32° 방향 KF40 배기 포트 ④ 포라인 — KF40 벨로우즈 → 실버 엘보 → 주황/적갈색 MKS 실리콘 히터 재킷(무광 검정 스트랩 5개·버클·적/백 히터 리드 2줄·커넥터·흰 MKS 라벨 HTR1,5 LAM 678-901128-001) → 2차 아이솔레이션 게이트 밸브(가공 알루미늄 바디·VAT 마크·공압 실린더 액추에이터·노란 개도 플래그·솔레노이드 매니폴드·파란 공압 튜브) → 흰 베이스 레일 위 바닥 드롭 플랜지(8볼트 링) ⑤ 왼쪽 옆면 포라인 압력계 클러스터 — 스테인리스 라이저와 핸드 밸브 노브, Ø 112 mm 아날로그 마노미터 게이지(mTorr), 은색 BARATRON 커패시턴스 마노미터, 신호 케이블, 스탠드오프 브래킷. Bias Match는 하부 프레임이 아니라 2단 TCP Coil 상자 전면 베이에 있다.', specs: [['구성', 'ESC 하부 드럼 → VAT 펜듈럼 TGV → Edwards STP-iXA3306C TMP → MKS 히터 재킷 포라인 → 2차 아이소레이션 게이트 밸브 → 바닥 드롭 플랜지'], ['TGV', 'VAT Series 65.0 · 하드 아노다이즈드 바디 · ISO-F 12볼트 플랜지 · 스텝퍼 액추에이터(+X) · 개도 인디케이터'], ['TMP', 'Edwards STP-iXA3306C 마그레브 · 브러시드 스테인리스 · 마룬 더블 밴드 · 냉각 핀 7매 · 빨간 일체형 컨트롤러'], ['냉각·공압', '수냉 매니폴드 + 청/적 호스 · 공압 실린더 + 솔레노이드 + 파란 공압 튜브'], ['포라인', 'KF40 벨로우즈 → MKS 실리콘 히터 재킷(스트랩·리드선·라벨) → 2차 게이트 밸브 → 드롭 플랜지'], ['계기', '포라인 아날로그 마노미터(mTorr) + BARATRON 커패시턴스 마노미터 · 스탠드오프 브래킷'], ['위치', 'Cb 하부 오픈 프레임 중앙 · 왼쪽 페데스탈과 오른쪽 섀시 사이']], tag: 'Cb' }
   };
 
   /* ---------- v27: per-generation GEN UI (toggle labels, chips, part sheets) ---------- */
@@ -496,6 +496,7 @@
     L.window.position.y = 0.42 * e;
     L.esc.position.y = -0.34 * e;
     L.tmp.position.y = -0.62 * e;
+    if (chamberState.plinth) chamberState.plinth.position.y = -0.62 * e;
     if (chamberState.pins) chamberState.pins.forEach(function (p) { p.position.y = p.userData.baseY + 0.16 * e; });
     const el = $('explodeVal'); if (el) el.textContent = Math.round(e * 100) + '%';
   }
@@ -516,7 +517,8 @@
       bias: { p: [0.52, 1.98, 1.76], t: [0.000, 1.700, 0.320] },
       heater: { p: [-1.51, 2.03, -0.54], t: [-0.575, 1.79, -0.285] },
       gen: { p: [-1.28, 0.94, 2.52], t: [-0.34, 0.30, 0.95] },
-      tcp: { p: [1.62, 3.02, 4.52], t: [0.02, 1.82, 0.30] }
+      tcp: { p: [1.62, 3.02, 4.52], t: [0.02, 1.82, 0.30] },
+      tmp: { p: [0.42, 1.18, 1.62], t: [0.04, 0.47, 0.08] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
@@ -656,6 +658,8 @@
         if ((c[0] === 'biasMatch' || c[0] === 'heaters') && state.mode === 'cb') focusSelected();
         // v26: GEN cover / LVBP / HVBP chip: dedicated GEN cart close-up
         if ((c[0] === 'genCover' || c[0] === 'lvbp' || c[0] === 'hvbp') && state.mode === 'cb') focusGen();
+        // v37: ESC + TMP chip: dedicated lower-stack (TGV · TMP · foreline) close-up
+        if (c[0] === 'turbopump' && state.mode === 'cb') focusSelected();
       });
       box.appendChild(b);
     });
@@ -702,6 +706,17 @@
     }
     // v26: dedicated close-up for the GEN cart (cover + casters / LVBP / HVBP internals)
     if (state.mode === 'cb' && (state.selected === 'genCover' || state.selected === 'lvbp' || state.selected === 'hvbp')) { focusGen(); return; }
+    // v37: dedicated close-up for the lower stack (VAT TGV · Edwards STP TMP · MKS-jacket foreline · gauges)
+    if (state.mode === 'cb' && state.selected === 'turbopump') {
+      const P = PRESETS.cb.tmp, aspect = camera.aspect || 1;
+      let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
+      const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
+      const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
+      const off = toP.clone().sub(toT).multiplyScalar(k);
+      toP.copy(toT).add(off);
+      tween = { t0: performance.now(), dur: 650, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
+      return;
+    }
     // generic focus: union bounding box of every mesh tagged with the selected part
     const root = state.mode === 'cluster' ? clusterRoot : state.mode === 'cb' ? cbRoot : chamberRoot;
     const box = new THREE.Box3(); let found = false;
