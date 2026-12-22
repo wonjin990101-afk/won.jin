@@ -15,7 +15,7 @@
 - 첫 뷰포트 실측: H1 하단 y=204px · `#deltaVal` 하단 y=656px · `#annualDelta` 하단 y=708px · `#receiptCard` 하단 y=808px < 844px
 
 > 한 줄: GenRank 주간 판(edition) 응답의 AI 추천 엔티티 × 한국에너지공단 효율등급 공시 4,650모델 × 한국전력 주택용(저압) 누진 요금표(2026년 4분기) → **AI 1위 브랜드 평균·같은 브랜드 최저·품목 최저의 1년 고지서 차이**와 **AI 언급 커버리지·등급 격차·주간 순위 변동**을 사용량(kWh) 슬라이더 하나로 보여 줍니다.
-> 배포: https://citation-lens.onrender.com · 소스: https://github.com/wonjin990101-afk/won.jin/tree/citation-lens (고아 브랜치 단일 커밋)
+> 배포: https://citation-lens.onrender.com · 소스: https://github.com/wonjin990101-afk/won.jin/tree/citation-lens (고아 브랜치 단일 커밋) · 시연 영상: https://youtu.be/KuDKS0dChlU (2:30 · `docs/demo-video/citation-lens-demo-v10.mp4` · 나레이션 `audio/s1~s8.mp3` · 녹화 `record_demo.py`)
 
 ## 구현 및 데이터 검증 증거 인덱스
 1. **GenRank 주간 판(edition) 영속 캐시·SSR:** `lib/genrank_cache.js` (`/runs?language=ko&weeks=1` 로 최신 완료 주 확인 — 최대 1시간에 1회 `RUNS_CHECK_TTL_MS = 60*60*1000` → `data/genrank-editions/2026-12-20.json` 존재 시 즉시 로드 HIT(API 재호출 0) → 새 주 완료 시 `/runs?language=ko&weeks=2` + 3개 질문 × 현재·전주 6회 순차 수집 → tmp 파일 → `rename` 원자적 저장 REFRESHED_NEW_WEEK → API 오류 시 마지막 저장 판 STALE_CACHE). 첫 저장 파일 `data/genrank-editions/2026-12-20.json` 커밋(edition·prevEdition·fetchedAt·runsCheckedAt·questions[slug].current/prev). `/api/status` 에 `cacheEdition`·`fetchedAt`·`cacheFile`·`cacheStatus`·`latestRunWeek`·`keaModelCount: 4650`·`cacheTtlMs: null`·`editionStore: true`.

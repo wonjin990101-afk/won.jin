@@ -2,7 +2,7 @@
  "total": 214,
  "passed": 214,
  "failed": 0,
- "at": "2026-12-23 07:38:45",
+ "at": "2026-12-23 08:04:25",
  "results": [
   {
    "name": "금지어 0건 — server.js",
@@ -317,7 +317,7 @@
   {
    "name": "주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
    "ok": true,
-   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-22T22:38:31.338Z'}, [])"
+   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-22T23:04:11.385Z'}, [])"
   },
   {
    "name": "주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
