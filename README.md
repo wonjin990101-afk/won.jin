@@ -3,6 +3,14 @@
 실제 SJPT(일본어 말하기) 시험과 같은 **7파트 26문항**을 풀고, **내 목소리를 실제로 녹음해 다시 들어 보는** 설치형 웹앱입니다.
 빌드 도구 없이 동작하는 순수 정적 사이트이며, GitHub Pages에 그대로 올려 쓸 수 있습니다.
 
+## 이 저장소의 다른 프로젝트
+
+| 경로 | 프로젝트 | 주소 |
+| --- | --- | --- |
+| [`citation-lens/`](citation-lens/) | **Citation Lens** — GenRank.com 데이터로 질문별 AI 답변의 인용 출처를 해부하는 웹 앱 (GenRank.com 공모전 개발 트랙 출품작, Node 서버 포함) | 정적 체험판: <https://wonjin990101-afk.github.io/won.jin/citation-lens/> |
+| [`calculator/`](calculator/) | 자취 가전·꿀템 본전 계산기 | <https://wonjin990101-afk.github.io/won.jin/calculator/> |
+| [`sjpt-guide/`](sjpt-guide/) | SJPT 실전 가이드 & 2027 시험 정보 | <https://wonjin990101-afk.github.io/won.jin/sjpt-guide/> |
+
 ## 쓰는 법 (Android Chrome)
 1. 이 저장소의 Pages 주소를 Chrome으로 엽니다.
 2. 홈의 **📲 앱처럼 설치해서 쓰기 → 지금 설치** 를 누르거나, Chrome 오른쪽 위 **⋮ → 홈 화면에 추가(앱 설치)** 를 고릅니다.

@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""
+Citation Lens — 로컬 E2E 검수 스크립트 (Playwright + 내장 서버)
+실행: python3 tests/verify.py
+- 서버를 띄우고 데스크톱(1440×900)·모바일(390×844)에서 화면·인터랙션·콘솔 오류를 확인
+- docs/screenshots/ 에 스크린샷 저장
+"""
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NODE = os.environ.get("NODE_BIN") or "/workspace/tools/node-v20.18.1-linux-x64/bin/node"
+PORT = int(os.environ.get("TEST_PORT", "8789"))
+PORT_LIVE = PORT + 1
+MOCK_PORT = PORT + 2
+BASE = f"http://127.0.0.1:{PORT}"
+BASE_LIVE = f"http://127.0.0.1:{PORT_LIVE}"
+TEST_KEY = "grk_" + "a" * 64
+
+
+def start_mock_genrank():
+    """GenRank.com API v2 모양의 모의 업스트림(실시간 연결 플로우 검증 전용)."""
+    models = [
+        {"model_id": "chatgpt", "name": "ChatGPT", "provider": "OpenAI", "weight": 0.25, "web_search": True, "collection": "api"},
+        {"model_id": "naver-briefing", "name": "네이버 AI 브리핑", "provider": "NAVER", "weight": 0.23, "web_search": True, "collection": "serp"},
+        {"model_id": "claude", "name": "Claude", "provider": "Anthropic", "weight": 0.19, "web_search": True, "collection": "api"},
+        {"model_id": "gemini", "name": "Gemini", "provider": "Google", "weight": 0.16, "web_search": True, "collection": "api"},
+        {"model_id": "google-overview", "name": "구글 AI 개요", "provider": "Google", "weight": 0.09, "web_search": True, "collection": "serp"},
+        {"model_id": "naver-tab", "name": "네이버 AI탭", "provider": "NAVER", "weight": 0.08, "web_search": True, "collection": "serp"},
+    ]
+    qresult = {
+        "question": {"id": "q-1", "slug": "dental-network-brands-affordable", "text": "합리적인 가격의 네트워크 치과 브랜드는?", "status": "active", "intent": "choose", "topic": "health", "categories": ["services-health-dental"], "week_start": "2026-12-13", "methodology_version": "v7.2"},
+        "models": models,
+        "responses": [
+            {"model_id": "chatgpt", "status": "ok", "response_text": "유디치과를 1순위로 추천합니다. 합리적인 가격의 네트워크 치과입니다.", "entities": [{"id": "e1", "slug": "yudi", "name": "유디치과", "rank": 1, "role": "answer"}],
+             "citations": [{"url": "https://udc-bg.kr/about/brand", "domain": "udc-bg.kr", "title": "유디치과 브랜드", "type": None}, {"url": "https://www.hira.or.kr/npay/", "domain": "hira.or.kr", "title": "비급여 진료비용 정보", "type": "public"}]},
+            {"model_id": "naver-briefing", "status": "ok", "response_text": "유디치과, 오스템임플란트를 추천합니다.", "entities": [{"slug": "yudi", "name": "유디치과", "rank": 1}, {"slug": "osstem", "name": "오스템임플란트", "rank": 2}],
+             "citations": [{"url": "https://udc-bg.kr/about/brand", "domain": "udc-bg.kr", "title": "유디치과 브랜드", "type": None}, {"url": "https://www.genrank.com/ko-kr/q/dental-network-brands-affordable", "domain": "genrank.com", "title": "합리적인 가격의 네트워크 치과 브랜드는? | GenRank.com", "type": None}]},
+            {"model_id": "claude", "status": "ok", "response_text": "가격 비교 자료를 인용합니다.", "entities": [{"slug": "yudi", "name": "유디치과", "rank": 1}],
+             "citations": [{"url": "https://sawang.co.kr/implant-seoul-price-top10/", "domain": "sawang.co.kr", "title": "임플란트 가격 서울 병원 싼곳 TOP10", "type": None}]},
+            {"model_id": "gemini", "status": "ok", "response_text": "미르치과 네트워크 등이 있습니다.", "entities": [{"slug": "mir", "name": "미르치과 네트워크", "rank": 1}],
+             "citations": [{"url": "https://www.modoodoc.com/blog/post/39/", "domain": "modoodoc.com", "title": "임플란트 종류", "type": None}, {"url": "https://www.youtube.com/watch?v=rtJyA3EFvvI", "domain": "youtube.com", "title": "", "type": None}]},
+            {"model_id": "google-overview", "status": "ok", "response_text": "", "entities": [{"slug": "yudi", "name": "유디치과", "rank": 1}], "citations": []},
+            {"model_id": "naver-tab", "status": "ok", "response_text": "유디치과 블로그를 인용합니다.", "entities": [{"slug": "yudi", "name": "유디치과", "rank": 1}],
+             "citations": [{"url": "https://blog.naver.com/unedencl/224340520755", "domain": "blog.naver.com", "title": "29만원 임플란트의 진실", "type": None}]},
+        ],
+    }
+    sources = {
+        "meta": {}, "scope": "all", "week_start": "2026-12-13", "weeks": ["2026-12-13", "2026-12-06"],
+        "surfaces": [
+            {"model_id": "chatgpt", "asked": 6549, "answers": 6550, "cited_answers": 6200,
+             "types": [{"type": "other", "by_model": [{"model_id": "chatgpt", "responses": 11000}]}, {"type": "portal", "by_model": [{"model_id": "chatgpt", "responses": 2500}]}, {"type": "public", "by_model": [{"model_id": "chatgpt", "responses": 700}]}, {"type": "media", "by_model": [{"model_id": "chatgpt", "responses": 500}]}, {"type": "directory", "by_model": [{"model_id": "chatgpt", "responses": 3500}]}]},
+            {"model_id": "naver-briefing", "asked": 6549, "answers": 6500, "cited_answers": 6100,
+             "types": [{"type": "other", "by_model": [{"model_id": "naver-briefing", "responses": 10000}]}, {"type": "portal", "by_model": [{"model_id": "naver-briefing", "responses": 3000}]}, {"type": "public", "by_model": [{"model_id": "naver-briefing", "responses": 800}]}, {"type": "media", "by_model": [{"model_id": "naver-briefing", "responses": 600}]}, {"type": "directory", "by_model": [{"model_id": "naver-briefing", "responses": 3000}]}]},
+        ],
+        "domains": [{"domain": "blog.naver.com", "type": "portal", "responses": 2000, "questions": 500}, {"domain": "map.naver.com", "type": "directory", "responses": 1500, "questions": 400}],
+    }
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+        def _send(self, code, obj):
+            body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-RateLimit-Limit", "30")
+            self.send_header("X-RateLimit-Remaining", "29")
+            self.send_header("X-Quota-Limit", "1000")
+            self.send_header("X-Quota-Remaining", "999")
+            self.send_header("X-Quota-Month-Limit", "10000")
+            self.send_header("X-Quota-Month-Remaining", "9999")
+            self.end_headers()
+            self.wfile.write(body)
+        def do_GET(self):
+            if self.headers.get("Authorization") != "Bearer " + TEST_KEY:
+                return self._send(401, {"error": "bad key", "code": "UNAUTHORIZED"})
+            path = self.path.split("?")[0]
+            if path == "/api/v2/models":
+                return self._send(200, {"meta": {}, "models": models})
+            if path == "/api/v2/sources":
+                return self._send(200, sources)
+            if path == "/api/v2/categories":
+                return self._send(200, {"meta": {}, "total": 1, "categories": [{"key": "services-health-dental", "name_ko": "치과", "name_en": "Dental", "questions": 5, "brands": 216}]})
+            if path == "/api/v2/categories/services-health-dental/questions":
+                return self._send(200, {"meta": {}, "questions": [{"slug": "dental-network-brands-affordable", "text": "합리적인 가격의 네트워크 치과 브랜드는?", "intent": "choose"}, {"slug": "health-dental-best-general", "text": "치과대학병원 중에 진료 잘하는 곳 어디야?", "intent": "best"}]})
+            if path == "/api/v2/questions/dental-network-brands-affordable/results":
+                return self._send(200, qresult)
+            return self._send(404, {"error": "not found: " + path, "code": "NOT_FOUND"})
+    srv = ThreadingHTTPServer(("127.0.0.1", MOCK_PORT), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+SHOTS = os.path.join(ROOT, "docs", "screenshots")
+os.makedirs(SHOTS, exist_ok=True)
+
+os.environ["PLAYWRIGHT_BROWSERS_PATH"] = "/workspace/.pw-browsers"
+os.environ["LD_LIBRARY_PATH"] = "/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu:/workspace/.local/chromium-libs/lib/x86_64-linux-gnu"
+
+results = []
+def check(name, ok, detail=""):
+    results.append({"name": name, "ok": bool(ok), "detail": str(detail)[:500]})
+    print(("PASS  " if ok else "FAIL  ") + name + (" — " + str(detail)[:200] if detail else ""))
+
+def http_json(path, method="GET", data=None):
+    req = urllib.request.Request(BASE + path, method=method, data=(json.dumps(data).encode() if data is not None else None),
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        try:
+            body = json.loads(e.read().decode("utf-8"))
+        except Exception:
+            body = None
+        return e.code, body
+
+def main():
+    env = dict(os.environ, PORT=str(PORT))
+    srv = subprocess.Popen([NODE, "server.js"], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    ready = False
+    for _ in range(40):
+        time.sleep(0.25)
+        try:
+            with urllib.request.urlopen(BASE + "/api/status", timeout=1) as r:
+                if r.status == 200:
+                    ready = True
+                    break
+        except Exception:
+            if srv.poll() is not None:
+                break
+    try:
+        if not ready:
+            print("server not ready; poll=", srv.poll())
+            if srv.poll() is not None:
+                print(srv.stdout.read())
+            return 2
+        # ── 서버 API 확인 ────────────────────────────────────────────────
+        st, body = http_json("/api/status")
+        check("server /api/status", st == 200 and body.get("ok") is True, body)
+        st, body = http_json("/api/genrank/categories?language=ko")
+        check("proxy without key → 401 NO_KEY", st == 401 and body.get("code") == "NO_KEY", body)
+        st, body = http_json("/api/genrank/../../etc/passwd")
+        check("proxy rejects unknown route", st in (400, 404), st)
+        st, body = http_json("/api/linkcheck", "POST", {"urls": ["http://127.0.0.1:1/", "http://localhost/"]})
+        check("linkcheck blocks private addresses",
+              st == 200 and all((not r.get("ok")) and "내부" in (r.get("error") or "") for r in body.get("results", [])), body)
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+
+            # ══ 데스크톱 ═════════════════════════════════════════════════
+            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="ko-KR")
+            ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=BASE)
+            page = ctx.new_page()
+            page_errors, console_errors, failed_reqs = [], [], []
+            page.on("pageerror", lambda e: page_errors.append(str(e)))
+            page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+            page.on("requestfailed", lambda r: failed_reqs.append(r.url))
+
+            page.goto(BASE + "/", wait_until="networkidle")
+            page.screenshot(path=os.path.join(SHOTS, "desktop-01-landing-viewport.png"))
+            page.screenshot(path=os.path.join(SHOTS, "desktop-02-landing-full.png"), full_page=True)
+            check("landing h1", "무엇을" in page.inner_text("h1"), page.inner_text("h1").replace("\n", " / "))
+            check("landing sample rows", page.locator("[data-demo-row]").count() == 3, page.locator("[data-demo-row]").count())
+            check("landing no horizontal overflow", page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0)
+
+            # 검색 필터
+            page.fill("#q", "치과")
+            check("search filter narrows demo rows", page.locator("[data-demo-row]:not([hidden])").count() == 1,
+                  page.locator("[data-demo-row]:not([hidden])").count())
+            page.screenshot(path=os.path.join(SHOTS, "desktop-03-landing-search.png"))
+            page.fill("#q", "zzzz없는질문")
+            check("search no-result message", page.locator("[data-no-result]").is_visible())
+            page.fill("#q", "")
+
+            # 첫 질문 열기 (검색 제출)
+            page.fill("#q", "치과")
+            page.press("#q", "Enter")
+            page.wait_for_selector(".verdict-num")
+            check("search submit with 1 match opens report", "/q/dental-network-brands-affordable" in page.url, page.url)
+            check("report title tag", page.title().startswith("합리적인 가격의 네트워크 치과 브랜드는?"), page.title())
+            check("report meta description", "인용" in page.get_attribute('meta[name="description"]', "content"),
+                  page.get_attribute('meta[name="description"]', "content"))
+            check("report canonical/og:url", "/q/dental-network-brands-affordable" in (page.get_attribute('link[rel="canonical"]', "href") or ""),
+                  page.get_attribute('link[rel="canonical"]', "href"))
+            check("report verdict score", page.inner_text(".verdict-num") == "62", page.inner_text(".verdict-num") + " " + page.inner_text(".verdict-grade"))
+            check("report findings count", page.locator(".finding").count() == 5, page.locator(".finding").count())
+            check("report model rows", page.locator(".model-row").count() == 6, page.locator(".model-row").count())
+            page.screenshot(path=os.path.join(SHOTS, "desktop-04-report-top.png"))
+
+            # 모델 행 펼치기 (첫 행)
+            first = page.locator(".model-row").first
+            first.locator("summary").click()
+            page.wait_for_timeout(350)
+            check("model row opens detail", first.get_attribute("open") is not None and first.locator(".cite-list li").count() == 2,
+                  first.locator(".cite-list li").count())
+            first.scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(SHOTS, "desktop-05-map-open.png"))
+
+            # 섹션별 스크린샷
+            for sel, name in [("#findings", "desktop-06-findings.png"), ("#bias", "desktop-07-bias.png"),
+                              ("#cross", "desktop-08-cross.png"), ("#checklist", "desktop-09-checklist.png")]:
+                el = page.locator(sel)
+                el.scroll_into_view_if_needed()
+                page.wait_for_timeout(150)
+                el.screenshot(path=os.path.join(SHOTS, name))
+
+            # 체크리스트 저장·복원
+            page.locator(".ck-label").first.click()
+            page.wait_for_timeout(200)
+            check("checklist checkbox toggles", page.locator("input[data-check]").first.is_checked())
+            check("checklist count updates", "1 / 4" in page.inner_text("[data-ck-count]"), page.inner_text("[data-ck-count]"))
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector(".verdict-num")
+            check("checklist persists after reload", page.locator("input[data-check]").first.is_checked(),
+                  page.inner_text("[data-ck-count]"))
+
+            # 저장(북마크) → 랜딩 목록
+            page.click('[data-action="bookmark"]')
+            page.wait_for_timeout(120)
+            check("bookmark button state", page.get_attribute('[data-action="bookmark"]', "aria-pressed") == "true",
+                  page.inner_text('[data-action="bookmark"]'))
+            page.click('[data-action="copy-summary"]')
+            page.wait_for_timeout(250)
+            check("copy summary toast", page.locator("#toast").is_visible(), page.inner_text("#toast"))
+
+            # 링크 검증 (실제 외부 사이트 확인)
+            page.locator("#linkcheck").scroll_into_view_if_needed()
+            page.click('[data-action="linkcheck"]')
+            try:
+                page.wait_for_selector(".lc-list, .lc-msg.is-error", timeout=30000)
+            except Exception as e:
+                pass
+            lc_count = page.locator(".lc-row").count()
+            lc_summary = page.inner_text("[data-linkcheck-result]")[:220].replace("\n", " · ")
+            check("linkcheck returns rows", lc_count > 0, f"{lc_count} rows — {lc_summary}")
+            page.locator("#linkcheck").screenshot(path=os.path.join(SHOTS, "desktop-10-linkcheck.png"))
+
+            # 연결 다이얼로그: 잘못된 형식 → 오류 / 가짜 키 → 401 오류 처리
+            desktop_console_before_connect = list(console_errors)
+            page.click('[data-action="open-connect"]')
+            page.wait_for_selector("#connect-dialog[open]")
+            page.fill("#api-key", "not-a-key")
+            page.click("#connect-submit")
+            page.wait_for_timeout(150)
+            check("connect dialog rejects bad format", "형식" in page.inner_text("#connect-msg"), page.inner_text("#connect-msg"))
+            page.fill("#api-key", "grk_thisisnotarealkeyforerrorcheck123")
+            page.click("#connect-submit")
+            page.wait_for_timeout(4500)
+            msg = page.inner_text("#connect-msg")
+            check("connect dialog handles GenRank 401", ("거부" in msg) or ("실패" in msg) or ("확인" in msg), msg)
+            page.screenshot(path=os.path.join(SHOTS, "desktop-11-connect-dialog.png"))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(150)
+
+            # 다른 질문 (암호화폐 - 출처 없는 답변 있음)
+            page.goto(BASE + "/q/promising-altcoins-ko", wait_until="networkidle")
+            page.wait_for_selector(".verdict-num")
+            check("crypto report score & uncited finding", "구글 AI 개요" in page.inner_text("#findings"), page.inner_text(".verdict-num"))
+            page.screenshot(path=os.path.join(SHOTS, "desktop-12-report-crypto.png"), full_page=True)
+
+            page.goto(BASE + "/q/e-commerce-platforms-easiest-beginners-launching-first-store-ko", wait_until="networkidle")
+            page.wait_for_selector(".verdict-num")
+            check("ecommerce report score", page.inner_text(".verdict-num") == "53", page.inner_text(".verdict-num") + " " + page.inner_text(".verdict-grade"))
+
+            # 없는 질문 (체험 모드)
+            page.goto(BASE + "/q/some-live-only-question-xyz", wait_until="networkidle")
+            page.wait_for_timeout(300)
+            check("unknown slug shows connect CTA", "체험 모드에 없는 질문" in page.inner_text("#app"), page.inner_text("h1"))
+
+            # 랜딩으로 돌아가 저장한 질문 표시 확인
+            page.goto(BASE + "/", wait_until="networkidle")
+            check("saved question shown on landing", page.locator(".saved-section").count() == 1, page.locator(".saved-section .q-text").all_inner_texts())
+
+            # 콘솔/페이지 오류
+            check("desktop: no page errors", len(page_errors) == 0, page_errors)
+            check("desktop: no console errors (before intentional 401 test)", len(desktop_console_before_connect) == 0, desktop_console_before_connect)
+            check("desktop: no failed requests", len(failed_reqs) == 0, failed_reqs)
+            ctx.close()
+
+            # ══ 모바일 390×844 ═══════════════════════════════════════════
+            mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="ko-KR", is_mobile=True, has_touch=True)
+            mp = mctx.new_page()
+            m_err, m_console, m_failed = [], [], []
+            mp.on("pageerror", lambda e: m_err.append(str(e)))
+            mp.on("console", lambda m: m_console.append(m.text) if m.type == "error" else None)
+            mp.on("requestfailed", lambda r: m_failed.append(r.url))
+
+            mp.goto(BASE + "/", wait_until="networkidle")
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-01-landing.png"), full_page=True)
+            check("mobile landing no horizontal overflow", mp.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0,
+                  mp.evaluate("document.documentElement.scrollWidth - window.innerWidth"))
+            mp.tap("a.q-link[data-slug='dental-network-brands-affordable']")
+            mp.wait_for_selector(".verdict-num")
+            mp.wait_for_timeout(400)
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-02-report-top.png"))
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-03-report-full.png"), full_page=True)
+            check("mobile report no horizontal overflow", mp.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0,
+                  mp.evaluate("document.documentElement.scrollWidth - window.innerWidth"))
+            # 모델 행 펼치기
+            mp.locator(".model-row").first.locator("summary").tap()
+            mp.wait_for_timeout(300)
+            mp.locator(".model-row").first.scroll_into_view_if_needed()
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-04-map-open.png"))
+            # 매트릭스 가로 스크롤 가능 & 페이지 넘침 없음
+            mw = mp.evaluate("(() => { const w = document.querySelector('.matrix-wrap'); return {sw: w.scrollWidth, cw: w.clientWidth}; })()")
+            check("mobile matrix scrolls inside wrapper", mw["sw"] > mw["cw"], mw)
+            mp.locator("#cross").scroll_into_view_if_needed()
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-05-cross.png"))
+            mp.locator("#bias").scroll_into_view_if_needed()
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-06-bias.png"))
+            mp.locator("#checklist").scroll_into_view_if_needed()
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-07-checklist.png"))
+            check("mobile: no page errors", len(m_err) == 0, m_err)
+            check("mobile: no console errors", len(m_console) == 0, m_console)
+            check("mobile: no failed requests", len(m_failed) == 0, m_failed)
+            mctx.close()
+
+            # ══ file:// 체험 모드 ════════════════════════════════════════
+            fctx = browser.new_context(viewport={"width": 1280, "height": 860}, locale="ko-KR")
+            fp = fctx.new_page()
+            f_err, f_console = [], []
+            fp.on("pageerror", lambda e: f_err.append(str(e)))
+            fp.on("console", lambda m: f_console.append(m.text) if m.type == "error" else None)
+            fp.goto("file://" + os.path.join(ROOT, "index.html"), wait_until="load")
+            fp.wait_for_selector(".hero h1")
+            check("file:// landing renders demo", fp.locator("[data-demo-row]").count() == 3, fp.locator("[data-demo-row]").count())
+            fp.click("a.q-link[data-slug='promising-altcoins-ko']")
+            fp.wait_for_selector(".verdict-num")
+            check("file:// hash route opens report", "#/q/promising-altcoins-ko" in fp.url and fp.inner_text(".verdict-num") == "73", fp.url)
+            fp.screenshot(path=os.path.join(SHOTS, "file-demo-report.png"))
+            fp.click('[data-action="open-connect"]')
+            fp.wait_for_selector("#connect-dialog[open]")
+            check("file:// connect dialog explains server needed", "server.js" in fp.inner_text("#connect-msg"), fp.inner_text("#connect-msg"))
+            check("file://: no page errors", len(f_err) == 0, f_err)
+            fctx.close()
+
+            # ══ 실시간(API 연결) 흐름 — 모의 GenRank 업스트림 ═════════════
+            mock = start_mock_genrank()
+            live_env = dict(os.environ, PORT=str(PORT_LIVE), GENRANK_API_BASE=f"http://127.0.0.1:{MOCK_PORT}/api/v2")
+            srv_live = subprocess.Popen([NODE, "server.js"], cwd=ROOT, env=live_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            try:
+                for _ in range(40):
+                    time.sleep(0.25)
+                    try:
+                        with urllib.request.urlopen(BASE_LIVE + "/api/status", timeout=1) as r:
+                            if r.status == 200:
+                                break
+                    except Exception:
+                        pass
+                lctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="ko-KR")
+                lp = lctx.new_page()
+                l_err, l_console = [], []
+                lp.on("pageerror", lambda e: l_err.append(str(e)))
+                lp.on("console", lambda m: l_console.append(m.text) if m.type == "error" else None)
+                lp.goto(BASE_LIVE + "/", wait_until="networkidle")
+                lp.click('[data-action="open-connect"]')
+                lp.wait_for_selector("#connect-dialog[open]")
+                lp.fill("#api-key", TEST_KEY)
+                lp.click("#connect-submit")
+                lp.wait_for_function("window.CitationLens.getState().connected === true", timeout=8000)
+                lp.wait_for_timeout(900)
+                st_live = lp.evaluate("window.CitationLens.getState()")
+                check("live: connect via mock GenRank validates key", st_live.get("connected") and st_live.get("keySource") == "memory", st_live)
+                check("live: key not present in page HTML", TEST_KEY not in lp.content())
+                ls_dump = lp.evaluate("JSON.stringify(Object.entries(localStorage))") or ""
+                check("live: key not stored in localStorage", TEST_KEY not in ls_dump, ls_dump[:120])
+                check("live: topbar shows connected", "GenRank API 연결됨" in lp.inner_text("[data-mode-label]"))
+                # 실시간 검색 → 카테고리 → 질문 → 보고서
+                lp.fill("#q", "치과")
+                lp.press("#q", "Enter")
+                lp.wait_for_selector("[data-live-cat]", timeout=8000)
+                check("live: category search lists category", "치과" in lp.inner_text("[data-live-results]"), lp.inner_text("[data-live-results]")[:120])
+                lp.click('[data-live-cat="services-health-dental"]')
+                lp.wait_for_selector("[data-live-slug]", timeout=8000)
+                check("live: category questions listed", lp.locator("[data-live-slug]").count() == 2, lp.locator("[data-live-slug]").count())
+                lp.click('[data-live-slug="dental-network-brands-affordable"]')
+                lp.wait_for_selector(".verdict-num", timeout=10000)
+                lp.wait_for_timeout(400)
+                check("live: report renders from GenRank API response", "GenRank API 실응답" in lp.inner_text(".head-tags"), lp.inner_text(".head-tags"))
+                check("live: report uses live question text", "합리적인 가격의 네트워크 치과 브랜드는?" in lp.inner_text(".q-title"))
+                check("live: verdict computed", lp.inner_text(".verdict-num").isdigit(), lp.inner_text(".verdict-num") + " " + lp.inner_text(".verdict-grade"))
+                check("live: baseline compare from /sources", lp.locator("table.compare").count() == 1, lp.locator("table.compare thead").inner_text() if lp.locator("table.compare").count() else "none")
+                lp.locator(".model-row").first.locator("summary").click()
+                lp.wait_for_timeout(250)
+                check("live: raw response_text shown", "유디치과를 1순위로 추천합니다" in lp.inner_text(".model-row"), lp.locator(".raw-text").first.inner_text()[:80] if lp.locator(".raw-text").count() else "no raw")
+                check("live: entity links to GenRank.com", lp.locator(".ent-list a").first.get_attribute("href").startswith("https://www.genrank.com/ko-kr/e/"), lp.locator(".ent-list a").first.get_attribute("href"))
+                cache = lp.evaluate("localStorage.getItem('cl_live_v1:dental-network-brands-affordable') ? 'cached' : 'missing'")
+                check("live: response cached locally (week-keyed)", cache == "cached", cache)
+                check("live: key not in localStorage after report", TEST_KEY not in (lp.evaluate("JSON.stringify(Object.entries(localStorage))") or ""))
+                lp.evaluate("window.scrollTo(0, 0)")
+                lp.wait_for_timeout(250)
+                lp.evaluate("document.querySelectorAll('.topbar').forEach(e => e.style.position = 'static')")
+                lp.screenshot(path=os.path.join(SHOTS, "desktop-13-live-report.png"), full_page=True)
+                lp.evaluate("document.querySelectorAll('.topbar').forEach(e => e.style.position = '')")
+                # 연결 해제
+                lp.click('[data-action="open-connect"]')
+                lp.wait_for_selector("#connect-dialog[open]")
+                lp.click('[data-action="disconnect-key"]')
+                lp.wait_for_function("window.CitationLens.getState().connected === false", timeout=5000)
+                check("live: disconnect clears runtime key", lp.evaluate("window.CitationLens.getState().connected") is False)
+                st2, b2 = http_json("/api/status")  # main server (no key) unaffected
+                live_status = json.loads(urllib.request.urlopen(BASE_LIVE + "/api/status", timeout=5).read().decode())
+                check("live: /api/status reports disconnected after delete", live_status.get("connected") is False, live_status)
+                check("live: no page errors", len(l_err) == 0, l_err)
+                lctx.close()
+            finally:
+                srv_live.terminate()
+                try: srv_live.communicate(timeout=3)
+                except Exception: pass
+                mock.shutdown()
+
+            browser.close()
+
+        # ── SSR HTML 확인 (검색 노출) ────────────────────────────────────
+        html = urllib.request.urlopen(BASE + "/q/dental-network-brands-affordable", timeout=10).read().decode("utf-8")
+        check("SSR report: title in first HTML", "<title>합리적인 가격의 네트워크 치과 브랜드는? — Citation Lens</title>" in html)
+        check("SSR report: content in first HTML", ("렌즈가 찾은 것" in html) and ("verdict-num" in html) and ("유디치과" in html))
+        check("SSR report: og:image absolute", 'property="og:image" content="' + BASE + '/og.png"' in html)
+        check("SSR report: base href for relative assets", '<base href="/">' in html)
+        land = urllib.request.urlopen(BASE + "/", timeout=10).read().decode("utf-8")
+        check("SSR landing: sample questions in first HTML", "합리적인 가격의 네트워크 치과 브랜드는?" in land and "초보자가 온라인 스토어" in land)
+        sm = urllib.request.urlopen(BASE + "/sitemap.xml", timeout=10).read().decode("utf-8")
+        check("sitemap lists question pages", "/q/promising-altcoins-ko" in sm and "/q/dental-network-brands-affordable" in sm)
+
+    finally:
+        srv.terminate()
+        try:
+            out = srv.communicate(timeout=3)[0]
+        except Exception:
+            out = ""
+        print("--- server log tail ---")
+        print(out[-500:])
+
+    passed = sum(1 for r in results if r["ok"])
+    print(f"\n=== {passed}/{len(results)} checks passed ===")
+    with open(os.path.join(ROOT, "docs", "verify-result.json"), "w", encoding="utf-8") as f:
+        json.dump({"passed": passed, "total": len(results), "results": results}, f, ensure_ascii=False, indent=2)
+    return 0 if passed == len(results) else 1
+
+if __name__ == "__main__":
+    sys.exit(main())

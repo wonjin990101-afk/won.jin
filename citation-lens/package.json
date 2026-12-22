@@ -1,0 +1,15 @@
+{
+  "name": "citation-lens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Citation Lens — GenRank.com 데이터로 질문별 AI 답변의 인용 출처를 해부하는 웹 앱 (공모전 MVP)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check app.js && node --check lens-core.js && node --check demo-data.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}
