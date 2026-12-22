@@ -1,5 +1,5 @@
 /*
- * Citation Lens — app.js
+ * 협찬 빼고 보세요 — app.js
  * 라우터, 화면 상태, GenRank API 연결(로컬 서버 프록시), 링크 검증, 체크리스트·저장소.
  */
 (function () {
@@ -16,8 +16,8 @@
   window.addEventListener('error', function (e) { try { window.__lensErrors.push(String(e.message || e.error || 'error')); } catch (x) {} });
   window.addEventListener('unhandledrejection', function (e) { try { window.__lensErrors.push(String((e.reason && e.reason.message) || e.reason || 'rejection')); } catch (x) {} });
 
-  var DEFAULT_TITLE = 'Citation Lens — 1차 근거 발행 스튜디오 (AI 인용 빈틈·발행 키트)';
-  var DEFAULT_DESC = '질문 하나로 AI 답변의 인용 원문을 실제로 열어 JSON-LD·수치 표를 점검하고, 1차 근거 빈틈과 함께 FAQPage JSON-LD·팩트시트·편집자 체크리스트 발행 키트를 생성합니다. GenRank.com 공개 데이터 기반.';
+  var DEFAULT_TITLE = '협찬 빼고 보세요 — AI 추천 출처 속 대가성 협찬·제휴 링크 실측 필터';
+  var DEFAULT_DESC = 'AI 추천에 달린 출처 원문을 서버가 직접 열어 공정위 협찬 문구·제휴 링크·2년 넘은 옛날 글을 걸러냅니다. GenRank.com 공개 데이터 기반.';
   var LS_CHECKS = 'cl_checks_v1';
   var LS_SAVED = 'cl_saved_v1';
   var LS_LIVE = 'cl_live_v1:';
@@ -25,7 +25,7 @@
   var LS_FEATURED = 'cl_featured_v1:';
   var LS_CATNAME = 'cl_catname_v1:';
   var LS_PREV = 'cl_prev_v1:'; // 질문+전주(week_start)별 직전 주 스냅샷 캐시(지난 주 수치는 바뀌지 않아 오래 보관)
-  var LS_AUDIT = 'cl_audit_v1:'; // 질문별 인용 원문 구조 점검 캐시(JSON-LD·수치 표·canonical)
+  var LS_AUDIT = 'cl_audit_v1:'; // 질문별 인용 원문 구조 실측 캐시(JSON-LD·수치 표·canonical)
   var LS_PUBLISHED = 'cl_published_v1'; // 발행 완료 체크 → 다음 주 월요일 인용 반영 추적 기록(발행일·기준 측정 주·타겟 도메인·기준점)
   var FEATURED_TTL_MS = 12 * 60 * 60 * 1000; // 첫 화면 실응답 질문 캐시 12시간
   var FRESH_RAW_MS = 5 * 60 * 1000; // 방금 불러온 응답은 보고서에서 다시 호출하지 않음(한도 절약)
@@ -580,23 +580,48 @@
   // ── 랜딩 ────────────────────────────────────────────────────────────────
   function filterDemoRows(q) {
     var query = String(q || '').trim().toLowerCase();
+    var panels = $all('[data-q-panel]');
     var rows = $all('[data-demo-row]');
     var visible = 0;
-    rows.forEach(function (row) {
-      var text = row.getAttribute('data-qtext') || '';
+    panels.forEach(function (p) {
+      var text = (p.getAttribute('data-qtext') || p.getAttribute('data-q-title') || '').toLowerCase();
       var ok = !query || text.indexOf(query) !== -1;
-      row.hidden = !ok;
+      p.hidden = !ok;
       if (ok) visible++;
     });
+    if (!panels.length) {
+      rows.forEach(function (row) {
+        var text = row.getAttribute('data-qtext') || '';
+        var ok = !query || text.indexOf(query) !== -1;
+        row.hidden = !ok;
+        if (ok) visible++;
+      });
+    } else {
+      rows.forEach(function (row) { row.hidden = true; });
+    }
     var noRes = $('[data-no-result]');
-    if (noRes) noRes.hidden = visible > 0 || !$('[data-search-results]');
+    if (noRes) noRes.hidden = visible > 0 || !$('[data-demo-section]');
     return visible;
+  }
+  // 협찬·제휴 표기 원문 가리기 (기본 켜짐)
+  function CA2(panel) { return $all('[data-src-row][data-readable="1"][data-sponsored="0"]', panel); }
+  function applySponsoredFilter(hide) {
+    var toggled = $all('[data-src-row][data-sponsored="1"]');
+    toggled.forEach(function (r) { r.hidden = !!hide; });
+    var total = $all('[data-src-row]').length;
+    var countEl = $('[data-filter-count]');
+    if (countEl) countEl.textContent = hide
+      ? ('표시 중 — 전체 ' + total + '곳 · 협찬·제휴 ' + toggled.length + '곳 숨김')
+      : ('표시 중 — 전체 ' + total + '곳 · 협찬·제휴 ' + toggled.length + '곳 표시');
+    var cb = $('[data-filter-sponsored]');
+    if (cb) cb.checked = !!hide;
   }
   function renderLandingView() {
     state.current = null;
     setMeta({ title: DEFAULT_TITLE, desc: DEFAULT_DESC, url: isServer() ? location.origin + '/' : (isHttp() ? location.origin + location.pathname : ''), canonical: isServer() ? location.origin + '/' : (isHttp() ? location.origin + location.pathname : './') });
     if (isServer()) {
-      var ogHome = location.origin + '/og.png';
+      var firstSlug = (DEMO.order && DEMO.order[0]) || '';
+      var ogHome = location.origin + '/og/' + firstSlug + '.svg';
       var oiHome = document.head.querySelector('meta[property="og:image"]'); if (oiHome) oiHome.setAttribute('content', ogHome);
       var tiHome = document.head.querySelector('meta[name="twitter:image"]'); if (tiHome) tiHome.setAttribute('content', ogHome);
     }
@@ -606,6 +631,7 @@
     }
     app.innerHTML = Core.renderLanding(DEMO, { connected: state.connected, saved: enrichedSaved(), published: enrichedPublished(), featured: state.featured, auditSummaries: auditSummaries });
     updateConnUI();
+    applySponsoredFilter(true); // 협찬·제휴 표기 원문 가리기 기본 켜짐
     var input = document.getElementById('q');
     if (input && state.lastSearchQuery) { input.value = state.lastSearchQuery; filterDemoRows(state.lastSearchQuery); }
     if (state.connected) {
@@ -751,7 +777,16 @@
   function applyFeaturedToDom() {
     var f = state.featured || {};
     var list = $('[data-featured-list]');
-    if (!list) return;
+    if (!list) {
+      // v1.6 첫 화면 — 실응답(featured)으로 질문 패널·실측 요약을 다시 그린다
+      if ($('[data-q-panel]') && $('[data-facts-strip]')) {
+        app.innerHTML = Core.renderLanding(DEMO, { connected: state.connected, saved: enrichedSaved(), published: enrichedPublished(), featured: state.featured, auditSummaries: {} });
+        updateConnUI();
+        applySponsoredFilter(true);
+        filterDemoRows(state.lastSearchQuery);
+      }
+      return;
+    }
     var titleEl = $('[data-featured-title]');
     var descEl = $('[data-featured-desc]');
     var statusEl = $('[data-featured-status]');
@@ -941,7 +976,7 @@
   }
   function updateReportMeta(report) {
     var m = report.metrics;
-    var title = report.question.text + ' — Citation Lens';
+    var title = report.question.text + ' — 협찬 빼고 보세요';
     var desc = (m.verdict.line + ' ' + (m.verdict.sub || '')).trim().slice(0, 150) + ' · GenRank.com ' + (report.demo ? (report.weekLabel || '2026-52') + '주' : (report.weekStart || '') + ' 주') + ' 데이터 · 출처: GenRank.com';
     var canonical = isServer() ? location.origin + '/q/' + report.question.slug : (isHttp() ? location.origin + location.pathname + '#/q/' + report.question.slug : './index.html#/q/' + report.question.slug);
     setMeta({ title: title, desc: desc, url: canonical, canonical: canonical });
@@ -950,22 +985,23 @@
       var ogImg = location.origin + '/og/' + report.question.slug + '.svg';
       var oi = document.head.querySelector('meta[property="og:image"]'); if (oi) oi.setAttribute('content', ogImg);
       var ti = document.head.querySelector('meta[name="twitter:image"]'); if (ti) ti.setAttribute('content', ogImg);
-      var oa = document.head.querySelector('meta[property="og:image:alt"]'); if (oa) oa.setAttribute('content', report.question.text + ' — Citation Lens ' + report.metrics.score + '점 공략 기회 수치');
+      var oa = document.head.querySelector('meta[property="og:image:alt"]'); if (oa) oa.setAttribute('content', report.question.text + ' — 협찬 빼고 보세요 · AI 추천 인용 원문 실측');
+      var ot = document.head.querySelector('meta[property="og:image:type"]'); if (ot) ot.setAttribute('content', 'image/svg+xml');
     }
   }
   function panelHtml(inner, opts) {
     opts = opts || {};
     return Core.renderTopbar({ connected: state.connected }) +
-      '<main class="report"><nav class="crumbs" aria-label="위치"><a href="' + reportHref('') + '" data-link>질문 해부</a><span aria-hidden="true">/</span><span>' + Core.esc(opts.crumb || '질문') + '</span></nav>' +
+      '<main class="report"><nav class="crumbs" aria-label="위치"><a href="' + reportHref('') + '" data-link>협찬 빼고 보세요</a><span aria-hidden="true">/</span><span>' + Core.esc(opts.crumb || '질문') + '</span></nav>' +
       '<section class="panel">' + inner + '</section></main>' +
       Core.renderFooter({ week: 'GenRank.com 공개 데이터', methodology: '', questionUrl: opts.questionUrl || '', sourcesUrl: 'https://www.genrank.com/ko-kr/sources' });
   }
-  // ── 인용 원문 구조 점검 ( /api/source-audit ) · 발행 키트 갱신 ─────────────
+  // ── 인용 원문 구조 실측 ( /api/source-audit ) · 발행 키트 갱신 ─────────────
   function getAuditCache(slug) { return storeGet(LS_AUDIT + slug, null); }
   function setAuditCache(slug, obj) { try { return storeSet(LS_AUDIT + slug, obj); } catch (e) { return false; } }
   function auditKeyOf(report) { return report.question.slug + '|' + (report.source || '') + '|' + (report.weekStart || report.weekLabel || ''); }
   function auditObjFromResults(report, results, source, auditedAt) {
-    return { status: 'ok', source: source || 'live', summary: Core.summarizeAudit(report, results, { auditedAt: auditedAt || new Date().toISOString() }), fetchedAt: Date.now() };
+    return { status: 'ok', source: source || 'live', results: results, auditedAt: auditedAt || new Date().toISOString(), summary: Core.summarizeAudit(report, results, { auditedAt: auditedAt || new Date().toISOString() }), fetchedAt: Date.now() };
   }
   function demoAuditCovers(slug, targets) {
     var a = DEMO.audits && DEMO.audits[slug];
@@ -974,7 +1010,7 @@
     var hit = targets.filter(function (u) { return have[u]; }).length;
     return hit >= Math.min(3, targets.length) && hit >= Math.ceil(targets.length * 0.5);
   }
-  // 이미 확인할 수 있는 점검 결과: 메모리 → 브라우저 캐시 → 체험 질문의 사전 점검 스냅샷
+  // 이미 확인할 수 있는 실측 결과: 메모리 → 브라우저 캐시 → 체험 질문의 사전 실측 스냅샷
   function auditStateForReport(report, key) {
     if (state.audits[key]) return state.audits[key];
     var slug = report.question.slug;
@@ -1010,7 +1046,12 @@
     var audit = state.audits[state.currentAuditKey] || null;
     $all('[data-audit-panel]').forEach(function (el) { el.outerHTML = Core.renderAuditPanel(report, audit); });
     $all('[data-kit-root]').forEach(function (el) { el.outerHTML = Core.renderPublishingKit(report, audit && audit.status === 'ok' ? audit.summary : null); });
-    // 점검이 끝나면 발행 추적 패널의 빈틈 해소 비교도 최신 점검 결과로 다시 그린다
+    if ($all('[data-report-sponsor-top]').length) {
+      report._sponsorAudit = (audit && audit.status === 'ok' && audit.results) ? audit : null;
+      $all('[data-report-sponsor-top]').forEach(function (el) { el.outerHTML = Core.renderSponsorReportTop(report); });
+      if ($('[data-filter-sponsored]')) applySponsoredFilter(true);
+    }
+    // 실측이 끝나면 발행 추적 패널의 빈틈 해소 대조도 최신 실측 결과로 다시 그린다
     if ($all('[data-track-panel]').length) {
       var pubEntry = getPublishedFor(report.question.slug);
       if (pubEntry) {
@@ -1043,12 +1084,12 @@
     try {
       var res = await fetch('/api/source-audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ urls: targets }) });
       var data = null; try { data = await res.json(); } catch (e) {}
-      if (!res.ok || !data || !Array.isArray(data.results)) throw new Error((data && data.error) || ('원문 구조 점검 실패 (' + res.status + ')'));
+      if (!res.ok || !data || !Array.isArray(data.results)) throw new Error((data && data.error) || ('원문 구조 실측 실패 (' + res.status + ')'));
       setAuditCache(report.question.slug, { urlKey: targets.join('|'), results: data.results, auditedAt: data.auditedAt, source: 'live', fetched_at: Date.now() });
       state.audits[key] = auditObjFromResults(report, data.results, 'live', data.auditedAt);
-      toast('인용 원문 ' + data.results.length + '곳 구조 점검을 마쳤습니다 — 빈틈과 발행 키트를 갱신했습니다');
+      toast('인용 원문 ' + data.results.length + '곳 구조 실측을 마쳤습니다 — 빈틈과 발행 키트를 갱신했습니다');
     } catch (err) {
-      state.audits[key] = { status: 'error', error: (err && err.message) || '원문 구조 점검에 실패했습니다.' };
+      state.audits[key] = { status: 'error', error: (err && err.message) || '원문 구조 실측에 실패했습니다.' };
     }
     if (state.current && auditKeyOf(state.current) === key) applyAuditToDom();
   }
@@ -1145,7 +1186,7 @@
       } catch (e) { /* 캐시가 깨졌으면 새로 받는다 */ }
     }
     if (!state.connected) {
-      setMeta({ title: '체험 모드에 없는 질문 — Citation Lens', desc: DEFAULT_DESC });
+      setMeta({ title: '체험 모드에 없는 질문 — 협찬 빼고 보세요', desc: DEFAULT_DESC });
       app.innerHTML = panelHtml(
         '<h1>체험 모드에 없는 질문입니다</h1>' +
         '<p>지금은 2026-52주 공개 에디션 스냅샷 3개 질문만 체험할 수 있습니다. GenRank API 키를 연결하면 GenRank.com의 전체 질문(2026-52주 기준 6,549개)을 검색해 실응답으로 분석합니다.</p>' +
@@ -1186,7 +1227,7 @@
         renderReportHtml(rep, '최신 응답을 불러오지 못했습니다(' + errMessage(err) + '). 저장된 응답을 표시합니다.');
         return;
       }
-      setMeta({ title: '질문을 불러오지 못했습니다 — Citation Lens', desc: DEFAULT_DESC });
+      setMeta({ title: '질문을 불러오지 못했습니다 — 협찬 빼고 보세요', desc: DEFAULT_DESC });
       app.innerHTML = panelHtml(
         '<h1>질문을 불러오지 못했습니다</h1>' +
         errorPanelHtml(err, { retryAction: 'retry-report', retryAttrs: ' data-slug="' + Core.attr(slug) + '"' }) +
@@ -1349,6 +1390,42 @@
         return;
       }
       if (action === 'rerun-audit') { if (state.current) runAudit(state.current, true); return; }
+      if (action === 'copy-clean-links') {
+        var cslug = act.getAttribute('data-slug') || (state.current ? state.current.question.slug : '');
+        if (state.current && state.current.question.slug === cslug) {
+          var ca = state.audits[state.currentAuditKey];
+          if (ca && ca.status === 'ok' && ca.results) {
+            var csum = Core.summarizeSponsor(state.current, ca.results, { currentYear: 2026 });
+            copyText(Core.cleanLinksText(state.current.question, csum), '광고·협찬 표기 없는 원문 링크만 묶어 복사했습니다');
+            return;
+          }
+        }
+        var panel = cslug ? document.querySelector('[data-q-panel][data-slug="' + cslug + '"]') : document.querySelector('[data-q-panel]');
+        if (!panel) return;
+        var a2 = CA2(panel);
+        if (a2.length) {
+          var qtitle = panel.getAttribute('data-q-title') || '';
+          var qurl = panel.getAttribute('data-genrank-url') || '';
+          var lines = ['[협찬 빼고 보세요] ' + qtitle + ' — 광고·협찬 표기를 걷어낸 원문 링크'];
+          lines.push(qurl + ' · 실측 ' + Core.kstToday());
+          a2.forEach(function (li, i) {
+            var t = li.querySelector('a.src-title');
+            lines.push((i + 1) + '. ' + (t ? t.textContent.trim() : '') + ' — ' + (t ? t.getAttribute('href') : ''));
+          });
+          copyText(lines.join('\n'), '광고·협찬 표기 없는 원문 링크만 묶어 복사했습니다');
+          return;
+        }
+        return;
+      }
+      if (action === 'download-recheck-ics') {
+        var islug = act.getAttribute('data-slug') || (state.current ? state.current.question.slug : '');
+        var iq = null, iws = '2026-12-20';
+        if (state.current && state.current.question.slug === islug) { iq = state.current.question; iws = state.current.weekStart || iws; }
+        else if (DEMO.questions[islug]) { iq = DEMO.questions[islug].question; iws = iq.week_start || iws; }
+        var ics = Core.buildRecheckIcs(iq || { slug: islug, text: islug, url: 'https://www.genrank.com/ko-kr/q/' + islug }, { weekStart: iws });
+        downloadText('citation-lens-recheck-' + (islug || 'question') + '.ics', ics, 'text/calendar');
+        return;
+      }
       if (action === 'save-row') { saveFromRow(act.getAttribute('data-slug') || ''); return; }
       if (action === 'mark-published') {
         var pslug = act.getAttribute('data-slug') || '';
@@ -1409,6 +1486,15 @@
 
   document.addEventListener('change', function (e) {
     var cb = e.target;
+    if (cb && cb.matches && cb.matches('[data-question-select]')) {
+      var qslug = cb.value || '';
+      if (qslug) navigate('/q/' + qslug);
+      return;
+    }
+    if (cb && cb.matches && cb.matches('[data-filter-sponsored]')) {
+      applySponsoredFilter(!!cb.checked);
+      return;
+    }
     if (cb && cb.matches && cb.matches('input[data-pub-domain-input]')) {
       setPublishedDomain(cb.getAttribute('data-slug') || '', cb.value);
       return;
@@ -1427,6 +1513,12 @@
   document.addEventListener('submit', function (e) {
     var form = e.target;
     if (form && form.id === 'connect-form') { submitConnect(e); return; }
+    if (form && form.matches && form.matches('form[data-form="qselect"]')) {
+      e.preventDefault();
+      var sel = form.querySelector('[data-question-select]');
+      if (sel && sel.value) navigate('/q/' + sel.value);
+      return;
+    }
     if (form && form.matches && form.matches('form[data-form="search"]')) {
       e.preventDefault();
       var input = form.querySelector('input[name="q"]');
@@ -1435,9 +1527,10 @@
       if (state.connected && q) { runLiveSearch(q); return; }
       var visible = filterDemoRows(q);
       if (q && visible === 1) {
-        var row = $all('[data-demo-row]').filter(function (r) { return !r.hidden; })[0];
-        var a = row && row.querySelector('a[data-slug]');
-        if (a) navigate('/q/' + a.getAttribute('data-slug'));
+        var row = $all('[data-q-panel]:not([hidden]), [data-demo-row]:not([hidden])')[0];
+        var a = row && (row.getAttribute('data-slug') ? row : row.querySelector('a[data-slug]'));
+        var s2 = a && (a.getAttribute('data-slug') || (a.getAttribute('href') || '').replace('/q/', ''));
+        if (s2) navigate('/q/' + s2);
       } else if (visible === 0 && q && !state.connected) {
         toast('체험 질문에서 찾지 못했습니다. API를 연결하면 전체 질문을 검색합니다');
       }

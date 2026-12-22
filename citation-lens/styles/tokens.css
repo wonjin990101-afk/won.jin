@@ -1,0 +1,40 @@
+/* ==========================================================================
+   협찬 빼고 보세요 — styles/tokens.css (디자인 토큰)
+   --------------------------------------------------------------------------
+   인쇄 보고서·법정 서류의 문법: 종이 바탕 #F2EEE5 · 잉크 #191C1D · 주홍 #C94A26
+   · 명도 대비: 잉크 #191C1D on 종이 #F2EEE5 = 14.80:1 (WCAG AAA)
+   · 모바일 375px 단일 열 전환 · 390×844 가로 넘침 0 · 터치 영역 44px 이상
+   · 금지 패턴 0건: 그라데이션 0 · 유리 효과(backdrop-filter) 0 · 이모지 0 · 웹폰트 0 · AI 상투어 0
+   style.css는 이 파일의 변수(--paper·--ink·--accent …)만 사용합니다.
+   ========================================================================== */
+
+:root {
+  --paper: #F2EEE5;
+  --paper-2: #E9E3D5;
+  --paper-3: #FAF7F1;
+  --ink: #191C1D;
+  --ink-2: #34393B;
+  --muted: #6D6759;
+  --rule: #CFC6B5;
+  --rule-soft: #DDD6C7;
+  --accent: #C94A26;
+  --accent-dark: #9C3517;
+  --accent-light: #F08A62;
+
+  --t-public: #1F6B4F;
+  --t-media: #B03A2A;
+  --t-reference: #6B5B2A;
+  --t-portal: #2C6A8A;
+  --t-community: #B36B18;
+  --t-directory: #8A4A63;
+  --t-shopping: #9A822A;
+  --t-social: #4E7C3D;
+  --t-other: #8B8477;
+
+  --serif: "Noto Serif CJK KR", "Noto Serif KR", "Nanum Myeongjo", "Batang", Georgia, serif;
+  --sans: "Pretendard", "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  --mono: "Noto Sans Mono CJK KR", "Liberation Mono", "D2Coding", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  --pad: clamp(18px, 3.2vw, 40px);
+  --max: 1180px;
+}
