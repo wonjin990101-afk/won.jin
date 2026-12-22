@@ -203,6 +203,18 @@ python3 tests/verify.py              # 170개 검사 — 데스크톱·모바일
 
 > `desktop-15-live-landing.png`·`desktop-18-live-new-week.png`·`desktop-16-rate-limit.png`·`desktop-19-timeout-state.png`·`desktop-13-live-report.png`는 `tests/verify.py`가 모의 GenRank 업스트림으로 검증할 때 캡처한 실시간 흐름 화면입니다(`desktop-18`은 `새 측정 주 확인`으로 2026-12-20 주로 갱신된 직후).
 
+### v1.5 새 화면 — 재방문 배너 · 원문 구조 실증 · 게시용 HTML 키트 · `/states` · `/design` (실제 배포본 2026-12-23)
+
+| 배포본 첫 화면 — 히어로(제목+한 줄 부제+검색창) → 재방문 배너(D-5) → 실응답 질문 | 배포본 보고서 01 — 원문 구조 실증 카드 | 발행 키트 04 게시용 HTML 블록 |
+| --- | --- | --- |
+| ![v1.5 첫 화면](docs/screenshots/live-2026-12-23-v15-landing.png) | ![원문 구조 실증](docs/screenshots/live-2026-12-23-v15-evidence.png) | ![게시용 HTML 키트](docs/screenshots/live-2026-12-23-v15-kit.png) |
+
+| 배포본 상태 화면 미리보기 `/states` | 배포본 디자인 사양 `/design` | 배포본 모바일 390×844 첫 화면 |
+| --- | --- | --- |
+| ![상태 화면](docs/screenshots/live-2026-12-23-v15-states.png) | ![디자인 사양](docs/screenshots/live-2026-12-23-v15-design.png) | ![모바일 첫 화면](docs/screenshots/live-2026-12-23-v15-mobile-landing.png) |
+
+실제 배포본 https://citation-lens.onrender.com (2026-12-23 04:40 KST v1.5 main `1894644` → Render `dep-dcld3vmc6qcc73dtq5r0` live). 첫 HTML에 GenRank API 실응답 3질문(`GenRank API 실응답 · 측정 주 2026-12-20 · 3개 질문`, `q-badge-live` 3)이 들어가고, 실응답 기준 재방문 배너 `54→62(▲8) · 49→52(▲3) · 56→50(▼6) — 2개 상승 · 1개 하락 질문` · `D-5`가 표시됩니다. 모바일 390×844 가로 넘침 0·실증 카드·`/states` 8상태·`/design` 토큰 10개 모두 라이브 확인(18/18).
+
 ### 4) 모바일 390×844 — 1단 스택 · 가로 넘침 0 · 넓은 표만 내부 스크롤
 
 | 모바일 첫 화면(전체) | 모바일 보고서 상단 | 모바일 01 발행 기회 |
