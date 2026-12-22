@@ -22,7 +22,15 @@
 
 배포본처럼 `GENRANK_API_KEY`가 연결된 서버에서는 첫 화면의 질문 3개를 **GenRank API v2 실응답**(`/questions/{slug}/results`)으로 불러와 분석합니다(12시간 브라우저 캐시, 새로고침 버튼). 실패하면 체험 스냅샷으로 폴백하고 이유와 재시도 버튼을 보여 줍니다.
 
-![API 연결 시 첫 화면 — GenRank API 실응답 질문](docs/screenshots/desktop-15-live-landing.png)
+실제 배포본(https://citation-lens.onrender.com, 2026-12-22 `GenRank API 연결됨` 상태)에서 찍은 화면입니다.
+
+| 실응답 첫 화면 | 실응답 질문 행 — 한 줄 발견 + GenRank.com 링크 |
+| --- | --- |
+| ![실응답 첫 화면](docs/screenshots/live-2026-12-22-landing.png) | ![실응답 질문 행](docs/screenshots/live-2026-12-22-featured.png) |
+
+![실응답 보고서 상단 — 측정 주 2026-12-20 · 방법론 7.2](docs/screenshots/live-2026-12-22-report.png)
+
+> `desktop-15-live-landing.png`·`desktop-16-rate-limit.png`는 `tests/verify.py`가 모의 GenRank 업스트림으로 검증할 때 캡처한 실시간 흐름 화면입니다.
 
 ### 보고서 — 근거 점검 요약 · 렌즈가 찾은 것 · 주간 변화(diff)
 
