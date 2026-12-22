@@ -1220,7 +1220,7 @@
         ? ('1차 출처 공백 ' + m.gap.primaryMissingCount + '종(' + m.gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ')')
         : '1차 출처 공백 없음';
       gapBadge = '<span class="q-gap" data-agreement="' + attr(cons.agreementPct) + '" data-gap-count="' + m.gap.primaryMissingCount + '"><b>6개 AI 합의 구조</b> 합의 집단 ' + cons.clusterCount + '개(' + cons.clusters.map(function (c) { return c.length; }).join('·') + ')' +
-        (cons.isolatedModels.length ? ' · 고립 AI ' + cons.isolatedModels.length + '곳(' + esc(cons.isolatedModels.map(function (x) { return x.short; }).join(', ')) + ')' : ' · 고립 AI 없음') +
+        (cons.isolatedModels.length ? ' · 고립 AI ' + cons.isolatedModels.length + '곳(' + esc(cons.isolatedModels.map(function (x) { return x.name; }).join(', ')) + ')' : ' · 고립 AI 없음') +
         ' · 같은 출처 공유 ' + cons.sharedPairs + '/' + cons.comparablePairs + '쌍(' + pctInt(cons.sharedPairShare) + '%)' + ' · ' + esc(gapTxt) + '</span>';
     }
     // 주간 변화 프리뷰: 저장하지 않아도 전주(지난 측정 주) 대비 변화를 보여 준다
