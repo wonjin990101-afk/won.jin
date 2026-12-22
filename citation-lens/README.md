@@ -42,7 +42,7 @@
 | --- | --- | --- |
 | ![체크리스트](docs/screenshots/desktop-09-checklist.png) | ![링크 검증](docs/screenshots/desktop-10-linkcheck.png) | ![모바일 첫 화면](docs/screenshots/mobile-01-landing.png) |
 
-> 스크린샷은 `tests/verify.py`(Playwright E2E, 85개 검사)가 실제 화면을 캡처해 `docs/screenshots/`에 갱신합니다. `desktop-15`·`desktop-16`은 모의 GenRank 업스트림으로 검증한 실시간 흐름 화면입니다.
+> 스크린샷은 `tests/verify.py`(Playwright E2E, 86개 검사)가 실제 화면을 캡처해 `docs/screenshots/`에 갱신합니다. `desktop-15`·`desktop-16`은 모의 GenRank 업스트림으로 검증한 실시간 흐름 화면입니다.
 
 ---
 
@@ -216,7 +216,7 @@ monetization/genrank-citation-lens/
 │   ├── screenshots/    # 데스크톱 1440·모바일 390·실시간 흐름·주간 diff 검수 스크린샷 (README에 embed)
 │   └── verify-result.json
 ├── tests/
-│   └── verify.py       # Playwright 로컬 E2E 검수 (85개 체크 + 모의 GenRank 업스트림으로 실시간·429·빈 결과 흐름 검증)
+│   └── verify.py       # Playwright 로컬 E2E 검수 (86개 체크 + 모의 GenRank 업스트림으로 실시간·429·빈 결과 흐름 검증)
 └── README.md
 ```
 
@@ -227,7 +227,7 @@ node --check server.js && node --check app.js && node --check lens-core.js && no
 python3 tests/verify.py     # Playwright Chromium 필요, docs/screenshots/ 갱신
 ```
 
-`tests/verify.py`는 모의 GenRank 업스트림(`GENRANK_API_BASE` 환경변수)으로 키 연결 → 첫 화면 실응답 질문 → 카테고리 검색 → 질문 목록 → 실시간 보고서(원문·출처·기준선 비교) → 429 한도 초과·빈 결과 안내와 재시도 → 연결 해제까지 검증하고, 체험 모드에서는 한 줄 발견·GenRank 링크·브리프 복사·주간 변화(diff)를 검증합니다(85개 검사).
+`tests/verify.py`는 모의 GenRank 업스트림(`GENRANK_API_BASE` 환경변수)으로 키 연결 → 첫 화면 실응답 질문 → 카테고리 검색 → 질문 목록 → 실시간 보고서(원문·출처·기준선 비교) → 429 한도 초과·빈 결과 안내와 재시도 → 연결 해제까지 검증하고, 체험 모드에서는 한 줄 발견·GenRank 링크·브리프 복사·주간 변화(diff)를 검증합니다(86개 검사).
 `GENRANK_API_BASE`는 테스트 전용이며 기본값은 `https://www.genrank.com/api/v2`입니다.
 
 ---

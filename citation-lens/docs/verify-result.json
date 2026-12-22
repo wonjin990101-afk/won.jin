@@ -1,6 +1,6 @@
 {
-  "passed": 85,
-  "total": 85,
+  "passed": 86,
+  "total": 86,
   "results": [
     {
       "name": "server /api/status",
@@ -150,7 +150,7 @@
     {
       "name": "bookmark stores metric snapshot",
       "ok": true,
-      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797912784230, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'consensusShare': 0.3076923076923077, 'uncitedModels': 0, 'headline': '인용 65%가 업체·개인 사이트 편중 · 1차 출처 2건 · 교차 인용 31%'"
+      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797912940224, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'consensusShare': 0.3076923076923077, 'uncitedModels': 0, 'headline': '인용 65%가 업체·개인 사이트 편중 · 1차 출처 2건 · 교차 인용 31%'"
     },
     {
       "name": "copy summary toast",
@@ -311,6 +311,11 @@
       "name": "live: landing status says GenRank API 실응답",
       "ok": true,
       "detail": "GenRank API 실응답 · 측정 주 2026-12-13 · 3개 질문\n새로고침"
+    },
+    {
+      "name": "live: featured row shows resolved category name & week",
+      "ok": true,
+      "detail": "01 / 합리적인 가격의 네트워크 치과 브랜드는? / 치과 · 측정 주 2026-12-13 · 인용 8건 · 출처 7곳 · 근거 점수 48 (C) GenRank API 실응답 / 한 줄 발견 인용 50%가 업체·개인 사이트 편"
     },
     {
       "name": "live: category search lists category",

@@ -23,6 +23,7 @@
   var LS_LIVE = 'cl_live_v1:';
   var LS_BASELINE = 'cl_baseline_v1';
   var LS_FEATURED = 'cl_featured_v1:';
+  var LS_CATNAME = 'cl_catname_v1:';
   var FEATURED_TTL_MS = 12 * 60 * 60 * 1000; // 첫 화면 실응답 질문 캐시 12시간
   var FRESH_RAW_MS = 5 * 60 * 1000; // 방금 불러온 응답은 보고서에서 다시 호출하지 않음(한도 절약)
 
@@ -434,58 +435,86 @@
   // ── 첫 화면 실시간(GenRank API) 질문 ─────────────────────────────────────
   function getFeaturedCache(slug) { return storeGet(LS_FEATURED + slug, null); }
   function setFeaturedCache(slug, obj) { try { return storeSet(LS_FEATURED + slug, obj); } catch (e) { return false; } }
+  function getCategoryName(key) { var c = storeGet(LS_CATNAME + key, null); return (c && c.name) ? c.name : null; }
+  function rememberCategoryName(key, name) { if (key && name) storeSet(LS_CATNAME + key, { name: name, at: Date.now() }); }
+
+  // 실시간 응답의 question에는 카테고리 이름(categoryNames)이 없다 — 카테고리 키로 이름을 한 번만 받아 채운다.
+  async function resolveCategoryNames(raw) {
+    try {
+      var q = raw && raw.question;
+      if (!q) return false;
+      if (Array.isArray(q.categoryNames) && q.categoryNames.length) return false;
+      var keys = Array.isArray(q.categories) ? q.categories : [];
+      if (!keys.length) return false;
+      var name = getCategoryName(keys[0]);
+      if (!name) {
+        try {
+          var data = await apiGet('categories/' + encodeURIComponent(keys[0]) + '/questions?language=ko&limit=1');
+          var cat = data && data.category;
+          if (cat && (cat.name_ko || cat.name_en)) { name = cat.name_ko || cat.name_en; rememberCategoryName(keys[0], name); }
+        } catch (e) { /* 이름 조회 실패는 보고서를 막지 않음 */ }
+      }
+      if (name) { q.categoryNames = [name]; return true; }
+    } catch (e) {}
+    return false;
+  }
 
   async function loadFeaturedLive(force) {
     if (!state.connected || !isServer()) return;
     var slugs = DEMO.order.slice(0, 3);
     var now = Date.now();
-    var map = {};
-    var needFetch = [];
+    var rawBySlug = {}, atBySlug = {}, needFetch = [];
     slugs.forEach(function (slug) {
       var c = getFeaturedCache(slug);
       if (c && c.raw) {
-        try {
-          map[slug] = Core.analyze(c.raw, { source: 'live', baseline: state.baseline || DEMO.baseline });
-          if (force || !c.fetched_at || (now - c.fetched_at) > FEATURED_TTL_MS) needFetch.push(slug);
-          return;
-        } catch (e) { /* 캐시가 깨졌으면 새로 받는다 */ }
+        rawBySlug[slug] = c.raw;
+        atBySlug[slug] = c.fetched_at || 0;
+        if (force || !c.fetched_at || (now - c.fetched_at) > FEATURED_TTL_MS) needFetch.push(slug);
+      } else {
+        needFetch.push(slug);
       }
-      needFetch.push(slug);
     });
-    function collect() {
-      var items = slugs.map(function (s) { return map[s]; }).filter(Boolean);
-      var ws = null;
-      items.forEach(function (r) { if (r.weekStart && !ws) ws = r.weekStart; });
-      return { items: items, weekStart: ws };
-    }
-    if (!needFetch.length) {
-      var c0 = collect();
-      state.featured = { status: 'ok', items: c0.items, error: null, weekStart: c0.weekStart };
-      applyFeaturedToDom();
-      return;
-    }
-    if (!Object.keys(map).length) {
+    if (!Object.keys(rawBySlug).length) {
       state.featured = { status: 'loading', items: null, error: null, weekStart: null };
       applyFeaturedToDom();
     }
-    try { await loadLiveBaseline(); } catch (e) {}
     var errors = 0, lastErr = null;
-    await Promise.all(needFetch.map(function (slug) {
-      return apiGet('questions/' + encodeURIComponent(slug) + '/results?language=ko', { timeout: 20000 }).then(function (raw) {
-        if (!raw || !raw.question) throw Object.assign(new Error('질문 결과가 비어 있습니다.'), { code: 'EMPTY' });
-        setFeaturedCache(slug, { week_start: raw.question.week_start || null, fetched_at: Date.now(), raw: raw });
-        setLiveCache(slug, { week_start: raw.question.week_start || null, fetched_at: Date.now(), raw: raw });
-        map[slug] = Core.analyze(raw, { source: 'live', baseline: state.baseline || DEMO.baseline });
-      }).catch(function (err) { errors++; lastErr = err; });
+    if (needFetch.length) {
+      try { await loadLiveBaseline(); } catch (e) {}
+      await Promise.all(needFetch.map(function (slug) {
+        return apiGet('questions/' + encodeURIComponent(slug) + '/results?language=ko', { timeout: 20000 }).then(async function (raw) {
+          if (!raw || !raw.question) throw Object.assign(new Error('질문 결과가 비어 있습니다.'), { code: 'EMPTY' });
+          await resolveCategoryNames(raw);
+          rawBySlug[slug] = raw;
+          atBySlug[slug] = Date.now();
+          var ws = raw.week_start || (raw.meta && raw.meta.week_start) || raw.question.week_start || null;
+          setFeaturedCache(slug, { week_start: ws, fetched_at: atBySlug[slug], raw: raw });
+          setLiveCache(slug, { week_start: ws, fetched_at: atBySlug[slug], raw: raw });
+        }).catch(function (err) { errors++; lastErr = err; });
+      }));
+    }
+    // 이전 캐시에 카테고리 이름이 없으면 스스로 보강(질문 결과는 다시 받지 않음)
+    await Promise.all(Object.keys(rawBySlug).map(function (slug) {
+      var raw = rawBySlug[slug];
+      return resolveCategoryNames(raw).then(function (changed) {
+        if (changed) {
+          var ws = raw.week_start || (raw.meta && raw.meta.week_start) || raw.question.week_start || null;
+          setFeaturedCache(slug, { week_start: ws, fetched_at: atBySlug[slug], raw: raw });
+        }
+      });
     }));
-    var c1 = collect();
-    if (c1.items.length) {
-      state.featured = { status: errors ? 'partial' : 'ok', items: c1.items, error: errors ? errMessage(lastErr) : null, weekStart: c1.weekStart };
+    var items = slugs.map(function (s) { return rawBySlug[s]; }).filter(Boolean).map(function (raw) {
+      return Core.analyze(raw, { source: 'live', baseline: state.baseline || DEMO.baseline });
+    });
+    var ws0 = null;
+    items.forEach(function (r) { if (r.weekStart && !ws0) ws0 = r.weekStart; });
+    if (items.length) {
+      state.featured = { status: errors ? 'partial' : 'ok', items: items, error: errors ? errMessage(lastErr) : null, weekStart: ws0 };
     } else {
       state.featured = { status: 'error', items: null, error: errMessage(lastErr), weekStart: null };
     }
     applyFeaturedToDom();
-    if (errors && c1.items.length && lastErr && lastErr.code === 'RATE_LIMITED') {
+    if (errors && lastErr && lastErr.code === 'RATE_LIMITED' && items.length) {
       toast('일부 질문은 한도 초과로 불러오지 못했습니다 (' + (lastErr.retryAfter ? lastErr.retryAfter + '초 뒤 재시도' : '잠시 뒤 재시도') + ')');
     }
   }
@@ -566,6 +595,7 @@
     try {
       var data = await apiGet('categories?language=ko&q=' + encodeURIComponent(query) + '&limit=12');
       var cats = (data && data.categories) || [];
+      cats.forEach(function (c) { if (c && c.key) rememberCategoryName(c.key, c.name_ko || c.name_en || c.key); });
       if (!cats.length) {
         liveMsg('<div class="lr-head"><h2>GenRank.com 검색</h2><span class="lr-status">‘' + Core.esc(query) + '’ · 결과 0건</span></div>' +
           '<p class="lr-empty">GenRank.com 인덱스에서 ‘' + Core.esc(query) + '’와 맞는 카테고리를 찾지 못했습니다. 다른 단어로 검색해 보세요. (예: 치과, 임플란트, 스토어, 은행)</p>' +
@@ -677,6 +707,14 @@
         var base0 = state.baseline || getCachedBaseline();
         var rep0 = Core.analyze(cached.raw, { source: 'live', baseline: base0 });
         renderReportHtml(rep0, '저장된 응답입니다 (측정 주 ' + (cached.week_start || rep0.weekStart || '') + ').');
+        if (cached.raw.question && !(cached.raw.question.categoryNames && cached.raw.question.categoryNames.length)) {
+          resolveCategoryNames(cached.raw).then(function (ch) {
+            if (ch && getRoute().name === 'report' && getRoute().slug === slug) {
+              var repN = Core.analyze(cached.raw, { source: 'live', baseline: state.baseline || getCachedBaseline() });
+              renderReportHtml(repN, '저장된 응답입니다 (측정 주 ' + (cached.week_start || repN.weekStart || '') + ').');
+            }
+          });
+        }
         if (!state.connected) return;
         var age = Date.now() - (cached.fetched_at || 0);
         if (age < FRESH_RAW_MS) return; // 방금 불러온 응답이면 다시 호출하지 않음(한도 절약)
@@ -710,7 +748,9 @@
       var baseline = await loadLiveBaseline();
       var raw = await apiGet('questions/' + encodeURIComponent(slug) + '/results?language=ko');
       if (!raw || !raw.question) throw Object.assign(new Error('질문 결과가 비어 있습니다.'), { code: 'EMPTY' });
-      setLiveCache(slug, { week_start: raw.question.week_start || null, fetched_at: Date.now(), raw: raw });
+      await resolveCategoryNames(raw);
+      var ws = raw.week_start || (raw.meta && raw.meta.week_start) || raw.question.week_start || null;
+      setLiveCache(slug, { week_start: ws, fetched_at: Date.now(), raw: raw });
       var report = Core.analyze(raw, { source: 'live', baseline: baseline });
       if (getRoute().name !== 'report' || getRoute().slug !== slug) return; // 다른 화면으로 이동함
       renderReportHtml(report, opts.background ? '최신 응답으로 갱신했습니다.' : '');

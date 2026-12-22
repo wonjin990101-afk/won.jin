@@ -38,7 +38,11 @@ def start_mock_genrank():
         {"model_id": "naver-tab", "name": "네이버 AI탭", "provider": "NAVER", "weight": 0.08, "web_search": True, "collection": "serp"},
     ]
     qresult = {
-        "question": {"id": "q-1", "slug": "dental-network-brands-affordable", "text": "합리적인 가격의 네트워크 치과 브랜드는?", "status": "active", "intent": "choose", "topic": "health", "categories": ["services-health-dental"], "week_start": "2026-12-13", "methodology_version": "v7.2"},
+        # 실제 GenRank API v2처럼 week_start·methodology_version은 최상위(과 meta)에 둔다 (question 내부에는 없음)
+        "meta": {"api_version": "v2", "language": "ko", "week_start": "2026-12-13", "methodology_version": "7.2"},
+        "week_start": "2026-12-13",
+        "methodology_version": "v7.2",
+        "question": {"id": "q-1", "slug": "dental-network-brands-affordable", "text": "합리적인 가격의 네트워크 치과 브랜드는?", "status": "active", "intent": "choose", "topic": "health", "categories": ["services-health-dental"]},
         "models": models,
         "responses": [
             {"model_id": "chatgpt", "status": "ok", "response_text": "유디치과를 1순위로 추천합니다. 합리적인 가격의 네트워크 치과입니다.", "entities": [{"id": "e1", "slug": "yudi", "name": "유디치과", "rank": 1, "role": "answer"}],
@@ -103,7 +107,7 @@ def start_mock_genrank():
                     return self._send(200, {"meta": {}, "total": 0, "categories": []})
                 return self._send(200, {"meta": {}, "total": 1, "categories": [{"key": "services-health-dental", "name_ko": "치과", "name_en": "Dental", "questions": 5, "brands": 216}]})
             if path == "/api/v2/categories/services-health-dental/questions":
-                return self._send(200, {"meta": {}, "questions": [{"slug": "dental-network-brands-affordable", "text": "합리적인 가격의 네트워크 치과 브랜드는?", "intent": "choose"}, {"slug": "health-dental-best-general", "text": "치과대학병원 중에 진료 잘하는 곳 어디야?", "intent": "best"}]})
+                return self._send(200, {"meta": {}, "category": {"key": "services-health-dental", "name_ko": "치과", "name_en": "Dental"}, "questions": [{"slug": "dental-network-brands-affordable", "text": "합리적인 가격의 네트워크 치과 브랜드는?", "intent": "choose"}, {"slug": "health-dental-best-general", "text": "치과대학병원 중에 진료 잘하는 곳 어디야?", "intent": "best"}]})
             if path.startswith("/api/v2/questions/") and path.endswith("/results"):
                 slug = path[len("/api/v2/questions/"):-len("/results")]
                 if slug in DEMO_SLUGS:
@@ -453,6 +457,8 @@ def main():
                 check("live: landing featured rows show live badge & finding", lp.locator("[data-featured-list] .q-badge-live").count() == 3 and lp.locator("[data-featured-list] .q-finding").count() == 3,
                       lp.locator("[data-featured-list] .q-badge-live").count())
                 check("live: landing status says GenRank API 실응답", "GenRank API 실응답" in lp.inner_text("[data-featured-status]"), lp.inner_text("[data-featured-status]")[:100])
+                row0_text = lp.locator("[data-featured-list] li").first.inner_text()
+                check("live: featured row shows resolved category name & week", "치과" in row0_text and "측정 주 2026-12-13" in row0_text, row0_text[:120].replace("\n", " / "))
                 lp.screenshot(path=os.path.join(SHOTS, "desktop-15-live-landing.png"), full_page=False)
                 # 실시간 검색 → 카테고리 → 질문 → 보고서
                 lp.fill("#q", "치과")

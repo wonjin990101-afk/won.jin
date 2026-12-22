@@ -299,7 +299,11 @@
     var baseline = normalizeBaseline(opts.baseline || (raw && raw.baseline));
     var q = (raw && raw.question) || {};
     var slug = q.slug || opts.slug || '';
-    var weekStart = q.week_start || opts.weekStart || null;
+    // GenRank API v2의 /questions/{slug}/results는 week_start·methodology_version을
+    // 최상위(또는 meta)에 둔다. question 안에 있는 경우도 함께 읽는다.
+    var rawMeta = (raw && raw.meta) || {};
+    var weekStart = q.week_start || (raw && raw.week_start) || rawMeta.week_start || opts.weekStart || null;
+    var methodologyVersion = q.methodology_version || (raw && raw.methodology_version) || rawMeta.methodology_version || opts.methodology || '';
     var modelsIn = (raw && Array.isArray(raw.models) && raw.models.length) ? raw.models : [];
     if (!modelsIn.length && raw && Array.isArray(raw.responses)) {
       var seen = {};
@@ -512,7 +516,7 @@
       demo: opts.source === 'demo',
       weekStart: weekStart,
       weekLabel: q.week || opts.weekLabel || '',
-      methodology: q.methodology_version || opts.methodology || '',
+      methodology: methodologyVersion,
       demoNote: raw.demo_note || opts.demoNote || '',
       demoHidden: raw.demo_hidden || opts.demoHidden || null,
       question: {
