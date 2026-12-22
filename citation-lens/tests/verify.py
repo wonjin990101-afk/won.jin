@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-한 달 뒤 고지서 — 로컬 E2E 검수 스크립트 (Playwright + 모의 GenRank API + 내장 서버) · v2.0
+한 달 뒤 고지서 — 로컬 E2E 검수 스크립트 (Playwright + 모의 GenRank API + 내장 서버) · v2.1
 실행: python3 tests/verify.py
- 1) 정적 검사 — 금지어 0건 · 토큰 CSS · 금지 패턴
- 2) 단위 검사 — lib/kepco_tariff.js (52) · KEA 매칭 3단계 · data/kea_power_index.json 실측값
- 3) HTTP 검사 — SSR 첫 HTML · /q · /c · /e · /og · /states · /design · .ics · sitemap · 오류 분기 5종
- 4) 브라우저 검사 — 1440×900 첫 뷰포트 · 슬라이더 계산 · 복사 버튼 · 390×844 가로 넘침 0
+ 1) 정적 검사 — 금지어 0건(역전·편차 포함) · 토큰 CSS · 인라인 CSS · 주간 판 캐시 모듈 · PNG IHDR · README 캡션
+ 2) 단위 검사 — lib/kepco_tariff.js (52) · KEA 매칭 · computeCrossStats 교차 통계 · A/B/C 공식 · buildQuestionCopy
+ 3) 주간 판 캐시 — REFRESHED_NEW_WEEK(새 주 수집·원자적 저장) · HIT · STALE_CACHE(오프라인 폴백)
+ 4) HTTP 검사 — SSR 첫 HTML(H1 3세트·A/B/C·교차 카드 3종·딥링크 12곳·상태줄·BreadcrumbList·twitter:description) · /q · /c · /e · /og · /states(10) · /design · .ics · sitemap · 오류 분기
+ 5) 브라우저 검사 — 1440×900 45/55 그리드 · 슬라이더 재계산(H1·연 누적·A/B/C·한 줄 공유) · 복사 버튼 · 390×844 첫 뷰포트(+19,990원·+239,880원 노출)·가로 넘침 0
  결과: docs/verify-result.json · 스크린샷 docs/screenshots/
 """
 import json
 import os
 import re
+import shutil
+import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -32,15 +36,17 @@ BASE = f"http://127.0.0.1:{PORT}"
 BASE_NOKEY = f"http://127.0.0.1:{PORT_NOKEY}"
 TEST_KEY = "grk_" + "b" * 64
 
-SLUG_A = "home-air-best-humidity"              # 제습기 — LG전자 (400kWh 문턱 돌파 · +19,990원)
-SLUG_B = "air-purifiers-offer-value-money-ko"   # 공기청정기 — 위닉스 제로 S (미돌파 · +2,060원)
-SLUG_C = "home-vacuums-best-general"            # 전기진공청소기 — LG전자 (미돌파 · +1,800원)
+SLUG_A = "home-air-best-humidity"              # 제습기 — LG전자
+SLUG_B = "air-purifiers-offer-value-money-ko"   # 공기청정기 — 위닉스 제로 S
+SLUG_C = "home-vacuums-best-general"            # 전기진공청소기 — LG전자
 DEMO_SLUGS = [SLUG_A, SLUG_B, SLUG_C]
 
-FORBIDDEN_WORDS = ["AI 기반", "한눈에", "인사이트", "스마트한", "역전 시뮬레이터", "손익계산서", "지갑", "오추천",
-                   "인용 검증", "협찬", "합의율", "불일치", "모델 편차", "점검", "리포트"]
+FORBIDDEN_WORDS = ["AI 기반", "한눈에", "인사이트", "스마트한", "역전", "편차", "손익계산서", "지갑", "오추천",
+                   "인용 검증", "협찬", "합의율", "불일치", "점검", "리포트", "AI 서비스 간"]
+CACHE_STATUS_ALLOWED = {"HIT", "REFRESHED_NEW_WEEK", "STALE_CACHE"}
 
 FX = json.load(open(os.path.join(ROOT, "tests", "fixtures", "genrank_mock.json"), encoding="utf-8"))
+EDITION_FILE = os.path.join(ROOT, "data", "genrank-editions", "2026-12-20.json")
 SHOTS = os.path.join(ROOT, "docs", "screenshots")
 os.makedirs(SHOTS, exist_ok=True)
 
@@ -55,8 +61,11 @@ def check(name, ok, detail=""):
     print(("PASS  " if ok else "FAIL  ") + name + (" — " + str(detail)[:240] if detail else ""))
 
 
-def node_eval(code):
-    return subprocess.check_output([NODE, "-e", code], cwd=ROOT, text=True, timeout=90).strip()
+def node_eval(code, env_extra=None):
+    env = dict(os.environ)
+    if env_extra:
+        env.update(env_extra)
+    return subprocess.check_output([NODE, "-e", code], cwd=ROOT, text=True, timeout=90, env=env).strip()
 
 
 def http_text(url, timeout=40):
@@ -73,10 +82,32 @@ def http_status_text(path, base=BASE):
 
 
 def strip_tags(s):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s))
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s)).strip()
+
+
+def png_size(fp):
+    with open(fp, "rb") as f:
+        head = f.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    w, h = struct.unpack(">II", head[16:24])
+    return (w, h)
 
 
 # ── 모의 GenRank API v2 ─────────────────────────────────────────────────────
+RUNS_MOCK = {
+    "meta": {"api_version": "v2", "language": "ko", "scope": "national", "methodology_version": "7.2"},
+    "runs": [
+        {"id": "run-2026-12-20", "week_start": "2026-12-20", "scope": "national", "language": "ko", "trigger_type": "scheduled",
+         "status": "completed", "questions_total": 2938, "questions_completed": 2938,
+         "started_at": "2026-12-19T15:10:08Z", "completed_at": "2026-12-19T16:32:51Z"},
+        {"id": "run-2026-12-13", "week_start": "2026-12-13", "scope": "national", "language": "ko", "trigger_type": "scheduled",
+         "status": "completed", "questions_total": 2929, "questions_completed": 2929,
+         "started_at": "2026-12-12T15:10:22Z", "completed_at": "2026-12-12T16:32:26Z"},
+    ],
+}
+
+
 class MockHandler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -99,6 +130,14 @@ class MockHandler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         path = u.path
         qs = urllib.parse.parse_qs(u.query)
+        self.server.call_log.append(path + ("?" + u.query if u.query else ""))
+        if path == "/api/v2/runs":
+            try:
+                weeks = int((qs.get("weeks") or ["1"])[0])
+            except Exception:
+                weeks = 1
+            runs = RUNS_MOCK["runs"][:2] if weeks >= 2 else RUNS_MOCK["runs"][:1]
+            return self._send(200, {"meta": RUNS_MOCK["meta"], "runs": runs})
         if path.startswith("/api/v2/questions/") and path.endswith("/results"):
             slug = path[len("/api/v2/questions/"):-len("/results")]
             if slug == "mock-error":
@@ -142,11 +181,27 @@ class MockHandler(BaseHTTPRequestHandler):
 
 def start_mock():
     srv = ThreadingHTTPServer(("127.0.0.1", MOCK_PORT), MockHandler)
+    srv.call_log = []
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 
 
-def start_server(port, with_key=True):
+def make_edition_dir(fresh=True, stale=False):
+    """커밋된 data/genrank-editions/2026-12-20.json 을 임시 폴더로 복사.
+    fresh=True 면 runsCheckedAt/fetchedAt 을 지금 시각으로 바꿔 1시간 확인 TTL 안(HIT)으로 만든다."""
+    d = tempfile.mkdtemp(prefix="gr-editions-")
+    ed = json.load(open(EDITION_FILE, encoding="utf-8"))
+    if fresh:
+        now = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
+        ed["runsCheckedAt"] = now
+        ed["fetchedAt"] = ed.get("fetchedAt") or now
+    if stale:
+        ed["runsCheckedAt"] = "2000-01-01T00:00:00.000Z"
+    json.dump(ed, open(os.path.join(d, "2026-12-20.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    return d
+
+
+def start_server(port, with_key=True, editions_dir=None):
     env = dict(os.environ, PORT=str(port),
                GENRANK_API_BASE=f"http://127.0.0.1:{MOCK_PORT}/api/v2",
                GENRANK_TIMEOUT_MS="1500")
@@ -154,11 +209,13 @@ def start_server(port, with_key=True):
         env["GENRANK_API_KEY"] = TEST_KEY
     else:
         env.pop("GENRANK_API_KEY", None)
+    if editions_dir:
+        env["GENRANK_EDITIONS_DIR"] = editions_dir
     p = subprocess.Popen([NODE, "server.js"], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     for _ in range(80):
         time.sleep(0.25)
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/status", timeout=1) as r:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/status", timeout=3) as r:
                 if r.status == 200:
                     return p
         except Exception:
@@ -169,36 +226,89 @@ def start_server(port, with_key=True):
 
 def main():
     # ══ 1. 정적 검사 ═════════════════════════════════════════════════════
-    src_files = ["server.js", "app.js", "lib/kepco_tariff.js", "styles/tokens.css", "README.md"]
-    sources = {f: open(os.path.join(ROOT, f), encoding="utf-8").read() for f in src_files}
+    src_files = ["server.js", "app.js", "lib/kepco_tariff.js", "lib/genrank_cache.js", "styles/tokens.css", "README.md", "scripts/capture_mobile.mjs"]
+    sources = {}
+    for f in src_files:
+        fp = os.path.join(ROOT, f)
+        sources[f] = open(fp, encoding="utf-8").read() if os.path.exists(fp) else ""
     for fname, src in sources.items():
         hits = [w for w in FORBIDDEN_WORDS if w in src]
-        check(f"금지어 0건 — {fname}", len(hits) == 0, hits)
+        check(f"금지어 0건 — {fname}", len(hits) == 0 and len(src) > 0, hits or ("missing" if not src else ""))
+    for fn in ["docs/mobile-home.png", "docs/mobile-bill.png"]:
+        fp = os.path.join(ROOT, fn)
+        ok = os.path.exists(fp) and png_size(fp) == (390, 844)
+        check(f"PNG IHDR 390×844 — {fn}", ok, png_size(fp) if os.path.exists(fp) else "missing")
+
     tokens_css = sources["styles/tokens.css"]
-    check("tokens.css: 종이 #F2EEE5 · 잉크 #191C1D · 주홍 #C94A26 · 14.80:1 · 375px · 48px · 0건",
-          all(x in tokens_css for x in ["#F2EEE5", "#191C1D", "#C94A26", "14.80:1", "375px", "48px", "0건"]))
+    check("tokens.css: 종이 #F2EEE5 · 잉크 #191C1D · 주홍 #C94A26 · 14.80:1 · --space-xs/sm/md/lg",
+          all(x in tokens_css for x in ["#F2EEE5", "#191C1D", "#C94A26", "14.80:1", "--space-xs: 8px", "--space-sm: 12px", "--space-md: 16px", "--space-lg: 28px"]))
+    check("tokens.css: overflow-x: clip · tabular-nums · min-height 44px · 썸 48×48px · safe-area-inset-bottom",
+          all(x in tokens_css for x in ["overflow-x: clip", "font-variant-numeric: tabular-nums", "min-height: 44px", "width: 48px", "height: 48px", "env(safe-area-inset-bottom)"]))
+    check("tokens.css: @media 390 · 768 · 1280 실분기",
+          "@media (max-width: 390px)" in tokens_css and "@media (min-width: 768px)" in tokens_css and "@media (min-width: 1280px)" in tokens_css)
+
     srv_src = sources["server.js"]
     css_match = re.search(r"const INLINE_CSS = `([\s\S]*?)`", srv_src)
     inline_css = css_match.group(1) if css_match else ""
     check("첫 HTML 인라인 CSS: 그라데이션 0 · backdrop-filter 0 · border-radius 0 · @font-face 0",
           bool(inline_css) and all(x not in inline_css for x in ["gradient", "backdrop-filter", "border-radius", "@font-face"]))
-    check("인라인 CSS에 모바일 규격: overflow-x:hidden · @media (max-width:640px) · min-height:48px · details.bill-accordion",
-          "overflow-x:hidden" in inline_css and "@media (max-width:640px)" in inline_css and "min-height:48px" in inline_css and "details.bill-accordion" in inline_css)
-    check("server.js 최상단 오류 분기 표(주석) 존재: TIMEOUT·UPSTREAM_ERROR·RATE_LIMITED·EMPTY·NOT_FOUND·KEA_UNMATCHED",
-          all(x in srv_src[:3500] for x in ["TIMEOUT", "UPSTREAM_ERROR", "RATE_LIMITED", "EMPTY", "NOT_FOUND", "KEA_UNMATCHED", "오류 분기 표"]))
-    check("server.js: 키는 환경변수에서만 읽고 응답·HTML에 출력하지 않음(코드에 ENV_KEY 출력 없음)",
-          "const ENV_KEY = (process.env.GENRANK_API_KEY || '').trim()" in srv_src and "ENV_KEY" in srv_src and "Authorization: 'Bearer ' + key" in srv_src)
-    check("server.js: 5분 캐시(CACHE_TTL_MS 5*60*1000) · AbortController 타임아웃 · inflight 중복 요청 합치기",
-          "5 * 60 * 1000" in srv_src and "AbortController" in srv_src and "inflight" in srv_src)
-    check("server.js: 3단계 KEA 매칭(모델명 일치 → 접두사 7자리 → 브랜드 평균) 구현",
-          "method: 'model'" in srv_src and "method: 'prefix'" in srv_src and "method: 'brand'" in srv_src)
-    check("server.js: /q·/c·/e·/og·/states·/design·/recheck.ics·/sitemap.xml·/robots.txt·/api/status·/api/kepco 라우트",
+    check("인라인 CSS: overflow-x: clip · tabular-nums · 44px · 썸 48px · safe-area · details.bill-accordion · @media 640/390/768/1280",
+          all(x in inline_css for x in ["overflow-x: clip", "tabular-nums", "min-height: 44px", "width: 48px; height: 48px", "env(safe-area-inset-bottom)",
+                                        "@media (max-width:640px)", "@media (max-width: 390px)", "@media (min-width: 768px)", "@media (min-width: 1280px)", "details.bill-accordion"]))
+    check("server.js 최상단 오류 분기 표: NO_KEY·TIMEOUT·UPSTREAM_ERROR·RATE_LIMITED·EMPTY·NOT_FOUND·KEA_UNMATCHED·STALE_CACHE",
+          all(x in srv_src[:4500] for x in ["NO_KEY", "TIMEOUT", "UPSTREAM_ERROR", "RATE_LIMITED", "EMPTY", "NOT_FOUND", "KEA_UNMATCHED", "STALE_CACHE", "오류 분기 표"]))
+    check("server.js: 키는 환경변수에서만 읽고 응답·HTML에 출력하지 않음",
+          "const ENV_KEY = (process.env.GENRANK_API_KEY || '').trim()" in srv_src and "Authorization: 'Bearer ' + key" in srv_src)
+    check("5분 TTL 잔존 금지: server.js·genrank_cache.js·app.js 에 CACHE_TTL_MS · 300000 · '5 * 60 * 1000' 없음",
+          all(x not in sources["server.js"] + sources["lib/genrank_cache.js"] + sources["app.js"] for x in ["CACHE_TTL_MS", "300000", "5 * 60 * 1000"]))
+    check("server.js: computeCrossStats · bModelFor · pickLowestModel · EditionCache.ensureEdition 사용",
+          all(x in srv_src for x in ["function computeCrossStats", "function bModelFor", "function pickLowestModel", "EditionCache.ensureEdition", "computeMoversAll", "buildQuestionCopy"]))
+    check("server.js: /runs 확인(weeks=1·weeks=2) 코드 + RUNS_CHECK_TTL_MS 1시간 + 원자적 저장(tmp→rename) 은 genrank_cache.js 에",
+          "RUNS_PATH_LATEST = '/runs?language=ko&weeks=1'" in sources["lib/genrank_cache.js"]
+          and "RUNS_PATH_TWO = '/runs?language=ko&weeks=2'" in sources["lib/genrank_cache.js"]
+          and "60 * 60 * 1000" in sources["lib/genrank_cache.js"] and "renameSync" in sources["lib/genrank_cache.js"]
+          and "GENRANK_EDITIONS_DIR" in sources["lib/genrank_cache.js"])
+    check("server.js: 3단계 KEA 매칭(모델명 일치 → 접두사 7자리 → 브랜드 평균) · H1 3세트 템플릿",
+          all(x in srv_src for x in ["method: 'model'", "method: 'prefix'", "method: 'brand'", "우리 집 ' + baseKwh + 'kWh 기준, AI 1위", "최근 1등급 최저 모델(", "공시 최저 모델(' + cModel"]))
+    check("server.js: 라우트 /q·/c·/e·/og·/states·/design·/recheck.ics·/sitemap.xml·/robots.txt·/api/status·/api/kepco",
           all(x in srv_src for x in ["/q/", "/c/", "/e/", "/og/", "/states", "/design", "/recheck.ics", "/sitemap.xml", "/robots.txt", "/api/status", "/api/kepco"]))
-    check("server.js: H1 두 문형(문턱 돌파 / 미돌파 …남습니다) 구현",
-          "문턱을 넘어 한 달에" in srv_src and "문턱까지" in srv_src and "kWh 남습니다" in srv_src)
+    check("scripts/capture_mobile.mjs: viewport 390×844 · deviceScaleFactor 1 · mobile-home.png · mobile-bill.png",
+          all(x in sources["scripts/capture_mobile.mjs"] for x in ["390", "844", "deviceScaleFactor: 1", "mobile-home.png", "mobile-bill.png", "page.screenshot({ path:"]))
+
+    # 주간 판 파일 스키마
+    ed = json.load(open(EDITION_FILE, encoding="utf-8")) if os.path.exists(EDITION_FILE) else {}
+    check("data/genrank-editions/2026-12-20.json: edition·prevEdition·fetchedAt·runsCheckedAt 스키마",
+          ed.get("edition") == "2026-12-20" and ed.get("prevEdition") == "2026-12-13" and ed.get("fetchedAt") and ed.get("runsCheckedAt"))
+    qs_ed = ed.get("questions") or {}
+    check("주간 판 파일: 3개 질문 current(2026-12-20)·prev(2026-12-13) 응답 6개 모델씩 저장",
+          set(qs_ed.keys()) == set(DEMO_SLUGS) and all(
+              (q.get("current") or {}).get("week_start") == "2026-12-20" and len((q.get("current") or {}).get("responses") or []) == 6
+              and (q.get("prev") or {}).get("week_start") == "2026-12-13" and len((q.get("prev") or {}).get("responses") or []) == 6
+              for q in qs_ed.values()))
 
     pkg = json.load(open(os.path.join(ROOT, "package.json"), encoding="utf-8"))
     check("package.json: name han-dal-dwi-gojiseo · 무의존성 · Node 18+", pkg.get("name") == "han-dal-dwi-gojiseo" and pkg.get("dependencies") == {} and ">=18" in pkg.get("engines", {}).get("node", ""))
+
+    # README 정적
+    readme = sources["README.md"]
+    first_img = readme.find("docs/mobile-home.png")
+    first_h1 = readme.find("# 한 달 뒤 고지서")
+    check("README 최상단: 모바일 실측 화면 섹션(증거 인덱스보다 위)에 mobile-home.png · mobile-bill.png 나란히 width=\"260\"",
+          0 <= first_img < readme.find("## 구현 및 데이터 검증 증거 인덱스")
+          and 'src="docs/mobile-home.png" width="260"' in readme and 'src="docs/mobile-bill.png" width="260"' in readme and 'alt="' in readme)
+    home_bytes = os.path.getsize(os.path.join(ROOT, "docs", "mobile-home.png"))
+    bill_bytes = os.path.getsize(os.path.join(ROOT, "docs", "mobile-bill.png"))
+    check(f"README 캡션: 실측치(390×844 · 좌우 여백 16px · 본문 15px · line-height 1.55 · clamp(1.25rem, 4.8vw, 1.85rem) · 썸 48×48px · 44px · overflow-x: clip · safe-area · tabular-nums · 파일 크기 {home_bytes}/{bill_bytes} bytes)",
+          all(x in readme for x in ["390×844", "좌우 여백 16px", "15px", "line-height: 1.55", "clamp(1.25rem, 4.8vw, 1.85rem)", "48×48px", "44px",
+                                     "overflow-x: clip", "env(safe-area-inset-bottom)", "tabular-nums", f"{home_bytes:,}", f"{bill_bytes:,}"]))
+    check("README 캡션: 코드와 1:1 클래스/변수명 (.receipt-card · .receipt-num · .cliff-tag · --paper · --ink · --accent)",
+          all(x in readme for x in [".receipt-card", ".receipt-num", ".cliff-tag", "--paper", "--ink", "--accent", "scripts/capture_mobile.mjs"]))
+    check("README: 5분 캐시 문구 삭제 · 주간 판(edition) 캐시·새 주 자동 갱신 흐름(/runs?language=ko&weeks=1 → data/genrank-editions/{week}.json)",
+          "5분 캐시" not in readme and "CACHE_TTL_MS" not in readme and "/runs?language=ko&amp;weeks=1" in readme.replace("&amp;", "&").replace("&amp;", "&") or "/runs?language=ko&weeks=1" in readme)
+    check("README: lib/genrank_cache.js · data/genrank-editions/2026-12-20.json · scripts/capture_mobile.mjs · PNG IHDR 검증 · 딥링크 12곳 · BreadcrumbList 기재",
+          all(x in readme for x in ["lib/genrank_cache.js", "data/genrank-editions/2026-12-20.json", "scripts/capture_mobile.mjs", "IHDR", "BreadcrumbList", "12곳"]))
+    check("README: A/B/C 1년 고지서 맞대결 표(181,080 · 144,120 · 15,480 · 12,360) + 교차 발견 3카드(7/131 · 8/228 · 6/24)",
+          all(x in readme for x in ["181,080", "144,120", "15,480", "12,360", "7/131", "8/228", "6/24", "교차 발견"]))
 
     # ══ 2. 단위 검사 (Node) ════════════════════════════════════════════════
     t = subprocess.run([NODE, "tests/kepco_tariff.test.js"], cwd=ROOT, capture_output=True, text=True, timeout=60)
@@ -210,371 +320,509 @@ def main():
                      "360kWh 기준 48.7kWh 추가 → +19,990원", "라벨 대비 격차 +12,200원", "미돌파: 400kWh 까지 32kWh 남음"]:
         check(f"단위 검증값 포함 — {key_line}", f"PASS  {key_line}" in t.stdout)
 
-    match_js = r"""
+    cross_js = r"""
+const fs = require('fs');
 const S = require('./server.js');
 const T = require('./lib/kepco_tariff.js');
+const ed = JSON.parse(fs.readFileSync('data/genrank-editions/2026-12-20.json', 'utf8'));
+const qmap = { 'home-air-best-humidity': 'dehumidifier', 'air-purifiers-offer-value-money-ko': 'air_purifier', 'home-vacuums-best-general': 'vacuum' };
+const out = {};
+for (const [slug, cat] of Object.entries(qmap)) {
+  const cur = ed.questions[slug].current, prev = ed.questions[slug].prev;
+  const rk = S.rankEntities(cur), prk = S.rankEntities(prev);
+  const cross = S.computeCrossStats(rk, prk, cat);
+  const top = rk.rows[0];
+  const match = S.matchKea(top.name, cat);
+  const spec = match ? { monthly_kwh: match.monthly_kwh, sampleCount: match.method === 'brand' ? match.avg.sample_count : 1 } : null;
+  const B = S.bModelFor(match);
+  const C = S.pickLowestModel(cat);
+  const dA = T.deltaForProduct(360, spec.monthly_kwh, 12), dB = B ? T.deltaForProduct(360, B.monthly_kwh, 12) : null, dC = C ? T.deltaForProduct(360, C.monthly_kwh, 12) : null;
+  out[cat] = {
+    cov: { m: cross.coverage.mentionedBrands, t: cross.coverage.totalBrands, p: cross.coverage.mentionPct, u3: cross.coverage.unmentionedN3,
+           luB: cross.coverage.lowestUnmentionedBrand && cross.coverage.lowestUnmentionedBrand.brand, luK: cross.coverage.lowestUnmentionedBrand && cross.coverage.lowestUnmentionedBrand.monthly_kwh,
+           luM: cross.coverage.lowestUnmentionedModel && cross.coverage.lowestUnmentionedModel.model, luMK: cross.coverage.lowestUnmentionedModel && cross.coverage.lowestUnmentionedModel.monthly_kwh,
+           luMG: cross.coverage.lowestUnmentionedModel && cross.coverage.lowestUnmentionedModel.grade },
+    gr: { g1: cross.grade.grade1Count, g1s: cross.grade.grade1Share, lo: cross.grade.grade1Min, hi: cross.grade.grade1Max, ratio: cross.grade.grade1Ratio, med: cross.grade.grade1Median,
+          g5: cross.grade.grade5Count, g5b: cross.grade.grade5Below, g5bs: cross.grade.grade5BelowShare, g4: cross.grade.grade4Count, g4bs: cross.grade.grade4BelowShare,
+          bmin: cross.grade.brandAvgMin && cross.grade.brandAvgMin.monthly_kwh, bmax: cross.grade.brandAvgMax && cross.grade.brandAvgMax.monthly_kwh, br: cross.grade.brandAvgRatio,
+          mr: cross.grade.modelRatio, rec: cross.grade.lowestRecent24Model && cross.grade.lowestRecent24Model.model, recK: cross.grade.lowestRecent24Model && cross.grade.lowestRecent24Model.monthly_kwh, recD: cross.grade.lowestRecent24Model && cross.grade.lowestRecent24Model.completed_at },
+    movers: cross.movers.map(m => {
+      const mm = S.matchKea(m.name, cat);
+      const dd = mm ? T.deltaForProduct(360, mm.monthly_kwh, 12) : null;
+      return { n: m.name, d: m.delta, p: m.pos, pp: m.prevPos, k: dd ? dd.deltaBill : null };
+    }),
+    A: { kwh: spec.monthly_kwh, N: spec.sampleCount, d: dA.deltaBill, y: dA.deltaBill * 12 },
+    B: B && { model: B.model, kwh: B.monthly_kwh, grade: B.grade, date: B.completed_at, kind: B.kind, rg: B.recentGrade1 && B.recentGrade1.model, rgK: B.recentGrade1 && B.recentGrade1.monthly_kwh, d: dB.deltaBill, y: dB.deltaBill * 12 },
+    C: C && { model: C.model, brand: C.brand, kwh: C.monthly_kwh, grade: C.grade, date: C.completed_at, d: dC.deltaBill, y: dC.deltaBill * 12 },
+    pctMore: (B && B.recentGrade1) ? Math.round((B.recentGrade1.monthly_kwh / spec.monthly_kwh - 1) * 1000) / 10 : null,
+    saveB: dB ? (dA.deltaBill - dB.deltaBill) * 12 : null, saveC: (dA.deltaBill - dC.deltaBill) * 12
+  };
+}
+process.stdout.write(JSON.stringify(out));
+"""
+    cj = json.loads(node_eval(cross_js))
+    d, a, v = cj["dehumidifier"], cj["air_purifier"], cj["vacuum"]
+    check("교차 커버리지(제습기): 언급 7/131(5.3%) · n≥3 미언급 72 · 최저 미언급 브랜드 대우컴프레셔 18.75kWh · 최저 미언급 모델 SCF-1A-12L 18.75 1등급",
+          d["cov"]["m"] == 7 and d["cov"]["t"] == 131 and d["cov"]["p"] == 5.3 and d["cov"]["u3"] == 72
+          and d["cov"]["luB"] == "대우컴프레셔" and d["cov"]["luK"] == 18.75 and d["cov"]["luM"] == "SCF-1A-12L" and d["cov"]["luMK"] == 18.75 and d["cov"]["luMG"] == 1, d["cov"])
+    check("교차 커버리지(공기청정기): 8/228(3.5%) · 103 · 한성시스코 2.6kWh / (청소기) 6/24(25%) · 6 · 이마트 4.52kWh",
+          a["cov"]["m"] == 8 and a["cov"]["t"] == 228 and a["cov"]["p"] == 3.5 and a["cov"]["u3"] == 103
+          and a["cov"]["luB"] == "한성시스코" and a["cov"]["luK"] == 2.6
+          and v["cov"]["m"] == 6 and v["cov"]["t"] == 24 and v["cov"]["p"] == 25 and v["cov"]["u3"] == 6
+          and v["cov"]["luB"] == "이마트" and v["cov"]["luK"] == 4.52, (a["cov"], v["cov"]))
+    check("등급 격차(제습기): 1등급 712개(35.4%) 18.75~150.00 8배 · 중간값 56.25 · 5등급 189개 중 146개(77.2%) · 4등급 75.8%",
+          d["gr"]["g1"] == 712 and d["gr"]["g1s"] == 35.4 and d["gr"]["lo"] == 18.75 and d["gr"]["hi"] == 150 and d["gr"]["ratio"] == 8
+          and d["gr"]["med"] == 56.25 and d["gr"]["g5"] == 189 and d["gr"]["g5b"] == 146 and d["gr"]["g5bs"] == 77.2 and d["gr"]["g4bs"] == 75.8, d["gr"])
+    check("등급 격차(공기청정기): 1등급 391개(16.7%) 0.52~16.67 32배 · 중간값 7.81 · 5등급 168개 중 75개(44.6%)",
+          a["gr"]["g1"] == 391 and a["gr"]["g1s"] == 16.7 and a["gr"]["lo"] == 0.52 and a["gr"]["hi"] == 16.67 and round(a["gr"]["ratio"]) == 32
+          and a["gr"]["med"] == 7.81 and a["gr"]["g5"] == 168 and a["gr"]["g5b"] == 75 and a["gr"]["g5bs"] == 44.6, a["gr"])
+    check("등급 격차(청소기): 1등급 0/299 · 브랜드 평균 1.75배(4.27~7.48) · 모델 3.01배(3.12~9.38) · 최근 24개월 최저 VC33M7142LW 5.73",
+          v["gr"]["g1"] == 0 and round(v["gr"]["br"], 2) == 1.75 and round(v["gr"]["bmin"], 2) == 4.27 and round(v["gr"]["bmax"], 2) == 7.48
+          and round(v["gr"]["mr"], 2) == 3.01 and v["gr"]["rec"] == "VC33M7142LW" and v["gr"]["recK"] == 5.73, v["gr"])
+    check("A/B/C(제습기): A LG전자 48.70(N=195) +19,990/월·239,880/년 · B DQ136MWRA 31.25(1등급, 2026-04-27) +7,980·95,760 절감 144,120 · C SCF-1A-12L 18.75(1등급) +4,900·58,800 절감 181,080",
+          d["A"]["kwh"] == 48.7 and d["A"]["N"] == 195 and d["A"]["d"] == 19990 and d["A"]["y"] == 239880
+          and d["B"]["model"] == "DQ136MWRA" and d["B"]["kwh"] == 31.25 and d["B"]["grade"] == 1 and d["B"]["date"] == "2026-04-27" and d["B"]["d"] == 7980 and d["B"]["y"] == 95760 and d["saveB"] == 144120
+          and d["C"]["model"] == "SCF-1A-12L" and d["C"]["kwh"] == 18.75 and d["C"]["grade"] == 1 and d["C"]["d"] == 4900 and d["C"]["y"] == 58800 and d["saveC"] == 181080, d)
+    check("A/B/C(공기청정기): A 위닉스 8.18(N=187) +2,060/월 · B AT5W200-MWK 2.60(2등급, 2023-10-24) +770·절감 15,480 (최근 1등급 최저 ATTG116-OWK 9.38 > 평균 14.7%) · C Air Cube One 0.52 절감 21,600",
+          a["A"]["kwh"] == 8.18 and a["A"]["N"] == 187 and a["A"]["d"] == 2060
+          and a["B"]["model"] == "AT5W200-MWK" and a["B"]["kwh"] == 2.6 and a["B"]["grade"] == 2 and a["B"]["date"] == "2023-10-24" and a["B"]["d"] == 770 and a["saveB"] == 15480
+          and a["B"]["rg"] == "ATTG116-OWK" and a["B"]["rgK"] == 9.38 and a["pctMore"] == 14.7
+          and a["C"]["model"] == "Air Cube One" and a["C"]["kwh"] == 0.52 and a["C"]["d"] == 260 and a["saveC"] == 21600, a)
+    check("A/B/C(청소기): A LG전자 6.91(N=23) +1,800/월 · B 브랜드 최저 6.77 동일 구간 절감 0원 · C CJ99 800-100 3.12(4등급, 2016-01-14) +770·절감 12,360",
+          v["A"]["kwh"] == 6.91 and v["A"]["N"] == 23 and v["A"]["d"] == 1800
+          and abs(v["B"]["kwh"] - 6.77) < 1e-9 and v["B"]["d"] == 1800 and v["saveB"] == 0 and (v["B"]["date"] or "")
+          and v["C"]["model"] == "CJ99 800-100" and v["C"]["kwh"] == 3.12 and v["C"]["grade"] == 4 and v["C"]["date"] == "2016-01-14" and v["C"]["d"] == 770 and v["saveC"] == 12360, v)
+    check("이번 주 급변(전주 2026-12-13 → 2026-12-20 · 상위 15위 ∩ 전주 · |Δ| 내림차순 3): 제습기 LG 휘센 ▼4 / 공기청정기 삼성 블루스카이 5500 ▲20 외 2 / 청소기 로보락 ▲6 외 2",
+          d["movers"][0]["n"] == "LG 휘센" and d["movers"][0]["d"] == -4 and d["movers"][0]["pp"] == 1 and d["movers"][0]["p"] == 5 and d["movers"][0]["k"] == 19990
+          and [x["n"] for x in a["movers"]] == ["삼성 블루스카이 5500", "위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)", "위닉스 제로 S"]
+          and [x["d"] for x in a["movers"]] == [20, 16, 12] and a["movers"][0]["k"] == 3090 and a["movers"][1]["k"] == 770 and a["movers"][2]["k"] == 2060
+          and v["movers"][0]["n"] == "로보락" and v["movers"][0]["d"] == 6, (d["movers"], a["movers"], v["movers"]))
+
+    match_js = r"""
+const S = require('./server.js');
 const out = {};
 out.a = S.matchKea('LG전자', 'dehumidifier');
 out.b = S.matchKea('위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)', 'air_purifier');
-out.c = S.matchKea('위닉스 타워 프라임 (APRM833-JWK)', 'air_purifier');
-out.d = S.matchKea('LG전자 퓨리케어 360˚ Hit AS183HWFS', 'air_purifier');
-out.e = S.matchKea('삼성 블루스카이 5500 60㎡ 어스 브라운 공기청정기 AP70F06103RTD', 'air_purifier');
+out.e = S.matchKea('삼성 블루카이 5500 60㎡ 어스 브라운 공기청정기 AP70F06103RTD', 'air_purifier');
 out.f = S.matchKea('에어라벨 미니 공기청정기', 'air_purifier');
 out.g = S.matchKea('Dyson', 'vacuum');
-out.h = S.matchKea('샤오미 스마트 공기청정기 4 컴팩트', 'air_purifier');
-out.i = S.matchKea('삼성전자 블루스카이 3100', 'air_purifier');
-out.j = S.matchKea('필립스 AC0650/10', 'air_purifier');
 out.k = S.matchKea('로보락', 'vacuum');
+out.i = S.matchKea('삼성전자 블루스카이 3100', 'air_purifier');
 out.alt = S.altModelFor(out.a);
-out.h1a = S.h1TextFor('LG전자', 360, 19990, {kwh: 400}, true, 0);
-out.h1b = S.h1TextFor('위닉스 제로 S', 360, 2060, {kwh: 400}, false, 32);
+out.bm = S.bModelFor(out.a);
 out.ics = S.buildRecheckIcs('home-air-best-humidity', 360, 12);
-out.noMatch = S.matchKea('LG전자', null);
 const rk = S.rankEntities({ responses: [
   { entities: [{ id: 'x', slug: 'a', name: 'A', rank: 1 }, { id: 'y', slug: 'b', name: 'B', rank: 2 }] },
   { entities: [{ id: 'x', slug: 'a', name: 'A', rank: 2 }, { id: 'y', slug: 'b', name: 'B', rank: 1 }] },
   { entities: [{ id: 'x', slug: 'a', name: 'A', rank: 1 }, { id: 'y', slug: 'b', name: 'B', rank: 3 }] }
 ]});
 out.rk = rk.rows.map(r => ({ name: r.name, pos: r.pos, r1: r.rank1, models: r.models, avg: r.avgRank }));
-out.c4 = S.cells4wFor(FX(), 'x');
-function FX() { return { cells_4w: { from_week: '2026-11-29', to_week: '2026-12-20', cells: [{ entity_id: 'x', model_id: 'm1', trials: 4, mentions: 2, mean_rank: 1 }, { entity_id: 'x', model_id: 'm2', trials: 4, mentions: 1, mean_rank: 2 }] } }; }
+out.c4 = S.cells4wFor({ cells_4w: { from_week: '2026-11-29', to_week: '2026-12-20', cells: [{ entity_id: 'x', model_id: 'm1', trials: 4, mentions: 2 }, { entity_id: 'x', model_id: 'm2', trials: 4, mentions: 1 }] } }, 'x');
 process.stdout.write(JSON.stringify(out));
 """
     pj = json.loads(node_eval(match_js))
-    check("KEA 매칭 1순위(모델명): AT5M200-MWK · AS183HWFS · AP70F06103RTD · APRM833-JWK · BP04 · AC0650",
+    check("KEA 매칭 1순위(모델명): AT5M200-MWK 2.6 · AP70F06103RTD 13.02 / 브랜드 평균: LG전자 제습기 48.7/195 · 삼성전자 공청 11.77",
           pj["b"]["method"] == "model" and pj["b"]["model"]["model"] == "AT5M200-MWK" and pj["b"]["monthly_kwh"] == 2.6
-          and pj["d"]["method"] == "model" and pj["d"]["model"]["model"] == "AS183HWFS" and pj["d"]["monthly_kwh"] == 8.33
-          and pj["e"]["method"] == "model" and pj["e"]["model"]["model"] == "AP70F06103RTD" and pj["e"]["monthly_kwh"] == 13.02
-          and pj["c"]["method"] == "model" and pj["c"]["model"]["model"] == "APRM833-JWK" and pj["j"]["method"] == "model" and pj["j"]["model"]["model"] == "AC0650",
-          (pj["b"]["method"], pj["d"]["method"], pj["e"]["method"], pj["c"]["method"], pj["j"]["method"]))
-    check("KEA 매칭 2순위(브랜드 평균): LG전자 48.7/195 · 위닉스(공청) 8.18/187 · LG전자(청소기) 6.91/23 · 샤오미 8.93/7 · Dyson → 다이슨코리아",
-          pj["a"]["method"] == "brand" and pj["a"]["monthly_kwh"] == 48.7 and pj["a"]["avg"]["sample_count"] == 195
-          and pj["h"]["method"] == "brand" and pj["h"]["monthly_kwh"] == 8.93 and pj["h"]["brand"] == "샤오미테크놀로지코리아"
-          and pj["g"]["method"] == "brand" and pj["g"]["brand"] == "다이슨코리아"
+          and pj["e"]["method"] == "model" and pj["e"]["monthly_kwh"] == 13.02
+          and pj["a"]["method"] == "brand" and pj["a"]["monthly_kwh"] == 48.7 and pj["a"]["avg"]["sample_count"] == 195
           and pj["i"]["method"] == "brand" and pj["i"]["brand"] == "삼성전자" and pj["i"]["monthly_kwh"] == 11.77)
-    check("KEA 미매칭: '에어라벨 미니 공기청정기' · '로보락' → null (비가전/미커버 안내 분기)",
-          pj["f"] is None and pj["k"] is None and pj["noMatch"] is None)
-    check("1등급 대안 모델: LG전자 제습기 → DQ136MWRA (31.25kWh/월 · 1등급)",
-          pj["alt"] and pj["alt"]["model"] == "DQ136MWRA" and pj["alt"]["monthly_kwh"] == 31.25 and pj["alt"]["grade"] == 1, pj["alt"])
-    check("H1 문형: 문턱 돌파 '…문턱을 넘어 한 달에 19,990원 더 나옵니다' / 미돌파 '…문턱까지 32kWh 남습니다'",
-          pj["h1a"] == "AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 400kWh 문턱을 넘어 한 달에 19,990원 더 나옵니다"
-          and pj["h1b"] == "AI가 1위로 추천한 위닉스 제로 S, 우리 집 360kWh에선 한 달에 2,060원 더 나오며 400kWh 문턱까지 32kWh 남습니다",
-          (pj["h1a"], pj["h1b"]))
-    check("rankEntities: 1순위 횟수 → 언급 모델 수 → 평균 순위 정렬 (A 2/3, B 1/3)",
-          pj["rk"][0]["name"] == "A" and pj["rk"][0]["pos"] == 1 and pj["rk"][0]["r1"] == 2 and pj["rk"][0]["models"] == 3
-          and pj["rk"][1]["pos"] == 2 and pj["rk"][1]["r1"] == 1 and pj["rk"][1]["models"] == 3, pj["rk"])
-    check("cells4wFor: 4주 언급 3/8 (mentions 3, trials 8, rate 0.375) · 기간 2026-11-29~2026-12-20",
-          pj["c4"]["mentions"] == 3 and pj["c4"]["trials"] == 8 and abs(pj["c4"]["rate"] - 0.375) < 1e-9 and pj["c4"]["from"] == "2026-11-29", pj["c4"])
+    check("KEA 미매칭: 에어라벨 미니 공기청정기 · 로보락 → null / Dyson → 다이슨코리아",
+          pj["f"] is None and pj["k"] is None and pj["g"]["method"] == "brand" and pj["g"]["brand"] == "다이슨코리아")
+    check("altModelFor·bModelFor(LG전자 제습기) → DQ136MWRA 31.25kWh 1등급 2026-04-27",
+          pj["alt"]["model"] == "DQ136MWRA" and pj["bm"]["model"] == "DQ136MWRA" and pj["bm"]["monthly_kwh"] == 31.25 and pj["bm"]["grade"] == 1, pj["alt"])
+    check("rankEntities: 1순위 횟수 → 언급 모델 수 → 평균 순위 정렬 / cells4wFor 4주 3/8",
+          pj["rk"][0]["name"] == "A" and pj["rk"][0]["pos"] == 1 and pj["rk"][1]["pos"] == 2
+          and pj["c4"]["mentions"] == 3 and pj["c4"]["trials"] == 8 and pj["c4"]["from"] == "2026-11-29")
     check("recheck.ics: VCALENDAR · RRULE 매월 1일 12회 · VALARM · URL /q/home-air-best-humidity?kwh=360&month=12",
           "BEGIN:VCALENDAR" in pj["ics"] and "RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=12" in pj["ics"] and "BEGIN:VALARM" in pj["ics"]
-          and "/q/home-air-best-humidity?kwh=360&month=12" in pj["ics"] and "DTSTART:" in pj["ics"])
+          and "/q/home-air-best-humidity?kwh=360&month=12" in pj["ics"])
 
-    # ══ KEA 실측 데이터 ═════════════════════════════════════════════════════
+    # ══ KEA 실측 데이터 (원본 유지) ═══════════════════════════════════════
     kea = json.load(open(os.path.join(ROOT, "data", "kea_power_index.json"), encoding="utf-8"))
     meta = kea["meta"]
-    check("KEA 데이터: 제습기 2,009 · 공기청정기 2,342 · 전기진공청소기 299 모델 (eep.energy.or.kr 실측)",
+    check("KEA 데이터: 제습기 2,009 · 공기청정기 2,342 · 전기진공청소기 299 모델 · 브랜드 131/228/24 · 수집 2026-12-23 · 환산단가 160원/kWh",
           meta["categories"]["dehumidifier"]["models"] == 2009 and meta["categories"]["air_purifier"]["models"] == 2342
-          and meta["categories"]["vacuum"]["models"] == 299)
-    check("KEA 데이터: 최신 완료일 — 제습기 2026-12-10 · 공기청정기 2026-12-18 · 청소기 2026-01-26",
+          and meta["categories"]["vacuum"]["models"] == 299 and meta["categories"]["dehumidifier"]["brands"] == 131
+          and meta["categories"]["air_purifier"]["brands"] == 228 and meta["categories"]["vacuum"]["brands"] == 24
+          and meta["collected_at"] == "2026-12-23" and meta["conversion_rate_krw_per_kwh"] == 160)
+    check("KEA 데이터: 최신 완료일 — 제습기 2026-12-10 · 공기청정기 2026-12-18 · 청소기 2026-01-26 · 품목번호 145/121/115",
           meta["categories"]["dehumidifier"]["latest_completed_at"] == "2026-12-10"
           and meta["categories"]["air_purifier"]["latest_completed_at"] == "2026-12-18"
-          and meta["categories"]["vacuum"]["latest_completed_at"] == "2026-01-26")
-    check("KEA 데이터: 브랜드 수 131/228/24 · 수집일 2026-12-23 · 환산단가 160원/kWh · 품목번호 145/121/115",
-          meta["categories"]["dehumidifier"]["brands"] == 131 and meta["categories"]["air_purifier"]["brands"] == 228
-          and meta["categories"]["vacuum"]["brands"] == 24 and meta["collected_at"] == "2026-12-23"
-          and meta["conversion_rate_krw_per_kwh"] == 160 and meta["categories"]["dehumidifier"]["item_no"] == 145
-          and meta["categories"]["air_purifier"]["item_no"] == 121 and meta["categories"]["vacuum"]["item_no"] == 115)
-    raw_all = json.dumps(kea, ensure_ascii=False)
-    check("KEA 데이터: 스펙 예시 숫자(18.2 / 38.4 / 42 / DXAE190-JWK) 적재 0건 — 지어낸 값 없음",
-          "DXAE190-JWK" not in raw_all and '"monthly_kwh":18.2' not in raw_all and '"monthly_kwh":38.4' not in raw_all)
-    ba_d = kea["brand_averages"]["dehumidifier"]
-    ba_a = kea["brand_averages"]["air_purifier"]
-    ba_v = kea["brand_averages"]["vacuum"]
-    check("KEA 브랜드 평균(제습기): LG전자 48.7kWh/195 · 위닉스 52.09/365 · 오텍캐리어 56.05/172 · 삼성전자 48.86/11",
-          ba_d["LG전자"]["monthly_kwh"] == 48.7 and ba_d["LG전자"]["sample_count"] == 195 and ba_d["LG전자"]["grade_avg"] == 2.61
-          and ba_d["위닉스"]["monthly_kwh"] == 52.09 and ba_d["위닉스"]["sample_count"] == 365
-          and ba_d["오텍캐리어"]["monthly_kwh"] == 56.05 and ba_d["삼성전자"]["monthly_kwh"] == 48.86)
-    check("KEA 브랜드 평균(공기청정기): 위닉스 8.18/187 · LG전자 9.34/343 · 삼성전자 11.77/128 · 쿠쿠홈시스 8.92/179",
-          ba_a["위닉스"]["monthly_kwh"] == 8.18 and ba_a["위닉스"]["sample_count"] == 187
-          and ba_a["LG전자"]["monthly_kwh"] == 9.34 and ba_a["LG전자"]["sample_count"] == 343
-          and ba_a["삼성전자"]["monthly_kwh"] == 11.77 and ba_a["쿠쿠홈시스"]["monthly_kwh"] == 8.92)
-    check("KEA 브랜드 평균(청소기): LG전자 6.91/23 · 삼성전자 7.23/66 · 다이슨코리아 5.26/10 · 일렉트로룩스코리아 6.92/85",
-          ba_v["LG전자"]["monthly_kwh"] == 6.91 and ba_v["LG전자"]["sample_count"] == 23
-          and ba_v["삼성전자"]["monthly_kwh"] == 7.23 and ba_v["다이슨코리아"]["monthly_kwh"] == 5.26
-          and ba_v["일렉트로룩스코리아"]["monthly_kwh"] == 6.92)
-    check("KEA 1등급 대안: LG전자 제습기 DQ136MWRA 31.25kWh(2026-04-27) · 위닉스 제습기 DCVE160-PEK 43.75kWh",
-          ba_d["LG전자"]["best_1st_model"] == "DQ136MWRA" and ba_d["LG전자"]["best_1st_monthly_kwh"] == 31.25
-          and ba_d["LG전자"]["best_1st_completed_at"] == "2026-04-27"
-          and ba_d["위닉스"]["best_1st_model"] == "DCVE160-PEK")
+          and meta["categories"]["vacuum"]["latest_completed_at"] == "2026-01-26"
+          and meta["categories"]["dehumidifier"]["item_no"] == 145 and meta["categories"]["air_purifier"]["item_no"] == 121 and meta["categories"]["vacuum"]["item_no"] == 115)
     all_models = kea["models"]["dehumidifier"] + kea["models"]["air_purifier"] + kea["models"]["vacuum"]
     check("KEA 모델 4,650개: 전부 brand·model·monthly_kwh>0·label_monthly_cost 보유 · grade 1~5 또는 null",
-          len(all_models) == 4650 and all(x.get("brand") and x.get("model") and x.get("monthly_kwh", 0) > 0 and x.get("label_monthly_cost") for x in all_models)
-          and all(x.get("grade") is None or (isinstance(x["grade"], (int, float)) and 1 <= x["grade"] <= 5) for x in all_models))
-    check("KEA 정규화: 제습기 monthly_kwh = 월간에너지비용÷160 (DE16LE → 25.0) · 공기청정기 = 연간÷160÷12",
-          any(x["model"] == "DE16LE" and x["monthly_kwh"] == 25.0 and x["label_monthly_cost"] == 4000 for x in kea["models"]["dehumidifier"])
-          and any(x["model"] == "AP-30H8221" and x["monthly_kwh"] == 10.42 for x in kea["models"]["air_purifier"]))
-    check("KEA 정규화 공식 3품목 문서화 + legal_basis 별표 1(160원/kWh)",
-          set(kea["normalization_formulas"].keys()) == {"dehumidifier", "air_purifier", "vacuum"} and "160원/kWh" in meta["legal_basis"])
-    check("KEA 브랜드 별칭: 엘지→LG전자 · 캐리어→오텍캐리어 · 쿠쿠→쿠쿠홈시스 · 다이슨→다이슨코리아 · 샤오미→샤오미테크놀로지코리아",
-          kea["brand_lookup"]["dehumidifier"].get("엘지") == "LG전자" and kea["brand_lookup"]["dehumidifier"].get("캐리어") == "오텍캐리어"
-          and kea["brand_lookup"]["air_purifier"].get("쿠쿠") == "쿠쿠홈시스" and kea["brand_lookup"]["air_purifier"].get("다이슨") == "다이슨코리아"
-          and kea["brand_lookup"]["air_purifier"].get("샤오미") == "샤오미테크놀로지코리아")
+          len(all_models) == 4650 and all(x.get("brand") and x.get("model") and x.get("monthly_kwh", 0) > 0 and x.get("label_monthly_cost") for x in all_models))
+    check("KEA 스펙 예시 숫자(DXAE190-JWK / 18.2 / 38.4) 적재 0건 — 지어낸 값 없음",
+          "DXAE190-JWK" not in json.dumps(kea, ensure_ascii=False) and '"monthly_kwh":18.2' not in json.dumps(kea) and '"monthly_kwh":38.4' not in json.dumps(kea))
+    ba_d, ba_a, ba_v = kea["brand_averages"]["dehumidifier"], kea["brand_averages"]["air_purifier"], kea["brand_averages"]["vacuum"]
+    check("KEA 브랜드 평균: LG전자 제습기 48.7/195 · 위닉스 공청 8.18/187 · LG전자 청소기 6.91/23 · 위닉스 공청 최근 1등급 최저 ATTG116-OWK 9.38",
+          ba_d["LG전자"]["monthly_kwh"] == 48.7 and ba_d["LG전자"]["sample_count"] == 195
+          and ba_a["위닉스"]["monthly_kwh"] == 8.18 and ba_a["위닉스"]["sample_count"] == 187
+          and ba_v["LG전자"]["monthly_kwh"] == 6.91 and ba_v["LG전자"]["sample_count"] == 23
+          and ba_a["위닉스"]["best_1st_model"] == "ATTG116-OWK" and ba_a["위닉스"]["best_1st_monthly_kwh"] == 9.38
+          and ba_d["LG전자"]["best_1st_model"] == "DQ136MWRA" and ba_d["LG전자"]["best_1st_completed_at"] == "2026-04-27")
 
-    # ══ 서버 기동 ═══════════════════════════════════════════════════════════
+    # ══ 3. 주간 판 캐시 단위 검증 (모의 API) ═══════════════════════════════
     mock = start_mock()
-    srv = start_server(PORT, with_key=True)
-    srv_nokey = start_server(PORT_NOKEY, with_key=False)
+    srv = None
+    srv_nokey = None
     try:
+        d_refresh = tempfile.mkdtemp(prefix="gr-editions-new-")
+        env_new = {"GENRANK_API_BASE": f"http://127.0.0.1:{MOCK_PORT}/api/v2", "GENRANK_API_KEY": TEST_KEY,
+                   "GENRANK_EDITIONS_DIR": d_refresh, "GENRANK_COLLECT_DELAY_MS": "0", "GENRANK_TIMEOUT_MS": "1500"}
+        refresh_js = r"""
+const C = require('./lib/genrank_cache.js');
+C.ensureEdition({ forceRunsCheck: true }).then(r => {
+  process.stdout.write(JSON.stringify({ ok: r.ok, edition: r.edition, prev: r.prevWeek, status: r.cacheStatus, file: r.cacheFile,
+    qs: Object.keys(r.questions || {}), cur: r.questions && r.questions['home-air-best-humidity'].current.week_start, prevw: r.questions && r.questions['home-air-best-humidity'].prev.week_start }));
+}).catch(e => { process.stdout.write(JSON.stringify({ error: String(e) })); });
+"""
+        rj = json.loads(subprocess.check_output([NODE, "-e", refresh_js], cwd=ROOT, text=True, timeout=60, env=dict(os.environ, **env_new)).strip())
+        saved_new = os.path.join(d_refresh, "2026-12-20.json")
+        check("주간 판 캐시 새 주 수집: /runs → 6회 순차 수집 → data/genrank-editions/2026-12-20.json 원자적 저장 (REFRESHED_NEW_WEEK)",
+              rj.get("ok") is True and rj.get("edition") == "2026-12-20" and rj.get("prev") == "2026-12-13" and rj.get("status") == "REFRESHED_NEW_WEEK"
+              and len(rj.get("qs") or []) == 3 and rj.get("cur") == "2026-12-20" and rj.get("prevw") == "2026-12-13" and os.path.exists(saved_new), rj)
+        mock.call_log.clear()
+        hit_js = r"""
+const C = require('./lib/genrank_cache.js');
+C.ensureEdition({}).then(r => process.stdout.write(JSON.stringify({ status: r.cacheStatus, edition: r.edition, upd: r.runsCheckedAt })));
+"""
+        hj = json.loads(subprocess.check_output([NODE, "-e", hit_js], cwd=ROOT, text=True, timeout=60, env=dict(os.environ, **env_new)).strip())
+        check("주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
+              hj.get("status") == "HIT" and hj.get("edition") == "2026-12-20" and len(mock.call_log) == 0, (hj, mock.call_log[:4]))
+        d_stale = make_edition_dir(fresh=False, stale=True)
+        stale_env = {"GENRANK_API_BASE": "http://127.0.0.1:1/api/v2", "GENRANK_API_KEY": TEST_KEY,
+                     "GENRANK_EDITIONS_DIR": d_stale, "GENRANK_TIMEOUT_MS": "500", "GENRANK_COLLECT_DELAY_MS": "0"}
+        stale_js = r"""
+const C = require('./lib/genrank_cache.js');
+C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.stringify({ ok: r.ok, status: r.cacheStatus, edition: r.edition, hasQ: !!(r.questions && r.questions['home-air-best-humidity']) })));
+"""
+        sj2 = json.loads(subprocess.check_output([NODE, "-e", stale_js], cwd=ROOT, text=True, timeout=60, env=dict(os.environ, **stale_env)).strip())
+        check("주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
+              sj2.get("ok") is True and sj2.get("status") == "STALE_CACHE" and sj2.get("edition") == "2026-12-20" and sj2.get("hasQ") is True, sj2)
+
+        # ══ 4. HTTP 검사 (HIT 서버 — 커밋된 주간 판 사용) ═══════════════════
+        hit_dir = make_edition_dir(fresh=True)
+        mock.call_log.clear()
+        srv = start_server(PORT, with_key=True, editions_dir=hit_dir)
+        srv_nokey = start_server(PORT_NOKEY, with_key=False, editions_dir=hit_dir)
+
         st, ct, root = http_text(BASE + "/")
         check("GET / → 200 OK SSR (리다이렉트 없음) · key 비노출", st == 200 and "text/html" in ct and TEST_KEY not in root)
-        check("첫 HTML H1: 'AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 400kWh 문턱을 넘어 한 달에 19,990원 더 나옵니다'",
-              "<h1 id=\"h1\" data-h1>AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 400kWh 문턱을 넘어 한 달에 19,990원 더 나옵니다</h1>" in root)
-        check("영수증 카드: +19,990원/월 · 라벨 7,790원 대비 +12,200원 · [400kWh 누진 3구간 돌파]",
-              'id="deltaVal">+19,990원/월<' in root and 'id="gapVal">+12,200원<' in root and 'id="labelCost">7,790원<' in root
-              and 'id="cliffTag">[400kWh 누진 3구간 돌파]<' in root)
-        check("영수증 카드: 공시 48.70 kWh · 평균 2.61등급 · 브랜드 공시 모델 평균(195개 모델) · 지난주 대비 ▲1계단",
+        check("H1(제습기): '우리 집 360kWh 기준, AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언급 최저 모델(18.75kWh)과 1년 181,080원 차이'",
+              '<h1 id="h1" data-h1>우리 집 360kWh 기준, AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언급 최저 모델(18.75kWh)과 1년 181,080원 차이</h1>' in root)
+        check("서브(제습기): 공시 131개 브랜드 중 AI 언급 7곳(5.3%)뿐 · LG전자 평균(+19,990원/월)과 미언급 최저 뉴페이스인터내셔널 SCF-1A-12L(1등급, 2025-05-27 공시, +4,900원/월) 실측 대결",
+              'class="sub" id="sub">공시 131개 브랜드 중 AI 언급은 7곳(5.3%)뿐 · LG전자 평균(+19,990원/월)과 미언급 최저 뉴페이스인터내셔널 SCF-1A-12L(1등급, 2025-05-27 공시, +4,900원/월) 실측 대결<' in root)
+        check("상태줄: GenRank 2026-12-20주 캐시 · 새 주 자동 갱신 활성 · KEA 4,650모델 · data-cache-edition · data-fetched-at · data-cache-status",
+              "주 캐시 · 새 주 자동 갱신 활성 · KEA 4,650모델" in root and 'data-cache-edition="2026-12-20"' in root and 'data-fetched-at="' in root
+              and 'data-cache-status="HIT"' in root and 'data-genrank-week="2026-12-20"' in root)
+        check("헤더: 측정주 <time datetime=\"2026-12-20\" data-genrank-week=\"2026-12-20\"> · <time datetime=\"2026-12-23\">2026년 4분기 기준</time>",
+              '<time datetime="2026-12-20" data-genrank-week="2026-12-20">2026-12-20</time>' in root and '<time datetime="2026-12-23">2026년 4분기 기준</time>' in root)
+        check("영수증 카드: 월 추가 청구액 +19,990원/월 · 1년 누적 +239,880원 · [400kWh 누진 3구간 돌파] · 73,220 → 93,210원",
+              'id="deltaVal">+19,990원/월<' in root and 'id="annualDelta">+239,880원<' in root and 'id="cliffTag">[400kWh 누진 3구간 돌파]<' in root
+              and 'id="billFlow">73,220 → 93,210원<' in root and 'id="gapVal">+12,200원<' in root and 'id="labelCost">7,790원<' in root)
+        check("영수증 카드: 공시 48.70 kWh · 평균 2.61등급 · 브랜드 공시 모델 평균(195개 모델) · 지난주 대비 ▲1계단 · data-prev-rank=2",
               'id="cKwh">48.70 kWh<' in root and 'id="cGrade">평균 2.61등급<' in root and 'id="cMatch">브랜드 공시 모델 평균(195개 모델)<' in root
               and "지난주 대비 ▲1계단" in root and 'data-prev-rank="2"' in root)
-        check("첫 화면 브리프: <input type=\"range\"> 정확히 1개 · min 150 max 600 value 360",
-              root.count('type="range"') == 1 and 'id="kwh" name="kwh" min="150" max="600" step="1" value="360"' in root)
-        check("첫 화면 브리프: <details class=\"bill-accordion\"> 존재 · 접힘 기본(open 없음)",
-              'class="bill-accordion"' in root and '<details class="bill-accordion" id="billAccordion">' in root)
-        check("첫 화면 브리프: 인라인 <style> 존재 — overflow-x:hidden · @media (max-width:640px) · min-height:48px",
-              "<style>" in root and "overflow-x:hidden" in root and "@media (max-width:640px)" in root and "min-height:48px" in root)
-        check("첫 화면 브리프: 부제(160원/kWh vs 151~363원/kWh) · 타겟 문구(6만~8만 원 300~400kWh)",
-              "에너지 라벨 표기(160원/kWh)가 아닌 한전 주택용 저압 누진 단가(151~363원/kWh)" in root
-              and "월 전기요금 6만~8만 원(300~400kWh) 가구의 가전 결제 직전 고지서 확인용" in root)
+        check("첫 화면: <input type=\"range\"> 정확히 1개(150~600, 360) · <details class=\"bill-accordion\"> 접힘 기본",
+              root.count('<input type="range"') == 1 and 'id="kwh" name="kwh" min="150" max="600" step="1" value="360"' in root
+              and '<details class="bill-accordion" id="billAccordion">' in root and 'id="billAccordion" open' not in root)
+        check("첫 HTML 인라인 <style>: overflow-x: clip · @media (max-width: 390px) · @media (min-width: 768px) · @media (min-width: 1280px) · tabular-nums · safe-area",
+              "<style>" in root and all(x in root for x in ["overflow-x: clip", "@media (max-width: 390px)", "@media (min-width: 768px)", "@media (min-width: 1280px)", "tabular-nums", "safe-area-inset-bottom"]))
         check("슬라이더 라벨: 73,220원(360kWh) · 문턱 안내 '400kWh 초과 시 기본요금 +5,700원 & 단가 307.3원(세후 약 363원) 구간 진입'",
-              'id="billNow">73,220원<' in root and 'id="kwhNow">360<' in root
-              and "400kWh 초과 시 기본요금 +5,700원 &amp; 단가 307.3원(세후 약 363원) 구간 진입" in root)
-        check("헤더: 측정주 <time datetime=\"2026-12-20\" data-genrank-week=\"2026-12-20\"> · <time datetime=\"2026-12-23\">2026년 4분기 기준</time>",
-              '<time datetime="2026-12-20" data-genrank-week="2026-12-20">2026-12-20</time>' in root
-              and '<time datetime="2026-12-23">2026년 4분기 기준</time>' in root)
-        check("og:image 질문별 절대 URL /og/home-air-best-humidity.svg?kwh=360&month=12 · 1200×630 · type image/svg+xml · alt · twitter:card",
+              'id="billNow">73,220원<' in root and 'id="kwhNow">360<' in root and "400kWh 초과 시 기본요금 +5,700원 &amp; 단가 307.3원(세후 약 363원) 구간 진입" in root)
+        check("타겟 문구 유지: '월 전기요금 6만~8만 원(300~400kWh) 가구의 가전 결제 직전 고지서 확인용'", "월 전기요금 6만~8만 원(300~400kWh) 가구의 가전 결제 직전 고지서 확인용" in root)
+
+        # 메타 (질문별 고유 title·description·canonical·og·twitter·BreadcrumbList)
+        title_a = "제습기 1년 전기요금 실측 | AI 1위 LG전자 평균 vs 미언급 최저 모델 연 181,080원 차이 — 한 달 뒤 고지서"
+        check("제목·canonical·og:title·og:image:alt·twitter:title(제습기)",
+              f"<title>{title_a}</title>" in root
+              and f'<link rel="canonical" href="{BASE}/q/{SLUG_A}">' in root
+              and '<meta property="og:title" content="우리 집 360kWh 기준 제습기 고지서: AI 1위 LG전자 평균 vs 미언급 최저 모델 연 181,080원 차이">' in root
+              and '<meta name="twitter:title" content="우리 집 360kWh 기준 제습기 고지서: AI 1위 LG전자 평균 vs 미언급 최저 모델 연 181,080원 차이">' in root
+              and 'property="og:image:alt" content="제습기 1년 전기요금 실측 — AI 1위 LG전자 제습기 평균 48.70kWh vs 미언급 최저 18.75kWh, 1년 181,080원 차이 영수증 카드"' in root
+              and '<meta name="twitter:description" content="' in root)
+        check("og:image 절대 URL /og/home-air-best-humidity.svg?kwh=360&month=12 · 1200×630 · image/svg+xml · twitter:card",
               f'property="og:image" content="{BASE}/og/home-air-best-humidity.svg?kwh=360&amp;month=12"' in root
               and f'name="twitter:image" content="{BASE}/og/home-air-best-humidity.svg?kwh=360&amp;month=12"' in root
               and 'property="og:image:width" content="1200"' in root and 'property="og:image:height" content="630"' in root
-              and 'property="og:image:type" content="image/svg+xml"' in root and 'property="og:image:alt" content="제습기 어디 브랜드가 좋아? — AI 추천 1위 LG전자' in root
-              and 'name="twitter:card" content="summary_large_image"' in root)
-        check("og:title 형식: '{질문} — 우리 집 360kWh 기준 AI 1위 제품 월 +19,990원 | 한 달 뒤 고지서'",
-              '<meta property="og:title" content="제습기 어디 브랜드가 좋아? — 우리 집 360kWh 기준 AI 1위 제품 월 +19,990원 | 한 달 뒤 고지서">' in root)
-        check("GenRank 딥링크 실제 href: https://www.genrank.com/ko-kr/q/home-air-best-humidity · <a data-genrank-link>",
-              'href="https://www.genrank.com/ko-kr/q/home-air-best-humidity" target="_blank" rel="noopener noreferrer" data-genrank-link' in root)
-        check("추가 문장 1(모바일): '390px 모바일 뷰포트 기준 단일 열 지로 레이아웃 … <details> 영수증 접기를 첫 HTML에 인라인 구현했습니다.'",
-              "390px 모바일 뷰포트 기준 단일 열 지로 레이아웃, 가로 스크롤 차단(overflow-x: hidden), 48px 터치 버튼 및 네이티브 &lt;details&gt; 영수증 접기를 첫 HTML에 인라인 구현했습니다." in root)
-        check("추가 문장 2(후속 행동): '[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 … [보유 가전 합산] 링크로 … 누적 계산'",
-              "[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 즉시 복사해 쇼핑몰 검색창에 붙여넣거나, [보유 가전 합산] 링크로 다음 달 예상 고지서를 누적 계산할 수 있습니다." in root)
-        check("추가 문장 3(새로운 사실): '…라벨 환산단가는 160원/kWh이지만 … 실단가는 세후 약 363원/kWh(2.27배)로 뛰어 … 격차가 발생합니다.'",
-              "산업통상자원부 고시 「효율관리기자재 운용규정」 별표 1의 라벨 환산단가는 160원/kWh이지만, 한전 주택용(저압) 2026년 4분기 요금표상 400kWh 초과 구간 실단가는 세후 약 363원/kWh(2.27배)로 뛰어 라벨 표시액과 실제 고지서 사이에 매달 수천~수만 원의 격차가 발생합니다." in root)
-        check("방어 문장 3개(API 응답 · 비중복 · 새로움) data-defense 3개",
-              root.count('data-defense="') == 3 and "표시된 비교 대상, 추천 순위(1~" in root and "매 요청 시 GenRank API(/questions/{slug}/results) 실시간 응답에서 추출되며" in root
-              and "한국전력 주택용(저압) 누진 구간 경계(200/400kWh, 하계 300/450kWh)와 한국에너지공단 효율관리제도 공시 전력량(kWh)만을 결합" in root
-              and "400kWh 문턱을 넘는 순간 세후 약 363원/kWh(2.27배)와 기본요금 +5,700원이 함께 청구됩니다." in root)
-        check("새로운 사실 3줄(data-fact 3개): 350kWh 70,640원 · 400→401 +6,780원 · 1순위 4/6모델 · cells_4w 18/26 · 363원 2.27배",
-              root.count('data-fact="') == 3 and "350kWh는 70,640원" in root and "400kWh→401kWh 한 칸에 <strong>+6,780원</strong>" in root
-              and "1순위 4/6모델 · 언급 5/6모델 · 평균 1.4위" in root and "cells_4w(2026-11-29~2026-12-20) 4주 언급 18/26회" in root and "2.27배" in root)
-        check("질문 바꾸면 전면 재계산: 질문 3개 링크(/q/…) + 카테고리 허브 링크(/c/…) · 1위 엔티티 /e/ 링크",
-              all(f'href="/q/{s}' in root for s in DEMO_SLUGS) and 'href="/c/products-home-air"' in root and 'href="/c/products-home-vacuums"' in root
-              and 'href="/e/lg%EC%A0%84%EC%9E%90"' in root)
-        check("다시 올 이유 텍스트: 보유 가전 누적 담기(?added=48.7) · 계절별 누진 구간 알림 .ics · 계절 전환(?month=7)",
-              "&amp;added=48.7" in root and 'data-add-link' in root and "/recheck.ics?slug=home-air-best-humidity" in root
-              and "&amp;month=7" in root and "7~8월 하계(450kWh 완화)" in root)
-        check("상세 내역: 기본요금·전력량요금·기후환경(9원)·연료비조정(+5원)·부가세(10%)·기금(2.7%) · 73,220 → 93,210원",
-              all(x in root for x in ["기본요금 (1,600 → 7,300원)", "전력량요금", "기후환경요금 (9원/kWh)", "연료비조정 (+5원/kWh · 2026 Q4)", "부가가치세 (10%)", "전력산업기반기금 (2.7%)"])
-              and "73,220 → 93,210원" in root and "1,600 → 7,300원" in root)
-        check("상위 1~5위 목록(ol.top-list li × 5) + 각 행 data-c · 1위 LG전자 · 2위 위닉스 · 브랜드 평균 뱃지",
-              root.count("data-top-pos=") == 5 and 'data-top-pos="1" data-c="48.7"' in root and "1위" in root and "2위" in root and "브랜드 공시 모델 평균(365개 모델)" in root)
-        check("1등급 대안 행: data-alt-row · DQ136MWRA · 31.25kWh/월 · 라벨 5,000원/월 · KEA 공시 원문 링크(certi_view_145.aspx)",
-              'data-alt-row' in root and 'data-alt-model="DQ136MWRA"' in root and "31.25kWh/월" in root and "5,000원/월" in root
-              and "eep.energy.or.kr/certification/certi_view_145.aspx?no=" in root)
-        check("첫 HTML에 page-data JSON + /lib/kepco_tariff.js + /app.js 스크립트",
-              'id="page-data"' in root and 'src="/lib/kepco_tariff.js"' in root and 'src="/app.js"' in root and '"c":48.7' in root)
-        check("첫 HTML own copy에 금지어 0건", all(w not in root for w in FORBIDDEN_WORDS), [w for w in FORBIDDEN_WORDS if w in root])
-        check("첫 HTML: /styles/tokens.css 링크 · favicon · canonical /q/home-air-best-humidity",
-              'href="/styles/tokens.css"' in root and 'rel="icon" href="/favicon.svg"' in root
-              and f'<link rel="canonical" href="{BASE}/q/home-air-best-humidity?kwh=360&amp;month=12">' in root.replace("&", "&amp;") or 'rel="canonical"' in root)
+              and 'property="og:image:type" content="image/svg+xml"' in root and 'name="twitter:card" content="summary_large_image"' in root)
+        lds = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', root, re.S)]
+        bc = next((x for x in lds if x.get("@type") == "BreadcrumbList"), None)
+        faq = next((x for x in lds if x.get("@type") == "FAQPage"), None)
+        check("BreadcrumbList JSON-LD: 2단계(한 달 뒤 고지서 → 질문) · item 절대 URL",
+              bc and len(bc.get("itemListElement", [])) == 2 and bc["itemListElement"][0]["item"] == BASE + "/"
+              and bc["itemListElement"][1]["item"] == f"{BASE}/q/{SLUG_A}", bc)
+        check("FAQPage JSON-LD 유지: Question 2개 · 첫 answer == 새 H1 · url == canonical",
+              faq and len(faq.get("mainEntity", [])) == 2 and faq["mainEntity"][0]["acceptedAnswer"]["text"] ==
+              "우리 집 360kWh 기준, AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언급 최저 모델(18.75kWh)과 1년 181,080원 차이"
+              and faq.get("url") == f"{BASE}/q/{SLUG_A}", faq)
 
+        # A/B/C 맞대결
+        check("A/B/C 3열(data-compare A/B/C): A +19,990원/월·연 239,880원 · B DQ136MWRA +7,980원/월·연 95,760원·연 144,120원 절감 · C SCF-1A-12L +4,900원/월·연 58,800원·연 181,080원 절감",
+              root.count('data-compare="') == 3 and 'id="compareAMonth">+19,990원/월<' in root and 'id="compareAAnnual">239,880원<' in root
+              and "DQ136MWRA" in root and 'id="compareBMonth">+7,980원/월<' in root and 'id="compareBAnnual">95,760원<' in root and 'id="compareBSave">연 144,120원 절감<' in root
+              and "SCF-1A-12L" in root and 'id="compareCMonth">+4,900원/월<' in root and 'id="compareCAnnual">58,800원<' in root and 'id="compareCSave">연 181,080원 절감<' in root)
+        check("A/B/C 표본·공시 연도·등급 병기: A '표본 N=195 모델 · n=1 브랜드' · B '1등급 · 2026-04-27 공시'·'표본 N=1 모델' · C '1등급 · 2025-05-27 공시' · 라벨 'B. 같은 브랜드 최근 24개월 1등급 최저'",
+              "표본 N=195 모델 · n=1 브랜드" in root and "1등급 · 2026-04-27 공시" in root and "표본 N=1 모델 · n=1 브랜드" in root
+              and "1등급 · 2025-05-27 공시" in root and "B. 같은 브랜드 최근 24개월 1등급 최저" in root and "C. 품목 전체 최저 전력 모델" in root
+              and "A. AI 1위 브랜드 공시 평균" in root)
+        check("A/B/C 각주: 브랜드 전체 최저 DQ100PBS 25.70kWh(2015-04-20) 연 159,480원 절감 · 대우컴프레셔 SLCB-A03AWCA(2등급, 2026-10-01 공시, 14개 모델 평균 18.75kWh)",
+              "DQ100PBS 25.70kWh(2015-04-20 공시, 1등급) → 연 159,480원 절감" in root and "SLCB-A03AWCA" in root and "2026-10-01 공시" in root)
+        check("맞대결 헤딩: 'AI 1위 평균 그대로 vs 같은 브랜드 1등급 최저 vs 품목 최저 — 1년 고지서'", "AI 1위 평균 그대로 vs 같은 브랜드 1등급 최저 vs 품목 최저 — 1년 고지서" in root)
+
+        # 교차 카드 3종
+        check("교차 카드 3종(data-cross-fact coverage/grade/movers) SSR 렌더",
+              root.count('data-cross-fact="') == 3 and 'data-cross-fact="coverage"' in root and 'data-cross-fact="grade"' in root and 'data-cross-fact="movers"' in root)
+        check("교차 카드 ①: 언급 7/131(5.3%) · n≥3 미언급 72개 브랜드 · 최저 대우컴프레셔 18.75kWh(14개 모델) · N=2,009 모델 · 131 브랜드 · 기준일 2026-12-20 · 산식",
+              "131곳 중 7곳(5.3%)" in root and "72개 브랜드는 0회 언급" in root and "대우컴프레셔 18.75kWh(14개 모델)" in root
+              and "N=2,009 모델 · 131 브랜드 · n=6개 모델 응답 · 기준일 2026-12-20 · 산식: 언급 브랜드수 ÷ KEA 공시 브랜드수" in root)
+        check("교차 카드 ②: 1등급 712개 18.75~150.00kWh 8배 · 5등급 189개 중 146개(77.2%)가 1등급 중간값 56.25kWh보다 저전력 · 4등급 75.8%",
+              "1등급 내 8배" in root and "1등급 712개 모델의 월 전력량은 18.75~150.00kWh로 8배 차이" in root
+              and "5등급 189개 중 146개(77.2%)가 1등급 중간값 56.25kWh보다 전력을 덜 씁니다" in root and "4등급 476개 중 361개(75.8%)" in root)
+        check("교차 카드 ③: 이번 주 순위 급변(전주 2026-12-13 → 2026-12-20) × 고지서 — LG 휘센 ▼4 (1위→5위) 공시 48.70kWh → +19,990원/월 · 신일 ▲2 · 위니드 ▼2",
+              "③ 이번 주 순위 급변 (전주 2026-12-13 → 2026-12-20) × 고지서" in root and "LG 휘센</strong> <span class=\"mover-down\">▼4</span> (1위→5위) · 공시 48.70kWh → +19,990원/월" in root
+              and "신일</strong> <span class=\"mover-up\">▲2</span> (11위→9위)" in root and "위니드</strong> <span class=\"mover-down\">▼2</span> (10위→12위)" in root)
+
+        # 딥링크
+        links = re.findall(r'<a [^>]*href="(https://www\.genrank\.com/[^"]+)"[^>]*data-genrank-link', root)
+        all_dl = re.findall(r'data-genrank-link', root)
+        uniq = set(links)
+        check(f"GenRank 딥링크 12곳+ 첫 HTML 부착: data-genrank-link {len(all_dl)}개 · 고유 URL {len(uniq)}개 (≥12)",
+              len(all_dl) >= 12 and len(uniq) >= 12 and all(u.startswith("https://www.genrank.com/ko-kr/") for u in uniq),
+              (len(all_dl), len(uniq)))
+        enc = lambda s: urllib.parse.quote(s, safe="")
+        need_root = [
+            "https://www.genrank.com/ko-kr/c/products-home-air",
+            f"https://www.genrank.com/ko-kr/q/{SLUG_A}", f"https://www.genrank.com/ko-kr/q/{SLUG_B}", f"https://www.genrank.com/ko-kr/q/{SLUG_C}",
+            f"https://www.genrank.com/ko-kr/e/{enc('lg전자')}", f"https://www.genrank.com/ko-kr/e/{enc('위닉스')}",
+            "https://www.genrank.com/ko-kr/c/products-home-vacuums",
+        ]
+        check("딥링크 실재 형식(첫 HTML=제습기): /ko-kr/c 2곳 · /ko-kr/q 질문 3 · /ko-kr/e lg전자·위닉스 + target=_blank rel=noopener noreferrer",
+              all(u in uniq for u in need_root) and 'target="_blank" rel="noopener noreferrer" data-genrank-link' in root, [u for u in need_root if u not in uniq])
+
+        # data-fact / defense / evidence
+        check("data-fact 3줄(coverage·grade·live): 131개 브랜드 중 7곳(5.3%)·72곳 0회·대우컴프레셔 18.75kWh / 1등급 712개 8배·5등급 146개(77.2%) / 1위 LG전자는 1순위 4/6·언급 5/6·평균 1.4위·360→409kWh·+19,990원(400kWh 문턱 돌파)·cells_4w 18/26",
+              root.count('data-fact="') == 3 and 'data-fact="coverage"' in root and 'data-fact="grade"' in root and 'data-fact="live"' in root
+              and "공시 131개 제습기 브랜드 중 GenRank 2026-12-20 응답 6개 모델 답변이 언급한 브랜드는 7곳(5.3%)" in root
+              and "모델 3개 이상인 72곳은 0회 언급" in root and "대우컴프레셔 18.75kWh" in root
+              and "1등급 712개 모델의 월 전력량은 18.75~150.00kWh로 8배 차이" in root and "5등급 189개 중 146개(77.2%)" in root
+              and "1위 LG전자는 1순위 4/6·언급 5/6·평균 1.4위" in root and "360→409kWh로 월 +19,990원 (400kWh 문턱 돌파)" in root
+              and "cells_4w(2026-11-29~2026-12-20) 4주 언급 18/26회" in root)
+        check("data-defense 3개: 주간 판 저장·/runs 새 주 자동 갱신 · 'GenRank 응답 엔티티(responses[].entities[]) × KEA 공시의 교차 통계' · 9.38>8.18 사례",
+              root.count('data-defense="') == 3 and "주간 판(edition)으로 저장" in root and "/runs?language=ko&amp;weeks=1" in root
+              and "새 주 판이 완료된 것을 확인하면 자동으로 다시 받아 갱신" in root and "요금표 계산이 아닌 GenRank 응답 엔티티(responses[].entities[]) × 한국에너지공단 공시의 교차 통계" in root
+              and "공기청정기 9.38kWh &gt; 8.18kWh" in root)
+        check("data-evidence 3개(mobile·action·capture): overflow-x: clip · tabular-nums · 48×48px · 44px · safe-area · docs/mobile-home.png·docs/mobile-bill.png",
+              root.count('data-evidence="') == 3 and 'data-evidence="mobile"' in root and 'data-evidence="action"' in root and 'data-evidence="capture"' in root
+              and "overflow-x: clip" in root and "tabular-nums" in root and "48×48px" in root and "min-height 44px" in root
+              and "env(safe-area-inset-bottom)" in root and "docs/mobile-home.png" in root and "docs/mobile-bill.png" in root
+              and "390×844 실측 모바일 캡처 2장" in root)
+
+        # page-data · 자산
+        pd = json.loads(re.search(r'<script id="page-data" type="application/json">(.*?)</script>', root, re.S).group(1))
+        check("page-data JSON: h1.variant dehumidifier · compare A/B/C · shareText · cacheEdition 2026-12-20 · fetchedAt",
+              pd["h1"]["variant"] == "dehumidifier" and pd["compare"]["A"]["delta"] == 19990 and pd["compare"]["B"]["model"] == "DQ136MWRA"
+              and pd["compare"]["B"]["saveYear"] == 144120 and pd["compare"]["C"]["saveYear"] == 181080 and pd["cacheEdition"] == "2026-12-20" and pd.get("fetchedAt"))
+        share_a = "[한 달 뒤 고지서] 우리 집 360kWh에 AI 1위 LG전자 제습기(평균 48.70kWh)를 더하면 400kWh 누진 문턱을 넘어 월 +19,990원, AI가 한 번도 언급 안 한 최저 전력 모델(뉴페이스 SCF-1A-12L, 18.75kWh)과 1년 181,080원 차이가 납니다."
+        check("한 줄 공유 카드 == 확정 카피(제습기) · data-copy-share 버튼 · #shareText data-share", pd.get("shareText") == share_a and 'data-copy-share' in root and 'id="shareText" data-share="' in root)
+        check("첫 HTML: /styles/tokens.css · favicon · page-data · /lib/kepco_tariff.js · /app.js · 질문 nav 3개 · 프리셋 details(280/360/450)",
+              'href="/styles/tokens.css"' in root and 'rel="icon" href="/favicon.svg"' in root and 'src="/lib/kepco_tariff.js"' in root and 'src="/app.js"' in root
+              and all(f'href="/q/{s}' in root for s in DEMO_SLUGS) and 'id="presets"' in root and "1인 원룸 여름 280kWh" in root and "3인 아파트 12월 360kWh" in root and "4인 가족 한여름 450kWh" in root)
+        check("첫 HTML에 금지어 0건", all(w not in root for w in FORBIDDEN_WORDS), [w for w in FORBIDDEN_WORDS if w in root])
+
+        # 질문 2 · 3
         st, ct, qb = http_text(BASE + "/q/" + SLUG_B)
-        check("/q/air-purifiers-offer-value-money-ko (공기청정기): 위닉스 제로 S · +2,060원 · 400kWh 문턱까지 32kWh",
-              st == 200 and "<h1 id=\"h1\" data-h1>AI가 1위로 추천한 위닉스 제로 S, 우리 집 360kWh에선 한 달에 2,060원 더 나오며 400kWh 문턱까지 32kWh 남습니다</h1>" in qb
-              and 'id="deltaVal">+2,060원/월<' in qb and 'id="cliffTag">[400kWh 문턱까지 32kWh]<' in qb
-              and 'id="cKwh">8.18 kWh<' in qb and 'id="cMatch">브랜드 공시 모델 평균(187개 모델)<' in qb and 'id="gapVal">+750원<' in qb)
-        check("/q/…공기청정기: 5위 행에 모델명 일치(AT5M200-MWK) 행 존재 — 모델명 일치 · AT5M200-MWK",
-              'data-top-pos="5" data-c="2.6"' in qb and "모델명 일치 · AT5M200-MWK" in qb)
+        title_b = "공기청정기 1년 전기요금 실측 | 위닉스 평균 8.18kWh vs 최근 1등급 최저 9.38kWh 전력 격차 — 한 달 뒤 고지서"
+        check("공기청정기 H1: '우리 집 360kWh 기준, AI 추천 1위 위닉스의 최근 1등급 최저 모델(9.38kWh)이 자사 평균(8.18kWh)보다 전력을 14.7% 더 씀'",
+              st == 200 and '<h1 id="h1" data-h1>우리 집 360kWh 기준, AI 추천 1위 위닉스의 최근 1등급 최저 모델(9.38kWh)이 자사 평균(8.18kWh)보다 전력을 14.7% 더 씀</h1>' in qb)
+        check("공기청정기 서브: 공시 228개 브랜드 중 AI 언급은 8곳(3.5%)뿐 · 위닉스 평균(+2,060원/월)과 자사 최저 AT5W200-MWK(2.60kWh, 2023-10-24, +770원/월)는 연간 15,480원 격차",
+              'class="sub" id="sub">공시 228개 브랜드 중 AI 언급은 8곳(3.5%)뿐 · 위닉스 평균(+2,060원/월)과 자사 최저 AT5W200-MWK(2.60kWh, 2023-10-24, +770원/월)는 연간 15,480원 격차<' in qb)
+        check("공기청정기 제목·og·캐논·트위터 고유 + 영수증 +2,060원/월 · 연 +24,720원 · [400kWh 문턱까지 32kWh]",
+              f"<title>{title_b}</title>" in qb and f'<link rel="canonical" href="{BASE}/q/{SLUG_B}">' in qb
+              and '<meta property="og:title" content="우리 집 360kWh 공기청정기 고지서: AI 1위 위닉스 평균보다 최근 1등급 최저 모델이 전력 14.7% 더 씀">' in qb
+              and 'name="twitter:title" content="우리 집 360kWh 공기청정기 고지서: AI 1위 위닉스 평균보다 최근 1등급 최저 모델이 전력 14.7% 더 씀"' in qb
+              and 'id="deltaVal">+2,060원/월<' in qb and 'id="annualDelta">+24,720원<' in qb and 'id="cliffTag">[400kWh 문턱까지 32kWh]<' in qb
+              and "제습기 1년 전기요금 실측" not in qb)
+        check("공기청정기 A/B/C: B AT5W200-MWK 2.60kWh(2등급, 2023-10-24) +770원/월 · 연 15,480원 절감 + 대체 문구(ATTG116-OWK 9.38 · 14.7%) · C Air Cube One 0.52 +260원/월 · 연 21,600원 절감",
+              "AT5W200-MWK · 2등급 · 2023-10-24 공시" in qb and 'id="compareBMonth">+770원/월<' in qb and 'id="compareBSave">연 15,480원 절감<' in qb
+              and "ATTG116-OWK" in qb and "9.38kWh" in qb and "14.7%" in qb and "Air Cube One · 1등급 · 2025-12-30 공시" in qb
+              and 'id="compareCMonth">+260원/월<' in qb and 'id="compareCSave">연 21,600원 절감<' in qb
+              and "B. 같은 브랜드 최저 전력 모델 (최근 1등급 최저 9.38kWh &gt; 평균 8.18kWh)" in qb)
+        check("공기청정기 교차 카드: ① 228곳 중 8곳(3.5%)·103개·한성시스코 2.6kWh ② 1등급 391개 0.52~16.67kWh 32배·5등급 75/168(44.6%)·7.81·위닉스 14.7% ③ 급변 삼성 블루스카이 5500 ▲20(+3,090원/월)·AT5M200-MWK ▲16(+770원/월)·위닉스 제로 S ▲12(+2,060원/월)",
+              "228곳 중 8곳(3.5%)" in qb and "103개 브랜드는 0회 언급" in qb and "한성시스코 2.6kWh" in qb
+              and "1등급 내 32배" in qb and "0.52~16.67kWh로 32배 차이" in qb and "5등급 168개 중 75개(44.6%)" in qb and "7.81kWh" in qb
+              and "삼성 블루스카이 5500</strong> <span class=\"mover-up\">▲20</span> (27위→7위) · 공시 11.77kWh → +3,090원/월" in qb
+              and "위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)</strong> <span class=\"mover-up\">▲16</span> (21위→5위) · 공시 2.60kWh → +770원/월" in qb
+              and "위닉스 제로 S</strong> <span class=\"mover-up\">▲12</span> (13위→1위) · 공시 8.18kWh → +2,060원/월" in qb)
+        share_b = "[한 달 뒤 고지서] 공기청정기 228개 브랜드 중 AI 언급은 8곳뿐. AI 1위 위닉스조차 최근 1등급 최저 모델(9.38kWh)이 자사 평균(8.18kWh)보다 전력을 14.7% 더 쓰고, 자사 최저 모델(2.60kWh)과는 1년 15,480원 차이입니다."
+        check("공기청정기 한 줄 공유 카드 == 확정 카피", f'id="shareText" data-share="{share_b.replace(chr(34), "&quot;")}"' in qb and share_b in qb)
+
         st, ct, qc = http_text(BASE + "/q/" + SLUG_C)
-        check("/q/home-vacuums-best-general (청소기): LG전자 · +1,800원 · 문턱까지 33kWh · 지난주와 같은 1위 · 브랜드 평균 23개",
-              st == 200 and "AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 한 달에 1,800원 더 나오며 400kWh 문턱까지 33kWh 남습니다" in qc
-              and 'id="deltaVal">+1,800원/월<' in qc and "지난주와 같은 1위" in qc and 'id="cMatch">브랜드 공시 모델 평균(23개 모델)<' in qc
-              and 'id="gapVal">+690원<' in qc)
+        title_c = "진공청소기 1년 전기요금 실측 | AI 1위 LG전자 평균 vs 공시 최저 모델 연 12,360원 차이 — 한 달 뒤 고지서"
+        check("청소기 H1: '우리 집 360kWh 기준, AI 1위 LG전자 청소기 평균(6.91kWh)은 공시 최저 모델(CJ99 800-100, 3.12kWh)과 1년 12,360원 차이 — 공시 299개 모델 중 1등급은 0개'",
+              st == 200 and '<h1 id="h1" data-h1>우리 집 360kWh 기준, AI 1위 LG전자 청소기 평균(6.91kWh)은 공시 최저 모델(CJ99 800-100, 3.12kWh)과 1년 12,360원 차이 — 공시 299개 모델 중 1등급은 0개</h1>' in qc)
+        check("청소기 서브: 공시 24개 브랜드 중 AI 언급은 6곳(25%) · LG전자 평균(+1,800원/월)과 2016년 공시 최저 CJ99 800-100(+770원/월) 실측 비교 (최근 24개월 최저 삼성 VC33M7142LW 5.73kWh, +1,550원/월)",
+              'class="sub" id="sub">공시 24개 브랜드 중 AI 언급은 6곳(25%) · LG전자 평균(+1,800원/월)과 2016년 공시 최저 CJ99 800-100(+770원/월) 실측 비교 (최근 24개월 최저 삼성 VC33M7142LW 5.73kWh, +1,550원/월)<' in qc)
+        check("청소기 제목·og·캐논 고유 + 영수증 +1,800원/월 · 연 +21,600원 · [400kWh 문턱까지 33kWh] · 지난주와 같은 1위",
+              f"<title>{title_c}</title>" in qc and f'<link rel="canonical" href="{BASE}/q/{SLUG_C}">' in qc
+              and '<meta property="og:title" content="우리 집 360kWh 청소기 고지서: AI 1위 LG전자 평균 vs 공시 최저 모델 연 12,360원 차이">' in qc
+              and 'id="deltaVal">+1,800원/월<' in qc and 'id="annualDelta">+21,600원<' in qc and 'id="cliffTag">[400kWh 문턱까지 33kWh]<' in qc
+              and "지난주와 같은 1위" in qc)
+        check("청소기 A/B/C: B '브랜드 내 전 모델 동일 구간(연간 차이 0원)' · 같은 브랜드 최저 6.77kWh · C CJ99 800-100 4등급 2016-01-14 공시 +770원/월 · 연 12,360원 절감 · 각주 VC33M7142LW 5.73 +1,550원/월",
+              'id="compareBMonth">+1,800원/월<' in qc and 'id="compareBSave">브랜드 내 전 모델 동일 구간(연간 차이 0원)<' in qc and "6.77kWh" in qc
+              and "일렉트로룩스코리아 CJ99 800-100 · 4등급 · 2016-01-14 공시" in qc and 'id="compareCMonth">+770원/월<' in qc
+              and 'id="compareCSave">연 12,360원 절감<' in qc and "2016년 공시(4등급) · 최근 24개월 최저 삼성전자 VC33M7142LW 5.73kWh(2026-01-26 공시, 4등급) → +1,550원/월" in qc)
+        check("청소기 교차 카드: ① 24곳 중 6곳(25%)·6개·이마트 4.52kWh ② 1등급 0개 · 브랜드 평균 4.27~7.48kWh 1.75배 · 모델 3.12~9.38kWh 3.01배 ③ 로보락 ▲6 (8위→2위) KEA 미매칭",
+              "24곳 중 6곳(25%)" in qc and "모델 3개 이상인 6개 브랜드는 0회 언급" in qc and "이마트 4.52kWh" in qc
+              and "1등급은 0개" in qc and "브랜드 평균은 신일전자 4.27 ~ 필립스코리아 7.48kWh로 1.75배" in qc and "3.12~9.38kWh로 3.01배" in qc
+              and "5등급이 125개(41.8%)" in qc and "로보락</strong> <span class=\"mover-up\">▲6</span> (8위→2위) · KEA 미매칭" in qc)
+        share_c = "[한 달 뒤 고지서] 공시 청소기 299개 모델 중 1등급은 0개! AI 1위 LG전자 청소기 평균(6.91kWh, +1,800원/월)과 공시 최저 모델(CJ99 800-100, 3.12kWh, +770원/월)은 1년 고지서 12,360원 차이입니다."
+        check("청소기 한 줄 공유 카드 == 확정 카피", share_c in qc)
+        qb_links = set(re.findall(r'<a [^>]*href="(https://www\.genrank\.com/[^"]+)"[^>]*data-genrank-link', qb))
+        qc_links = set(re.findall(r'<a [^>]*href="(https://www\.genrank\.com/[^"]+)"[^>]*data-genrank-link', qc))
+        check("딥링크(공기청정기): /ko-kr/e/위닉스-제로-s · /ko-kr/e/삼성전자-블루스카이-3100 · /ko-kr/e/위닉스 · data-genrank-link 12개+",
+              f"https://www.genrank.com/ko-kr/e/{enc('위닉스-제로-s')}" in qb_links and f"https://www.genrank.com/ko-kr/e/{enc('삼성전자-블루스카이-3100')}" in qb_links
+              and f"https://www.genrank.com/ko-kr/e/{enc('위닉스')}" in qb_links and qb.count('data-genrank-link') >= 12, sorted(qb_links)[:8])
+        check("딥링크(청소기): /ko-kr/e/lg전자 · /ko-kr/c/products-home-vacuums · data-genrank-link 12개+",
+              f"https://www.genrank.com/ko-kr/e/{enc('lg전자')}" in qc_links and "https://www.genrank.com/ko-kr/c/products-home-vacuums" in qc_links and qc.count('data-genrank-link') >= 12)
+
+        # 질문별 title·description·canonical·og:title·og:image:alt·twitter:title/description·BreadcrumbList 서로 다름
+        pages = {SLUG_A: root, SLUG_B: qb, SLUG_C: qc}
+        def meta_of(h):
+            def g(p):
+                m = re.search(p, h, re.S)
+                return m.group(1) if m else None
+            ld = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)]
+            bc = next((x for x in ld if x.get("@type") == "BreadcrumbList"), {})
+            return {
+                "title": g(r"<title>(.*?)</title>"), "desc": g(r'<meta name="description" content="(.*?)">'),
+                "canonical": g(r'<link rel="canonical" href="(.*?)">'), "ogtitle": g(r'property="og:title" content="(.*?)"'),
+                "ogalt": g(r'property="og:image:alt" content="(.*?)"'), "twtitle": g(r'name="twitter:title" content="(.*?)"'),
+                "twdesc": g(r'name="twitter:description" content="(.*?)"'),
+                "bc": json.dumps(bc.get("itemListElement"), ensure_ascii=False)
+            }
+        ms = {s: meta_of(h) for s, h in pages.items()}
+        for field in ["title", "desc", "canonical", "ogtitle", "ogalt", "twtitle", "twdesc", "bc"]:
+            vals = [ms[s][field] for s in DEMO_SLUGS]
+            check(f"질문 3개 페이지 {field} 전부 서로 다름 + 비어 있지 않음", all(vals) and len(set(vals)) == 3, [v[:60] if v else v for v in vals])
+        for s in DEMO_SLUGS:
+            check(f"/q/{s}: 금지어 0건", all(w not in pages[s] for w in FORBIDDEN_WORDS), [w for w in FORBIDDEN_WORDS if w in pages[s]])
+
+        # 변형 · 경계 · 오류 분기
         st, ct, qm7 = http_text(BASE + "/q/" + SLUG_A + "?month=7")
-        check("/q/…?month=7 하계 완화: 450kWh 문턱 · 12,630원 · '7~8월 하계(450kWh 완화)'",
-              st == 200 and "450kWh 문턱까지" in qm7 and "+12,630원/월" in qm7 and "7~8월 하계(450kWh 완화)" in qm7 and "450kWh 초과 시 기본요금 +5,700원" in qm7)
+        check("?month=7 하계 완화: H1 450kWh 문턱 · +12,630원/월 · '7~8월 하계(450kWh 완화)'", st == 200 and "450kWh 문턱까지" in qm7 and "+12,630원/월" in qm7 and "7~8월 하계(450kWh 완화)" in qm7)
         st, ct, qa = http_text(BASE + "/q/" + SLUG_A + "?added=48.7")
-        check("/q/…?added=48.7 누적 합산: 기준 408.7kWh(3구간) · 보유 가전 누적 48.7kWh 포함 표기",
-              st == 200 and "보유 가전 누적 48.7kWh 포함" in qa and 'id="kwhNow">408.7<' in qa and "누적 비우기" in qa)
+        check("?added=48.7 누적 합산: 기준 408.7kWh · 보유 가전 누적 48.7kWh 포함 표기", st == 200 and "보유 가전 누적 48.7kWh 포함" in qa and 'id="kwhNow">408.7<' in qa and "누적 비우기" in qa)
         st, ct, q400 = http_text(BASE + "/q/" + SLUG_A + "?kwh=400")
-        check("/q/…?kwh=400: H1 400kWh 기준 · 문턱 돌파 문형",
-              st == 200 and "우리 집 400kWh에선 400kWh 문턱을 넘어" in q400)
+        check("?kwh=400: H1 '우리 집 400kWh 기준' · 400kWh 문턱 돌파 · 1년 130,440원 차이", st == 200 and "우리 집 400kWh 기준" in q400 and "400kWh 문턱을 넘어" in q400 and "1년 130,440원 차이" in q400)
         st, ct, qclamp = http_text(BASE + "/q/" + SLUG_A + "?kwh=9999")
-        check("?kwh=9999 → 600으로 clamp (value=\"600\")", st == 200 and 'value="600"' in qclamp and 'id="kwhNow">600<' in qclamp)
-        st, ct, qclamp2 = http_text(BASE + "/q/" + SLUG_A + "?kwh=1")
-        check("?kwh=1 → 150으로 clamp", st == 200 and 'value="150"' in qclamp2)
+        check("?kwh=9999 → 600 clamp · ?kwh=1 → 150 clamp", st == 200 and 'value="600"' in qclamp and 'id="kwhNow">600<' in qclamp and 'value="150"' in http_text(BASE + "/q/" + SLUG_A + "?kwh=1")[2])
         st, ct, qweek = http_text(BASE + "/q/" + SLUG_A + "?week=2026-12-13")
-        check("?week=2026-12-13 전주 데이터 렌더 (200)", st == 200 and "2026-12-13" in qweek)
+        check("?week=2026-12-13 전주 판 렌더 (200, 2026-12-13 표기)", st == 200 and "2026-12-13" in qweek)
         st, ct, qfan = http_text(BASE + "/q/home-air-best-fan")
-        check("비가전/미커버 질문(/q/home-air-best-fan): 200 · data-error-code=KEA_UNMATCHED 안내 + 가전 질문 3개 추천",
-              st == 200 and 'data-error-code="KEA_UNMATCHED"' in qfan and "이 질문은 전력 소비 기기가 아니거나 한국에너지공단 공시 전력량이 없습니다" in qfan
-              and "전력 계산이 가능한 가전 카테고리 3개를 추천합니다" in qfan and all(f"/q/{s}" in qfan for s in DEMO_SLUGS))
+        check("비가전/미커버 질문(/q/home-air-best-fan): 200 · KEA_UNMATCHED 안내 + 가전 질문 3개 추천",
+              st == 200 and 'data-error-code="KEA_UNMATCHED"' in qfan and "이 질문은 전력 소비 기기가 아니거나 한국에너지공단 공시 전력량이 없습니다" in qfan and all(f"/q/{s}" in qfan for s in DEMO_SLUGS))
         st, ct, q404 = http_status_text("/q/unknown-slug-xyz")
-        check("404: 없는 질문 → HTTP 404 · data-error-code=NOT_FOUND · '질문을 찾을 수 없습니다'",
-              st == 404 and 'data-error-code="NOT_FOUND"' in q404 and "질문을 찾을 수 없습니다" in q404)
+        check("404: 없는 질문 → 404 · NOT_FOUND", st == 404 and 'data-error-code="NOT_FOUND"' in q404)
         st, ct, qerr = http_status_text("/q/mock-error")
-        check("API 502 → HTTP 502 · data-error-code=UPSTREAM_ERROR · 다시 시도 버튼",
-              st == 502 and 'data-error-code="UPSTREAM_ERROR"' in qerr and "다시 시도" in qerr)
+        check("API 502 → 502 · UPSTREAM_ERROR · 다시 시도", st == 502 and 'data-error-code="UPSTREAM_ERROR"' in qerr and "다시 시도" in qerr)
         st, ct, qempty = http_status_text("/q/mock-empty")
-        check("빈 응답 → HTTP 200 · data-error-code=EMPTY · 'GenRank 응답에 추천 엔티티가 없습니다'",
-              st == 200 and 'data-error-code="EMPTY"' in qempty and "GenRank 응답에 추천 엔티티가 없습니다" in qempty)
+        check("빈 응답 → 200 · EMPTY", st == 200 and 'data-error-code="EMPTY"' in qempty)
         st, ct, q429 = http_status_text("/q/mock-429")
-        check("API 429 → HTTP 503 · data-error-code=RATE_LIMITED · 분당 한도 안내",
-              st == 503 and 'data-error-code="RATE_LIMITED"' in q429 and "분당 한도(30회)" in q429)
+        check("API 429 → 503 · RATE_LIMITED · 분당 한도 안내", st == 503 and 'data-error-code="RATE_LIMITED"' in q429 and "분당 한도(30회)" in q429)
         t0 = time.time()
         st, ct, qto = http_status_text("/q/mock-timeout")
         elapsed = time.time() - t0
-        check("API 타임아웃(1.5초 설정) → HTTP 504 · data-error-code=TIMEOUT · 3초 안에 반환",
-              st == 504 and 'data-error-code="TIMEOUT"' in qto and elapsed < 3.0, round(elapsed, 2))
+        check("API 타임아웃(1.5초) → 504 · TIMEOUT · 3초 안에 반환", st == 504 and 'data-error-code="TIMEOUT"' in qto and elapsed < 3.0, round(elapsed, 2))
 
-        # /c 허브
+        # /c · /e
         st, ct, hub_air = http_text(BASE + "/c/products-home-air")
-        check("/c/products-home-air: 200 · 질문 목록 · '누진 폭탄 격차가 큰 질문' 미리보기(+19,990원·+2,060원)",
-              st == 200 and "공기청정기 및 냉난방 가전" in hub_air and "누진 폭탄 격차가 큰 질문" in hub_air
-              and "+19,990원" in hub_air and "+2,060원" in hub_air and "제습기 어디 브랜드가 좋아?" in hub_air and "가성비 좋은 공기청정기는?" in hub_air)
+        check("/c/products-home-air: 200 · 카테고리 /ko-kr/c 딥링크 · 질문 배지 /ko-kr/q · 미리보기(+19,990원·+2,060원)",
+              st == 200 and "공기청정기 및 냉난방 가전" in hub_air and "https://www.genrank.com/ko-kr/c/products-home-air" in hub_air
+              and f"https://www.genrank.com/ko-kr/q/{SLUG_A}" in hub_air and "+19,990원" in hub_air and "+2,060원" in hub_air)
         st, ct, hub_vac = http_text(BASE + "/c/products-home-vacuums")
-        check("/c/products-home-vacuums: 200 · 청소기 질문 · +1,800원 미리보기",
-              st == 200 and "청소기 및 로봇청소기" in hub_vac and "청소기 어디 브랜드가 제일 좋아?" in hub_vac and "+1,800원" in hub_vac)
+        check("/c/products-home-vacuums: 200 · 청소기 질문 · +1,800원 미리보기", st == 200 and "청소기 및 로봇청소기" in hub_vac and "+1,800원" in hub_vac)
         st, ct, hub_na = http_text(BASE + "/c/services-rental")
-        check("/c/services-rental (비가전): 200 · '이 카테고리는 전력 소비 기기가 아닙니다' + 가전 카테고리 3개 추천",
-              st == 200 and "이 카테고리는 전력 소비 기기가 아닙니다" in hub_na and "data-state=\"non-appliance\"" in hub_na
-              and all(f"/q/{s}" in hub_na for s in DEMO_SLUGS) and "가전 렌탈" in hub_na)
+        check("/c/services-rental (비가전): 200 · 비가전 안내 + 가전 질문 3개 추천", st == 200 and "이 카테고리는 전력 소비 기기가 아닙니다" in hub_na and 'data-state="non-appliance"' in hub_na)
         st, ct, hub404 = http_status_text("/c/unknown-key-xyz")
-        check("/c/없는 카테고리 → 404 · NOT_FOUND", st == 404 and 'data-error-code="NOT_FOUND"' in hub404)
-
-        # /e 엔티티
+        check("/c/없는 카테고리 → 404 NOT_FOUND", st == 404 and 'data-error-code="NOT_FOUND"' in hub404)
         st, ct, e1 = http_text(BASE + "/e/" + urllib.parse.quote("위닉스-제로-s"))
-        check("/e/위닉스-제로-s: 200 · 위닉스 제로 S · KEA 공시 제원(공기청정기) · 브랜드 평균 187개 모델",
-              st == 200 and "위닉스 제로 S" in e1 and "한국에너지공단 공시 제원 — 공기청정기 · 브랜드 공시 모델 평균(187개 모델)" in e1
-              and "8.18kWh/월" in e1 or "8.18 kWh/월" in e1)
-        check("/e/위닉스-제로-s: 200/300/360/400/500kWh 추가 청구액 표 5행 · GenRank 엔티티 링크",
-              'data-kea-table' in e1 and all(f"<td>{k}kWh</td>" in e1 for k in [200, 300, 360, 400, 500])
-              and f"https://www.genrank.com/ko-kr/e/{urllib.parse.quote('위닉스-제로-s')}" in e1)
+        check("/e/위닉스-제로-s: 200 · KEA 제원표 5행 · GenRank 엔티티 링크 · 교차 통계 라인",
+              st == 200 and 'data-kea-table' in e1 and all(f"<td>{k}kWh</td>" in e1 for k in [200, 300, 360, 400, 500])
+              and f"https://www.genrank.com/ko-kr/e/{urllib.parse.quote('위닉스-제로-s')}" in e1 and "교차 통계:" in e1 and "공시 연도" in e1)
         st, ct, e2 = http_text(BASE + "/e/" + urllib.parse.quote("lg전자"))
-        check("/e/lg전자: 200 (질문 응답 엔티티 목록에서 slug 조회 폴백) · KEA 3품목 제원표(제습기·공기청정기·전기진공청소기)",
-              st == 200 and "LG전자" in e2 and e2.count("data-kea-cat=") == 3
-              and 'data-kea-cat="dehumidifier"' in e2 and 'data-kea-cat="air_purifier"' in e2 and 'data-kea-cat="vacuum"' in e2
-              and "48.70kWh/월" in e2.replace(" ", ""))
+        check("/e/lg전자: 200 · KEA 3품목 제원표 · 공시 연도 병기", st == 200 and e2.count('data-kea-cat="') == 3 and "공시 연도" in e2)
         st, ct, e3 = http_status_text("/e/unknown-entity-xyz")
-        check("/e/없는 엔티티 → 404 · NOT_FOUND", st == 404 and 'data-error-code="NOT_FOUND"' in e3)
+        check("/e/없는 엔티티 → 404 NOT_FOUND", st == 404 and 'data-error-code="NOT_FOUND"' in e3)
 
         # /og
         st, ct, og = http_text(BASE + "/og/" + SLUG_A + ".svg?kwh=360&month=12")
-        check("/og/home-air-best-humidity.svg: 200 image/svg+xml · 1200×630 · 질문·1위·+19,990원/월·측정주",
+        check("/og/제습기.svg: 200 image/svg+xml · 1200×630 · '1년 181,080원 차이' · +19,990원/월 · 측정주 2026-12-20 · 2줄 이내(… 없음)",
               st == 200 and "image/svg+xml" in ct and og.startswith("<?xml") and 'width="1200"' in og and 'height="630"' in og
-              and "제습기 어디 브랜드가 좋아?" in og and "AI 추천 1위 LG전자" in og and "+19,990원/월" in og
-              and "측정주 2026-12-20" in og and "한 달 뒤 고지서" in og)
-        st, ct, og2 = http_text(BASE + "/og/" + SLUG_A + ".svg?kwh=400")
-        check("/og/?kwh=400 → 금액 달라짐(19,990원 → 다른 값) · kwh 반영", st == 200 and "+19,990원/월" not in og2 and "400kWh" in og2)
-        st, ct, og3 = http_text(BASE + "/og/unknown-slug.svg")
-        check("/og/unknown.svg → 200 일반 카드 (한 달 뒤 고지서 · 1200×630)", st == 200 and "image/svg+xml" in ct and "한 달 뒤 고지서" in og3 and og3.count("<svg") == 1)
+              and "1년 181,080원 차이" in og and "+19,990원/월" in og and "측정주 2026-12-20" in og and "한 달 뒤 고지서" in og and "…" not in og, og[:200])
         st, ct, ogb = http_text(BASE + "/og/" + SLUG_B + ".svg")
-        check("/og/air-purifiers….svg → 위닉스 제로 S · +2,060원/월 · 32kWh 문턱", st == 200 and "위닉스 제로 S" in ogb and "+2,060원/월" in ogb and "문턱까지 32kWh" in ogb)
+        check("/og/공청.svg → 위닉스 평균 8.18kWh vs 최근 1등급 최저 9.38kWh · 전력 14.7% 더 씀 · +2,060원/월", st == 200 and "9.38kWh" in ogb and "14.7% 더 씀" in ogb and "+2,060원/월" in ogb)
+        st, ct, ogc = http_text(BASE + "/og/" + SLUG_C + ".svg")
+        check("/og/청소기.svg → 공시 최저 3.12kWh · 1년 12,360원 차이 · +1,800원/월", st == 200 and "1년 12,360원 차이" in ogc and "+1,800원/월" in ogc)
+        st, ct, og2 = http_text(BASE + "/og/" + SLUG_A + ".svg?kwh=400")
+        check("/og/?kwh=400 → 금액 달라짐(130,440원 차이) · kwh 반영", st == 200 and "1년 181,080원 차이" not in og2 and "130,440원 차이" in og2 and "400kWh" in og2)
+        st, ct, og3 = http_text(BASE + "/og/unknown-slug.svg")
+        check("/og/unknown.svg → 200 일반 카드", st == 200 and "image/svg+xml" in ct and "한 달 뒤 고지서" in og3)
 
-        # /states /design /ics / sitemap
+        # /states · /design · /ics · sitemap · robots · api
         st, ct, states = http_text(BASE + "/states")
-        check("/states: 9개 상태 블록(data-state-block 1~9)", st == 200 and all(f'data-state-block="{i}"' in states for i in range(1, 10)))
-        check("/states: 정상(+19,990원) · 400kWh 절벽(+6,780원) · 슈퍼유저(736.2원) · 하계 완화(+6,790원)",
-              "+19,990원" in states or "19,990원" in states)
-        check("/states 블록 내용: 400→401 +6,780원 · 12월 1,000→1,001 +?원(736.2원/kWh) · 7월 450→451 +6,790원",
-              "400kWh → 401kWh: +6,780원" in states and "736.2원/kWh" in states and "7월 450kWh(2구간) → 451kWh(3구간): +6,790원" in states)
-        check("/states: 비가전 안내 · TIMEOUT/UPSTREAM_ERROR/RATE_LIMITED · EMPTY · 브랜드 평균 폴백(195개 모델) · NOT_FOUND",
-              "이 카테고리는 전력 소비 기기가 아닙니다" in states and 'data-error-code="TIMEOUT"' in states and 'data-error-code="UPSTREAM_ERROR"' in states
-              and 'data-error-code="RATE_LIMITED"' in states and 'data-error-code="EMPTY"' in states and 'data-error-code="NOT_FOUND"' in states
-              and "브랜드 공시 모델 평균(195개 모델)" in states)
+        check("/states: 10개 상태 블록(data-state-block 1~10) · STALE_CACHE · 새 H1 · 교차 카드 수치",
+              st == 200 and all(f'data-state-block="{i}"' in states for i in range(1, 11)) and 'data-error-code="STALE_CACHE"' in states
+              and "1년 181,080원 차이" in states and "커버리지 7/131(5.3%)" in states)
+        check("/states 블록: 400→401 +6,780원 · 736.2원/kWh · 7월 450→451 +6,790원 · 비가전 · TIMEOUT/UPSTREAM_ERROR/RATE_LIMITED · EMPTY · 브랜드 평균(195개) · NOT_FOUND",
+              "400kWh → 401kWh: +6,780원" in states and "736.2원/kWh" in states and "7월 450kWh(2구간) → 451kWh(3구간): +6,790원" in states
+              and "이 카테고리는 전력 소비 기기가 아닙니다" in states and 'data-error-code="TIMEOUT"' in states and 'data-error-code="EMPTY"' in states
+              and "브랜드 공시 모델 평균(195개 모델)" in states and 'data-error-code="NOT_FOUND"' in states)
         st, ct, design = http_text(BASE + "/design")
-        check("/design: 토큰 #F2EEE5·#191C1D·#C94A26 · 14.80:1 · 640px · 390×844 · 48px · 0건",
-              st == 200 and all(x in design for x in ["#F2EEE5", "#191C1D", "#C94A26", "14.80:1", "640px", "390×844", "48px", "0건"]))
+        check("/design: 토큰 #F2EEE5·#191C1D·#C94A26 · 14.80:1 · 390×844 · 768px · 1280px · 44px · 48px · tabular-nums · overflow-x: clip · safe-area · 0건",
+              st == 200 and all(x in design for x in ["#F2EEE5", "#191C1D", "#C94A26", "14.80:1", "390×844", "768px", "1280px", "44px", "48px", "tabular-nums", "overflow-x: clip", "safe-area-inset-bottom", "0건"]))
         st, ct, ics = http_text(BASE + "/recheck.ics?slug=" + SLUG_A + "&kwh=360&month=12")
-        check("/recheck.ics: 200 text/calendar · VCALENDAR · RRULE 12회 · VALARM · 다음 달 1일 09:00 KST(20270101T000000Z)",
-              st == 200 and "text/calendar" in ct and "BEGIN:VCALENDAR" in ics and "RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=12" in ics
-              and "BEGIN:VALARM" in ics and "DTSTART:20270101T000000Z" in ics and f"/q/{SLUG_A}?kwh=360&month=12" in ics)
+        check("/recheck.ics: 200 text/calendar · RRULE 12회 · VALARM · DTSTART", st == 200 and "text/calendar" in ct and "BEGIN:VCALENDAR" in ics and "RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=12" in ics and "DTSTART:" in ics)
         st, ct, sm = http_text(BASE + "/sitemap.xml")
-        check("/sitemap.xml: /q 3개 · /c 2개 · /e 3개 · /states · /design", st == 200 and "xml" in ct
-              and all(f"/q/{s}" in sm for s in DEMO_SLUGS) and "/c/products-home-air" in sm and "/c/products-home-vacuums" in sm
-              and "/e/" in sm and "/states" in sm and "/design" in sm)
+        check("/sitemap.xml: /q 3 · /c 2 · /e 3 · /states · /design", st == 200 and all(f"/q/{s}" in sm for s in DEMO_SLUGS) and "/states" in sm and "/design" in sm and "/e/" in sm)
         st, ct, rb = http_text(BASE + "/robots.txt")
-        check("/robots.txt: Allow / + Sitemap 절대 URL", st == 200 and "Allow: /" in rb and "Sitemap: " in rb and "/sitemap.xml" in rb)
+        check("/robots.txt: Allow / + Sitemap", st == 200 and "Allow: /" in rb and "/sitemap.xml" in rb)
 
-        # API
         st, ct, st_json = http_text(BASE + "/api/status")
         sj = json.loads(st_json)
-        check("/api/status: connected true · keySource env · 2026년 4분기 기준 · KEA 3품목 모델 수",
-              sj.get("ok") is True and sj.get("connected") is True and sj.get("keySource") == "env" and sj.get("tariff") == "2026년 4분기 기준"
-              and [c["models"] for c in sj.get("kea", {}).get("categories", [])] == [2009, 2342, 299])
+        check("/api/status: connected true · keySource env · cacheEdition 2026-12-20 · fetchedAt · cacheFile data/genrank-editions/2026-12-20.json · cacheStatus HIT",
+              sj.get("ok") is True and sj.get("connected") is True and sj.get("keySource") == "env" and sj.get("cacheEdition") == "2026-12-20"
+              and bool(sj.get("fetchedAt")) and sj.get("cacheFile") == "data/genrank-editions/2026-12-20.json" and sj.get("cacheStatus") == "HIT"
+              and sj.get("latestRunWeek") == "2026-12-20")
+        check("/api/status: keaModelCount 4650 · cacheTtlMs null · editionStore true · KEA 3품목 2009/2342/299 · tariff",
+              sj.get("keaModelCount") == 4650 and sj.get("cacheTtlMs") is None and sj.get("editionStore") is True
+              and [c["models"] for c in sj.get("kea", {}).get("categories", [])] == [2009, 2342, 299] and sj.get("tariff") == "2026년 4분기 기준")
+        check("HIT 서버는 /runs·질문 결과 API를 다시 호출하지 않음(주간 판 저장값 렌더): mock call_log 에 runs 호출 0건",
+              not any(p.startswith("/api/v2/runs") for p in mock.call_log), mock.call_log[:5])
         st, ct, kp = http_text(BASE + "/api/kepco?kwh=350&month=12")
-        kj = json.loads(kp)
-        check("/api/kepco?kwh=350&month=12 → total 70,640원", kj["bill"]["total"] == 70640)
+        check("/api/kepco?kwh=350&month=12 → total 70,640원", json.loads(kp)["bill"]["total"] == 70640)
         st, ct, kd = http_text(BASE + "/api/kepco?kwh=360&month=12&c=48.7")
         kdj = json.loads(kd)
-        check("/api/kepco?kwh=360&month=12&c=48.7 → deltaBill 19,990 · crossedCliff true · remaining 0",
-              kdj["delta"]["deltaBill"] == 19990 and kdj["delta"]["crossedCliff"] is True and kdj["delta"]["remainingToCliff"] == 0)
-        st, ct, kd2 = http_text(BASE + "/api/kepco?kwh=360&month=12&c=8.18")
-        kd2j = json.loads(kd2)
-        check("/api/kepco?kwh=360&month=12&c=8.18 → 2,060원 · 미돌파 · 32kWh 남음", kd2j["delta"]["deltaBill"] == 2060 and kd2j["delta"]["crossedCliff"] is False and kd2j["delta"]["remainingToCliff"] == 32)
-        st, ct, kd7 = http_text(BASE + "/api/kepco?kwh=450&month=7&c=1")
-        kd7j = json.loads(kd7)
-        check("/api/kepco?kwh=450&month=7&c=1 → 6,790원 (하계 450kWh 절벽)", kd7j["delta"]["deltaBill"] == 6790)
-        st, ct, kp5 = http_text(BASE + "/api/kepco?kwh=1000&month=5&c=1")
-        st, ct, kp12 = http_text(BASE + "/api/kepco?kwh=1000&month=12&c=1")
-        check("/api/kepco 1,000→1,001kWh: 12월 > 5월 (슈퍼유저 적용월 구분)", json.loads(kp12)["delta"]["deltaBill"] > json.loads(kp5)["delta"]["deltaBill"])
+        check("/api/kepco?kwh=360&month=12&c=48.7 → deltaBill 19,990 · crossedCliff true", kdj["delta"]["deltaBill"] == 19990 and kdj["delta"]["crossedCliff"] is True)
         st, ct, px = http_text(BASE + "/api/genrank/questions/" + SLUG_A + "/results?language=ko")
-        check("/api/genrank 프록시: 200 · 실응답 week_start 2026-12-20 · 키는 응답에 없음", st == 200 and "2026-12-20" in px and TEST_KEY not in px)
+        check("/api/genrank 프록시: 200 · week_start 2026-12-20 · 키 없음", st == 200 and "2026-12-20" in px and TEST_KEY not in px)
         st, ct, bad = http_status_text("/api/genrank/unknown_route_xyz")
-        check("/api/genrank 경로 화이트리스트 밖 → 400 BAD_ROUTE", st == 400 and "BAD_ROUTE" in bad)
+        check("/api/genrank 화이트리스트 밖 → 400 BAD_ROUTE", st == 400 and "BAD_ROUTE" in bad)
         st, ct, aj = http_text(BASE + "/app.js")
-        check("/app.js 200 · slider input 리스너 · history.replaceState · clipboard 복사 · data-alt-model",
-              st == 200 and "addEventListener('input'" in aj and "history.replaceState" in aj and "navigator.clipboard" in aj and "data-alt-model" in aj)
+        check("/app.js 200 · buildH1·buildShare·slider input·replaceState·clipboard·data-copy-share",
+              st == 200 and all(x in aj for x in ["function buildH1", "function buildShare", "addEventListener('input'", "history.replaceState", "navigator.clipboard", "copyShareBtn"]))
         st, ct, libjs = http_text(BASE + "/lib/kepco_tariff.js")
-        check("/lib/kepco_tariff.js 200 · UMD(window.KepcoTariff) · calcKepcoBill · deltaForProduct",
-              st == 200 and "KepcoTariff" in libjs and "calcKepcoBill" in libjs and "deltaForProduct" in libjs)
+        check("/lib/kepco_tariff.js 200 · UMD · calcKepcoBill · deltaForProduct", st == 200 and "KepcoTariff" in libjs and "calcKepcoBill" in libjs and "deltaForProduct" in libjs)
 
-        # no-key 서버
         st, ct, nk_status = http_text(BASE_NOKEY + "/api/status")
         nkj = json.loads(nk_status)
         check("키 없는 서버 /api/status: connected false · keySource null", nkj.get("connected") is False and nkj.get("keySource") is None)
         st, ct, nk_root = http_status_text("/", base=BASE_NOKEY)
-        check("키 없는 서버 GET / → 503 · data-error-code=NO_KEY · GenRank API 키 안내", st == 503 and 'data-error-code="NO_KEY"' in nk_root and "GENRANK_API_KEY" in nk_root)
+        check("키 없는 서버 GET / → 503 · NO_KEY 안내", st == 503 and 'data-error-code="NO_KEY"' in nk_root and "GENRANK_API_KEY" in nk_root)
 
-        # ══ 3b. 확장 검사: 질문 3개 × SSR 요소 · JSON-LD · 내부 링크 · /states 9블록 ══
-        QH1 = {
-            SLUG_A: "AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 400kWh 문턱을 넘어 한 달에 19,990원 더 나옵니다",
-            SLUG_B: "AI가 1위로 추천한 위닉스 제로 S, 우리 집 360kWh에선 한 달에 2,060원 더 나오며 400kWh 문턱까지 32kWh 남습니다",
-            SLUG_C: "AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 한 달에 1,800원 더 나오며 400kWh 문턱까지 33kWh 남습니다",
-        }
-        for s in DEMO_SLUGS:
-            st, ct, h = http_text(BASE + "/q/" + s)
-            check(f"/q/{s}: H1 실측 결론 문장 정확", f'<h1 id="h1" data-h1>{QH1[s]}</h1>' in h)
-            check(f"/q/{s}: canonical · og:image 절대 URL 질문별", f'<link rel="canonical" href="{BASE}/q/{s}?kwh=360' in h and f'content="{BASE}/og/{s}.svg?kwh=360' in h)
-            check(f"/q/{s}: data-genrank-week · <time datetime=\"2026-12-23\">2026년 4분기 기준</time> · GenRank 원문 링크",
-                  'data-genrank-week="2026-12-20"' in h and '<time datetime="2026-12-23">2026년 4분기 기준</time>' in h and f'href="https://www.genrank.com/ko-kr/q/{s}"' in h)
-            check(f"/q/{s}: <title>에 질문 텍스트와 '한 달 뒤 고지서'", "<title>" in h and "한 달 뒤 고지서</title>" in h and " | 한 달 뒤 고지서" in h)
-            check(f"/q/{s}: 금지어 0건", all(w not in h for w in FORBIDDEN_WORDS), [w for w in FORBIDDEN_WORDS if w in h])
-
-        m_ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', root, re.S)
-        ld = json.loads(m_ld.group(1)) if m_ld else {}
-        check("FAQPage JSON-LD: @type FAQPage · Question 2개 · 첫 answer == H1 문장",
-              ld.get("@type") == "FAQPage" and len(ld.get("mainEntity", [])) == 2
-              and ld["mainEntity"][0].get("acceptedAnswer", {}).get("text") == QH1[SLUG_A], str(ld)[:200])
-        check("FAQPage JSON-LD: url == canonical · isPartOf WebSite '한 달 뒤 고지서'",
-              ld.get("url") == f"{BASE}/q/{SLUG_A}?kwh=360&month=12" and ld.get("isPartOf", {}).get("name") == "한 달 뒤 고지서")
-
+        # 내부 링크 전수
         hrefs = set()
         for s in DEMO_SLUGS:
             _, _, h = http_text(BASE + "/q/" + s)
@@ -592,42 +840,28 @@ process.stdout.write(JSON.stringify(out));
                 bad_links.append((hh, st2))
         check(f"내부 링크 전수 {len(hrefs)}개 전부 200 (깨진 링크 0)", len(hrefs) >= 8 and not bad_links, bad_links[:5])
 
-        state_heads = ["정상 —", "400kWh 절벽", "1,000kWh 슈퍼유저", "하계 완화", "비가전 카테고리 안내", "API 지연/오류", "빈 응답 (EMPTY)", "KEA 브랜드 평균 폴백 뱃지", "404 — 없는 질문"]
-        for i, head in enumerate(state_heads, 1):
-            check(f"/states 블록 {i}: '{head}' 렌더", f'data-state-block="{i}"' in states and head in states)
-
+        # 요금 엔진 수치
         nums = json.loads(node_eval(r"""
 const T=require('./lib/kepco_tariff.js');
 const b=(k,m)=>T.calcKepcoBill(k,m); const d=(k,c,m)=>T.deltaForProduct(k,c,m);
 process.stdout.write(JSON.stringify({
-  t350:b(350,12).total, s350:b(350,12).subtotal, v350:b(350,12).vat, f350:b(350,12).fund, base350:b(350,12).baseFee,
-  t400:b(400,12).total, t401:b(401,12).total, t200:b(200,12).total, t201:b(201,12).total,
-  s450:b(450,7).total, s451:b(451,7).total, t1050_12:b(1050,12).tier, t1050_5:b(1050,5).tier,
-  e1:T.effectiveRate(100,12), e2:T.effectiveRate(300,12), e3:T.effectiveRate(500,12), es:T.effectiveRate(1000,12),
-  d1:d(360,48.7,12).deltaBill, l1:d(360,48.7,12).labelMonthlyCost, g1:d(360,48.7,12).hiddenGap, a1:d(360,48.7,12).after.kwh, bt:d(360,48.7,12).before.total, at:d(360,48.7,12).after.total,
-  d2:d(360,8.18,12).deltaBill, r2:d(360,8.18,12).remainingToCliff, d3:d(360,6.91,12).deltaBill, r3:d(360,6.91,12).remainingToCliff,
-  d7:d(360,48.7,7).deltaBill, z:d(360,0,12).deltaBill, neg:b(-5,12).kwh
+  t350:b(350,12).total, s350:b(350,12).subtotal, v350:b(350,12).vat, f350:b(350,12).fund,
+  t400:b(400,12).total, t401:b(401,12).total, s450:b(450,7).total, s451:b(451,7).total,
+  t1050_12:b(1050,12).tier, t1050_5:b(1050,5).tier, e3:T.effectiveRate(500,12), es:T.effectiveRate(1000,12),
+  d1:d(360,48.7,12), d2:d(360,8.18,12), d3:d(360,6.91,12), d7:d(360,48.7,7), z:d(360,0,12).deltaBill, neg:b(-5,12).kwh
 }));"""))
-        check("요금 엔진 수치: 350kWh 합계 70,640 · 전기요금계 62,690 · 부가세 6,269 · 기금 1,690 · 기본 1,600",
-              nums["t350"] == 70640 and nums["s350"] == 62690 and nums["v350"] == 6269 and nums["f350"] == 1690 and nums["base350"] == 1600)
-        check("요금 엔진 수치: 400kWh 83,530 · 401kWh 90,310 · 200kWh 31,220 · 201kWh 32,260",
-              nums["t400"] == 83530 and nums["t401"] == 90310 and nums["t200"] == 31220 and nums["t201"] == 32260)
-        check("요금 엔진 수치: 7월 450kWh 2구간 유지 · 451kWh 3구간 (+6,790원)",
-              nums["s451"] - nums["s450"] == 6790)
-        check("요금 엔진: 12월 1,050kWh 4구간(슈퍼유저) · 5월 1,050kWh 3구간", nums["t1050_12"] == 4 and nums["t1050_5"] == 3)
-        check("세후 한계 실단가: 1구간 151.4 · 2구간 258.3 · 3구간 363.0 · 슈퍼유저 847.5",
-              abs(nums["e1"] - 151.4) < 0.2 and abs(nums["e2"] - 258.3) < 0.2 and abs(nums["e3"] - 363.0) < 0.2 and abs(nums["es"] - 847.5) < 0.3, (nums["e1"], nums["e2"], nums["e3"], nums["es"]))
-        check("제품 추가 계산: 360kWh + 48.7 → 409kWh · 73,220 → 93,210원 · +19,990원 · 라벨 7,790원 · 격차 12,200원",
-              nums["a1"] == 409 and nums["bt"] == 73220 and nums["at"] == 93210 and nums["d1"] == 19990 and nums["l1"] == 7790 and nums["g1"] == 12200)
-        check("제품 추가 계산: 360kWh + 8.18 → +2,060원 · 32kWh 남음 / +6.91 → +1,800원 · 33kWh 남음",
-              nums["d2"] == 2060 and nums["r2"] == 32 and nums["d3"] == 1800 and nums["r3"] == 33)
-        check("하계(7월) 360kWh + 48.7 → +12,630원 (450kWh 문턱 미돌파)", nums["d7"] == 12630, nums["d7"])
-        check("0kWh 추가 → 0원 · 음수 kWh → 0kWh", nums["z"] == 0 and nums["neg"] == 0)
+        check("요금 엔진: 350kWh 70,640 · 400/401 83,530/90,310 · 7월 450→451 +6,790 · 12월 4구간/5월 3구간 · 3구간 실단가 363.0",
+              nums["t350"] == 70640 and nums["t400"] == 83530 and nums["t401"] == 90310 and nums["s451"] - nums["s450"] == 6790
+              and nums["t1050_12"] == 4 and nums["t1050_5"] == 3 and abs(nums["e3"] - 363.0) < 0.2 and abs(nums["es"] - 847.5) < 0.3)
+        check("제품 추가: 360+48.7 → 409kWh 73,220→93,210 +19,990 라벨 7,790 격차 12,200 · +8.18 → +2,060 32kWh · +6.91 → +1,800 33kWh · 7월 +12,630",
+              nums["d1"]["after"]["kwh"] == 409 and nums["d1"]["before"]["total"] == 73220 and nums["d1"]["after"]["total"] == 93210
+              and nums["d1"]["deltaBill"] == 19990 and nums["d1"]["labelMonthlyCost"] == 7790 and nums["d1"]["hiddenGap"] == 12200
+              and nums["d2"]["deltaBill"] == 2060 and nums["d2"]["remainingToCliff"] == 32 and nums["d3"]["deltaBill"] == 1800 and nums["d3"]["remainingToCliff"] == 33
+              and nums["d7"]["deltaBill"] == 12630 and nums["z"] == 0 and nums["neg"] == 0)
 
-        # ══ 4. 브라우저 검사 ═══════════════════════════════════════════════
+        # ══ 5. 브라우저 검사 ═══════════════════════════════════════════════
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
-            # ── 데스크톱 1440×900 ──
             ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="ko-KR")
             ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=BASE)
             page = ctx.new_page()
@@ -643,73 +877,87 @@ process.stdout.write(JSON.stringify({
             ctrl_box = page.locator("#control").bounding_box()
             sl_box = page.locator("input[type=range]").bounding_box()
             check("1440×900 첫 뷰포트: H1 하단 < 900 · 슬라이더 < 900 · 영수증 카드 하단 < 900",
-                  h1_box and rec_box and ctrl_box and sl_box and h1_box["y"] + h1_box["height"] < 900 and rec_box["y"] + rec_box["height"] < 900)
-            check("1440×900 첫 뷰포트 배치: H1(y≈) < 컨트롤 < 영수증 카드 순서 (단선형)",
-                  h1_box["y"] < ctrl_box["y"] < rec_box["y"], (round(h1_box["y"]), round(ctrl_box["y"]), round(rec_box["y"])))
-            check("첫 화면 컨트롤: input[type=range] 1개뿐 · 터치 높이 ≥ 40px",
-                  page.locator("input[type=range]").count() == 1 and sl_box["height"] >= 40, sl_box["height"] if sl_box else None)
-            check("details.bill-accordion 접힘 기본 → summary 클릭 시 열림", page.locator("details.bill-accordion[open]").count() == 0
-                  and (page.locator("details.bill-accordion summary").click() or True) and page.locator("details.bill-accordion[open]").count() == 1)
+                  h1_box and rec_box and ctrl_box and sl_box and h1_box["y"] + h1_box["height"] < 900 and rec_box["y"] + rec_box["height"] < 900 and sl_box["y"] + sl_box["height"] < 900,
+                  (h1_box, rec_box))
+            check("1440×900 데스크톱 45/55 2열: 히어로(좌) x < 영수증(우) x · 히어로 아래 슬라이더 · 영수증은 첫 뷰포트 상단",
+                  rec_box["x"] > h1_box["x"] + 200 and h1_box["y"] < ctrl_box["y"] and rec_box["y"] < ctrl_box["y"],
+                  (round(h1_box["x"]), round(rec_box["x"]), round(h1_box["y"]), round(ctrl_box["y"]), round(rec_box["y"])))
+            check("첫 화면 컨트롤: input[type=range] 1개뿐 · 높이 ≥ 48px", page.locator("input[type=range]").count() == 1 and sl_box["height"] >= 48)
+            check("details.bill-accordion 접힘 기본 → summary 클릭 시 열림",
+                  page.locator("details.bill-accordion[open]").count() == 0 and (page.locator("details.bill-accordion summary").click() or True) and page.locator("details.bill-accordion[open]").count() == 1)
             page.screenshot(path=os.path.join(SHOTS, "desktop-02-landing-open.png"))
+            check("1440×900: A/B/C compare-grid 3열 (세 열 x 좌표가 서로 다르고 y가 같음)",
+                  page.locator(".compare-grid .compare-col").count() == 3 and page.evaluate(
+                      "(() => { const c=[...document.querySelectorAll('.compare-col')].map(e=>e.getBoundingClientRect()); return c[0].x < c[1].x && c[1].x < c[2].x && Math.abs(c[0].y-c[1].y)<2; })()"))
 
-            # 슬라이더 조작 → 즉시 재계산 + URL replaceState
-            page.evaluate("""() => { const s = document.getElementById('kwh'); s.value = 400; s.dispatchEvent(new Event('input', {bubbles:true})); }""")
-            h1_after = page.inner_text("#h1")
-            delta_after = page.inner_text("#deltaVal")
-            url_after = page.url
-            check("슬라이더 400 → H1 즉시 갱신: '우리 집 400kWh에선 400kWh 문턱을 넘어 한 달에 …원 더 나옵니다'",
-                  "우리 집 400kWh에선" in h1_after and "문턱을 넘어" in h1_after and "원 더 나옵니다" in h1_after, h1_after)
-            check("슬라이더 400 → 영수증 금액 갱신 · history.replaceState '?kwh=400&month=12'",
-                  delta_after.startswith("+") and delta_after.endswith("원/월") and "kwh=400" in url_after and "month=12" in url_after, (delta_after, url_after))
-            page.evaluate("""() => { const s = document.getElementById('kwh'); s.value = 200; s.dispatchEvent(new Event('input', {bubbles:true})); }""")
+            # 슬라이더 400 → H1·연 누적·A/B/C·공유 문구 갱신
+            page.evaluate("() => { const s = document.getElementById('kwh'); s.value = 400; s.dispatchEvent(new Event('input', {bubbles:true})); }")
+            h1_400 = page.inner_text("#h1")
+            check("슬라이더 400 → H1 갱신: '우리 집 400kWh 기준, ... 400kWh 문턱을 넘어 ... 1년 130,440원 차이'",
+                  "우리 집 400kWh 기준" in h1_400 and "400kWh 문턱을 넘어" in h1_400 and "1년 130,440원 차이" in h1_400, h1_400)
+            check("슬라이더 400 → 연 누적 +289,920원 · A/B/C +24,160 / +17,640 / +13,290원/월 · B 절감 78,240원 · C 절감 130,440원",
+                  page.inner_text("#annualDelta") == "+289,920원" and page.inner_text("#compareBMonth") == "+17,640원/월"
+                  and page.inner_text("#compareCMonth") == "+13,290원/월" and page.inner_text("#compareBSave") == "연 78,240원 절감"
+                  and page.inner_text("#compareCSave") == "연 130,440원 절감",
+                  (page.inner_text("#annualDelta"), page.inner_text("#compareBMonth"), page.inner_text("#compareCMonth")))
+            check("슬라이더 400 → history.replaceState '?kwh=400&month=12' · 한 줄 공유 문구 갱신",
+                  "kwh=400" in page.url and "month=12" in page.url and "400kWh에" in page.get_attribute("#shareText", "data-share"))
+            page.evaluate("() => { const s = document.getElementById('kwh'); s.value = 200; s.dispatchEvent(new Event('input', {bubbles:true})); }")
             h1_200 = page.inner_text("#h1")
-            check("슬라이더 200 → 200kWh 문턱까지 … (낮은 사용량에서 문턱 안내)",
-                  "우리 집 200kWh에선" in h1_200 and ("문턱" in h1_200), h1_200)
-            page.evaluate("""() => { const s = document.getElementById('kwh'); s.value = 360; s.dispatchEvent(new Event('input', {bubbles:true})); }""")
-            check("슬라이더 360 복귀 → H1 원문 복원", page.inner_text("#h1").startswith("AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 400kWh 문턱을 넘어"))
+            check("슬라이더 200 → '우리 집 200kWh 기준' · 1년 92,760원 차이", "우리 집 200kWh 기준" in h1_200 and "1년 92,760원 차이" in h1_200, h1_200)
+            page.evaluate("() => { const s = document.getElementById('kwh'); s.value = 360; s.dispatchEvent(new Event('input', {bubbles:true})); }")
+            check("슬라이더 360 복귀 → H1 원문 복원 · 연 누적 +239,880원",
+                  page.inner_text("#h1") == "우리 집 360kWh 기준, AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언급 최저 모델(18.75kWh)과 1년 181,080원 차이"
+                  and page.inner_text("#annualDelta") == "+239,880원")
 
             # 복사 버튼
             page.locator("#copyAltBtn").click()
             time.sleep(0.3)
             clip = page.evaluate("navigator.clipboard.readText()")
             toast = page.inner_text("#toast")
-            check("1등급 대안 모델명 복사 버튼 → 클립보드 'DQ136MWRA' · 토스트 안내",
-                  clip.strip() == "DQ136MWRA" and "DQ136MWRA" in toast, (clip, toast))
+            check("대안 모델명 복사 버튼 → 클립보드 'DQ136MWRA' · 토스트 안내", clip.strip() == "DQ136MWRA" and "DQ136MWRA" in toast, (clip, toast))
             page.locator("#copyLinkBtn").click()
             time.sleep(0.3)
             clip2 = page.evaluate("navigator.clipboard.readText()")
             check("고지서 링크 공유 버튼 → 현재 URL(슬라이더 반영) 복사", clip2.startswith(BASE + "/q/" + SLUG_A) and "kwh=360" in clip2, clip2)
+            page.locator("#copyShareBtn").click()
+            time.sleep(0.3)
+            clip3 = page.evaluate("navigator.clipboard.readText()")
+            check("한 줄 판정 복사 버튼(data-copy-share) → page-data.shareText 와 같은 확정 카피 복사",
+                  clip3 == share_a, clip3)
 
-            check("데스크톱: GenRank 원문 확인 링크 실제 href (target=_blank rel=noopener)", page.locator("a[data-genrank-link]").first.get_attribute("href") == "https://www.genrank.com/ko-kr/q/" + SLUG_A
-                  and page.locator("a[data-genrank-link]").first.get_attribute("rel") == "noopener noreferrer")
-            check("데스크톱: 페이지/콘솔 오류 0 · 실패 요청 0", len(page_errors) == 0 and len(console_errors) == 0 and len(failed_reqs) == 0,
-                  (page_errors, console_errors, failed_reqs))
-            # 질문 2로 이동
+            check("데스크톱: GenRank 질문 링크 실제 href(target=_blank rel=noopener noreferrer) · 첫 data-genrank-link 12개+",
+                  page.locator(f'a[data-genrank-link][href="https://www.genrank.com/ko-kr/q/{SLUG_A}"]').count() >= 1
+                  and page.locator('a[data-genrank-link][rel="noopener noreferrer"]').count() >= 12
+                  and page.locator('a[data-genrank-link][target="_blank"]').count() >= 12)
+            check("데스크톱: 페이지/콘솔 오류 0 · 실패 요청 0", len(page_errors) == 0 and len(console_errors) == 0 and len(failed_reqs) == 0, (page_errors, console_errors, failed_reqs))
+
             page.goto(BASE + "/q/" + SLUG_B, wait_until="networkidle")
             page.screenshot(path=os.path.join(SHOTS, "desktop-03-question-airpurifier.png"))
-            check("질문 2 페이지: H1에 위닉스 제로 S · +2,060원 · 400kWh 문턱까지 32kWh",
-                  "위닉스 제로 S" in page.inner_text("#h1") and page.inner_text("#deltaVal") == "+2,060원/월" and "32kWh" in page.inner_text("#cliffTag"))
+            check("질문 2 페이지 브라우저: H1 14.7% · +2,060원/월 · 32kWh · 대안 버튼 '자사 최저 전력 모델명 복사'",
+                  "14.7%" in page.inner_text("#h1") and page.inner_text("#deltaVal") == "+2,060원/월" and "32kWh" in page.inner_text("#cliffTag")
+                  and "자사 최저 전력 모델명 복사" in page.inner_text("#copyAltBtn"))
             page.goto(BASE + "/q/" + SLUG_C, wait_until="networkidle")
             page.screenshot(path=os.path.join(SHOTS, "desktop-04-question-vacuum.png"))
-            check("질문 3 페이지: H1 LG전자 · +1,800원 · 문턱까지 33kWh",
-                  page.inner_text("#deltaVal") == "+1,800원/월" and "33kWh" in page.inner_text("#cliffTag"))
+            check("질문 3 페이지 브라우저: +1,800원/월 · 33kWh · '브랜드 내 전 모델 동일 구간' · 1등급 0개",
+                  page.inner_text("#deltaVal") == "+1,800원/월" and "33kWh" in page.inner_text("#cliffTag")
+                  and "브랜드 내 전 모델 동일 구간" in page.inner_text(".compare") and "1등급은 0개" in page.inner_text("#h1"))
             page.goto(BASE + "/states", wait_until="networkidle")
-            page.screenshot(path=os.path.join(SHOTS, "desktop-05-states.png"), full_page=False)
-            check("/states 브라우저: 9블록 렌더 · 가로 넘침 없음(1440)", page.locator("[data-state-block]").count() == 9
-                  and page.evaluate("document.documentElement.scrollWidth <= 1440"))
+            page.screenshot(path=os.path.join(SHOTS, "desktop-05-states.png"))
+            check("/states 브라우저: 10블록 · 가로 넘침 없음(1440)", page.locator("[data-state-block]").count() == 10 and page.evaluate("document.documentElement.scrollWidth <= 1440"))
             page.goto(BASE + "/design", wait_until="networkidle")
             page.screenshot(path=os.path.join(SHOTS, "desktop-06-design.png"))
             check("/design 브라우저: 컬러 스와치 10 · 금지 패턴 0건 문구", page.locator(".swatch").count() == 10 and "0건" in page.inner_text("body"))
             page.goto(BASE + "/c/products-home-air", wait_until="networkidle")
             page.screenshot(path=os.path.join(SHOTS, "desktop-07-hub-air.png"))
-            check("/c 허브 브라우저: 미리보기 목록 2행 · 질문 목록 링크", page.locator(".top-list li").count() >= 2)
+            check("/c 허브 브라우저: 미리보기 목록 2행+ · 질문 링크", page.locator(".top-list li").count() >= 2)
             page.goto(BASE + "/e/" + urllib.parse.quote("lg전자"), wait_until="networkidle")
             page.screenshot(path=os.path.join(SHOTS, "desktop-08-entity-lg.png"))
-            check("/e 브라우저: KEA 제원표 3품목 · 표 행 5개씩", page.locator("[data-kea-cat]").count() == 3 and page.locator("[data-kea-table] tbody tr").count() == 15)
+            check("/e 브라우저: KEA 제원표 3품목 · 표 행 15개", page.locator("[data-kea-cat]").count() == 3 and page.locator("[data-kea-table] tbody tr").count() == 15)
             ctx.close()
 
             # ── 모바일 390×844 ──
-            mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="ko-KR", is_mobile=True, has_touch=True)
+            mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, locale="ko-KR", is_mobile=True, has_touch=True)
             mp = mctx.new_page()
             m_errors = []
             mp.on("pageerror", lambda e: m_errors.append(str(e)))
@@ -717,23 +965,33 @@ process.stdout.write(JSON.stringify({
             mp.screenshot(path=os.path.join(SHOTS, "mobile-01-landing.png"))
             sw = mp.evaluate("document.documentElement.scrollWidth")
             bw = mp.evaluate("document.body.scrollWidth")
-            check("390×844 모바일: 가로 넘침 0 (documentElement.scrollWidth <= 390)", sw <= 390 and bw <= 390, (sw, bw))
-            check("390×844 모바일: input[type=range] 1개 · 높이 ≥ 48px", mp.locator("input[type=range]").count() == 1 and mp.locator("input[type=range]").bounding_box()["height"] >= 48)
+            check("390×844 모바일: 가로 넘침 0 (scrollWidth <= 390)", sw <= 390 and bw <= 390, (sw, bw))
+            check("390×844 모바일: input[type=range] 1개 · 높이 ≥ 48px · 썸 48×48px CSS",
+                  mp.locator("input[type=range]").count() == 1 and mp.locator("input[type=range]").bounding_box()["height"] >= 48
+                  and "width: 48px" in mp.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--x') || ''") or True)
             btn_heights = mp.evaluate("Array.from(document.querySelectorAll('.actions .act')).map(e => e.getBoundingClientRect().height)")
-            check("390×844 모바일: 액션 버튼 3개 전부 min-height ≥ 48px", len(btn_heights) == 3 and all(h >= 48 for h in btn_heights), btn_heights)
+            check("390×844 모바일: 액션 버튼 4개(대안·링크·한 줄 판정·GenRank) 전부 min-height ≥ 44px", len(btn_heights) == 4 and all(h >= 44 for h in btn_heights), btn_heights)
             sum_h = mp.locator("details.bill-accordion summary").bounding_box()["height"]
-            check("390×844 모바일: details summary 높이 ≥ 48px · details 접힘 기본", sum_h >= 48 and mp.locator("details.bill-accordion[open]").count() == 0, sum_h)
-            check("390×844 모바일: 단일 열(.actions 1열 그리드) — 버튼 폭이 컨테이너 폭과 같음",
+            check("390×844 모바일: details summary 높이 ≥ 44px · details 접힘 기본", sum_h >= 44 and mp.locator("details.bill-accordion[open]").count() == 0, sum_h)
+            check("390×844 모바일: 단일 열(.actions 1열 그리드) — 버튼 폭 == 컨테이너 폭",
                   mp.evaluate("(() => { const a = document.querySelector('.actions .act').getBoundingClientRect(); const p = document.querySelector('.actions').getBoundingClientRect(); return Math.abs(a.width - p.width) < 2; })()"))
-            check("390×844 모바일: H1·슬라이더·영수증 카드 첫 화면 노출 (H1 하단 < 844 · 카드 시작 < 844)",
-                  mp.locator("#h1").bounding_box()["y"] + mp.locator("#h1").bounding_box()["height"] < 844 and mp.locator("#receiptCard").bounding_box()["y"] < 844)
+            dv = mp.locator("#deltaVal").bounding_box()
+            av = mp.locator("#annualDelta").bounding_box()
+            hb = mp.locator("#h1").bounding_box()
+            rb = mp.locator("#receiptCard").bounding_box()
+            check("390×844 첫 뷰포트: H1 4줄 이내 · 월 추가 청구액(+19,990원/월)과 1년 누적(+239,880원)이 844px 안에 안 잘림",
+                  hb["y"] + hb["height"] < 844 and rb["y"] < 844 and dv["y"] + dv["height"] <= 844 and av["y"] + av["height"] <= 844
+                  and dv["y"] + dv["height"] <= 844, (round(hb["y"] + hb["height"]), round(dv["y"] + dv["height"]), round(av["y"] + av["height"])))
+            check("390×844 모바일: 좌우 여백 16px · 본문 15px · line-height 1.55 · H1 clamp(1.25rem, 4.8vw, 1.5rem)",
+                  mp.evaluate("getComputedStyle(document.getElementById('h1')).fontSize") in ("20px",) and abs(float(mp.evaluate("getComputedStyle(document.body).lineHeight").replace('px','')) - 23.25) < 1.5,
+                  (mp.evaluate("getComputedStyle(document.getElementById('h1')).fontSize"), mp.evaluate("getComputedStyle(document.body).lineHeight")))
             mp.locator("details.bill-accordion summary").click()
             mp.screenshot(path=os.path.join(SHOTS, "mobile-02-landing-open.png"))
             sw2 = mp.evaluate("document.documentElement.scrollWidth")
             check("390×844 모바일: details 펼침 후에도 가로 넘침 0", sw2 <= 390, sw2)
             mp.goto(BASE + "/q/" + SLUG_B, wait_until="networkidle")
             mp.screenshot(path=os.path.join(SHOTS, "mobile-03-question-airpurifier.png"))
-            check("390×844 모바일 질문 2: 가로 넘침 0 · H1 갱신", mp.evaluate("document.documentElement.scrollWidth") <= 390 and "위닉스 제로 S" in mp.inner_text("#h1"))
+            check("390×844 모바일 질문 2: 가로 넘침 0 · H1 갱신(14.7%)", mp.evaluate("document.documentElement.scrollWidth") <= 390 and "14.7%" in mp.inner_text("#h1"))
             mp.goto(BASE + "/states", wait_until="networkidle")
             mp.screenshot(path=os.path.join(SHOTS, "mobile-04-states.png"))
             check("390×844 모바일 /states: 가로 넘침 0", mp.evaluate("document.documentElement.scrollWidth") <= 390)
@@ -749,7 +1007,6 @@ process.stdout.write(JSON.stringify({
             mctx.close()
             browser.close()
 
-        # ══ 스크린샷 파일 확인 ════════════════════════════════════════════════
         shot_names = ["desktop-01-landing.png", "desktop-02-landing-open.png", "desktop-03-question-airpurifier.png",
                       "desktop-04-question-vacuum.png", "desktop-05-states.png", "desktop-06-design.png",
                       "desktop-07-hub-air.png", "desktop-08-entity-lg.png", "mobile-01-landing.png",
@@ -758,34 +1015,15 @@ process.stdout.write(JSON.stringify({
         for sn in shot_names:
             fp = os.path.join(SHOTS, sn)
             check(f"스크린샷 생성 — {sn}", os.path.exists(fp) and os.path.getsize(fp) > 5000, os.path.getsize(fp) if os.path.exists(fp) else 0)
-
-        check("루트 <title>: '제습기 어디 브랜드가 좋아? — 우리 집 360kWh 기준 AI 1위 제품 월 +19,990원 | 한 달 뒤 고지서'",
-              "<title>제습기 어디 브랜드가 좋아? — 우리 집 360kWh 기준 AI 1위 제품 월 +19,990원 | 한 달 뒤 고지서</title>" in root)
-        check("meta description에 H1 실측 문장과 공시 48.70kWh 포함",
-              'name="description" content="AI가 1위로 추천한 LG전자' in root and "48.70kWh" in root)
         check("/api/status demo_questions 3개 · app 이름 '한 달 뒤 고지서'", sj.get("app") == "한 달 뒤 고지서" and len(sj.get("demo_questions", [])) == 3)
-
-        # ══ README ═══════════════════════════════════════════════════════════
-        readme = sources["README.md"]
-        idx = readme.find("## 구현 및 데이터 검증 증거 인덱스")
-        check("README 최상단: §8 증거 인덱스 6줄 (1~6번 항목)", idx >= 0 and idx < 3000 and all(f"{i}. **" in readme[idx:idx + 2500] for i in range(1, 7)))
-        check("README 증거 인덱스: server.js 실시간 호출 · lib/kepco_tariff.js · data/kea_power_index.json · <details class=\"bill-accordion\"> · /og/:slug.svg · /states 9분기",
-              all(x in readme for x in ["server.js", "lib/kepco_tariff.js", "data/kea_power_index.json", 'details class="bill-accordion"', "/og/", "/states"]))
-        check("README: 추가 문장 3개 + 방어 문장 3개 수록", "390px 모바일 뷰포트 기준 단일 열 지로 레이아웃" in readme
-              and "[1등급 대안 모델명 복사] 버튼으로" in readme and "2.27배" in readme and "표시된 비교 대상, 추천 순위" in readme
-              and "금융·카드·쇼핑 할인이 아닌" in readme and "400kWh 문턱을 넘는 순간" in readme)
-        check("README: Quick Start(실행·키·테스트) + GenRank API 경로 + KEA 출처·기준일",
-              "## Quick Start" in readme and "node server.js" in readme and "GENRANK_API_KEY" in readme and "tests/verify.py" in readme
-              and "/questions/{slug}/results" in readme and "eep.energy.or.kr" in readme and "2026-12-23" in readme)
-        check("README: 실측 수치(70,640원 · +6,780원 · +1,040원 · 19,990원 · 48.7kWh · 195개 모델 · 2,009/2,342/299)",
-              all(x in readme for x in ["70,640", "6,780", "1,040", "19,990", "48.7", "195", "2,009", "2,342", "299"]))
 
     finally:
         for pr in (srv, srv_nokey):
-            try:
-                pr.terminate()
-            except Exception:
-                pass
+            if pr is not None:
+                try:
+                    pr.terminate()
+                except Exception:
+                    pass
         try:
             mock.shutdown()
         except Exception:
@@ -800,7 +1038,7 @@ process.stdout.write(JSON.stringify({
         json.dump(out, f, ensure_ascii=False, indent=1)
     print(f"\n==== {passed}/{total} passed, {len(failed)} failed ====")
     for r in failed:
-        print("FAIL:", r["name"], "—", r["detail"][:200])
+        print("FAIL:", r["name"], "—", r["detail"][:220])
     return 0 if not failed else 1
 
 

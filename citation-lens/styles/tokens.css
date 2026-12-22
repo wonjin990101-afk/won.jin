@@ -1,10 +1,11 @@
 /* ==========================================================================
-   한 달 뒤 고지서 — styles/tokens.css (디자인 토큰)
+   한 달 뒤 고지서 — styles/tokens.css (디자인 토큰 · v2.1)
    --------------------------------------------------------------------------
    전기요금 지로·영수증 용지의 문법: 종이 바탕 #F2EEE5 · 잉크 #191C1D · 주홍 #C94A26
    · 명도 대비: 잉크 #191C1D on 종이 #F2EEE5 = 14.80:1 (WCAG AAA)
-   · 모바일 375px 단일 열 전환 · 390×844 가로 넘침 0 · 터치 영역 48px 이상
-   · 금지 패턴 0건: 그라데이션 0 · 유리 효과(backdrop-filter) 0 · 이모지 0 · 웹폰트 0
+   · 모바일 390×844 단일 열 · overflow-x: clip (가로 넘침 0) · 터치 44px / 썸 48×48px
+   · 브레이크포인트 390px · 768px · 1280px (@media 실분기)
+   · 금지 패턴 0건: 그라데이션 0 · 유리 효과(backdrop-filter) 0 · 이모지 0 · 웹폰트 0 · border-radius 0
    서버 인라인 <style> 이 이 토큰 값을 그대로 쓰고, 이 파일은 링크용 토큰 사본입니다.
    ========================================================================== */
 
@@ -19,8 +20,32 @@
   --accent: #C94A26;
   --accent-dark: #9E3618;
   --ok: #2F5D3A;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 28px;
 
   --serif: Georgia, "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", serif;
   --sans: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html, body { overflow-x: clip; }
+
+.receipt-num, .breakdown dd, .delta-line, .gap-line { font-variant-numeric: tabular-nums; }
+
+input[type="range"], a.genrank-link, summary, .act { min-height: 44px; min-width: 44px; }
+input[type="range"]::-webkit-slider-thumb { width: 48px; height: 48px; }
+
+footer { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+
+@media (max-width: 390px) {
+  main { padding: 0 var(--space-md); }
+  h1 { font-size: clamp(1.25rem, 4.8vw, 1.5rem); line-height: 1.32; }
+}
+@media (min-width: 768px) {
+  .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); }
+}
+@media (min-width: 1280px) {
+  main { max-width: 1160px; margin: 0 auto; }
 }

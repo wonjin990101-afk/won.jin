@@ -1,11 +1,11 @@
 'use strict';
 /* ============================================================================
- * 한 달 뒤 고지서 — server.js (SSR + GenRank API v2 실시간 + 한전 누진 엔진 + KEA 공시)
+ * 한 달 뒤 고지서 — server.js v2.1 (SSR + GenRank API v2 주간 판 캐시 + 한전 누진 엔진 + KEA 공시 교차)
  *
  * ── 오류 분기 표 (모든 외부 호출과 화면 분기를 여기서 전부 나열한다) ────────────
  *  | 상황                                   | HTTP | 코드            | 화면/동작                                  |
  *  |----------------------------------------|------|-----------------|--------------------------------------------|
- *  | GenRank 키 없음                        | 200  | (테스트) NO_KEY | /api/status connected:false · SSR 은 503 안내 |
+ *  | GenRank 키 없음                        | 503  | NO_KEY          | /api/status connected:false · SSR 은 503 안내 |
  *  | GenRank 404 (없는 질문/엔티티/카테고리) | 404  | NOT_FOUND       | 404 페이지 + 가전 질문 3개 링크            |
  *  | GenRank 401/403                        | 503  | UNAUTHORIZED    | 상태 패널 + 다시 시도                      |
  *  | GenRank 429                            | 503  | RATE_LIMITED    | Retry-After 안내 + 다시 시도               |
@@ -15,9 +15,13 @@
  *  | 응답은 왔는데 responses/entities 0개   | 200  | EMPTY           | 빈 응답 안내 + 다른 질문 링크              |
  *  | KEA 미매칭(모델·브랜드 모두 없음)      | 200  | KEA_UNMATCHED   | 비가전/미커버 안내 + 가전 질문 3개 추천    |
  *  | KEA 브랜드 평균 폴백                   | 200  | (badge)         | "브랜드 공시 모델 평균(N개 모델)" 뱃지     |
+ *  | 주간 판 API 오류(저장 판 있음)         | 200  | STALE_CACHE     | 마지막 저장 edition 으로 렌더 · 상태줄 "오프라인 캐시 기준" |
  *  | 알 수 없는 경로                        | 404  | NOT_FOUND       | 404 페이지                                 |
- *  | /states                                | 200  | —               | 9개 상태 블록을 실제 컴포넌트로 렌더        |
+ *  | /states                                | 200  | —               | 10개 상태 블록을 실제 컴포넌트로 렌더      |
  * ── 키는 서버 환경변수 GENRANK_API_KEY 에만 (HTML·JS·응답 어디에도 출력하지 않음) ──
+ * ── 주간 판(edition) 캐시: lib/genrank_cache.js — /runs?language=ko&weeks=1(최신 주 확인, 1시간 1회)
+ *    → data/genrank-editions/{week_start}.json 있으면 HIT (API 재호출 0)
+ *    → 새 주 완료 시 6회 순차 수집 → 원자적 저장 → REFRESHED_NEW_WEEK → 전주 대비 ▲▼ 계산 ──
  * ========================================================================== */
 
 const http = require('http');
@@ -30,10 +34,11 @@ const ENV_KEY = (process.env.GENRANK_API_KEY || '').trim();
 const UPSTREAM_BASE = (process.env.GENRANK_API_BASE || 'https://www.genrank.com/api/v2').replace(/\/$/, '');
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://citation-lens.onrender.com').replace(/\/$/, '');
 const GR_TIMEOUT_MS = parseInt(process.env.GENRANK_TIMEOUT_MS || '8000', 10);
-const CACHE_TTL_MS = parseInt(process.env.GENRANK_CACHE_TTL_MS || String(5 * 60 * 1000), 10);
 const WEEK_NOTE_DATE = '2026-12-23';
+const RECENT_24M_CUTOFF = '2024-12-23';
 
 const Kepco = require('./lib/kepco_tariff.js');
+const EditionCache = require('./lib/genrank_cache.js');
 const KEA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'kea_power_index.json'), 'utf8'));
 
 // ── 데모 질문 3개 (모두 측정주 2026-12-20 · 서로 다른 KEA 공시 품목) ─────────────
@@ -47,6 +52,7 @@ const DEMO_BY_SLUG = Object.fromEntries(DEMO_QUESTIONS.map((q) => [q.slug, q]));
 const KEA_CATS = ['dehumidifier', 'air_purifier', 'vacuum'];
 const KEA_CAT_KO = { dehumidifier: '제습기', air_purifier: '공기청정기', vacuum: '전기진공청소기' };
 const KEA_ITEM_NO = { dehumidifier: 145, air_purifier: 121, vacuum: 115 };
+const KEA_TOTAL_MODELS = KEA_CATS.reduce((s, c) => s + ((KEA.models[c] || []).length), 0);
 const APPLIANCE_CATEGORY_KO = {
   'products-home-air': '공기청정기 및 냉난방 가전',
   'products-home-vacuums': '청소기 및 로봇청소기',
@@ -59,6 +65,13 @@ const CATEGORY_KEA = {
   'products-home-appliances-major': [],
   'products-home-appliances-small': []
 };
+// 브랜드 → GenRank 엔티티 slug 폴백 (API 응답 entities[].slug 를 우선 사용)
+const BRAND_GENRANK_SLUG = { 'LG전자': 'lg전자', '위닉스': '위닉스', '삼성전자': '삼성' };
+const PRESETS = [
+  ['1인 원룸 여름 280kWh', 280, 7],
+  ['3인 아파트 12월 360kWh', 360, 12],
+  ['4인 가족 한여름 450kWh', 450, 7]
+];
 
 function keaCategoryForSlug(slug) {
   const s = String(slug || '');
@@ -69,10 +82,34 @@ function keaCategoryForSlug(slug) {
   return null;
 }
 
+// ── 공통 수치 함수 ────────────────────────────────────────────────────────────
+function medianOf(arr) {
+  if (!arr || !arr.length) return null;
+  const s = arr.slice().sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : Math.round(((s[mid - 1] + s[mid]) / 2) * 100) / 100;
+}
+function round1(v) { return Math.round(Number(v) * 10) / 10; }
+function round2(v) { return Math.round(Number(v) * 100) / 100; }
+function fmt2(n) { return Number(n).toFixed(2); }
+function pct1(v) { return Number(v).toFixed(1); }
+
+/** 품목 전체 최저 전력 모델(C열) — 월 전력량 오름차순, 동률이면 등급↑(1등급 우선) → 공시일↑ */
+function pickLowestModel(cat) {
+  const models = (KEA.models[cat] || []).slice();
+  if (!models.length) return null;
+  models.sort((a, b) => (a.monthly_kwh - b.monthly_kwh)
+    || ((a.grade == null ? 9 : a.grade) - (b.grade == null ? 9 : b.grade))
+    || String(a.completed_at || '').localeCompare(String(b.completed_at || '')));
+  const m = models[0];
+  return { model: m.model, brand: m.brand, monthly_kwh: m.monthly_kwh, grade: m.grade, completed_at: m.completed_at, no: m.no, cat };
+}
+
 // ── KEA 매칭 인덱스 (모델코드 정규화 맵 + 브랜드 별칭 길이순) ───────────────────
 const MODEL_INDEX = {};
 const BRAND_ALIASES = {};
 const CAT_BEST = {};
+const KEA_CROSS = {};
 (function buildKeaIndex() {
   for (const cat of KEA_CATS) {
     const models = KEA.models[cat] || [];
@@ -86,12 +123,56 @@ const CAT_BEST = {};
     BRAND_ALIASES[cat] = Object.keys(lookup).map((a) => ({ alias: a, key: lookup[a] })).sort((a, b) => b.alias.length - a.alias.length);
     // 품목 전체 1등급 대안: 최근 24개월 1등급 최저 → 1등급 최저 → 전체 최저
     const g1 = models.filter((m) => m.grade === 1);
-    const recent = g1.filter((m) => (m.completed_at || '') >= '2024-12-23');
+    const recent = g1.filter((m) => (m.completed_at || '') >= RECENT_24M_CUTOFF);
     const byKwh = (a, b) => a.monthly_kwh - b.monthly_kwh || String(a.completed_at || '').localeCompare(String(b.completed_at || ''));
     const pick = (arr) => (arr.length ? arr.slice().sort(byKwh)[0] : null);
     CAT_BEST[cat] = {
-      grade1_recent: pick(recent), grade1: pick(g1), lowest: pick(models),
+      grade1_recent: pick(recent), grade1: pick(g1), lowest: pickLowestModel(cat),
       total: models.length, brands: Object.keys(KEA.brand_averages[cat] || {}).length
+    };
+  }
+})();
+
+// 로딩 시 계산: KEA 단독 교차 통계 (등급 격차·최저 모델)
+(function buildKeaCross() {
+  for (const cat of KEA_CATS) {
+    const models = KEA.models[cat] || [];
+    const ba = KEA.brand_averages[cat] || {};
+    const kwhs = models.map((m) => m.monthly_kwh).filter((v) => v > 0).slice().sort((a, b) => a - b);
+    const mean = kwhs.length ? kwhs.reduce((s, v) => s + v, 0) / kwhs.length : 0;
+    const g1 = models.filter((m) => m.grade === 1).map((m) => m.monthly_kwh).slice().sort((a, b) => a - b);
+    const g4 = models.filter((m) => m.grade === 4).map((m) => m.monthly_kwh);
+    const g5 = models.filter((m) => m.grade === 5).map((m) => m.monthly_kwh);
+    const g1Median = medianOf(g1);
+    const brandEntries = Object.keys(ba).map((b) => ({ brand: b, monthly_kwh: ba[b].monthly_kwh, sample_count: ba[b].sample_count }));
+    const brandN3 = brandEntries.filter((x) => x.sample_count >= 3).slice().sort((a, b) => a.monthly_kwh - b.monthly_kwh);
+    const recent = models.filter((m) => (m.completed_at || '') >= RECENT_24M_CUTOFF).slice().sort((a, b) =>
+      (a.monthly_kwh - b.monthly_kwh) || ((a.grade == null ? 9 : a.grade) - (b.grade == null ? 9 : b.grade)) || String(a.completed_at || '').localeCompare(String(b.completed_at || '')));
+    const recentPick = recent.length ? recent[0] : null;
+    KEA_CROSS[cat] = {
+      modelCount: models.length,
+      brandCount: Object.keys(ba).length,
+      meanKwh: round2(mean),
+      medianKwh: medianOf(kwhs),
+      grade1Count: g1.length,
+      grade1Share: round1(g1.length / models.length * 100),
+      grade1Min: g1.length ? g1[0] : null,
+      grade1Max: g1.length ? g1[g1.length - 1] : null,
+      grade1Ratio: g1.length ? round2(g1[g1.length - 1] / g1[0]) : null,
+      grade1Median: g1Median,
+      grade4Count: g4.length,
+      grade4Below: g1Median != null ? g4.filter((v) => v < g1Median).length : null,
+      grade4BelowShare: g1Median != null && g4.length ? round1(g4.filter((v) => v < g1Median).length / g4.length * 100) : null,
+      grade5Count: g5.length,
+      grade5Share: round1(g5.length / models.length * 100),
+      grade5Below: g1Median != null ? g5.filter((v) => v < g1Median).length : null,
+      grade5BelowShare: g1Median != null && g5.length ? round1(g5.filter((v) => v < g1Median).length / g5.length * 100) : null,
+      brandAvgMin: brandN3.length ? { brand: brandN3[0].brand, monthly_kwh: brandN3[0].monthly_kwh } : null,
+      brandAvgMax: brandN3.length ? { brand: brandN3[brandN3.length - 1].brand, monthly_kwh: brandN3[brandN3.length - 1].monthly_kwh } : null,
+      brandAvgRatio: brandN3.length ? round2(brandN3[brandN3.length - 1].monthly_kwh / brandN3[0].monthly_kwh) : null,
+      modelRatio: kwhs.length ? round2(kwhs[kwhs.length - 1] / kwhs[0]) : null,
+      lowestModel: pickLowestModel(cat),
+      lowestRecent24Model: recentPick ? { model: recentPick.model, brand: recentPick.brand, monthly_kwh: recentPick.monthly_kwh, grade: recentPick.grade, completed_at: recentPick.completed_at, no: recentPick.no, cat } : null
     };
   }
 })();
@@ -144,7 +225,7 @@ function matchKea(entityName, cat) {
       if (c.length < 6) continue;
       const n = commonPrefix(t, c);
       if (n >= 7 && (n === Math.min(t.length, c.length) || n >= 8)) {
-        if (!best || n > best.n || (n === best.n && m.monthly_kwh < best.m.monthly_kwh)) best = { n, m, code: t };
+        if (!best || n > best.n || (n === best.n && m.monthly_kwh < best.monthly_kwh)) best = { n, m, code: t };
       }
     }
   }
@@ -183,39 +264,125 @@ function altModelFor(match) {
     completed_at: pick.completed_at, no: pick.no, cat, kind: pick.grade === 1 ? '품목 1등급 최저' : '품목 최저 전력' };
 }
 
+/**
+ * B열: 같은 브랜드 대안 모델
+ *  - 최근 24개월 1등급 최저(avg.best_1st_model)가 AI 1위 브랜드 평균(A)보다 낮으면 그것을 B로
+ *  - 아니면(1등급 모델 없음·최근 1등급 최저가 평균보다 높음) 같은 브랜드 최저 전력 모델(등급 병기)로 대체하고
+ *    recentGrade1 에 최근 1등급 최저 모델을 남겨 예외 문구를 출력한다(예: 위닉스 9.38kWh > 평균 8.18kWh)
+ */
+function bModelFor(match) {
+  if (!match) return null;
+  const cat = match.cat;
+  const brand = match.method === 'brand' ? match.brand : (match.model && match.model.brand);
+  if (!brand) return null;
+  const models = (KEA.models[cat] || []).filter((m) => m.brand === brand);
+  if (!models.length) return null;
+  const avg = (KEA.brand_averages[cat] || {})[brand] || {};
+  const byKwhAsc = (a, b) => (a.monthly_kwh - b.monthly_kwh)
+    || ((a.grade == null ? 9 : a.grade) - (b.grade == null ? 9 : b.grade))
+    || ((a.completed_at ? 0 : 1) - (b.completed_at ? 0 : 1))
+    || String(b.completed_at || '9999').localeCompare(String(a.completed_at || '9999'));
+  let b1 = null;
+  if (avg.best_1st_model) b1 = models.find((m) => m.model === avg.best_1st_model) || null;
+  const aKwh = match.monthly_kwh;
+  if (b1 && b1.monthly_kwh < aKwh) {
+    return { model: b1.model, brand, monthly_kwh: b1.monthly_kwh, grade: b1.grade, completed_at: b1.completed_at, no: b1.no, cat,
+      kind: 'recent_grade1', kindKo: '같은 브랜드 최근 24개월 1등급 최저', replaced: false, recentGrade1: null };
+  }
+  const lowest = models.slice().sort(byKwhAsc)[0];
+  if (!lowest) return null;
+  return { model: lowest.model, brand, monthly_kwh: lowest.monthly_kwh, grade: lowest.grade, completed_at: lowest.completed_at, no: lowest.no, cat,
+    kind: b1 ? 'brand_lowest_replaced' : 'brand_lowest',
+    kindKo: '같은 브랜드 최저 전력 모델',
+    replaced: !!b1,
+    recentGrade1: b1 ? { model: b1.model, monthly_kwh: b1.monthly_kwh, grade: b1.grade, completed_at: b1.completed_at } : null };
+}
+
+function matchBadge(match) {
+  if (!match) return 'KEA 공시 미매칭';
+  if (match.method === 'brand') return '브랜드 공시 모델 평균(' + match.avg.sample_count + '개 모델)';
+  return match.method_ko + ' · ' + match.model.model;
+}
+
+function matchSpec(match) {
+  if (!match) return null;
+  if (match.method === 'brand') {
+    return { monthly_kwh: match.monthly_kwh, gradeText: match.avg.grade_avg != null ? '평균 ' + match.avg.grade_avg + '등급' : '등급 정보 없음',
+      badge: matchBadge(match), sampleCount: match.avg.sample_count, brand: match.brand,
+      completedAt: match.avg.latest_completed_at, no: null, model: null, method: match.method };
+  }
+  const m = match.model;
+  return { monthly_kwh: m.monthly_kwh, gradeText: (m.grade != null ? m.grade + '등급' : '등급 없음'), badge: matchBadge(match),
+    sampleCount: 1, brand: m.brand, completedAt: m.completed_at, no: m.no, model: m.model, method: match.method };
+}
+
+// ── 한전 요금 문구 헬퍼 ──────────────────────────────────────────────────────
+function cliffNoteFor(before) {
+  const t = before.tier;
+  if (t === 1) {
+    return '*' + before.t1 + 'kWh 초과 시 기본요금 +690원 &amp; 단가 214.6원(세후 약 258원) 구간 진입';
+  }
+  if (t === 2) {
+    return '*' + before.t2 + 'kWh 초과 시 기본요금 +' + fmtWon(Kepco.TARIFF.baseTable[2] - Kepco.TARIFF.baseTable[1]) + '원 &amp; 단가 307.3원(세후 약 363원) 구간 진입';
+  }
+  if (t === 3 && before.isSuperMonth) {
+    return '*1,000kWh 초과 시 슈퍼유저 736.2원/kWh(세후 약 847원) 구간 진입';
+  }
+  return '*현재 3구간(307.3원/kWh) — 이 계절(3~6·9~11월)은 1,000kWh 초과분에도 슈퍼유저 단가가 붙지 않습니다';
+}
+
 // ── 공통 유틸 ────────────────────────────────────────────────────────────────
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function fmtWon(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
 function fmtNum(n, d) { const v = Number(n); if (!isFinite(v)) return '0'; return d === undefined ? String(v) : v.toFixed(d); }
+function fmtKwh(n) { return Number(n).toFixed(2); }
+function fmtKwhShort(n) { return Number(n).toFixed(2).replace(/\.?0+$/, ''); }
+function fmtPctTrim(v) { const r = Math.round(Number(v) * 10) / 10; return r % 1 === 0 ? String(Math.round(r)) : r.toFixed(1); }
 function clampInt(v, lo, hi, dflt) { const n = parseInt(v, 10); if (!isFinite(n)) return dflt; if (n < lo) return lo; if (n > hi) return hi; return n; }
 function clampFloat(v, lo, hi, dflt) { let n = parseFloat(String(v).replace(',', '.')); if (!isFinite(n)) return dflt; if (n < lo) return lo; if (n > hi) return hi; return Math.round(n * 10) / 10; }
 function addDays(dateStr, days) {
   const d = new Date(dateStr + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
-function shiftMonth(month, delta) {
-  let m = ((month - 1 + delta) % 12 + 12) % 12 + 1; return m;
-}
 function seasonLabel(month) {
   if (month === 7 || month === 8) return '7~8월 하계(450kWh 완화)';
   if (month === 12 || month === 1 || month === 2) return '12~2월 동계(200/400kWh·1,000kWh 슈퍼유저)';
   return '3~6·9~11월 일반(200/400kWh·슈퍼유저 없음)';
 }
-
-const cacheStore = new Map();
-function cacheGet(k) { const e = cacheStore.get(k); if (e && e.exp > Date.now()) return e.val; if (e) cacheStore.delete(k); return null; }
-function cacheSet(k, v, ttl) {
-  cacheStore.set(k, { val: v, exp: Date.now() + (ttl || CACHE_TTL_MS) });
-  if (cacheStore.size > 300) { const first = cacheStore.keys().next().value; cacheStore.delete(first); }
+function eunNeun(s) {
+  const ch = String(s || '').trim().slice(-1);
+  const code = ch.charCodeAt(0);
+  if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) ? '은' : '는';
+  return '는';
+}
+function shortBrandName(b) {
+  if (b === '뉴페이스인터내셔널') return '뉴페이스';
+  if (b === '삼성전자') return '삼성';
+  return b;
+}
+function brandSlugFor(brand, ranking) {
+  if (ranking) {
+    const exact = ranking.rows.find((r) => r.name === brand && r.slug);
+    if (exact) return exact.slug;
+  }
+  if (BRAND_GENRANK_SLUG[brand]) return BRAND_GENRANK_SLUG[brand];
+  if (ranking) {
+    const m = ranking.rows.find((r) => r.slug && r.name && String(r.name).toLowerCase().includes(String(brand).toLowerCase()));
+    if (m) return m.slug;
+  }
+  return null;
+}
+function entityGenrankLink(slug, label, extraClass) {
+  if (!slug) return esc(label || '');
+  return '<a class="genrank-link' + (extraClass ? ' ' + extraClass : '') + '" href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>' + esc(label || slug) + ' ↗</a>';
 }
 
+// ── GenRank 실시간 호출 (주간 판 캐시에 없는 질문·카테고리·엔티티·프록시용) ──────
 const inflight = new Map();
 async function grFetch(pathWithQuery) {
   const key = ENV_KEY;
   if (!key) return { ok: false, status: 503, code: 'NO_KEY', error: 'GENRANK_API_KEY 가 서버에 설정되지 않았습니다' };
   const url = UPSTREAM_BASE + pathWithQuery;
-  const hit = cacheGet('gr:' + url);
-  if (hit) return hit;
   if (inflight.has(url)) return inflight.get(url);
   const p = (async () => {
     const ctrl = new AbortController();
@@ -225,11 +392,7 @@ async function grFetch(pathWithQuery) {
       clearTimeout(timer);
       const text = await res.text();
       let data = null; try { data = JSON.parse(text); } catch (e) { /* 비JSON */ }
-      if (res.ok) {
-        const out = { ok: true, status: res.status, data };
-        cacheSet('gr:' + url, out);
-        return out;
-      }
+      if (res.ok) return { ok: true, status: res.status, data };
       const code = res.status === 404 ? 'NOT_FOUND' : res.status === 401 || res.status === 403 ? 'UNAUTHORIZED'
         : res.status === 429 ? 'RATE_LIMITED' : res.status >= 500 ? 'UPSTREAM_ERROR' : 'HTTP_' + res.status;
       return { ok: false, status: res.status, code, error: (data && (data.error || data.message)) || ('GenRank API ' + res.status), data };
@@ -293,144 +456,306 @@ function cells4wFor(data, entityId) {
   return { from: c4.from_week, to: c4.to_week, mentions, trials, rate: trials ? mentions / trials : 0, cells: mine.length };
 }
 
-// ── 한전 요금 문구 헬퍼 ──────────────────────────────────────────────────────
-function cliffNoteFor(before) {
-  const t = before.tier;
-  if (t === 1) {
-    const nextBase = before.month === 7 || before.month === 8 ? Kepco.TARIFF.baseTable[1] : Kepco.TARIFF.baseTable[1];
-    return '*' + before.t1 + 'kWh 초과 시 기본요금 +' + fmtWon(nextBase - Kepco.TARIFF.baseTable[0]) + '원 &amp; 단가 214.6원(세후 약 258원) 구간 진입';
+// ── 교차 통계: GenRank 응답 엔티티 × KEA 공시 ──────────────────────────────────
+/**
+ * computeCrossStats(ranking, prevRanking, cat, data)
+ *  - coverage: ranking.rows 전체 → matchKea → method==='brand' ? brand : model.brand 집합 ÷ KEA 공시 브랜드 수
+ *              n≥3 미언급 브랜드 수 · 미언급 최저 평균 전력 브랜드 · 미언급 최저 개별 모델
+ *  - grade: KEA 단독 등급 분포(1등급 범위·배수·중간값, 5·4등급이 1등급 중간값보다 저전력인 비율)
+ *  - movers: 현재 상위 15위 ∩ 전주 순위, rankDelta = prevPos − currPos, |Δ| 내림차순 상위 3
+ */
+function computeCrossStats(ranking, prevRanking, cat) {
+  const models = KEA.models[cat] || [];
+  const ba = KEA.brand_averages[cat] || {};
+  const brands = Object.keys(ba);
+  const mentioned = new Set();
+  for (const r of ranking.rows) {
+    const m = matchKea(r.name, cat);
+    if (!m) continue;
+    const b = m.method === 'brand' ? m.brand : (m.model && m.model.brand);
+    if (b) mentioned.add(b);
   }
-  if (t === 2) {
-    return '*' + before.t2 + 'kWh 초과 시 기본요금 +' + fmtWon(Kepco.TARIFF.baseTable[2] - Kepco.TARIFF.baseTable[1]) + '원 &amp; 단가 307.3원(세후 약 363원) 구간 진입';
+  const unmentioned = brands.filter((b) => !mentioned.has(b));
+  const un3 = unmentioned
+    .filter((b) => (ba[b].sample_count || 0) >= 3)
+    .map((b) => ({ brand: b, monthly_kwh: ba[b].monthly_kwh, sample_count: ba[b].sample_count, grade_avg: ba[b].grade_avg }))
+    .sort((a, b) => (a.monthly_kwh - b.monthly_kwh) || (b.sample_count - a.sample_count) || a.brand.localeCompare(b.brand, 'ko'));
+  const unBrandSet = new Set(unmentioned);
+  const unModels = models.filter((m) => unBrandSet.has(m.brand)).slice().sort((a, b) =>
+    (a.monthly_kwh - b.monthly_kwh) || ((a.grade == null ? 9 : a.grade) - (b.grade == null ? 9 : b.grade)) || String(a.completed_at || '').localeCompare(String(b.completed_at || '')));
+  const unLow = unModels[0] || null;
+  const coverage = {
+    mentionedBrands: mentioned.size,
+    totalBrands: brands.length,
+    mentionPct: round1(mentioned.size / brands.length * 100),
+    mentionedList: Array.from(mentioned),
+    unmentionedCount: unmentioned.length,
+    unmentionedN3: un3.length,
+    lowestUnmentionedBrand: un3[0] || null,
+    lowestUnmentionedModel: unLow ? { brand: unLow.brand, model: unLow.model, monthly_kwh: unLow.monthly_kwh, grade: unLow.grade, completed_at: unLow.completed_at } : null
+  };
+  const gr = Object.assign({}, KEA_CROSS[cat]);
+  const movers = [];
+  if (prevRanking) {
+    const prevPos = {};
+    for (const r of prevRanking.rows) prevPos[r.id || r.slug || r.name] = r.pos;
+    for (const r of ranking.rows.slice(0, 15)) {
+      const pp = prevPos[r.id || r.slug || r.name];
+      if (pp == null) continue;
+      const delta = pp - r.pos;
+      if (delta === 0) continue;
+      movers.push({ pos: r.pos, prevPos: pp, delta, name: r.name, slug: r.slug, id: r.id, rank1: r.rank1, models: r.models });
+    }
+    movers.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.pos - b.pos);
   }
-  if (t === 3 && before.isSuperMonth) {
-    return '*1,000kWh 초과 시 슈퍼유저 736.2원/kWh(세후 약 847원) 구간 진입';
-  }
-  return '*현재 3구간(307.3원/kWh) — 이 계절(3~6·9~11월)은 1,000kWh 초과분에도 슈퍼유저 단가가 붙지 않습니다';
+  return { coverage, grade: gr, movers: movers.slice(0, 3) };
 }
 
-function h1TextFor(name, baseKwh, delta, cliff, crossed, remaining) {
-  if (crossed && cliff) {
-    return 'AI가 1위로 추천한 ' + name + ', 우리 집 ' + baseKwh + 'kWh에선 ' + cliff.kwh + 'kWh 문턱을 넘어 한 달에 ' + fmtWon(delta) + '원 더 나옵니다';
+/** 질문별 급변(다른 질문 급변 링크용) — 주간 판 3개 질문의 전주 대비 |Δ| 상위 3 */
+function computeMoversAll(edition) {
+  if (!edition || !edition.questions) return [];
+  const out = [];
+  for (const q of DEMO_QUESTIONS) {
+    const eq = edition.questions[q.slug];
+    if (!eq || !eq.current || !eq.prev) { out.push({ slug: q.slug, short: q.short, top: [] }); continue; }
+    const rk = rankEntities(eq.current);
+    const prk = rankEntities(eq.prev);
+    const prevPos = {};
+    for (const r of prk.rows) prevPos[r.id || r.slug || r.name] = r.pos;
+    const ms = [];
+    for (const r of rk.rows.slice(0, 15)) {
+      const pp = prevPos[r.id || r.slug || r.name];
+      if (pp == null) continue;
+      const delta = pp - r.pos;
+      if (delta === 0) continue;
+      ms.push({ pos: r.pos, prevPos: pp, delta, name: r.name, slug: r.slug });
+    }
+    ms.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.pos - b.pos);
+    out.push({ slug: q.slug, short: q.short, top: ms.slice(0, 3) });
   }
-  if (cliff) {
-    return 'AI가 1위로 추천한 ' + name + ', 우리 집 ' + baseKwh + 'kWh에선 한 달에 ' + fmtWon(delta) + '원 더 나오며 ' + cliff.kwh + 'kWh 문턱까지 ' + remaining + 'kWh 남습니다';
-  }
-  return 'AI가 1위로 추천한 ' + name + ', 우리 집 ' + baseKwh + 'kWh에선 한 달에 ' + fmtWon(delta) + '원 더 나옵니다';
+  return out;
 }
 
-function matchBadge(match) {
-  if (!match) return 'KEA 공시 미매칭';
-  if (match.method === 'brand') return '브랜드 공시 모델 평균(' + match.avg.sample_count + '개 모델)';
-  return match.method_ko + ' · ' + match.model.model;
-}
-
-function matchSpec(match) {
-  if (!match) return null;
-  if (match.method === 'brand') {
-    return { monthly_kwh: match.monthly_kwh, gradeText: match.avg.grade_avg != null ? '평균 ' + match.avg.grade_avg + '등급' : '등급 정보 없음',
-      badge: matchBadge(match), sampleCount: match.avg.sample_count, brand: match.brand,
-      completedAt: match.avg.latest_completed_at, no: null, model: null, method: match.method };
+// ── 확정 카피 3세트 (질문별 H1·서브·title·og·공유 카드) ────────────────────────
+function buildQuestionCopy(m) {
+  const { keaCat, top, match, spec, delta, B, C, deltaB, deltaC, cross, baseKwh, month } = m;
+  const variant = keaCat === 'air_purifier' ? 'air_purifier' : (keaCat === 'vacuum' ? 'vacuum' : 'dehumidifier');
+  const brand = match ? (match.brand || (match.model && match.model.brand) || top.name) : top.name;
+  const aKwh = spec.monthly_kwh;
+  const dA = delta.deltaBill;
+  const dB = deltaB ? deltaB.deltaBill : null;
+  const dC = deltaC ? deltaC.deltaBill : null;
+  const annualA = dA * 12;
+  const annualB = dB != null ? dB * 12 : null;
+  const annualC = dC != null ? dC * 12 : null;
+  const annualDiffAC = dC != null ? Math.abs(dA - dC) * 12 : null;
+  const annualDiffAB = dB != null ? Math.abs(dA - dB) * 12 : null;
+  const cliffKwh = delta.cliff ? delta.cliff.kwh : ((month === 7 || month === 8) ? 450 : 400);
+  const crossed = !!delta.crossedCliff;
+  const remain = delta.remainingToCliff;
+  const cv = cross.coverage;
+  const gr = cross.grade;
+  const itemFull = KEA_CAT_KO[keaCat] || '';
+  const itemShort = variant === 'vacuum' ? '청소기' : itemFull;
+  const cModel = C ? C.model : '';
+  const cBrand = C ? C.brand : '';
+  const cKwh = C ? C.monthly_kwh : null;
+  let g1Kwh = null, g1Model = null, g1Completed = null, pctMore = null;
+  if (variant === 'air_purifier') {
+    if (B && B.recentGrade1) {
+      g1Model = B.recentGrade1.model; g1Kwh = B.recentGrade1.monthly_kwh; g1Completed = B.recentGrade1.completed_at;
+    } else if (B) {
+      g1Model = B.model; g1Kwh = B.monthly_kwh; g1Completed = B.completed_at;
+    }
+    pctMore = g1Kwh != null ? Math.round((g1Kwh / aKwh - 1) * 1000) / 10 : 0;
   }
-  const m = match.model;
-  return { monthly_kwh: m.monthly_kwh, gradeText: (m.grade != null ? m.grade + '등급' : '등급 없음'), badge: matchBadge(match),
-    sampleCount: 1, brand: m.brand, completedAt: m.completed_at, no: m.no, model: m.model, method: match.method };
+  const rec = gr.lowestRecent24Model;
+  const recDelta = rec ? Kepco.deltaForProduct(baseKwh, rec.monthly_kwh, month).deltaBill : null;
+  const thresholdPhrase = crossed ? (cliffKwh + 'kWh 문턱을 넘어') : (cliffKwh + 'kWh 문턱까지 ' + remain + 'kWh 남은 채');
+  const shareThreshold = crossed ? (cliffKwh + 'kWh 누진 문턱을 넘어') : (cliffKwh + 'kWh 문턱까지 ' + remain + 'kWh 남은 채');
+
+  let h1, sub, title, description, ogTitle, ogImageAlt, share;
+  if (variant === 'dehumidifier') {
+    h1 = '우리 집 ' + baseKwh + 'kWh 기준, AI 1위 ' + brand + ' ' + itemFull + ' 평균(' + fmt2(aKwh) + 'kWh)은 ' + thresholdPhrase + ' 미언급 최저 모델(' + fmt2(cKwh) + 'kWh)과 1년 ' + fmtWon(annualDiffAC) + '원 차이';
+    sub = '공시 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳(' + pct1(cv.mentionPct) + '%)뿐 · ' + brand + ' 평균(+' + fmtWon(dA) + '원/월)과 미언급 최저 ' + cBrand + ' ' + cModel + '(' + C.grade + '등급, ' + C.completed_at + ' 공시, +' + fmtWon(dC) + '원/월) 실측 대결';
+    title = '제습기 1년 전기요금 실측 | AI 1위 ' + brand + ' 평균 vs 미언급 최저 모델 연 ' + fmtWon(annualDiffAC) + '원 차이 — 한 달 뒤 고지서';
+    description = h1 + ' · ' + sub;
+    ogTitle = '우리 집 ' + baseKwh + 'kWh 기준 제습기 고지서: AI 1위 ' + brand + ' 평균 vs 미언급 최저 모델 연 ' + fmtWon(annualDiffAC) + '원 차이';
+    ogImageAlt = '제습기 1년 전기요금 실측 — AI 1위 ' + brand + ' 제습기 평균 ' + fmt2(aKwh) + 'kWh vs 미언급 최저 ' + fmt2(cKwh) + 'kWh, 1년 ' + fmtWon(annualDiffAC) + '원 차이 영수증 카드';
+    share = '[한 달 뒤 고지서] 우리 집 ' + baseKwh + 'kWh에 AI 1위 ' + brand + ' 제습기(평균 ' + fmt2(aKwh) + 'kWh)를 더하면 ' + shareThreshold + ' 월 +' + fmtWon(dA) + '원, AI가 한 번도 언급 안 한 최저 전력 모델(' + shortBrandName(cBrand) + ' ' + cModel + ', ' + fmt2(cKwh) + 'kWh)과 1년 ' + fmtWon(annualDiffAC) + '원 차이가 납니다.';
+  } else if (variant === 'air_purifier') {
+    h1 = '우리 집 ' + baseKwh + 'kWh 기준, AI 추천 1위 ' + brand + '의 최근 1등급 최저 모델(' + fmt2(g1Kwh) + 'kWh)이 자사 평균(' + fmt2(aKwh) + 'kWh)보다 전력을 ' + pct1(pctMore) + '% 더 씀';
+    sub = '공시 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳(' + pct1(cv.mentionPct) + '%)뿐 · ' + brand + ' 평균(+' + fmtWon(dA) + '원/월)과 자사 최저 ' + B.model + '(' + fmt2(B.monthly_kwh) + 'kWh, ' + B.completed_at + ', +' + fmtWon(dB) + '원/월)는 연간 ' + fmtWon(annualDiffAB) + '원 격차';
+    title = '공기청정기 1년 전기요금 실측 | ' + brand + ' 평균 ' + fmt2(aKwh) + 'kWh vs 최근 1등급 최저 ' + fmt2(g1Kwh) + 'kWh 전력 격차 — 한 달 뒤 고지서';
+    description = h1 + ' · ' + sub;
+    ogTitle = '우리 집 ' + baseKwh + 'kWh 공기청정기 고지서: AI 1위 ' + brand + ' 평균보다 최근 1등급 최저 모델이 전력 ' + pct1(pctMore) + '% 더 씀';
+    ogImageAlt = '공기청정기 1년 전기요금 실측 — 위닉스 평균 ' + fmt2(aKwh) + 'kWh vs 최근 1등급 최저 ' + fmt2(g1Kwh) + 'kWh 전력 ' + pct1(pctMore) + '% 더 씀 영수증 카드';
+    share = '[한 달 뒤 고지서] 공기청정기 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳뿐. AI 1위 ' + brand + '조차 최근 1등급 최저 모델(' + fmt2(g1Kwh) + 'kWh)이 자사 평균(' + fmt2(aKwh) + 'kWh)보다 전력을 ' + pct1(pctMore) + '% 더 쓰고, 자사 최저 모델(' + fmt2(B.monthly_kwh) + 'kWh)과는 1년 ' + fmtWon(annualDiffAB) + '원 차이입니다.';
+  } else {
+    h1 = '우리 집 ' + baseKwh + 'kWh 기준, AI 1위 ' + brand + ' 청소기 평균(' + fmt2(aKwh) + 'kWh)은 공시 최저 모델(' + cModel + ', ' + fmt2(cKwh) + 'kWh)과 1년 ' + fmtWon(annualDiffAC) + '원 차이 — 공시 ' + gr.modelCount + '개 모델 중 1등급은 ' + gr.grade1Count + '개';
+    sub = '공시 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳(' + fmtPctTrim(cv.mentionPct) + '%) · ' + brand + ' 평균(+' + fmtWon(dA) + '원/월)과 ' + String(C.completed_at || '').slice(0, 4) + '년 공시 최저 ' + cModel + '(+' + fmtWon(dC) + '원/월) 실측 비교' +
+      (rec ? ' (최근 24개월 최저 ' + shortBrandName(rec.brand) + ' ' + rec.model + ' ' + fmt2(rec.monthly_kwh) + 'kWh, +' + fmtWon(recDelta) + '원/월)' : '');
+    title = '진공청소기 1년 전기요금 실측 | AI 1위 ' + brand + ' 평균 vs 공시 최저 모델 연 ' + fmtWon(annualDiffAC) + '원 차이 — 한 달 뒤 고지서';
+    description = h1 + ' · ' + sub;
+    ogTitle = '우리 집 ' + baseKwh + 'kWh 청소기 고지서: AI 1위 ' + brand + ' 평균 vs 공시 최저 모델 연 ' + fmtWon(annualDiffAC) + '원 차이';
+    ogImageAlt = '진공청소기 1년 전기요금 실측 — AI 1위 ' + brand + ' 평균 ' + fmt2(aKwh) + 'kWh vs 공시 최저 ' + fmt2(cKwh) + 'kWh, 1년 ' + fmtWon(annualDiffAC) + '원 차이 영수증 카드';
+    share = '[한 달 뒤 고지서] 공시 청소기 ' + gr.modelCount + '개 모델 중 1등급은 ' + gr.grade1Count + '개! AI 1위 ' + brand + ' 청소기 평균(' + fmt2(aKwh) + 'kWh, +' + fmtWon(dA) + '원/월)과 공시 최저 모델(' + cModel + ', ' + fmt2(cKwh) + 'kWh, +' + fmtWon(dC) + '원/월)은 1년 고지서 ' + fmtWon(annualDiffAC) + '원 차이입니다.';
+  }
+
+  const h1Data = {
+    variant, brand, itemKo: itemShort, aKwh, cKwh, cModel, cShortBrand: shortBrandName(cBrand),
+    g1Kwh, g1Model, pctMore, modelCount: gr.modelCount, grade1Count: gr.grade1Count,
+    mentionedBrands: cv.mentionedBrands, totalBrands: cv.totalBrands, mentionPct: cv.mentionPct
+  };
+  return { h1, sub, title, description, ogTitle, ogImageAlt, share, h1Data,
+    annualA, annualB, annualC, annualDiffAC, annualDiffAB, dA, dB, dC, cliffKwh, crossed, remain,
+    g1Kwh, g1Model, g1Completed, pctMore, rec, recDelta, brand, itemFull, itemShort };
 }
 
 // ── HTML 조각 ────────────────────────────────────────────────────────────────
 const INLINE_CSS = `
-:root{--paper:#F2EEE5;--paper-2:#E7E1D3;--card:#FBF8F1;--ink:#191C1D;--ink-2:#3B4042;--muted:#565C60;--accent:#C94A26;--accent-dark:#9E3618;--rule:#C9C1AE;--ok:#2F5D3A}
+:root{--paper:#F2EEE5;--paper-2:#E7E1D3;--card:#FBF8F1;--ink:#191C1D;--ink-2:#3B4042;--muted:#565C60;--accent:#C94A26;--accent-dark:#9E3618;--rule:#C9C1AE;--ok:#2F5D3A;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:28px}
+html, body { overflow-x: clip; }
 *{box-sizing:border-box}
-html{overflow-x:hidden;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.55}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55}
 h1,h2,h3{font-family:Georgia,"Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR",serif;letter-spacing:-.01em;margin:0}
 a{color:var(--accent-dark)}
-.wrap{max-width:880px;margin:0 auto;padding:0 18px 56px}
-.masthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:14px 0 10px;border-bottom:2px solid var(--ink)}
+a.genrank-link{color:var(--accent-dark);text-underline-offset:2px}
+.receipt-num, .breakdown dd, .delta-line, .gap-line { font-variant-numeric: tabular-nums; }
+input[type="range"], a.genrank-link, summary, .act { min-height: 44px; min-width: 44px; }
+input[type="range"]::-webkit-slider-thumb { width: 48px; height: 48px; }
+footer { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+main { padding: 0 var(--space-md); }
+.wrap{margin:0 auto;padding:0 0 32px}
+.masthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:10px 0 8px;border-bottom:2px solid var(--ink)}
 .brand{font-family:Georgia,"Nanum Myeongjo","Noto Serif KR",serif;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;letter-spacing:.01em}
-.meta{margin:0;font-size:13px;color:var(--muted)}
+.status-line{flex:1 1 100%;margin:0;font-size:12px;line-height:1.4;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.meta{margin:0;font-size:12px;color:var(--muted)}
 .meta time{color:var(--ink-2)}
-h1{font-size:clamp(1.42rem,3.4vw,2.3rem);line-height:1.32;margin:20px 0 10px;text-wrap:balance;overflow-wrap:anywhere}
-.sub{margin:0 0 6px;color:var(--ink-2);font-size:.95rem;max-width:70ch}
-.target{margin:0;color:var(--muted);font-size:.84rem}
-.control{margin-top:18px;padding:14px 16px 12px;border:1px solid var(--rule);background:#F7F4EC}
+.hero{margin-top:0}
+h1{font-size:clamp(1.25rem,4.8vw,1.85rem);line-height:1.32;margin:14px 0 8px;text-wrap:balance;overflow-wrap:anywhere}
+.sub{margin:0 0 4px;color:var(--ink-2);font-size:.9rem;max-width:70ch}
+.target{margin:0;color:var(--muted);font-size:.78rem}
+.control{margin-top:12px;padding:10px 12px;border:1px solid var(--rule);background:#F7F4EC}
 .kwh-form{margin:0}
-.control label{display:block;font-size:.98rem;font-weight:600}
+.control label{display:block;font-size:.94rem;font-weight:600}
 .control label strong{font-variant-numeric:tabular-nums}
-input[type=range]{display:block;width:100%;height:48px;margin:4px 0 0;accent-color:var(--accent);touch-action:pan-y}
-.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:-6px}
-.cliff-note{margin:8px 0 0;font-size:.82rem;color:var(--ink-2)}
-.receipt{margin-top:18px}
-.receipt-card{border:1px solid var(--ink);border-top:6px solid var(--ink);background:var(--card);padding:16px 18px 14px}
-.rank-badge{margin:0 0 6px;font-size:.86rem;font-weight:700;color:var(--accent-dark);letter-spacing:.01em}
-.rank-delta{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid var(--accent-dark);font-weight:600}
-.prod-name{font-size:1.7rem;line-height:1.25;margin:0 0 6px;overflow-wrap:anywhere}
-.prod-spec{margin:0 0 10px;color:var(--ink-2);font-size:.92rem}
-.delta-line{margin:0 0 4px;font-size:1.06rem;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin:4px 0 0;background:transparent;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;background:var(--rule);border:1px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:48px;height:48px;margin-top:-21px;background:var(--accent);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:8px;background:var(--rule);border:1px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:48px;height:48px;background:var(--accent);border:2px solid var(--ink)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:-4px}
+.cliff-note{margin:8px 0 0;font-size:.8rem;color:var(--ink-2)}
+.receipt{margin-top:14px}
+.receipt-card{border:1px solid var(--ink);border-top:6px solid var(--ink);background:var(--card);padding:12px}
+.prod-name{font-size:1.28rem;line-height:1.2;margin:0 0 2px;overflow-wrap:anywhere}
+.rank-badge{margin:0 0 4px;font-size:.84rem;font-weight:700;color:var(--accent-dark);letter-spacing:.01em}
+.rank-delta{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid var(--accent-dark);font-weight:600}
+.prod-spec{margin:0 0 6px;color:var(--ink-2);font-size:.84rem;overflow-wrap:anywhere}
+.delta-line{margin:0 0 2px;font-size:.96rem;line-height:1.5}
 .delta-line strong{font-size:1.32rem;color:var(--accent-dark)}
-.cliff-tag{display:inline-block;font-size:.82rem;font-weight:700;color:var(--ink);border:1px solid var(--ink);padding:1px 6px;margin-left:4px}
+.annual-line{font-size:.92rem;font-weight:600}
+.annual-line strong{font-size:1.08rem}
+.bill-flow{font-size:.78rem;color:var(--ink-2);font-weight:400;font-variant-numeric:tabular-nums}
+.cliff-tag{display:inline-block;font-size:.76rem;font-weight:700;color:var(--ink);border:1px solid var(--ink);padding:1px 5px;margin-left:4px}
 .cliff-tag.is-open{color:var(--accent-dark);border-color:var(--accent-dark)}
-.gap-line{margin:0;font-size:.95rem}
+.gap-line{margin:0;font-size:.86rem}
 .gap-line strong{font-variant-numeric:tabular-nums}
-details.bill-accordion{margin-top:12px;border-top:1px dashed var(--rule)}
-details.bill-accordion>summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-weight:600;font-size:.94rem;list-style:none;gap:8px}
+details.bill-accordion{margin-top:10px;border-top:1px dashed var(--rule)}
+details.bill-accordion>summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-weight:600;font-size:.92rem;list-style:none;gap:8px}
 details.bill-accordion>summary::-webkit-details-marker{display:none}
 details.bill-accordion>summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--ink);font-family:monospace;font-size:15px;line-height:1;flex:none}
 details.bill-accordion[open]>summary::before{content:"–"}
 .acc-inner{padding:2px 0 8px}
-.breakdown{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:6px 0 12px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.breakdown{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:6px 0 12px;font-size:.86rem;font-variant-numeric:tabular-nums}
 .breakdown dt{color:var(--ink-2)}
 .breakdown dd{margin:0;text-align:right}
 .breakdown .sum{border-top:1px solid var(--rule);padding-top:4px;font-weight:700;color:var(--ink)}
-.acc-links{margin:6px 0;font-size:.88rem}
+.acc-links{margin:6px 0;font-size:.86rem}
 .acc-links a{margin-right:6px}
-.acc-note{font-size:.8rem;color:var(--muted);margin:2px 0 10px}
-.alt-row{margin:10px 0 4px;padding:8px 10px;border:1px dashed var(--rule);font-size:.86rem}
+.acc-note{font-size:.78rem;color:var(--muted);margin:2px 0 10px}
+.alt-row{margin:10px 0 4px;padding:8px 10px;border:1px dashed var(--rule);font-size:.84rem}
 .alt-row strong{font-variant-numeric:tabular-nums}
-.top-list{list-style:none;margin:10px 0 4px;padding:0;font-size:.88rem}
+.top-list{list-style:none;margin:10px 0 4px;padding:0;font-size:.86rem}
 .top-list li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:7px 0;border-top:1px solid var(--rule)}
 .top-list .tl-pos{font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent-dark)}
 .top-list .tl-name{overflow-wrap:anywhere}
-.top-list .tl-meta{grid-column:2;color:var(--muted);font-size:.8rem}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.act{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:inherit;font-weight:600;font-size:.9rem;text-decoration:none;cursor:pointer}
+.top-list .tl-meta{grid-column:2;color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.act{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 12px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:inherit;font-weight:600;font-size:.86rem;text-decoration:none;cursor:pointer}
 .act.ghost{background:transparent;color:var(--ink)}
-.toast{min-height:20px;margin:6px 0 0;font-size:.82rem;color:var(--ok)}
-section.block{margin-top:26px}
-section.block h2{font-size:1.12rem;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
-.facts p,.defense p{margin:0 0 8px;font-size:.9rem;color:var(--ink-2)}
+.toast{min-height:20px;margin:6px 0 0;font-size:.8rem;color:var(--ok)}
+section.block{margin-top:24px}
+section.block h2{font-size:1.08rem;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.compare{margin-top:16px}
+.compare h2{font-size:1.06rem;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.compare-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.compare-col{border:1px solid var(--ink);background:var(--card);padding:10px 11px}
+.compare-col.compare-a{border-top:5px solid var(--accent-dark)}
+.compare-label{margin:0 0 4px;font-size:.76rem;font-weight:700;color:var(--accent-dark);line-height:1.35}
+.compare-model{margin:0 0 2px;font-size:.94rem;font-weight:700;overflow-wrap:anywhere}
+.compare-spec{margin:0;font-size:.78rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.compare-won{margin:5px 0 0;font-size:1rem;font-variant-numeric:tabular-nums}
+.compare-won strong{color:var(--accent-dark);font-size:1.12rem}
+.compare-year{margin:0;font-size:.82rem;font-variant-numeric:tabular-nums}
+.compare-note{margin:6px 0 0;font-size:.76rem;color:var(--muted)}
+.cross-cards{margin-top:22px}
+.cross-cards h2{font-size:1.06rem;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.cross-card{border:1px solid var(--ink);border-left:5px solid var(--accent);background:var(--card);padding:10px 11px;margin:0 0 10px}
+.cross-card h3{font-size:.98rem;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}
+.cross-body{margin:0 0 6px;font-size:.88rem}
+.cross-body strong{font-variant-numeric:tabular-nums}
+.cross-meta{margin:0;font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}
+.mover-list{list-style:none;margin:4px 0 6px;padding:0;font-size:.84rem}
+.mover-list li{padding:4px 0;border-top:1px dotted var(--rule);overflow-wrap:anywhere}
+.mover-up{color:var(--ok);font-weight:700}
+.mover-down{color:var(--accent-dark);font-weight:700}
+.facts p,.defense p{ margin:0 0 8px;font-size:.88rem;color:var(--ink-2)}
 .facts .fact-idx{display:inline-block;min-width:1.4em;font-weight:700;color:var(--accent-dark)}
-.defense p{border-left:0;padding-left:0}
+.qnav h2{font-size:1.06rem;margin:0 0 6px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
 .qnav ul{list-style:none;padding:0;margin:0}
-.qnav li{margin:0 0 6px}
-.qnav a{display:inline-flex;align-items:center;min-height:48px;font-weight:600}
-.hub-links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
-footer.foot{margin-top:30px;padding-top:12px;border-top:1px solid var(--rule);font-size:.78rem;color:var(--muted)}
+.qnav li{margin:0 0 4px}
+.qnav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.qnav a.genrank-link{min-height:44px;font-weight:400;font-size:.8rem}
+.hub-links{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.84rem}
+details.presets{margin-top:14px;border:1px solid var(--rule);background:#F7F4EC}
+details.presets>summary{display:flex;align-items:center;min-height:48px;padding:0 12px;cursor:pointer;font-weight:600;font-size:.9rem}
+details.presets .acc-inner{padding:0 12px 8px}
+.share-preview{display:block;margin-top:2px;font-size:.8rem;color:var(--ink-2)}
+footer.foot{margin-top:28px;padding-top:12px;border-top:1px solid var(--rule);font-size:.76rem;color:var(--muted)}
 footer.foot p{margin:0 0 6px}
 footer.foot a{color:var(--ink-2)}
 .state-panel{border:1px solid var(--ink);border-left:0;border-top:6px solid var(--accent-dark);background:var(--card);padding:14px 16px;margin:14px 0}
-.state-panel h2{margin:0 0 6px;font-size:1.2rem}
-.state-panel p{margin:0 0 8px;font-size:.92rem}
-.state-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;color:var(--muted)}
+.state-panel h2{margin:0 0 6px;font-size:1.15rem}
+.state-panel p{margin:0 0 8px;font-size:.9rem}
+.state-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;color:var(--muted)}
 .state-block{margin-top:22px}
-.state-block h2{font-size:1.05rem;border-bottom:2px solid var(--ink);padding-bottom:4px}
-.demo-note{font-size:.82rem;color:var(--muted);margin:4px 0 0}
+.state-block h2{font-size:1.02rem;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.demo-note{font-size:.8rem;color:var(--muted);margin:4px 0 0}
 .design-swatches{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
-.swatch{width:104px;padding:8px;border:1px solid var(--ink);font-size:.72rem;font-family:ui-monospace,Menlo,monospace}
+.swatch{width:104px;padding:8px;border:1px solid var(--ink);font-size:.7rem;font-family:ui-monospace,Menlo,monospace}
 .swatch i{display:block;height:26px;margin-bottom:5px;border:1px solid rgba(0,0,0,.15)}
-.design-table{width:100%;border-collapse:collapse;font-size:.84rem}
+.design-table{width:100%;border-collapse:collapse;font-size:.82rem}
 .design-table th,.design-table td{border-bottom:1px solid var(--rule);padding:6px 4px;text-align:left;vertical-align:top}
 @media (max-width:640px){
-  body{font-size:16px}
-  .wrap{padding:0 14px 44px}
-  h1{margin-top:14px}
-  .receipt-card{padding:13px 13px 12px}
-  .prod-name{font-size:1.42rem}
-  .delta-line strong{font-size:1.2rem}
+  .hero h1{margin-top:10px}
   .actions{display:grid;grid-template-columns:1fr}
   .act{width:100%}
-  .breakdown{font-size:.86rem}
+  .breakdown{font-size:.82rem}
 }
+@media (max-width: 390px) { main { padding: 0 var(--space-md); } h1 { font-size: clamp(1.25rem, 4.8vw, 1.5rem); line-height: 1.32; } .receipt-card { padding: 12px; } }
+@media (min-width: 768px) { body { font-size: 16px; } .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); } }
+@media (min-width: 1024px) {
+  .layout{display:grid;grid-template-columns:45% 55%;column-gap:var(--space-lg);align-items:start}
+  .layout>.hero{grid-column:1;grid-row:1}
+  .layout>.control{grid-column:1;grid-row:2}
+  .layout>.cross-cards{grid-column:1;grid-row:3}
+  .layout>.receipt{grid-column:2;grid-row:1}
+  .layout>.compare{grid-column:2;grid-row:2}
+}
+@media (min-width: 1280px) { main { max-width: 1160px; margin: 0 auto; } }
 `.trim();
 
 function pageShell(opts) {
@@ -456,7 +781,8 @@ function pageShell(opts) {
     o.ogImage ? '<meta name="twitter:card" content="summary_large_image">' : '',
     o.ogImage ? '<meta name="twitter:image" content="' + esc(o.ogImage) + '">' : '',
     o.canonical ? '<meta name="twitter:title" content="' + esc(o.ogTitle || o.title) + '">' : '',
-    o.jsonld ? '<script type="application/ld+json">' + JSON.stringify(o.jsonld) + '</script>' : '',
+    o.canonical ? '<meta name="twitter:description" content="' + esc(o.twitterDescription || o.description || '') + '">' : '',
+    o.jsonld ? (Array.isArray(o.jsonld) ? o.jsonld : [o.jsonld]).map((j) => '<script type="application/ld+json">' + JSON.stringify(j).replace(/</g, '\\u003c') + '</script>').join('\n') : '',
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     '<link rel="stylesheet" href="/styles/tokens.css">',
     '<style>' + INLINE_CSS + '</style>'
@@ -464,17 +790,32 @@ function pageShell(opts) {
   return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n' + head + '\n</head>\n<body data-page="' + esc(o.page || '') + '">\n' + o.body + '\n</body>\n</html>\n';
 }
 
-function masthead(week) {
-  return '<header class="masthead wrap-head">' +
+function masthead(week, extra) {
+  const o = extra || {};
+  const pe = EditionCache.peekEdition() || {};
+  const edition = o.cacheEdition || pe.edition || week || '';
+  const fetchedAt = o.fetchedAt || pe.fetchedAt || '';
+  const cacheStatus = o.cacheStatus || pe.cacheStatus || 'HIT';
+  const categoryKey = o.categoryKey || null;
+  const statusSuffix = cacheStatus === 'STALE_CACHE' ? ' · 오프라인 캐시 기준 ' + esc(edition)
+    : cacheStatus === 'REFRESHED_NEW_WEEK' ? ' · 새 주 판 수집됨' : '';
+  const statusLine = 'GenRank <time datetime="' + esc(edition) + '" data-genrank-week="' + esc(edition) + '">' + esc(edition) + '</time>주 캐시 · 새 주 자동 갱신 활성 · KEA ' + fmtWon(KEA_TOTAL_MODELS) + '모델' + statusSuffix;
+  const catLink = categoryKey
+    ? '<a class="genrank-link" href="https://www.genrank.com/ko-kr/c/' + encodeURIComponent(categoryKey) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>기준주 ' + esc(edition) + ' 카테고리 ↗</a> · '
+    : '';
+  return '<header class="masthead wrap-head" data-cache-edition="' + esc(edition) + '" data-fetched-at="' + esc(fetchedAt) + '" data-cache-status="' + esc(cacheStatus) + '">' +
     '<a class="brand" href="/">한 달 뒤 고지서</a>' +
-    '<p class="meta">측정주 <time datetime="' + esc(week || '') + '" data-genrank-week="' + esc(week || '') + '">' + esc(week || '') + '</time>' +
-    ' · <time datetime="' + WEEK_NOTE_DATE + '">' + Kepco.TARIFF.quarter + '</time></p>' +
+    '<p class="status-line" id="cacheStatusLine">' + statusLine + '</p>' +
+    '<p class="meta">' + catLink + '<time datetime="' + WEEK_NOTE_DATE + '">' + Kepco.TARIFF.quarter + '</time></p>' +
     '</header>';
 }
 
-function footerHtml() {
+function footerHtml(slug) {
+  const qlink = slug
+    ? ' · <a class="genrank-link" href="https://www.genrank.com/ko-kr/q/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank 질문 원문 /ko-kr/q/' + esc(slug) + ' ↗</a>'
+    : '';
   return '<footer class="foot">' +
-    '<p>출처: GenRank.com API v2 <code>/questions/{slug}/results</code> · 한국전력공사 주택용(저압) 전기요금표(2026년 4분기, 연료비조정 +5.0원/kWh) · 한국에너지공단 효율관리제도 공시(eep.energy.or.kr, ' + esc(KEA.meta.collected_at) + ' 수집 — 제습기 ' + KEA.meta.categories.dehumidifier.models + '개 · 공기청정기 ' + KEA.meta.categories.air_purifier.models + '개 · 전기진공청소기 ' + KEA.meta.categories.vacuum.models + '개 모델).</p>' +
+    '<p>출처: GenRank.com API v2 <code>/runs?language=ko&amp;weeks=1</code> · <code>/questions/{slug}/results</code> (주간 판 캐시 data/genrank-editions/) · 한국전력공사 주택용(저압) 전기요금표(2026년 4분기, 연료비조정 +5.0원/kWh) · 한국에너지공단 효율관리제도 공시(eep.energy.or.kr, ' + esc(KEA.meta.collected_at) + ' 수집 — 제습기 ' + KEA.meta.categories.dehumidifier.models + '개 · 공기청정기 ' + KEA.meta.categories.air_purifier.models + '개 · 전기진공청소기 ' + KEA.meta.categories.vacuum.models + '개 모델).' + qlink + '</p>' +
     '<p>GenRank.com의 공식 발표나 보증이 아니며, 순위나 브랜드를 평가·보증하지 않습니다. · <a href="/states">/states</a> · <a href="/design">/design</a> · <a href="/sitemap.xml">sitemap</a></p>' +
     '</footer>';
 }
@@ -486,9 +827,10 @@ const STATE_INFO = {
   UPSTREAM_ERROR: { en: 'UPSTREAM_ERROR', title: 'GenRank API가 5xx를 반환했습니다', msg: 'GenRank 쪽 일시 오류입니다. 잠시 뒤 다시 시도해 주세요.', retry: '다시 시도' },
   RATE_LIMITED: { en: 'RATE_LIMITED', title: '요청 한도를 넘었습니다 (429)', msg: '분당 한도(30회)에 걸렸습니다. 잠시 뒤 다시 시도해 주세요.', retry: '다시 시도' },
   UNAUTHORIZED: { en: 'UNAUTHORIZED', title: 'GenRank API 키가 거부되었습니다', msg: '서버 환경변수 GENRANK_API_KEY 를 확인해 주세요.', retry: '다시 시도' },
-  NO_KEY: { en: 'NO_KEY', title: 'GenRank API 키가 서버에 없습니다', msg: '서버 환경변수 GENRANK_API_KEY 를 설정하면 실시간 응답으로 계산합니다.', retry: '다시 시도' },
+  NO_KEY: { en: 'NO_KEY', title: 'GenRank API 키가 서버에 없습니다', msg: '서버 환경변수 GENRANK_API_KEY 를 설정하면 주간 판 응답으로 계산합니다.', retry: '다시 시도' },
   EMPTY: { en: 'EMPTY', title: 'GenRank 응답에 추천 엔티티가 없습니다', msg: '이 질문은 이번 측정 주에 응답이 비어 있습니다. 다른 질문을 골라 보세요.', retry: '다시 시도' },
-  NOT_FOUND: { en: 'NOT_FOUND', title: '질문을 찾을 수 없습니다', msg: 'GenRank에 없는 질문 슬러그입니다. 전력 계산이 가능한 가전 질문 3개를 확인해 보세요.', retry: '처음으로' }
+  NOT_FOUND: { en: 'NOT_FOUND', title: '질문을 찾을 수 없습니다', msg: 'GenRank에 없는 질문 슬러그입니다. 전력 계산이 가능한 가전 질문 3개를 확인해 보세요.', retry: '처음으로' },
+  STALE_CACHE: { en: 'STALE_CACHE', title: '오프라인 캐시 기준으로 표시합니다', msg: 'GenRank API에 지금 연결하지 못해 마지막으로 저장한 주간 판(edition)으로 렌더했습니다. 같은 주 안의 숫자는 그대로 유지됩니다.', retry: '다시 시도' }
 };
 
 function statePanelHtml(code, extra) {
@@ -504,8 +846,17 @@ function questionNavHtml(currentSlug, kwh, month) {
   const qs = (kwh && kwh !== 360) || (month && month !== 12) ? '?kwh=' + (kwh || 360) + '&month=' + (month || 12) : '';
   return '<nav class="qnav" aria-label="다른 질문"><h2>질문을 바꾸면 전면 재계산</h2><ul>' +
     DEMO_QUESTIONS.map((q) => '<li><a href="/q/' + q.slug + qs + '"' + (q.slug === currentSlug ? ' aria-current="page"' : '') + '>' + esc(q.short) + '</a>' +
-      (q.slug === currentSlug ? ' <span class="meta">(지금 보는 질문)</span>' : '') + '</li>').join('') +
-    '</ul><p class="hub-links">카테고리 허브: <a href="/c/products-home-air">공기청정기 및 냉난방 가전</a> · <a href="/c/products-home-vacuums">청소기 및 로봇청소기</a></p></nav>';
+      (q.slug === currentSlug ? ' <span class="meta">(지금 보는 질문)</span>' : '') +
+      ' <a class="genrank-link" href="https://www.genrank.com/ko-kr/q/' + encodeURIComponent(q.slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>/ko-kr/q/' + esc(q.slug) + ' ↗</a></li>').join('') +
+    '</ul><p class="hub-links">카테고리 허브: <a href="/c/products-home-air">공기청정기 및 냉난방 가전</a> · <a href="/c/products-home-vacuums">청소기 및 로봇청소기</a> · <a class="genrank-link" href="https://www.genrank.com/ko-kr/c/products-home-air" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank /ko-kr/c/products-home-air ↗</a> · <a class="genrank-link" href="https://www.genrank.com/ko-kr/c/products-home-vacuums" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank /ko-kr/c/products-home-vacuums ↗</a></p></nav>';
+}
+
+function presetsHtml(slug, shareText) {
+  return '<details class="presets" id="presets"><summary>프리셋 · 다른 질문 링크 3 · 한 줄 공유</summary><div class="acc-inner">' +
+    '<p class="acc-links"><strong>프리셋:</strong> ' + PRESETS.map(([label, k, m]) => '<a href="/q/' + encodeURIComponent(slug) + '?kwh=' + k + '&month=' + m + '" data-preset="' + k + '-' + m + '">' + esc(label) + '</a>').join(' · ') + '</p>' +
+    '<p class="acc-links"><strong>다른 질문:</strong> ' + DEMO_QUESTIONS.map((q) => '<a href="/q/' + q.slug + '">' + esc(q.short) + '</a>').join(' · ') + '</p>' +
+    '<p class="acc-links"><strong>한 줄 공유:</strong> <span id="sharePreview" class="share-preview">' + esc(shareText) + '</span></p>' +
+    '</div></details>';
 }
 
 // ── /q/:slug — 질문 페이지 (SSR) ────────────────────────────────────────────
@@ -514,38 +865,78 @@ async function buildQuestionModel(slug, opts) {
   const kwh = clampInt(o.kwh, 150, 600, 360);
   const added = clampFloat(o.added, 0, 3000, 0);
   const month = Kepco.clampMonth(o.month || 12);
-  const week = o.week || null;
+  const weekReq = o.week || null;
 
-  const res = await grFetch('/questions/' + encodeURIComponent(slug) + '/results?language=ko' + (week ? '&week=' + encodeURIComponent(week) : ''));
-  if (!res.ok) return { ok: false, code: res.code, status: res.status };
-  const data = res.data || {};
+  const ed = await EditionCache.ensureEdition();
+  if (!ed.ok && ed.code === 'NO_KEY') return { ok: false, code: 'NO_KEY', status: 503 };
+
+  const eq = (ed.ok && ed.questions) ? ed.questions[slug] : null;
+  let data = null;
+  let prevData = null;
+  let statusInfo = ed.ok
+    ? { cacheEdition: ed.edition, prevEdition: ed.prevWeek, fetchedAt: ed.fetchedAt, cacheStatus: ed.cacheStatus }
+    : { cacheEdition: null, prevEdition: null, fetchedAt: null, cacheStatus: null };
+
+  if (eq && eq.current) {
+    // 주간 판(edition) 저장값 사용 — 같은 주 안에서는 숫자가 바뀌지 않음
+    if (!weekReq || weekReq === ed.edition) {
+      data = eq.current;
+      prevData = eq.prev || null;
+    } else if (weekReq === ed.prevWeek && eq.prev) {
+      data = eq.prev;
+      prevData = null;
+    } else {
+      const res = await grFetch('/questions/' + encodeURIComponent(slug) + '/results?language=ko&week=' + encodeURIComponent(weekReq));
+      if (!res.ok) return { ok: false, code: res.code, status: res.status };
+      data = res.data || {};
+      prevData = null;
+    }
+  } else {
+    // 주간 판에 없는 질문(비데모 슬러그·오류 테스트 슬러그) → 실시간 호출
+    const res = await grFetch('/questions/' + encodeURIComponent(slug) + '/results?language=ko' + (weekReq ? '&week=' + encodeURIComponent(weekReq) : ''));
+    if (!res.ok) return { ok: false, code: res.code, status: res.status };
+    data = res.data || {};
+    const ws0 = data.week_start || (data.meta && data.meta.week_start);
+    if (ws0 && !weekReq) {
+      const pr = await grFetch('/questions/' + encodeURIComponent(slug) + '/results?language=ko&week=' + addDays(ws0, -7));
+      if (pr.ok && pr.data) prevData = pr.data;
+    }
+  }
+  if (!data) return { ok: false, code: ed.code || 'UPSTREAM_ERROR', status: ed.status || 502 };
+
   const responses = data.responses || [];
   if (!responses.length) return { ok: false, code: 'EMPTY', status: 200, data };
   const weekStart = data.week_start || (data.meta && data.meta.week_start) || null;
   const questionText = (data.question && data.question.text) || slug;
   const ranking = rankEntities(data);
   if (!ranking.rows.length) return { ok: false, code: 'EMPTY', status: 200, data };
+  const prevRanking = (prevData && (prevData.responses || []).length) ? rankEntities(prevData) : null;
+  const prevPositions = {};
+  if (prevRanking) for (const r of prevRanking.rows) prevPositions[r.id || r.slug || r.name] = r.pos;
   const top = ranking.rows[0];
-
-  // 지난주(전주) 순위 → 계단 변동
-  let prevPos = null;
-  if (weekStart) {
-    const prevWeek = addDays(weekStart, -7);
-    const pr = await grFetch('/questions/' + encodeURIComponent(slug) + '/results?language=ko&week=' + prevWeek);
-    if (pr.ok && pr.data && (pr.data.responses || []).length) {
-      const prow = rankEntities(pr.data).rows.find((r) => r.id === top.id || r.name === top.name);
-      if (prow) prevPos = prow.pos;
-    }
-  }
+  const prevPos = prevPositions[top.id || top.slug || top.name] != null ? prevPositions[top.id || top.slug || top.name] : null;
 
   const keaCat = keaCategoryForSlug(slug);
   const match = keaCat ? matchKea(top.name, keaCat) : null;
+  const spec = match ? matchSpec(match) : null;
   const d4 = cells4wFor(data, top.id);
 
   const baseKwh = kwh + added;
-  const spec = match ? matchSpec(match) : null;
   const delta = spec ? Kepco.deltaForProduct(baseKwh, spec.monthly_kwh, month) : null;
-  const alt = altModelFor(match);
+  const B = match ? bModelFor(match) : null;
+  const C = keaCat ? pickLowestModel(keaCat) : null;
+  const deltaB = B ? Kepco.deltaForProduct(baseKwh, B.monthly_kwh, month) : null;
+  const deltaC = C ? Kepco.deltaForProduct(baseKwh, C.monthly_kwh, month) : null;
+  const cross = (keaCat && delta) ? computeCrossStats(ranking, prevRanking, keaCat) : null;
+  if (cross) {
+    for (const mv of cross.movers) {
+      const mm = keaCat ? matchKea(mv.name, keaCat) : null;
+      const sp2 = mm ? matchSpec(mm) : null;
+      const dd = sp2 ? Kepco.deltaForProduct(baseKwh, sp2.monthly_kwh, month) : null;
+      mv.kea = sp2 ? { monthly_kwh: sp2.monthly_kwh, badge: sp2.badge, delta: dd.deltaBill } : null;
+      mv.genrankUrl = 'https://www.genrank.com/ko-kr/e/' + encodeURIComponent(mv.slug || '');
+    }
+  }
 
   // 상위 5개: 각각 KEA 매칭 → 월 추가 청구액
   const top5 = ranking.rows.slice(0, 5).map((r) => {
@@ -556,20 +947,57 @@ async function buildQuestionModel(slug, opts) {
       match: m ? { method: m.method, badge: sp.badge } : null, spec: sp, delta: dd ? dd.deltaBill : null };
   });
 
-  return { ok: true, slug, kwh, added, month, baseKwh, weekStart, questionText, ranking, top, prevPos,
-    keaCat, match, spec, delta, alt, d4, top5, data,
-    categoryKey: (data.question && Array.isArray(data.question.categories) && data.question.categories[0]) || (DEMO_BY_SLUG[slug] && DEMO_BY_SLUG[slug].category) || null };
+  const categoryKey = (data.question && Array.isArray(data.question.categories) && data.question.categories[0]) || (DEMO_BY_SLUG[slug] && DEMO_BY_SLUG[slug].category) || null;
+  const copy = (spec && delta && cross) ? buildQuestionCopy({ keaCat, top, match, spec, delta, B, C, deltaB, deltaC, cross, baseKwh, month }) : null;
+
+  let moversAll = [];
+  if (ed.ok && ed.questions) {
+    moversAll = computeMoversAll(ed).map((row) => {
+      const q = DEMO_BY_SLUG[row.slug];
+      return Object.assign({}, row, q ? { kea: q.kea, category: q.category } : {});
+    });
+  }
+
+  return { ok: true, slug, kwh, added, month, baseKwh, weekStart, questionText, ranking, top, prevPos, prevPositions,
+    keaCat, match, spec, delta, alt: B, B, C, deltaB, deltaC, d4, top5, data, cross, movers: cross ? cross.movers : [],
+    moversAll, copy, statusInfo, categoryKey, edition: ed.ok ? ed : null };
 }
 
-function formatGrade(spec) {
-  return spec.gradeText;
+function formatGrade(spec) { return spec.gradeText; }
+
+function crossCoverageText(model) {
+  const cv = model.cross.coverage;
+  const ko = KEA_CAT_KO[model.keaCat];
+  const lu = cv.lowestUnmentionedBrand;
+  return '공시 ' + cv.totalBrands + '개 ' + ko + ' 브랜드 중 GenRank ' + esc(model.weekStart) + ' 응답 ' + model.ranking.totalModels + '개 모델이 언급한 브랜드는 ' + cv.mentionedBrands + '곳(' + fmtPctTrim(cv.mentionPct) + '%)뿐입니다. 모델 3개 이상인 ' + cv.unmentionedN3 + '개 브랜드는 0회 언급이고 그중 공시 평균 전력이 가장 낮은 곳은 ' + (lu ? esc(lu.brand) + ' ' + fmtKwhShort(lu.monthly_kwh) + 'kWh(' + lu.sample_count + '개 모델)' : '-') + '입니다.';
+}
+
+function crossGradeText(model) {
+  const gr = model.cross.grade;
+  if (gr.grade1Count === 0) {
+    const bmin = gr.brandAvgMin, bmax = gr.brandAvgMax;
+    return KEA_CAT_KO[model.keaCat] + ' ' + gr.modelCount + '개 모델 중 1등급은 0개입니다. 브랜드 평균은 ' + (bmin ? bmin.brand + ' ' + fmtKwh(bmin.monthly_kwh) : '-') + ' ~ ' + (bmax ? bmax.brand + ' ' + fmtKwh(bmax.monthly_kwh) : '-') + 'kWh로 ' + fmtNum(gr.brandAvgRatio, 2) + '배, 개별 모델은 ' + fmtKwh(gr.lowestModel.monthly_kwh) + '~' + fmtKwh(gr.grade1Max != null ? gr.grade1Max : 9.38) + 'kWh로 ' + fmtNum(gr.modelRatio, 2) + '배 차이입니다.';
+  }
+  let t = KEA_CAT_KO[model.keaCat] + ' 1등급 ' + gr.grade1Count + '개 모델의 월 전력량은 ' + fmtKwh(gr.grade1Min) + '~' + fmtKwh(gr.grade1Max) + 'kWh로 ' + Math.round(gr.grade1Ratio) + '배 차이입니다. 5등급 ' + gr.grade5Count + '개 중 ' + gr.grade5Below + '개(' + pct1(gr.grade5BelowShare) + '%)가 1등급 중간값 ' + fmt2(gr.grade1Median) + 'kWh보다 전력을 덜 씁니다.';
+  if (model.copy && model.copy.h1Data.variant === 'air_purifier') {
+    t += ' GenRank 1위 ' + model.copy.brand + '의 최근 1등급 최저 모델 ' + model.copy.g1Model + '(' + fmt2(model.copy.g1Kwh) + 'kWh)는 자사 평균 ' + fmt2(model.copy.h1Data.aKwh) + 'kWh보다 전력을 ' + pct1(model.copy.pctMore) + '% 더 씁니다.';
+  }
+  return t;
 }
 
 function renderQuestionHtml(model, origin) {
-  const { slug, kwh, added, month, baseKwh, weekStart, questionText, top, prevPos, spec, delta, alt, d4, top5, keaCat, match } = model;
+  const { slug, kwh, added, month, baseKwh, weekStart, questionText, top, prevPos, spec, delta, d4, top5, keaCat, match, B, C, deltaB, deltaC, cross, copy, statusInfo, categoryKey } = model;
   const name = top.name;
-  const h1Text = h1TextFor(name, baseKwh, delta.deltaBill, delta.cliff, delta.crossedCliff, delta.remainingToCliff);
-  const deltaStr = '+' + fmtWon(delta.deltaBill) + '원/월';
+  const h1Text = copy.h1;
+  const dA = delta.deltaBill;
+  const annualA = dA * 12;
+  const db = deltaB ? deltaB.deltaBill : null;
+  const dc = deltaC ? deltaC.deltaBill : null;
+  const annualB = db != null ? db * 12 : null;
+  const annualC = dc != null ? dc * 12 : null;
+  const saveB = db != null ? (dA - db) * 12 : null;
+  const saveC = dc != null ? (dA - dc) * 12 : null;
+  const deltaStr = '+' + fmtWon(dA) + '원/월';
   const drill = delta.crossedCliff && delta.cliff
     ? '[' + delta.cliff.kwh + 'kWh 누진 ' + (delta.tierAfter === 4 ? '슈퍼유저' : delta.tierAfter + '구간') + ' 돌파]'
     : (delta.cliff ? '[' + delta.cliff.kwh + 'kWh 문턱까지 ' + delta.remainingToCliff + 'kWh]' : '[최고 구간]');
@@ -580,13 +1008,21 @@ function renderQuestionHtml(model, origin) {
     : '라벨 표기(<span id="labelCost">' + fmtWon(delta.labelMonthlyCost) + '원</span>)보다 매달 <strong id="gapVal">' + gapText + '</strong> 적게 청구됩니다.';
   const rankDeltaText = prevPos == null ? '지난주 순위 없음(신규 진입)' : (prevPos > top.pos ? '지난주 대비 ▲' + (prevPos - top.pos) + '계단 (지난주 ' + prevPos + '위 → 이번 주 ' + top.pos + '위)' : prevPos === top.pos ? '지난주와 같은 ' + top.pos + '위' : '지난주 대비 ▼' + (top.pos - prevPos) + '계단 (지난주 ' + prevPos + '위 → 이번 주 ' + top.pos + '위)');
 
-  const title = questionText + ' — 우리 집 ' + kwh + 'kWh 기준 AI 1위 제품 월 ' + deltaStr.replace('/월', '') + ' | 한 달 뒤 고지서';
-  const description = h1Text + ' — ' + spec.badge + ', 공시 월 ' + fmtNum(spec.monthly_kwh, 2) + 'kWh. 한전 주택용(저압) 2026년 4분기 누진 요금표와 한국에너지공단 공시 소비전력으로 계산했습니다.';
-  const canonical = origin + '/q/' + encodeURIComponent(slug) + '?kwh=' + kwh + '&month=' + month + (added ? '&added=' + added : '');
+  const canonical = origin + '/q/' + encodeURIComponent(slug);
   const ogImage = origin + '/og/' + encodeURIComponent(slug) + '.svg?kwh=' + kwh + '&month=' + month + (added ? '&added=' + added : '');
-  const ogTitle = questionText + ' — 우리 집 ' + kwh + 'kWh 기준 AI 1위 제품 월 +' + fmtWon(delta.deltaBill) + '원 | 한 달 뒤 고지서';
+  const title = copy.title;
+  const description = copy.description;
+  const ogTitle = copy.ogTitle;
+  const ogImageAlt = copy.ogImageAlt;
 
-  const jsonld = {
+  const breadcrumb = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '한 달 뒤 고지서', item: origin + '/' },
+      { '@type': 'ListItem', position: 2, name: questionText, item: canonical }
+    ]
+  };
+  const faq = {
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: [
       { '@type': 'Question', name: questionText, acceptedAnswer: { '@type': 'Answer', text: h1Text } },
@@ -609,7 +1045,6 @@ function renderQuestionHtml(model, origin) {
 
   const summerOn = month === 7 || month === 8;
   const linksBase = '/q/' + encodeURIComponent(slug) + '?kwh=' + kwh + (added ? '&added=' + added : '');
-  const curQ = month === 7 || month === 8 ? 'month=7' : 'month=12';
   const seasonLinks = '<p class="acc-links"><strong>계절 전환:</strong> ' +
     (summerOn ? '' : '<span aria-current="true">12~2월 동계(현재)</span> | ') + '<a href="' + esc(linksBase + '&month=7') + '">7~8월 하계(450kWh 완화)</a>' +
     (summerOn ? ' | <a href="' + esc(linksBase + '&month=12') + '">12~2월 동계로 보기</a>' : '') + '</p>';
@@ -620,15 +1055,16 @@ function renderQuestionHtml(model, origin) {
   const topList = '<ol class="top-list" aria-label="GenRank 추천 1~5위와 월 추가 청구액">' + top5.map((t) => {
     const dd = t.delta != null ? '+' + fmtWon(t.delta) + '원/월' : '계산 불가';
     const sp = t.spec ? ' · ' + fmtNum(t.spec.monthly_kwh, 2) + 'kWh/월 · ' + esc(t.match.badge) : ' · KEA 미매칭';
-    return '<li data-top-pos="' + t.pos + '" data-c="' + (t.spec ? t.spec.monthly_kwh : '') + '"><span class="tl-pos">' + t.pos + '위</span><span class="tl-name">' + esc(t.name) + '</span>' +
-      '<span class="tl-meta">1순위 ' + t.rank1 + '/6모델 · 언급 ' + t.models + '/6 · 평균 ' + (t.avgRank == null ? '-' : t.avgRank) + '위' + sp + ' → ' + dd + '</span></li>';
+    return '<li data-top-pos="' + t.pos + '" data-c="' + (t.spec ? t.spec.monthly_kwh : '') + '"><span class="tl-pos">' + t.pos + '위</span><span class="tl-name">' + entityGenrankLink(t.slug, t.name) + '</span>' +
+      '<span class="tl-meta">1순위 ' + t.rank1 + '/' + model.ranking.totalModels + '모델 · 언급 ' + t.models + '/' + model.ranking.totalModels + ' · 평균 ' + (t.avgRank == null ? '-' : t.avgRank) + '위' + sp + ' → ' + dd + '</span></li>';
   }).join('') + '</ol>';
 
-  const altRow = alt
-    ? '<p class="alt-row" data-alt-row><strong>1등급 대안 모델명:</strong> <span id="altModel" data-alt-model="' + esc(alt.model) + '">' + esc(alt.model) + '</span>' +
-      ' · 공시 ' + fmtNum(alt.monthly_kwh, 2) + 'kWh/월 · 라벨 ' + fmtWon(alt.label_monthly_cost) + '원/월 · ' + (alt.grade != null ? alt.grade + '등급' : '등급 없음') + ' · ' + esc(alt.completed_at || '완료일 없음') +
-      ' · ' + esc(alt.kind) + ' · <a href="https://eep.energy.or.kr/certification/certi_view_' + KEA_ITEM_NO[alt.cat] + '.aspx?no=' + encodeURIComponent(alt.no || '') + '" target="_blank" rel="noopener noreferrer">KEA 공시 원문 ↗</a></p>'
-    : '<p class="alt-row" data-alt-row>1등급 대안 모델을 찾지 못했습니다.</p>';
+  const altLabel = B ? (B.grade === 1 ? '1등급 대안 모델명 복사' : '자사 최저 전력 모델명 복사') : '대안 모델명 복사';
+  const altRow = B
+    ? '<p class="alt-row" data-alt-row><strong>' + (B.grade === 1 ? '1등급 대안 모델명' : '자사 최저 전력 모델명') + ':</strong> <span id="altModel" data-alt-model="' + esc(B.model) + '">' + esc(B.model) + '</span>' +
+      ' · 공시 ' + fmtNum(B.monthly_kwh, 2) + 'kWh/월 · 라벨 ' + fmtWon(Math.round(B.monthly_kwh * 160 / 10) * 10) + '원/월 · ' + (B.grade != null ? B.grade + '등급' : '등급 없음') + ' · ' + esc(B.completed_at || '완료일 없음') +
+      ' · ' + esc(B.kindKo) + ' · <a href="https://eep.energy.or.kr/certification/certi_view_' + KEA_ITEM_NO[B.cat] + '.aspx?no=' + encodeURIComponent(B.no || '') + '" target="_blank" rel="noopener noreferrer">KEA 공시 원문 ↗</a></p>'
+    : '<p class="alt-row" data-alt-row>대안 모델을 찾지 못했습니다.</p>';
 
   const keaSource = match
     ? (match.method === 'brand'
@@ -636,35 +1072,153 @@ function renderQuestionHtml(model, origin) {
       : '한국에너지공단 ' + KEA_CAT_KO[keaCat] + ' 공시 모델 ' + esc(match.model.model) + (match.model.grade != null ? ' (' + match.model.grade + '등급)' : '') + ' · ' + esc(match.model.completed_at || '') + ' 완료 · <a href="https://eep.energy.or.kr/certification/certi_view_' + KEA_ITEM_NO[keaCat] + '.aspx?no=' + encodeURIComponent(match.model.no || '') + '" target="_blank" rel="noopener noreferrer">KEA 공시 원문 ↗</a>')
     : '';
 
+  // ── A/B/C 1년 고지서 맞대결 ────────────────────────────────────────────────
+  const brandSlug = brandSlugFor(copy.brand, model.ranking);
+  const brandLink = brandSlug ? entityGenrankLink(brandSlug, copy.brand) : esc(copy.brand);
+  const aLatest = match && match.method === 'brand' ? (match.avg.latest_completed_at || '') : (match && match.model ? (match.model.completed_at || '') : '');
+  const aGrade = match ? (match.method === 'brand' ? ('평균 ' + (match.avg.grade_avg != null ? match.avg.grade_avg : '-') + '등급') : (match.model.grade != null ? match.model.grade + '등급' : '등급 없음')) : '-';
+  const aN = spec.sampleCount;
+
+  const savingText = (v) => v == null ? '' : (v > 0 ? '연 ' + fmtWon(v) + '원 절감' : (v === 0 ? '브랜드 내 전 모델 동일 구간(연간 차이 0원)' : '연 ' + fmtWon(-v) + '원 더 나옴'));
+
+  let bLabel = 'B. 같은 브랜드 최근 24개월 1등급 최저';
+  let bNote = '';
+  if (B) {
+    if (B.kind === 'brand_lowest') bLabel = 'B. 같은 브랜드 최저 전력 모델 (1등급 모델 없음)';
+    else if (B.kind === 'brand_lowest_replaced') bLabel = 'B. 같은 브랜드 최저 전력 모델 (최근 1등급 최저 ' + fmt2(B.recentGrade1.monthly_kwh) + 'kWh > 평균 ' + fmt2(copy.h1Data.aKwh) + 'kWh)';
+    if (B.recentGrade1) {
+      bNote = '최근 24개월 1등급 최저 ' + B.recentGrade1.model + '(' + fmt2(B.recentGrade1.monthly_kwh) + 'kWh, ' + B.recentGrade1.completed_at + ' 공시)는 자사 평균 ' + fmt2(copy.h1Data.aKwh) + 'kWh보다 전력 ' + pct1(copy.pctMore) + '% 더 써서 같은 브랜드 최저 전력 모델로 대체했습니다.';
+    }
+    if (keaCat === 'vacuum') {
+      bNote = 'LG전자 1등급 모델 0개 → 브랜드 최저 전력 모델 ' + B.model + '(' + fmt2(B.monthly_kwh) + 'kWh, ' + (B.grade != null ? B.grade + '등급' : '등급 없음') + ')' + (B.completed_at ? ', ' + B.completed_at + ' 공시' : '') + ' — 평균 ' + fmt2(copy.h1Data.aKwh) + 'kWh와 같은 누진 구간이라 절감 0원.';
+    }
+    if (keaCat === 'dehumidifier') {
+      bNote = '브랜드 전체 최저 DQ100PBS 25.70kWh(2015-04-20 공시, 1등급) → 연 159,480원 절감. 미언급 최저 18.75kWh는 대표 뉴페이스인터내셔널 SCF-1A-12L(1등급, 2025-05-27) 외 대우컴프레셔 SLCB-A03AWCA(2등급, 2026-10-01 공시, 브랜드 14개 모델 평균 18.75kWh) 등.';
+    }
+  }
+  let cNote = '';
+  if (keaCat === 'vacuum' && copy.rec) {
+    cNote = '2016년 공시(4등급) · 최근 24개월 최저 ' + copy.rec.brand + ' ' + copy.rec.model + ' ' + fmt2(copy.rec.monthly_kwh) + 'kWh(' + copy.rec.completed_at + ' 공시, ' + copy.rec.grade + '등급) → +' + fmtWon(copy.recDelta) + '원/월.';
+  }
+  if (keaCat === 'air_purifier') {
+    cNote = '품목 전체 최저 전력 모델 · 1등급 중간값 ' + fmt2(cross.grade.grade1Median) + 'kWh의 7% 수준.';
+  }
+
+  const compare =
+    '<section class="compare" id="compare" aria-label="A/B/C 1년 고지서 맞대결">' +
+    '<h2>AI 1위 평균 그대로 vs 같은 브랜드 1등급 최저 vs 품목 최저 — 1년 고지서</h2>' +
+    '<div class="compare-grid">' +
+    '<article class="compare-col compare-a" data-compare="A">' +
+    '<p class="compare-label">A. AI 1위 브랜드 공시 평균</p>' +
+    '<p class="compare-model">' + brandLink + ' · ' + esc(name) + ' 1위</p>' +
+    '<p class="compare-spec">공시 월 ' + fmt2(copy.h1Data.aKwh) + 'kWh · ' + esc(aGrade) + ' · ' + esc(aLatest) + ' 최신 · 표본 N=' + aN + ' 모델 · n=1 브랜드</p>' +
+    '<p class="compare-won"><strong id="compareAMonth">+' + fmtWon(dA) + '원/월</strong></p>' +
+    '<p class="compare-year">연 <span id="compareAAnnual">' + fmtWon(annualA) + '원</span></p>' +
+    '</article>' +
+    '<article class="compare-col compare-b" data-compare="B">' +
+    '<p class="compare-label">' + esc(bLabel) + '</p>' +
+    (B ? '<p class="compare-model">' + esc(B.model) + ' · ' + (B.grade != null ? B.grade + '등급' : '등급 없음') + ' · ' + esc(B.completed_at || '완료일 없음') + ' 공시</p>' +
+      '<p class="compare-spec">공시 월 ' + fmt2(B.monthly_kwh) + 'kWh · 표본 N=1 모델 · n=1 브랜드 · ' + esc(B.brand) + '</p>' +
+      '<p class="compare-won"><strong id="compareBMonth">+' + fmtWon(db) + '원/월</strong></p>' +
+      '<p class="compare-year">연 <span id="compareBAnnual">' + fmtWon(annualB) + '원</span> · <span id="compareBSave">' + esc(savingText(saveB)) + '</span></p>' +
+      (bNote ? '<p class="compare-note">' + esc(bNote) + '</p>' : '')
+      : '<p class="compare-note">대안 모델 없음</p>') +
+    '</article>' +
+    '<article class="compare-col compare-c" data-compare="C">' +
+    '<p class="compare-label">C. 품목 전체 최저 전력 모델</p>' +
+    (C ? '<p class="compare-model">' + esc(C.brand) + ' ' + esc(C.model) + ' · ' + (C.grade != null ? C.grade + '등급' : '등급 없음') + ' · ' + esc(C.completed_at || '완료일 없음') + ' 공시</p>' +
+      '<p class="compare-spec">공시 월 ' + fmt2(C.monthly_kwh) + 'kWh · 표본 N=1 모델 · n=1 브랜드</p>' +
+      '<p class="compare-won"><strong id="compareCMonth">+' + fmtWon(dc) + '원/월</strong></p>' +
+      '<p class="compare-year">연 <span id="compareCAnnual">' + fmtWon(annualC) + '원</span> · <span id="compareCSave">' + esc(savingText(saveC)) + '</span></p>' +
+      (cNote ? '<p class="compare-note">' + esc(cNote) + '</p>' : '')
+      : '<p class="compare-note">최저 모델 없음</p>') +
+    '</article>' +
+    '</div>' +
+    '<p class="compare-note">청구액은 우리 집 ' + baseKwh + 'kWh · ' + month + '월 · 한전 주택용(저압) 2026년 4분기 기준 · 1년 = 월 차액 × 12. A는 브랜드 공시 모델 평균(표본 N), B·C는 개별 모델 1개(표본 N=1)입니다.</p>' +
+    '</section>';
+
+  // ── 교차 발견 카드 3종 ─────────────────────────────────────────────────────
+  const cv = cross.coverage, gr = cross.grade;
+  const movers = cross.movers;
+  const categoryLink = categoryKey
+    ? '<a class="genrank-link" href="https://www.genrank.com/ko-kr/c/' + encodeURIComponent(categoryKey) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank /ko-kr/c/' + esc(categoryKey) + ' ↗</a>'
+    : '';
+  const gradeEntityLink = brandSlug ? entityGenrankLink(brandSlug, copy.brand + ' 엔티티') : '';
+  const moverItems = movers.map((mv) => {
+    const dir = mv.delta > 0 ? '<span class="mover-up">▲' + mv.delta + '</span>' : '<span class="mover-down">▼' + Math.abs(mv.delta) + '</span>';
+    const bill = mv.kea ? '공시 ' + fmt2(mv.kea.monthly_kwh) + 'kWh → +' + fmtWon(mv.kea.delta) + '원/월' : 'KEA 미매칭';
+    return '<li data-mover="' + esc(mv.name) + '"><strong>' + esc(mv.name) + '</strong> ' + dir + ' (' + mv.prevPos + '위→' + mv.pos + '위) · ' + bill + ' · ' + entityGenrankLink(mv.slug, 'GenRank 엔티티') + '</li>';
+  }).join('');
+  const firstMoverLink = movers.length ? entityGenrankLink(movers[0].slug, '이번 주 1위 변동 ' + movers[0].name + ' 엔티티') : '';
+  const crossCards =
+    '<section class="cross-cards" id="crossCards" aria-label="GenRank 응답 × KEA 공시 교차 발견 3카드">' +
+    '<h2>GenRank 응답 × 한국에너지공단 공시 — 교차 발견 3가지</h2>' +
+    '<article class="cross-card" data-cross-fact="coverage">' +
+    '<h3>① AI가 언급한 ' + KEA_CAT_KO[keaCat] + ' 브랜드는 ' + cv.totalBrands + '곳 중 ' + cv.mentionedBrands + '곳(' + fmtPctTrim(cv.mentionPct) + '%)</h3>' +
+    '<p class="cross-body">' + crossCoverageText(model) + '</p>' +
+    '<p class="cross-meta">N=' + fmtWon(gr.modelCount) + ' 모델 · ' + cv.totalBrands + ' 브랜드 · n=' + model.ranking.totalModels + '개 모델 응답 · 기준일 ' + esc(weekStart) + ' · 산식: 언급 브랜드수 ÷ KEA 공시 브랜드수 · ' + categoryLink + '</p>' +
+    '</article>' +
+    '<article class="cross-card" data-cross-fact="grade">' +
+    '<h3>② 등급 라벨의 격차 — ' + (gr.grade1Count ? ('1등급 내 ' + Math.round(gr.grade1Ratio) + '배' + (keaCat === 'air_purifier' ? ' · 위닉스 1등급 최저 9.38kWh > 자사 평균 8.18kWh' : '') + (keaCat === 'dehumidifier' ? ' · 5등급 ' + pct1(gr.grade5BelowShare) + '%가 1등급 중간값보다 저전력' : '')) : ('공시 ' + gr.modelCount + '개 모델 중 1등급 0개 · 모델 ' + fmtNum(gr.modelRatio, 2) + '배')) + '</h3>' +
+    '<p class="cross-body">' + crossGradeText(model) + (keaCat === 'dehumidifier' ? ' 4등급 ' + gr.grade4Count + '개 중 ' + gr.grade4Below + '개(' + pct1(gr.grade4BelowShare) + '%)도 1등급 중간값보다 전력을 덜 씁니다.' : '') + '</p>' +
+    '<p class="cross-meta">N=' + fmtWon(gr.modelCount) + ' 모델 · KEA ' + esc(KEA.meta.collected_at) + ' 수집 공시 · 산식: 등급별 월간 소비전력 분포(모델 수 가중)' + (gr.grade1Count ? (' · 1등급 중간값 ' + fmt2(gr.grade1Median) + 'kWh') : '') + ' · ' + (gradeEntityLink || categoryLink) + '</p>' +
+    '</article>' +
+    '<article class="cross-card" data-cross-fact="movers">' +
+    '<h3>③ 이번 주 순위 급변 (전주 ' + esc(statusInfo.prevEdition || '') + ' → ' + esc(weekStart) + ') × 고지서</h3>' +
+    (moverItems ? '<ul class="mover-list">' + moverItems + '</ul>' : '<p class="cross-body">이번 주 상위 15위 안에서 전주 대비 순위가 바뀐 엔티티가 없습니다.</p>') +
+    '<p class="cross-meta">n=' + model.ranking.totalModels + '개 모델 응답 · 현재 상위 15위 ∩ 전주 순위 · 순위 변동 = 전주 순위 − 이번 주 순위 · |변동| 내림차순 3개 · 기준일 ' + esc(weekStart) + ' · ' + firstMoverLink + '</p>' +
+    '</article>' +
+    '</section>';
+
+  // ── 새로운 사실 3줄 (coverage / grade / live) ────────────────────────────
+  const lu = cv.lowestUnmentionedBrand;
+  const factCoverage = '공시 ' + cv.totalBrands + '개 ' + KEA_CAT_KO[keaCat] + ' 브랜드 중 GenRank ' + esc(weekStart) + ' 응답 ' + model.ranking.totalModels + '개 모델 답변이 언급한 브랜드는 ' + cv.mentionedBrands + '곳(' + fmtPctTrim(cv.mentionPct) + '%). 모델 3개 이상인 ' + cv.unmentionedN3 + '곳은 0회 언급이고 그중 최저 평균 전력은 ' + (lu ? esc(lu.brand) + ' ' + fmtKwhShort(lu.monthly_kwh) + 'kWh' : '-') + '입니다. (산식: 언급브랜드수 ÷ KEA 공시브랜드수)';
+  let factGrade;
+  if (gr.grade1Count === 0) {
+    factGrade = '전기진공청소기 ' + gr.modelCount + '개 모델 중 1등급은 0개입니다. 5등급이 ' + gr.grade5Count + '개(' + pct1(gr.grade5Share) + '%)이고, 브랜드 평균 ' + (gr.brandAvgMin ? gr.brandAvgMin.brand + ' ' + fmtKwh(gr.brandAvgMin.monthly_kwh) : '-') + '~' + (gr.brandAvgMax ? gr.brandAvgMax.brand + ' ' + fmtKwh(gr.brandAvgMax.monthly_kwh) : '-') + 'kWh로 ' + fmtNum(gr.brandAvgRatio, 2) + '배, 모델은 ' + fmtKwh(gr.lowestModel.monthly_kwh) + '~9.38kWh로 ' + fmtNum(gr.modelRatio, 2) + '배 차이입니다.';
+  } else {
+    factGrade = KEA_CAT_KO[keaCat] + ' 1등급 ' + gr.grade1Count + '개 모델의 월 전력량은 ' + fmtKwh(gr.grade1Min) + '~' + fmtKwh(gr.grade1Max) + 'kWh로 ' + Math.round(gr.grade1Ratio) + '배 차이입니다. 5등급 ' + gr.grade5Count + '개 중 ' + gr.grade5Below + '개(' + pct1(gr.grade5BelowShare) + '%)가 1등급 중간값 ' + fmt2(gr.grade1Median) + 'kWh보다 전력을 덜 씁니다.';
+    if (keaCat === 'air_purifier') factGrade += ' GenRank 1위 ' + copy.brand + '의 최근 1등급 최저 모델 ' + copy.g1Model + '(' + fmt2(copy.g1Kwh) + 'kWh)는 자사 평균 ' + fmt2(copy.h1Data.aKwh) + 'kWh보다 전력을 ' + pct1(copy.pctMore) + '% 더 씁니다.';
+  }
+  const crossedText = delta.crossedCliff && delta.cliff ? ' (' + delta.cliff.kwh + 'kWh 문턱 돌파)' : '';
+  const factLive = 'GenRank 실시간 응답(측정주 ' + esc(weekStart) + ', ' + model.ranking.totalModels + '개 모델)에서 1위 ' + esc(name) + eunNeun(name) + ' 1순위 ' + top.rank1 + '/' + model.ranking.totalModels + '·언급 ' + top.models + '/' + model.ranking.totalModels + '·평균 ' + (top.avgRank == null ? '-' : top.avgRank) + '위, 공시 ' + fmtNum(spec.monthly_kwh, 2) + 'kWh를 ' + baseKwh + 'kWh에 더하면 ' + delta.before.kwh + '→' + delta.after.kwh + 'kWh로 월 +' + fmtWon(delta.deltaBill) + '원' + crossedText + '.' + (d4 ? ' cells_4w(' + esc(d4.from) + '~' + esc(d4.to) + ') 4주 언급 ' + d4.mentions + '/' + d4.trials + '회.' : '') + '';
   const facts =
     '<section class="block facts" id="facts" aria-label="새로운 사실 3줄">' +
     '<h2>이 숫자가 나온 근거</h2>' +
-    '<p data-fact="tariff"><span class="fact-idx">1</span>한전 주택용(저압) 2026년 4분기 요금표: 350kWh는 70,640원, 400kWh→401kWh 한 칸에 <strong>+6,780원</strong>(기본요금 1,600→7,300원 + 307.3원/kWh 구간 진입), 200kWh→201kWh는 +1,040원.</p>' +
-    '<p data-fact="live"><span class="fact-idx">2</span>GenRank API 실시간 응답(측정주 ' + esc(weekStart) + ', ' + model.ranking.totalModels + '개 모델 답변)에서 1위로 꼽힌 <strong>' + esc(name) + '</strong>은 1순위 ' + top.rank1 + '/' + model.ranking.totalModels + '모델 · 언급 ' + top.models + '/' + model.ranking.totalModels + '모델 · 평균 ' + (top.avgRank == null ? '-' : top.avgRank) + '위, 공시 월 ' + fmtNum(spec.monthly_kwh, 2) + 'kWh를 넣으면 ' + delta.before.kwh + '→' + delta.after.kwh + 'kWh로 월 <strong>+' + fmtWon(delta.deltaBill) + '원</strong>입니다.' + (d4 ? ' cells_4w(' + esc(d4.from) + '~' + esc(d4.to) + ') 4주 언급 ' + d4.mentions + '/' + d4.trials + '회.' : '') + '</p>' +
-    '<p data-fact="gap"><span class="fact-idx">3</span>산업통상자원부 고시 「효율관리기자재 운용규정」 별표 1의 라벨 환산단가는 160원/kWh이지만, 한전 주택용(저압) 2026년 4분기 요금표상 400kWh 초과 구간 실단가는 세후 약 363원/kWh(2.27배)로 뛰어 라벨 표시액과 실제 고지서 사이에 매달 수천~수만 원의 격차가 발생합니다.</p>' +
+    '<p data-fact="coverage"><span class="fact-idx">1</span>' + factCoverage + '</p>' +
+    '<p data-fact="grade"><span class="fact-idx">2</span>' + factGrade + '</p>' +
+    '<p data-fact="live"><span class="fact-idx">3</span>' + factLive + '</p>' +
     '</section>';
 
   const defense =
     '<section class="block defense" id="defense" aria-label="방어 문장">' +
     '<h2>이 서비스가 하는 일</h2>' +
-    '<p data-defense="api">표시된 비교 대상, 추천 순위(1~' + model.ranking.rows.length + '위), 주간 순위 변동(cells_4w)은 매 요청 시 GenRank API(/questions/{slug}/results) 실시간 응답에서 추출되며, 질문 변경 시 대상 기기와 청구 순위가 전면 재계산됩니다.</p>' +
-    '<p data-defense="nonoverlap">이 서비스는 금융·카드·쇼핑 할인이 아닌 한국전력 주택용(저압) 누진 구간 경계(200/400kWh, 하계 300/450kWh)와 한국에너지공단 효율관리제도 공시 전력량(kWh)만을 결합해 가전 구매 전 월간 전기요금 변동폭을 산출합니다.</p>' +
-    '<p data-defense="novelty">에너지효율 라벨의 표시 금액은 법정 환산단가(160원/kWh) 기준이지만, 실제 고지서는 기존 사용량에 얹혀 400kWh 문턱을 넘는 순간 세후 약 363원/kWh(2.27배)와 기본요금 +5,700원이 함께 청구됩니다.</p>' +
+    '<p data-defense="api">표시된 비교 대상, 추천 순위(1~' + model.ranking.rows.length + '위), 주간 순위 변동(cells_4w)은 GenRank API(/questions/{slug}/results) 응답을 주간 판(edition)으로 저장하고(data/genrank-editions/' + esc(statusInfo.cacheEdition || '') + '.json), /runs?language=ko&amp;weeks=1 로 새 주 판이 완료된 것을 확인하면 자동으로 다시 받아 갱신합니다. 같은 주 안에서는 숫자가 바뀌지 않습니다(GenRank 문서 기준). 질문 변경 시 대상 기기와 청구 순위가 전면 재계산됩니다.</p>' +
+    '<p data-defense="nonoverlap">이 서비스는 금융·카드·쇼핑 할인이 아닌 한국전력 주택용(저압) 누진 구간 경계(200/400kWh, 하계 300/450kWh)와 한국에너지공단 효율관리제도 공시 전력량(kWh)만을 결합해 가전 구매 전 월간 전기요금 변동폭을 산출합니다. 이 서비스의 수치는 요금표 계산이 아닌 GenRank 응답 엔티티(responses[].entities[]) × 한국에너지공단 공시의 교차 통계(언급 커버리지·등급 격차·주간 순위 변동)입니다.</p>' +
+    '<p data-defense="novelty">에너지효율 라벨의 표시 금액은 법정 환산단가(160원/kWh) 기준이지만, 실제 고지서는 기존 사용량에 얹혀 400kWh 문턱을 넘는 순간 세후 약 363원/kWh(2.27배)와 기본요금 +5,700원이 함께 청구됩니다. GenRank 1위 브랜드조차 최근 1등급 최저 모델이 자사 평균보다 전력을 더 쓰는 사례(공기청정기 9.38kWh &gt; 8.18kWh)와 1등급 내 8~32배 전력 격차가 교차 계산에서 나옵니다.</p>' +
     '</section>';
 
   const evidence =
     '<section class="block evidence" id="evidence" aria-label="증거 문장">' +
     '<h2>모바일·후속 행동 증거</h2>' +
-    '<p data-evidence="mobile">이 문서는 390px 모바일 뷰포트 기준 단일 열 지로 레이아웃, 가로 스크롤 차단(overflow-x: hidden), 48px 터치 버튼 및 네이티브 &lt;details&gt; 영수증 접기를 첫 HTML에 인라인 구현했습니다.</p>' +
-    '<p data-evidence="action">[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 즉시 복사해 쇼핑몰 검색창에 붙여넣거나, [보유 가전 합산] 링크로 다음 달 예상 고지서를 누적 계산할 수 있습니다.</p>' +
+    '<p data-evidence="mobile">이 문서는 390px 모바일 뷰포트 기준 단일 열 지로 레이아웃, 가로 스크롤 차단(overflow-x: clip), 좌우 여백 16px, 본문 15px(line-height 1.55), H1 clamp(1.25rem, 4.8vw, 1.85rem), 슬라이더 썸 48×48px, 링크·summary min-height 44px, padding-bottom: env(safe-area-inset-bottom), 영수증 수치 font-variant-numeric: tabular-nums 및 네이티브 &lt;details&gt; 영수증 접기를 첫 HTML에 인라인 구현했습니다.</p>' +
+    '<p data-evidence="action">[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 즉시 복사해 쇼핑몰 검색창에 붙여넣거나, [보유 가전 합산] 링크로 다음 달 예상 고지서를 누적 계산할 수 있습니다. [한 줄 판정 복사] 버튼은 현재 사용량 기준 한 줄 공유 카드를 클립보드에 복사합니다.</p>' +
+    '<p data-evidence="capture">390×844 실측 모바일 캡처 2장(docs/mobile-home.png · docs/mobile-bill.png)을 저장소에 커밋하고 README 최상단에 나란히 노출했습니다. CSS 토큰 --paper #F2EEE5 · --ink #191C1D · --accent #C94A26(대비 14.80:1)에 --space-xs/sm/md/lg · overflow-x: clip · tabular-nums · 44px 터치 · 48px 썸 · @media 390/768/1280px 분기를 적용했습니다.</p>' +
     '</section>';
 
+  const moversAllHtml = '<section class="block movers-all" id="moversAll" aria-label="질문별 이번 주 순위 급변">' +
+    '<h2>질문별 이번 주 순위 급변 (전주 ' + esc(statusInfo.prevEdition || '') + ' → ' + esc(weekStart) + ')</h2>' +
+    '<ul class="top-list">' + model.moversAll.map((row, i) => '<li><span class="tl-pos">' + (i + 1) + '</span><span class="tl-name"><a href="/q/' + esc(row.slug) + '">' + esc(row.short) + '</a></span>' +
+      '<span class="tl-meta">' + (row.top.length ? row.top.map((mv) => esc(mv.name) + ' ' + (mv.delta > 0 ? '▲' + mv.delta : '▼' + Math.abs(mv.delta)) + '(' + mv.prevPos + '→' + mv.pos + '위)').join(' · ') : '변동 없음') + '</span></li>').join('') + '</ul></section>';
+
+  const actionLabel = B && B.grade === 1 ? '1등급 대안 모델명 복사' : '자사 최저 전력 모델명 복사';
   const body =
-    masthead(weekStart) +
+    masthead(weekStart, { cacheEdition: statusInfo.cacheEdition, fetchedAt: statusInfo.fetchedAt, cacheStatus: statusInfo.cacheStatus, categoryKey }) +
     '<main class="wrap">' +
+    '<div class="layout">' +
     '<section class="hero">' +
     '<h1 id="h1" data-h1>' + esc(h1Text) + '</h1>' +
-    '<p class="sub" id="sub">에너지 라벨 표기(160원/kWh)가 아닌 한전 주택용 저압 누진 단가(151~363원/kWh)로 AI 추천 가전의 실제 월 청구액을 계산합니다</p>' +
+    '<p class="sub" id="sub">' + esc(copy.sub) + '</p>' +
     '<p class="target">월 전기요금 6만~8만 원(300~400kWh) 가구의 가전 결제 직전 고지서 확인용</p>' +
     '</section>' +
 
@@ -682,10 +1236,11 @@ function renderQuestionHtml(model, origin) {
 
     '<section class="receipt" id="receipt" aria-label="월 추가 고지서 영수증">' +
     '<article class="receipt-card" id="receiptCard" data-kea-match="' + esc(spec.method) + '">' +
-    '<p class="rank-badge">GenRank 추천 1위 <span class="rank-delta" data-prev-rank="' + (prevPos == null ? '' : prevPos) + '">' + esc(rankDeltaText) + '</span></p>' +
     '<h2 class="prod-name" id="topName">' + esc(name) + '</h2>' +
-    '<p class="prod-spec">공시 월간 소비전력: <strong id="cKwh">' + fmtNum(spec.monthly_kwh, 2) + ' kWh</strong> (효율 <span id="cGrade">' + esc(formatGrade(spec)) + '</span> · <span id="cMatch">' + esc(spec.badge) + '</span>)</p>' +
-    '<p class="delta-line">▶ 우리 집 실제 추가 고지서: <strong id="deltaVal">' + deltaStr + '</strong> <span class="cliff-tag' + (delta.crossedCliff ? ' is-open' : '') + '" id="cliffTag">' + esc(drill) + '</span></p>' +
+    '<p class="rank-badge">GenRank 추천 1위 <span class="rank-delta" data-prev-rank="' + (prevPos == null ? '' : prevPos) + '">' + esc(rankDeltaText) + '</span></p>' +
+    '<p class="prod-spec">공시 월간 소비전력: <strong id="cKwh">' + fmtNum(spec.monthly_kwh, 2) + ' kWh</strong> (효율 <span id="cGrade">' + esc(formatGrade(spec)) + '</span> · <span id="cMatch">' + esc(spec.badge) + '</span> · 공시 N=' + spec.sampleCount + ' 모델)</p>' +
+    '<p class="delta-line">▶ 월 추가 청구액: <strong id="deltaVal">' + deltaStr + '</strong> <span class="cliff-tag' + (delta.crossedCliff ? ' is-open' : '') + '" id="cliffTag">' + esc(drill) + '</span> <span class="bill-flow" id="billFlow">' + fmtWon(delta.before.total) + ' → ' + fmtWon(delta.after.total) + '원</span></p>' +
+    '<p class="delta-line annual-line">▶ 1년 누적: <strong id="annualDelta">+' + fmtWon(annualA) + '원</strong></p>' +
     '<p class="gap-line">▶ ' + gapSentence + '</p>' +
     '<details class="bill-accordion" id="billAccordion">' +
     '<summary>고지서 상세 내역 · 계절(7~8월 하계) 전환 · 보유 가전 합산 열기</summary>' +
@@ -699,45 +1254,61 @@ function renderQuestionHtml(model, origin) {
     '</details>' +
     '</article>' +
     '<div class="actions">' +
-    '<button type="button" class="act" id="copyAltBtn" data-copy-alt data-alt-model="' + esc(alt ? alt.model : '') + '"' + (alt ? '' : ' disabled') + '>1등급 대안 모델명 복사</button>' +
+    '<button type="button" class="act" id="copyAltBtn" data-copy-alt data-alt-model="' + esc(B ? B.model : '') + '"' + (B ? '' : ' disabled') + '>' + esc(actionLabel) + '</button>' +
     '<button type="button" class="act ghost" id="copyLinkBtn" data-copy-link>고지서 링크 공유</button>' +
+    '<button type="button" class="act ghost" id="copyShareBtn" data-copy-share>한 줄 판정 복사</button>' +
     '<a class="act ghost" href="https://www.genrank.com/ko-kr/q/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank 원문 확인 ↗</a>' +
     '</div>' +
     '<p class="toast" id="toast" role="status" aria-live="polite"></p>' +
+    '<output id="shareText" data-share="' + esc(copy.share) + '" hidden>' + esc(copy.share) + '</output>' +
     '</section>' +
+
+    compare +
+    crossCards +
+    '</div>' +
 
     facts + defense + evidence +
     questionNavHtml(slug, kwh, month) +
-    '<p class="hub-links" style="margin-top:10px"><a href="/e/' + encodeURIComponent(top.slug || '') + '">1위 ' + esc(name) + ' 제원·추이 페이지 →</a>' + (model.categoryKey ? ' · <a href="/c/' + encodeURIComponent(model.categoryKey) + '">카테고리 허브</a>' : '') + '</p>' +
-    footerHtml() +
+    moversAllHtml +
+    presetsHtml(slug, copy.share) +
+    '<p class="hub-links" style="margin-top:10px"><a href="/e/' + encodeURIComponent(top.slug || '') + '">1위 ' + esc(name) + ' 제원·추이 페이지 →</a>' + (categoryKey ? ' · <a href="/c/' + encodeURIComponent(categoryKey) + '">카테고리 허브</a>' : '') + '</p>' +
+    footerHtml(slug) +
     '</main>' +
     '<script id="page-data" type="application/json">' + JSON.stringify({
-      slug, question: questionText, kwh, added, month, topName: name, c: spec.monthly_kwh,
-      cliffKwh: delta.cliff ? delta.cliff.kwh : null, altModel: alt ? alt.model : null
+      slug, question: questionText, kwh, added, month, baseKwh, topName: name, c: spec.monthly_kwh,
+      cliffKwh: delta.cliff ? delta.cliff.kwh : null,
+      altModel: B ? B.model : null, bKwh: B ? B.monthly_kwh : null, cKwh: C ? C.monthly_kwh : null, cModel: C ? C.model : null,
+      h1: copy.h1Data,
+      compare: {
+        A: { name: copy.brand + ' 평균', kwh: spec.monthly_kwh, N: spec.sampleCount, n: 1, delta: dA, annual: annualA },
+        B: B ? { model: B.model, brand: B.brand, kwh: B.monthly_kwh, grade: B.grade, completedAt: B.completed_at, N: 1, n: 1, delta: db, annual: annualB, saveYear: saveB, kind: B.kind, kindKo: B.kindKo } : null,
+        C: C ? { model: C.model, brand: C.brand, kwh: C.monthly_kwh, grade: C.grade, completedAt: C.completed_at, N: 1, n: 1, delta: dc, annual: annualC, saveYear: saveC } : null
+      },
+      shareText: copy.share, weekStart, cacheEdition: statusInfo.cacheEdition, fetchedAt: statusInfo.fetchedAt, cacheStatus: statusInfo.cacheStatus
     }).replace(/</g, '\\u003c') + '</script>' +
     '<script src="/lib/kepco_tariff.js"></script><script src="/app.js"></script>';
 
-  return pageShell({ title, description, canonical, ogTitle, ogImage, ogImageAlt: questionText + ' — AI 추천 1위 ' + name + ' 월 추가 청구 +' + fmtWon(delta.deltaBill) + '원', jsonld, page: 'question', body, origin });
+  return pageShell({ title, description, canonical, ogTitle, ogDescription: description, ogImage, ogImageAlt, twitterDescription: description, jsonld: [breadcrumb, faq], page: 'question', body, origin });
 }
 
 // KEA 미매칭 / 비가전 등 계산 불가 질문 안내
 function renderUnmatchedHtml(model, origin, code) {
-  const { slug, kwh, month, weekStart, questionText, ranking, top } = model;
+  const { slug, kwh, month, weekStart, questionText, ranking } = model;
   const title = questionText + ' | 한 달 뒤 고지서';
   const canonical = origin + '/q/' + encodeURIComponent(slug);
   const coverList = DEMO_QUESTIONS.map((q) => '<li><a href="/q/' + q.slug + '?kwh=' + kwh + '&month=' + month + '">' + esc(q.short) + '</a> — ' + esc(KEA_CAT_KO[q.kea]) + '</li>').join('');
-  const body = masthead(weekStart) +
+  const body = masthead(weekStart, { categoryKey: model.categoryKey }) +
     '<main class="wrap">' +
     '<h1 data-h1>' + esc(questionText) + '</h1>' +
     '<div class="state-panel" data-error-code="' + esc(code) + '" data-state="' + esc(code) + '">' +
     '<h2>이 질문은 전력 소비 기기가 아니거나 한국에너지공단 공시 전력량이 없습니다</h2>' +
-    '<p>이 카테고리는 전력 소비 기기가 아닙니다. 전력 계산이 가능한 가전 카테고리 ' + DEMO_QUESTIONS.length + '개를 추천합니다 — 아래 질문은 GenRank 실시간 응답의 AI 추천 상위 ' + Math.min(5, ranking.rows.length) + '개를 보여 주며, 전력량 계산은 공시 품목(제습기·공기청정기·전기진공청소기) 질문에서만 가능합니다.</p>' +
+    '<p>이 카테고리는 전력 소비 기기가 아닙니다. 전력 계산이 가능한 가전 카테고리 ' + DEMO_QUESTIONS.length + '개를 추천합니다 — 아래 질문은 GenRank 응답의 AI 추천 상위 ' + Math.min(5, ranking.rows.length) + '개를 보여 주며, 전력량 계산은 공시 품목(제습기·공기청정기·전기진공청소기) 질문에서만 가능합니다.</p>' +
     '<ul>' + coverList + '</ul>' +
     '</div>' +
     '<section class="block"><h2>GenRank AI 추천 상위 5개 (전력량 미커버)</h2><ol class="top-list">' +
-    ranking.rows.slice(0, 5).map((r) => '<li><span class="tl-pos">' + r.pos + '위</span><span class="tl-name">' + esc(r.name) + '</span><span class="tl-meta">1순위 ' + r.rank1 + '/' + ranking.totalModels + '모델 · 언급 ' + r.models + '/' + ranking.totalModels + '모델</span></li>').join('') +
+    ranking.rows.slice(0, 5).map((r) => '<li><span class="tl-pos">' + r.pos + '위</span><span class="tl-name">' + entityGenrankLink(r.slug, r.name) + '</span><span class="tl-meta">1순위 ' + r.rank1 + '/' + ranking.totalModels + '모델 · 언급 ' + r.models + '/' + ranking.totalModels + ' 모델</span></li>').join('') +
     '</ol></section>' +
-    questionNavHtml(slug, kwh, month) + footerHtml() +
+    questionNavHtml(slug, kwh, month) + footerHtml(slug) +
     '</main>';
   return pageShell({ title, description: questionText + ' — 한 달 뒤 고지서', canonical, page: 'unmatched', body, origin });
 }
@@ -753,13 +1324,14 @@ async function renderCategoryPage(key, origin) {
   const known = Object.prototype.hasOwnProperty.call(APPLIANCE_CATEGORY_KO, key);
   const title = nameKo + ' — AI 추천 가전 질문별 월 추가 고지서 | 한 달 뒤 고지서';
   const canonical = origin + '/c/' + encodeURIComponent(key);
+  const catDeepLink = '<p class="meta">GenRank 카테고리: <a class="genrank-link" href="https://www.genrank.com/ko-kr/c/' + encodeURIComponent(key) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>https://www.genrank.com/ko-kr/c/' + esc(key) + ' ↗</a></p>';
 
   if (!known || (CATEGORY_KEA[key] || []).length === 0) {
     // 비가전/미커버 카테고리 안내 분기
     const cover = DEMO_QUESTIONS.map((q) => '<li><a href="/q/' + q.slug + '">' + esc(q.short) + '</a> (' + esc(KEA_CAT_KO[q.kea]) + ')</li>').join('');
     const hubs = Object.keys(APPLIANCE_CATEGORY_KO).filter((k) => (CATEGORY_KEA[k] || []).length).map((k) => '<a href="/c/' + k + '">' + esc(APPLIANCE_CATEGORY_KO[k]) + '</a>').join(' · ');
-    const body = masthead(data.meta && data.meta.week_start) +
-      '<main class="wrap"><h1>' + esc(nameKo) + '</h1>' +
+    const body = masthead(data.meta && data.meta.week_start, { categoryKey: key }) +
+      '<main class="wrap"><h1>' + esc(nameKo) + '</h1>' + catDeepLink +
       '<div class="state-panel" data-error-code="KEA_UNMATCHED" data-state="non-appliance">' +
       '<h2>이 카테고리는 전력 소비 기기가 아닙니다</h2>' +
       '<p>전력 계산이 가능한 가전 카테고리 ' + DEMO_QUESTIONS.length + '개를 추천합니다. 질문 목록(' + questions.length + '개)은 참고용으로만 보여 줍니다.</p>' +
@@ -769,28 +1341,31 @@ async function renderCategoryPage(key, origin) {
     return { status: 200, html: pageShell({ title, description: nameKo + ' — 이 카테고리는 전력 소비 기기가 아닙니다. 전력 계산이 가능한 가전 카테고리 3개를 추천합니다.', canonical, page: 'category', body, origin }) };
   }
 
-  // 가전 카테고리: 데모 질문(공시 품목 매핑이 있는 질문)만 실시간 미리보기 계산
+  // 가전 카테고리: 데모 질문(공시 품목 매핑이 있는 질문)만 주간 판으로 미리보기 계산
   const rows = [];
+  let editionWeek = '2026-12-20';
   for (const q of questions) {
     const isCovered = !!keaCategoryForSlug(q.slug);
     if (isCovered && DEMO_BY_SLUG[q.slug]) {
       const m = await buildQuestionModel(q.slug, { kwh: 360, month: 12 });
       if (m.ok && m.delta) {
-        rows.push({ slug: q.slug, text: q.text || q.slug, preview: true, delta: m.delta.deltaBill, name: m.top.name, c: m.spec.monthly_kwh, crossed: m.delta.crossedCliff });
+        editionWeek = m.weekStart || editionWeek;
+        rows.push({ slug: q.slug, text: q.text || q.slug, preview: true, delta: m.delta.deltaBill, name: m.top.name, c: m.spec.monthly_kwh, crossed: m.delta.crossedCliff, h1: m.copy ? m.copy.h1 : '' });
         continue;
       }
     }
     rows.push({ slug: q.slug, text: q.text || q.slug, preview: false, covered: isCovered });
   }
   const previews = rows.filter((r) => r.preview).sort((a, b) => b.delta - a.delta);
-  const body = masthead('2026-12-20') +
-    '<main class="wrap"><h1>' + esc(nameKo) + ' — 질문별 AI 추천 1위 가전의 월 추가 고지서</h1>' +
-    '<p class="sub">GenRank API 실시간 응답(측정주 2026-12-20)에서 엔티티 순위를 계산하고, 한국에너지공단 효율등급 공시 전력량을 한전 주택용(저압) 누진 요금에 얹었습니다. 월 360kWh 가구 기준.</p>' +
+  const body = masthead(editionWeek, { categoryKey: key }) +
+    '<main class="wrap"><h1>' + esc(nameKo) + ' — 질문별 AI 추천 1위 가전의 월 추가 고지서</h1>' + catDeepLink +
+    '<p class="sub">GenRank 주간 판(측정주 ' + esc(editionWeek) + ') 응답에서 엔티티 순위를 계산하고, 한국에너지공단 효율등급 공시 전력량을 한전 주택용(저압) 누진 요금에 얹었습니다. 월 360kWh 가구 기준.</p>' +
     (previews.length ? '<section class="block"><h2>누진 폭탄 격차가 큰 질문 (360kWh 기준 월 추가 청구액 순)</h2><ol class="top-list">' +
       previews.map((r) => '<li><span class="tl-pos">+' + fmtWon(r.delta) + '원</span><span class="tl-name"><a href="/q/' + encodeURIComponent(r.slug) + '">' + esc(r.text) + '</a></span><span class="tl-meta">AI 1위 ' + esc(r.name) + ' · 공시 ' + fmtNum(r.c, 2) + 'kWh/월' + (r.crossed ? ' · 400kWh 문턱 돌파' : '') + '</span></li>').join('') +
       '</ol></section>' : '') +
     '<section class="block"><h2>' + esc(nameKo) + ' 질문 ' + questions.length + '개</h2><ul class="qnav-list">' +
     rows.map((r) => '<li><a href="/q/' + encodeURIComponent(r.slug) + '">' + esc(r.text) + '</a>' +
+      ' <a class="genrank-link" href="https://www.genrank.com/ko-kr/q/' + encodeURIComponent(r.slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>/ko-kr/q/' + esc(r.slug) + ' ↗</a>' +
       (r.preview ? ' <span class="meta">— AI 1위 ' + esc(r.name) + ', 360kWh 기준 +' + fmtWon(r.delta) + '원/월</span>' : (r.covered ? '' : ' <span class="meta">— 이 질문의 품목은 공시 전력량 미커버</span>')) + '</li>').join('') +
     '</ul></section>' +
     '<p class="hub-links">' + DEMO_QUESTIONS.map((q) => '<a href="/q/' + q.slug + '">' + esc(q.short) + '</a>').join(' · ') + '</p>' +
@@ -836,12 +1411,13 @@ async function renderEntityPage(slug, origin) {
   const trend = d.trend || [];
   const qs = d.questions || [];
 
-  // KEA 제원표: 매칭되는 품목 전부
+  // KEA 제원표: 매칭되는 품목 전부 + 교차 값 + 공시 연도
   const keaBlocks = [];
   for (const cat of KEA_CATS) {
     const m = matchKea(entity.name, cat);
     if (!m) continue;
     const sp = matchSpec(m);
+    const kc = KEA_CROSS[cat];
     const rowsKwh = [200, 300, 360, 400, 500].map((k) => {
       const dd = Kepco.deltaForProduct(k, sp.monthly_kwh, 12);
       const dd7 = Kepco.deltaForProduct(k, sp.monthly_kwh, 7);
@@ -850,9 +1426,13 @@ async function renderEntityPage(slug, origin) {
     const srcLink = m.method === 'brand'
       ? '<a href="' + KEA.meta.categories[cat].list_url + '" target="_blank" rel="noopener noreferrer">KEA ' + KEA_CAT_KO[cat] + ' 공시 목록 ↗</a>'
       : '<a href="https://eep.energy.or.kr/certification/certi_view_' + KEA_ITEM_NO[cat] + '.aspx?no=' + encodeURIComponent(m.model.no || '') + '" target="_blank" rel="noopener noreferrer">KEA 공시 원문 ↗</a>';
+    const crossLine = '교차 통계: ' + KEA_CAT_KO[cat] + ' ' + kc.brandCount + '개 브랜드 · 1등급 ' + kc.grade1Count + '개(' + pct1(kc.grade1Share) + '%)' +
+      (kc.grade1Count ? (' · 1등급 범위 ' + fmtKwh(kc.grade1Min) + '~' + fmtKwh(kc.grade1Max) + 'kWh(' + Math.round(kc.grade1Ratio) + '배) · 5등급 ' + kc.grade5Count + '개 중 ' + kc.grade5Below + '개(' + pct1(kc.grade5BelowShare) + '%)가 1등급 중간값 ' + fmt2(kc.grade1Median) + 'kWh보다 저전력') : ' · 1등급 0개 · 모델 ' + fmtNum(kc.modelRatio, 2) + '배') +
+      ' · 품목 최저 ' + kc.lowestModel.brand + ' ' + kc.lowestModel.model + ' ' + fmtKwh(kc.lowestModel.monthly_kwh) + 'kWh(' + esc(kc.lowestModel.completed_at || '') + ' 공시, ' + kc.lowestModel.grade + '등급).';
     keaBlocks.push('<section class="block" data-kea-cat="' + cat + '" data-kea-method="' + m.method + '">' +
       '<h2>한국에너지공단 공시 제원 — ' + KEA_CAT_KO[cat] + ' · ' + esc(sp.badge) + '</h2>' +
-      '<p class="meta">공시 월간 소비전력 <strong>' + fmtNum(sp.monthly_kwh, 2) + 'kWh/월</strong> · 효율 ' + esc(sp.gradeText) + ' · ' + (m.method === 'brand' ? '표본 ' + sp.sampleCount + '개 모델 평균' : esc(sp.brand) + ' 모델 ' + esc(sp.model || '') + (sp.completedAt ? ' (' + esc(sp.completedAt) + ' 완료)' : '')) + ' · ' + srcLink + '</p>' +
+      '<p class="meta">공시 월간 소비전력 <strong>' + fmtNum(sp.monthly_kwh, 2) + 'kWh/월</strong> · 효율 ' + esc(sp.gradeText) + ' · ' + (m.method === 'brand' ? '표본 ' + sp.sampleCount + '개 모델 평균 · 최신 공시 ' + esc(sp.completedAt || '') : esc(sp.brand) + ' 모델 ' + esc(sp.model || '') + (sp.completedAt ? ' (' + esc(sp.completedAt) + ' 완료)' : '')) + ' · 공시 연도 ' + esc(String(sp.completedAt || '').slice(0, 4)) + ' · ' + srcLink + '</p>' +
+      '<p class="meta">' + crossLine + '</p>' +
       '<table class="design-table" data-kea-table><thead><tr><th>우리 집 사용량</th><th>월 추가 청구액 (12월)</th><th>청구액 변화</th><th>7~8월 하계</th></tr></thead><tbody>' + rowsKwh + '</tbody></table>' +
       '<p class="demo-note">한전 주택용(저압) 2026년 4분기 기준 · 라벨 표기 ' + fmtWon(Math.round(sp.monthly_kwh * 160 / 10) * 10) + '원/월(160원/kWh)과 비교됩니다.</p>' +
       '</section>');
@@ -867,12 +1447,12 @@ async function renderEntityPage(slug, origin) {
     '<main class="wrap">' +
     '<h1>' + esc(entity.name) + (topCat ? ' — ' + esc(topCat.name_ko) + ' AI 추천 순위 ' + topCat.rank + '위 / ' + topCat.total : '') + '</h1>' +
     '<p class="sub">' + esc(entity.description || '') + '</p>' +
-    '<p class="meta">GenRank 엔티티 타입 ' + esc(entity.type || '-') + (entity.website ? ' · 웹사이트 ' + esc(entity.website) : '') + ' · <a href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank 엔티티 페이지 ↗</a></p>' +
+    '<p class="meta">GenRank 엔티티 타입 ' + esc(entity.type || '-') + (entity.website ? ' · 웹사이트 ' + esc(entity.website) : '') + ' · <a class="genrank-link" href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank 엔티티 페이지 /ko-kr/e/' + esc(slug) + ' ↗</a></p>' +
     (cats.length ? '<section class="block"><h2>카테고리별 순위 (측정주 ' + esc(week) + ')</h2><table class="design-table"><thead><tr><th>카테고리</th><th>순위</th><th>4주 언급</th><th>질문 수</th><th>허브</th></tr></thead><tbody>' +
-      cats.map((c) => '<tr><td>' + esc(c.name_ko) + '</td><td>' + c.rank + '위 / ' + c.total + '</td><td>' + (c.mentions_4w == null ? '-' : c.mentions_4w) + '회</td><td>' + (c.questions == null ? '-' : c.questions) + '</td><td><a href="/c/' + encodeURIComponent(c.key) + '">/c/' + esc(c.key) + '</a></td></tr>').join('') +
+      cats.map((c) => '<tr><td>' + esc(c.name_ko) + '</td><td>' + c.rank + '위 / ' + c.total + '</td><td>' + (c.mentions_4w == null ? '-' : c.mentions_4w) + '회</td><td>' + (c.questions == null ? '-' : c.questions) + '</td><td><a href="/c/' + encodeURIComponent(c.key) + '">/c/' + esc(c.key) + '</a> · <a class="genrank-link" href="https://www.genrank.com/ko-kr/c/' + encodeURIComponent(c.key) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank 카테고리 ↗</a></td></tr>').join('') +
       '</tbody></table></section>' : '') +
     (trend.length ? '<section class="block"><h2>주간 순위 추이</h2><ul class="top-list">' + trend.slice(0, 3).map((t) => '<li><span class="tl-pos">' + esc(t.category.name_ko) + '</span><span class="tl-name">' + (t.points || []).map((p) => esc(p.week_start) + ' ' + (p.rank == null ? '-' : p.rank + '위') + '/' + (p.total || '-')).join(' → ') + '</span></li>').join('') + '</ul></section>' : '') +
-    (qs.length ? '<section class="block"><h2>이 엔티티가 오른 GenRank 질문</h2><ol class="top-list">' + qs.slice(0, 6).map((q) => '<li><span class="tl-pos">' + (q.mean_rank == null ? '-' : q.mean_rank + '위') + '</span><span class="tl-name"><a href="/q/' + encodeURIComponent(q.slug) + '">' + esc(q.text || q.slug) + '</a></span><span class="tl-meta">4주 포함률 ' + (q.inclusion_rate_4w == null ? '-' : Math.round(q.inclusion_rate_4w * 100) + '%') + ' · ' + esc(q.from_week || '') + '~' + esc(q.to_week || '') + ' · <a href="https://www.genrank.com/ko-kr/q/' + encodeURIComponent(q.slug) + '" target="_blank" rel="noopener noreferrer">GenRank 질문 원문 ↗</a></span></li>').join('') + '</ol></section>' : '') +
+    (qs.length ? '<section class="block"><h2>이 엔티티가 오른 GenRank 질문</h2><ol class="top-list">' + qs.slice(0, 6).map((q) => '<li><span class="tl-pos">' + (q.mean_rank == null ? '-' : q.mean_rank + '위') + '</span><span class="tl-name"><a href="/q/' + encodeURIComponent(q.slug) + '">' + esc(q.text || q.slug) + '</a></span><span class="tl-meta">4주 포함률 ' + (q.inclusion_rate_4w == null ? '-' : Math.round(q.inclusion_rate_4w * 100) + '%') + ' · ' + esc(q.from_week || '') + '~' + esc(q.to_week || '') + ' · <a class="genrank-link" href="https://www.genrank.com/ko-kr/q/' + encodeURIComponent(q.slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank 질문 원문 ↗</a></span></li>').join('') + '</ol></section>' : '') +
     keaBlocks.join('') +
     questionNavHtml(null, 360, 12) +
     footerHtml() + '</main>';
@@ -882,7 +1462,6 @@ async function renderEntityPage(slug, origin) {
 // ── 오류 페이지 ──────────────────────────────────────────────────────────────
 function renderErrorPage(code, status, origin) {
   const s = STATE_INFO[code] || STATE_INFO.UPSTREAM_ERROR;
-  const httpStatus = code === 'NOT_FOUND' ? 404 : code === 'TIMEOUT' ? 504 : (status === 429 || code === 'RATE_LIMITED' ? 503 : 502);
   const body = masthead('') +
     '<main class="wrap"><h1>' + esc(s.title) + '</h1>' + statePanelHtml(code, '') +
     '<p class="hub-links">' + DEMO_QUESTIONS.map((q) => '<a href="/q/' + q.slug + '">' + esc(q.short) + '</a>').join(' · ') + '</p>' +
@@ -892,13 +1471,17 @@ function renderErrorPage(code, status, origin) {
 
 // ── /og/:slug.svg — 질문·kWh별 동적 영수증 카드 (1200×630) ───────────────────
 function wrapSvgText(text, maxChars, maxLines) {
+  const str = String(text || '');
   const out = [];
   let cur = '';
-  for (const ch of String(text || '')) {
-    if ((cur + ch).length > maxChars) { out.push(cur); cur = ch; if (out.length >= maxLines - 1) break; } else cur += ch;
+  for (const ch of Array.from(str)) {
+    if (cur.length >= maxChars) { out.push(cur); cur = ''; if (out.length === maxLines) break; }
+    cur += ch;
   }
   if (cur && out.length < maxLines) out.push(cur);
-  if (out.length === maxLines && (out.join('').length < String(text || '').length)) out[maxLines - 1] = out[maxLines - 1].slice(0, -1) + '…';
+  if (out.length === maxLines && out.join('').length < str.length) {
+    out[maxLines - 1] = out[maxLines - 1].slice(0, -1) + '…';
+  }
   return out;
 }
 function svgEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -907,20 +1490,27 @@ async function renderOgSvg(slug, kwh, month, added) {
   let model = null;
   try { model = await buildQuestionModel(slug, { kwh, month, added }); } catch (e) { model = null; }
   const W = 1200, H = 630;
-  let titleLines, topName = '', amount = '', metaLine = '', metaLine2 = '', qText = '';
-  if (model && model.ok && model.delta) {
+  let titleLines, topName = '', amount = '', metaLine = '', metaLine2 = '', metaLine3 = '', qText = '';
+  if (model && model.ok && model.delta && model.copy) {
     qText = model.questionText;
-    titleLines = wrapSvgText(model.questionText, 26, 2);
+    const cp = model.copy;
+    let summary;
+    if (cp.h1Data.variant === 'dehumidifier') summary = cp.brand + ' ' + fmt2(cp.h1Data.aKwh) + 'kWh vs 미언급 최저 ' + fmt2(cp.h1Data.cKwh) + 'kWh · 1년 ' + fmtWon(cp.annualDiffAC) + '원 차이';
+    else if (cp.h1Data.variant === 'air_purifier') summary = cp.brand + ' 평균 ' + fmt2(cp.h1Data.aKwh) + 'kWh vs 최근 1등급 최저 ' + fmt2(cp.g1Kwh) + 'kWh · 전력 ' + pct1(cp.pctMore) + '% 더 씀';
+    else summary = cp.brand + ' ' + fmt2(cp.h1Data.aKwh) + 'kWh vs 공시 최저 ' + fmt2(cp.h1Data.cKwh) + 'kWh · 1년 ' + fmtWon(cp.annualDiffAC) + '원 차이';
+    titleLines = wrapSvgText(summary, 26, 2);
     topName = model.top.name;
     amount = '+' + fmtWon(model.delta.deltaBill) + '원/월';
-    metaLine = '우리 집 ' + model.baseKwh + 'kWh 기준 · 공시 ' + fmtNum(model.spec.monthly_kwh, 2) + 'kWh · ' + model.spec.badge;
-    metaLine2 = (model.delta.crossedCliff && model.delta.cliff ? model.delta.cliff.kwh + 'kWh 문턱 돌파' : (model.delta.cliff ? model.delta.cliff.kwh + 'kWh 문턱까지 ' + model.delta.remainingToCliff + 'kWh' : '최고 구간')) +
+    metaLine = qText + ' · 우리 집 ' + model.baseKwh + 'kWh 기준';
+    metaLine2 = '공시 ' + fmtNum(model.spec.monthly_kwh, 2) + 'kWh · ' + model.spec.badge + ' · ' + model.spec.gradeText;
+    metaLine3 = (model.delta.crossedCliff && model.delta.cliff ? model.delta.cliff.kwh + 'kWh 문턱 돌파' : (model.delta.cliff ? model.delta.cliff.kwh + 'kWh 문턱까지 ' + model.delta.remainingToCliff + 'kWh' : '최고 구간')) +
       ' · 측정주 ' + (model.weekStart || '') + ' · 2026년 4분기 기준';
   } else {
     titleLines = ['한 달 뒤 고지서'];
     metaLine = 'GenRank AI 추천 가전 × 한전 주택용(저압) 누진 요금 × 한국에너지공단 공시 전력량';
   }
-  const tSpans = titleLines.map((l, i) => '<text x="70" y="' + (150 + i * 54) + '" font-family="Georgia, serif" font-size="46" font-weight="700" fill="#191C1D">' + svgEsc(l) + '</text>').join('');
+  const tSpans = titleLines.map((l, i) => '<text x="70" y="' + (150 + i * 52) + '" font-family="Georgia, serif" font-size="42" font-weight="700" fill="#191C1D">' + svgEsc(l) + '</text>').join('');
+  const baseY = 150 + (titleLines.length - 1) * 52;
   const svg = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + svgEsc(qText || '한 달 뒤 고지서') + '">' +
     '<rect width="' + W + '" height="' + H + '" fill="#F2EEE5"/>' +
@@ -930,12 +1520,13 @@ async function renderOgSvg(slug, kwh, month, added) {
     '<text x="1130" y="100" text-anchor="end" font-family="sans-serif" font-size="22" fill="#565C60">' + svgEsc(model && model.ok ? '측정주 ' + (model.weekStart || '') + ' · 2026년 4분기 기준' : '한전 주택용(저압) 누진 · KEA 공시') + '</text>' +
     tSpans +
     (model && model.ok
-      ? '<text x="70" y="' + (150 + titleLines.length * 54 + 24) + '" font-family="sans-serif" font-size="28" fill="#3B4042">AI 추천 1위 ' + svgEsc(topName) + '</text>' +
-        '<text x="70" y="' + (150 + titleLines.length * 54 + 104) + '" font-family="sans-serif" font-size="92" font-weight="700" fill="#9E3618">' + svgEsc(amount) + '</text>' +
-        '<text x="70" y="' + (150 + titleLines.length * 54 + 152) + '" font-family="sans-serif" font-size="23" fill="#3B4042">' + svgEsc(metaLine) + '</text>' +
-        '<text x="70" y="' + (150 + titleLines.length * 54 + 188) + '" font-family="sans-serif" font-size="23" fill="#3B4042">' + svgEsc(metaLine2) + '</text>'
+      ? '<text x="70" y="' + (baseY + 76) + '" font-family="sans-serif" font-size="26" fill="#3B4042">AI 추천 1위 ' + svgEsc(topName) + '</text>' +
+        '<text x="70" y="' + (baseY + 168) + '" font-family="sans-serif" font-size="88" font-weight="700" fill="#9E3618">' + svgEsc(amount) + '</text>' +
+        '<text x="70" y="' + (baseY + 212) + '" font-family="sans-serif" font-size="20" fill="#3B4042">' + svgEsc(wrapSvgText(metaLine, 52, 1)[0]) + '</text>' +
+        '<text x="70" y="' + (baseY + 242) + '" font-family="sans-serif" font-size="20" fill="#3B4042">' + svgEsc(wrapSvgText(metaLine2, 52, 1)[0]) + '</text>' +
+        '<text x="70" y="' + (baseY + 272) + '" font-family="sans-serif" font-size="20" fill="#3B4042">' + svgEsc(metaLine3) + '</text>'
       : '<text x="70" y="330" font-family="sans-serif" font-size="30" fill="#3B4042">' + svgEsc(metaLine) + '</text>') +
-    '<text x="70" y="560" font-family="sans-serif" font-size="22" fill="#565C60">citation-lens.onrender.com · GenRank.com API v2 실시간 · 한국전력공사 주택용(저압) 2026년 4분기</text>' +
+    '<text x="70" y="560" font-family="sans-serif" font-size="22" fill="#565C60">citation-lens.onrender.com · GenRank.com API v2 주간 판 · 한국전력공사 주택용(저압) 2026년 4분기</text>' +
     '</svg>';
   return svg;
 }
@@ -964,7 +1555,7 @@ function buildRecheckIcs(slug, kwh, month) {
   ].join('\r\n');
 }
 
-// ── /states — 9개 상태 블록 ──────────────────────────────────────────────────
+// ── /states — 10개 상태 블록 ──────────────────────────────────────────────────
 async function renderStatesPage(origin) {
   const blocks = [];
   const add = (n, title, inner, note) => blocks.push('<section class="state-block" data-state-block="' + n + '"><h2>' + n + '. ' + esc(title) + '</h2>' + inner + (note ? '<p class="demo-note">' + esc(note) + '</p>' : '') + '</section>');
@@ -973,15 +1564,17 @@ async function renderStatesPage(origin) {
   const m1 = await buildQuestionModel(DEFAULT_SLUG, { kwh: 360, month: 12 });
   if (m1.ok) {
     add(1, '정상 — 360kWh · 12월 · ' + m1.top.name,
-      '<div class="state-panel" data-state="normal" data-delta="' + m1.delta.deltaBill + '"><h2>' + esc(h1TextFor(m1.top.name, 360, m1.delta.deltaBill, m1.delta.cliff, m1.delta.crossedCliff, m1.delta.remainingToCliff)) + '</h2>' +
-      '<p>공시 ' + fmtNum(m1.spec.monthly_kwh, 2) + 'kWh/월 · ' + fmtWon(m1.delta.before.total) + ' → ' + fmtWon(m1.delta.after.total) + '원 · 라벨 ' + fmtWon(m1.delta.labelMonthlyCost) + '원 · 격차 ' + fmtWon(m1.delta.hiddenGap) + '원</p></div>');
+      '<div class="state-panel" data-state="normal" data-delta="' + m1.delta.deltaBill + '"><h2>' + esc(m1.copy.h1) + '</h2>' +
+      '<p>' + esc(m1.copy.sub) + '</p>' +
+      '<p>공시 ' + fmtNum(m1.spec.monthly_kwh, 2) + 'kWh/월 · ' + fmtWon(m1.delta.before.total) + ' → ' + fmtWon(m1.delta.after.total) + '원 · 월 +' + fmtWon(m1.delta.deltaBill) + '원 · 연 +' + fmtWon(m1.delta.deltaBill * 12) + '원</p>' +
+      '<p>교차 카드: 커버리지 ' + m1.cross.coverage.mentionedBrands + '/' + m1.cross.coverage.totalBrands + '(' + pct1(m1.cross.coverage.mentionPct) + '%) · 1등급 ' + m1.cross.grade.grade1Count + '개(' + pct1(m1.cross.grade.grade1Share) + '%) · 급변 ' + m1.cross.movers.length + '개</p></div>');
   }
   // 2 400kWh 절벽
   const b400 = Kepco.calcKepcoBill(400, 12), b401 = Kepco.calcKepcoBill(401, 12);
   add(2, '400kWh 절벽 — 400→401kWh',
     '<div class="state-panel" data-state="cliff-400"><h2>400kWh → 401kWh: +' + fmtWon(b401.total - b400.total) + '원</h2><p>' + fmtWon(b400.total) + '원(2구간) → ' + fmtWon(b401.total) + '원(3구간, 기본요금 +5,700원 · 307.3원/kWh)</p></div>');
   // 3 1,000kWh 슈퍼유저
-  const s1000 = Kepco.calcKepcoBill(1000, 12), s1001 = Kepco.calcKepcoBill(1001, 12), w1001 = Kepco.calcKepcoBill(1001, 5);
+  const s1000 = Kepco.calcKepcoBill(1000, 12), s1001 = Kepco.calcKepcoBill(1001, 12);
   add(3, '1,000kWh 슈퍼유저 — 12월 vs 5월',
     '<div class="state-panel" data-state="super-user"><h2>12월 1,000→1,001kWh: +' + fmtWon(s1001.total - s1000.total) + '원 (736.2원/kWh)</h2><p>5월은 슈퍼유저 미적용 — 한계 실단가 ' + Kepco.effectiveRate(1000, 5) + '원/kWh (12월 ' + Kepco.effectiveRate(1000, 12) + '원/kWh)</p></div>');
   // 4 하계 완화
@@ -1004,12 +1597,18 @@ async function renderStatesPage(origin) {
     '<p>모델명이 엔티티 이름에 없거나 일치하지 않으면 브랜드 공시 평균으로 폴백합니다. 브랜드도 없으면 비가전/미커버 안내로 분기합니다(위 5번).</p></div>');
   // 9 404
   add(9, '404 — 없는 질문', statePanelHtml('NOT_FOUND', ''));
+  // 10 STALE_CACHE — 오프라인 캐시 폴백
+  const pe = EditionCache.peekEdition() || {};
+  add(10, '오프라인 캐시 폴백 (STALE_CACHE)',
+    '<div class="state-panel" data-error-code="STALE_CACHE" data-state="stale-cache"><h2>오프라인 캐시 기준 ' + esc(pe.edition || '2026-12-20') + ' · 새 주 자동 갱신 활성</h2>' +
+    '<p>' + esc(STATE_INFO.STALE_CACHE.msg) + '</p>' +
+    '<p>A. AI 1위 브랜드 공시 평균 · B. 같은 브랜드 최근 24개월 1등급 최저(없으면 같은 브랜드 최저) · C. 품목 전체 최저 전력 모델 — 세 열과 교차 카드 3종을 마지막 저장 주간 판으로 그대로 렌더합니다.</p></div>');
 
   const body = masthead('2026-12-20') +
-    '<main class="wrap"><h1>/states — 9개 상태 분기</h1>' +
-    '<p class="sub">정상 · 400kWh 절벽 · 1,000kWh 슈퍼유저 · 하계 완화 · 비가전 카테고리 · API 지연/오류 · 빈 응답 · KEA 미매칭(브랜드 평균 폴백) · 404</p>' +
+    '<main class="wrap"><h1>/states — 10개 상태 분기</h1>' +
+    '<p class="sub">정상 · 400kWh 절벽 · 1,000kWh 슈퍼유저 · 하계 완화 · 비가전 카테고리 · API 지연/오류 · 빈 응답 · KEA 미매칭(브랜드 평균 폴백) · 404 · 오프라인 캐시 폴백(STALE_CACHE)</p>' +
     blocks.join('') + footerHtml() + '</main>';
-  return pageShell({ title: '/states — 9개 상태 분기 | 한 달 뒤 고지서', description: '한 달 뒤 고지서가 처리하는 9개 상태: 정상·누진 절벽·슈퍼유저·하계 완화·비가전·API 오류·빈 응답·KEA 폴백·404', canonical: origin + '/states', page: 'states', body, origin });
+  return pageShell({ title: '/states — 10개 상태 분기 | 한 달 뒤 고지서', description: '한 달 뒤 고지서가 처리하는 10개 상태: 정상·누진 절벽·슈퍼유저·하계 완화·비가전·API 오류·빈 응답·KEA 폴백·404·오프라인 캐시 폴백', canonical: origin + '/states', page: 'states', body, origin });
 }
 
 // ── /design — 토큰·대비·모바일 규격 ───────────────────────────────────────────
@@ -1026,15 +1625,18 @@ function renderDesignPage(origin) {
     '<p class="sub">영수증·지로 용지 콘셉트: 종이 바탕(#F2EEE5), 잉크(#191C1D), 주홍(#C94A26). 그라데이션 0 · 유리 효과(backdrop-filter) 0 · 이모지 0 · 웹폰트 0(시스템 폰트만).</p>' +
     '<section class="block"><h2>컬러 토큰</h2><div class="design-swatches">' + tokens + '</div></section>' +
     '<section class="block"><h2>타이포·레이아웃</h2><table class="design-table"><tbody>' +
-    '<tr><th>제목</th><td>Georgia / Nanum Myeongjo / Noto Serif KR (시스템) · H1 clamp(1.42rem, 3.4vw, 2.3rem) · line-height 1.32</td></tr>' +
-    '<tr><th>본문</th><td>Apple SD Gothic Neo / Malgun Gothic / Noto Sans KR · 17px(데스크톱) · 16px(≤640px) · line-height 1.55</td></tr>' +
-    '<tr><th>숫자</th><td>font-variant-numeric: tabular-nums (금액·kWh)</td></tr>' +
-    '<tr><th>컨테이너</th><td>.wrap max-width 880px · 좌우 여백 18px(모바일 14px) · 단선형 1열 흐름(H1 → 사용량 슬라이더 1개 → 영수증 카드 1개 → 근거)</td></tr>' +
-    '<tr><th>브레이크포인트</th><td>≤640px: 단일 열, .actions 1열 그리드, h1 여백 축소 · 641px+: 880px 중앙 정렬</td></tr>' +
-    '<tr><th>모바일 390×844</th><td>overflow-x: hidden · 가로 넘침 0 · input[type=range] 높이 48px · 버튼·summary min-height 48px · details 접힘 기본</td></tr>' +
+    '<tr><th>제목</th><td>Georgia / Nanum Myeongjo / Noto Serif KR (시스템) · H1 clamp(1.25rem, 4.8vw, 1.85rem) · line-height 1.32</td></tr>' +
+    '<tr><th>본문</th><td>Apple SD Gothic Neo / Malgun Gothic / Noto Sans KR · 15px(모바일) · line-height 1.55 · 768px 이상 16px</td></tr>' +
+    '<tr><th>숫자</th><td>font-variant-numeric: tabular-nums (.receipt-num · .breakdown dd · .delta-line · .gap-line)</td></tr>' +
+    '<tr><th>간격 토큰</th><td>--space-xs 8px · --space-sm 12px · --space-md 16px · --space-lg 28px · main 좌우 여백 16px</td></tr>' +
+    '<tr><th>컨테이너</th><td>.wrap 1열(모바일) → 1024px+ 좌(히어로·슬라이더·교차 카드) 45% / 우(영수증·A/B/C 맞대결) 55% 그리드 → 1280px+ main max-width 1160px 중앙 정렬</td></tr>' +
+    '<tr><th>브레이크포인트</th><td>@media (max-width:640px) 단일 열 · @media (max-width: 390px) h1 clamp(1.25rem, 4.8vw, 1.5rem) · @media (min-width: 768px) .compare-grid 3열 · @media (min-width: 1024px) 45/55 그리드 · @media (min-width: 1280px) 1160px</td></tr>' +
+    '<tr><th>모바일 390×844</th><td>overflow-x: clip(가로 넘침 0) · input[type=range] 높이 48px · 썸 48×48px · 링크·summary·버튼 min-height 44px(버튼 48px) · footer padding-bottom: env(safe-area-inset-bottom) · details 접힘 기본</td></tr>' +
+    '<tr><th>시각 증거</th><td>docs/mobile-home.png · docs/mobile-bill.png (390×844 실측 캡처, scripts/capture_mobile.mjs · README 최상단 나란히 노출 · tests/verify.py PNG IHDR 390×844 단언)</td></tr>' +
+    '<tr><th>주간 판 상태줄</th><td>GenRank 2026-12-20주 캐시 · 새 주 자동 갱신 활성 · KEA 4,650모델 · data-cache-edition · data-fetched-at</td></tr>' +
     '<tr><th>접근성</th><td>aria-labelledby / aria-valuetext(슬라이더) · role=status(toast) · details/summary 네이티브 접기 · 대비 14.80:1(ink/paper)</td></tr>' +
     '</tbody></table></section>' +
-    '<section class="block"><h2>금지 패턴 확인 결과</h2><p>CSS(inline) 그라데이션 0건 · backdrop-filter 0건 · 이모지 0개 · @font-face 0건 · border-radius 사용 0건(직각 지로 서식).</p></section>' +
+    '<section class="block"><h2>금지 패턴 확인 결과</h2><p>CSS(inline) 그라데이션 0건 · backdrop-filter 0건 · 이모지 0개(▲▼·①②③은 인쇄 기호) · @font-face 0건 · border-radius 사용 0건(직각 지로 서식).</p></section>' +
     footerHtml() + '</main>';
   return pageShell({ title: '/design — 디자인 명세 | 한 달 뒤 고지서', description: '한 달 뒤 고지서 컬러 토큰·대비·타이포·브레이크포인트·390px 모바일 규격 명세', canonical: origin + '/design', page: 'design', body, origin });
 }
@@ -1080,9 +1682,18 @@ async function handle(req, res) {
   // API
   if (pathname === '/api/status') {
     const key = ENV_KEY;
+    const ed = await EditionCache.ensureEdition();
+    const pe = EditionCache.peekEdition() || {};
     return send(res, 200, JSON.stringify({
       ok: true, app: '한 달 뒤 고지서', connected: !!key, keySource: key ? 'env' : null,
-      week: '2026-12-20', tariff: Kepco.TARIFF.quarter,
+      week: ed.ok ? ed.edition : (pe.edition || '2026-12-20'),
+      cacheEdition: ed.ok ? ed.edition : (pe.edition || null),
+      fetchedAt: ed.ok ? ed.fetchedAt : (pe.fetchedAt || null),
+      cacheFile: ed.ok ? ed.cacheFile : (pe.edition ? 'data/genrank-editions/' + pe.edition + '.json' : null),
+      cacheStatus: ed.ok ? ed.cacheStatus : (ed.code === 'NO_KEY' ? 'NO_KEY' : 'STALE_CACHE'),
+      latestRunWeek: ed.ok ? ed.edition : null,
+      cacheTtlMs: null, editionStore: true, keaModelCount: KEA_TOTAL_MODELS,
+      tariff: Kepco.TARIFF.quarter,
       kea: { collected_at: KEA.meta.collected_at, categories: KEA_CATS.map((c) => ({ key: c, name_ko: KEA_CAT_KO[c], models: KEA.meta.categories[c].models, brands: KEA.meta.categories[c].brands, latest: KEA.meta.categories[c].latest_completed_at })) },
       demo_questions: DEMO_QUESTIONS.map((q) => q.slug)
     }), 'application/json; charset=utf-8');
@@ -1125,7 +1736,7 @@ async function handle(req, res) {
     if (!model.ok) {
       if (model.code === 'NOT_FOUND') return send(res, 404, renderErrorPage('NOT_FOUND', 404, origin));
       if (model.code === 'EMPTY') {
-        return send(res, 200, pageShell({ title: '빈 응답 | 한 달 뒤 고지서', page: 'empty', body: masthead('') + '<main class="wrap"><h1>GenRank 응답이 비어 있습니다</h1>' + statePanelHtml('EMPTY', '') + questionNavHtml(slug, 360, 12) + footerHtml() + '</main>', origin, noindex: true }));
+        return send(res, 200, pageShell({ title: '빈 응답 | 한 달 뒤 고지서', page: 'empty', body: masthead('') + '<main class="wrap"><h1>GenRank 응답이 비어 있습니다</h1>' + statePanelHtml('EMPTY', '') + questionNavHtml(slug, 360, 12) + footerHtml(slug) + '</main>', origin, noindex: true }));
       }
       const st = httpStatusForCode(model.code);
       return send(res, st, renderErrorPage(model.code, model.status, origin));
@@ -1177,4 +1788,6 @@ if (require.main === module) {
   server.listen(PORT, () => console.log('한 달 뒤 고지서 listening on :' + PORT + (ENV_KEY ? ' (GenRank key: env)' : ' (no GENRANK_API_KEY)')));
 }
 
-module.exports = { handle, buildQuestionModel, rankEntities, cells4wFor, matchKea, matchBrand, altModelFor, buildRecheckIcs, h1TextFor, INLINE_CSS, DEMO_QUESTIONS, DEFAULT_SLUG, KEA, CAT_BEST, keaCategoryForSlug };
+module.exports = { handle, buildQuestionModel, rankEntities, cells4wFor, matchKea, matchBrand, altModelFor, bModelFor, pickLowestModel,
+  computeCrossStats, computeMoversAll, buildQuestionCopy, buildRecheckIcs, crossCoverageText, crossGradeText,
+  INLINE_CSS, DEMO_QUESTIONS, DEFAULT_SLUG, KEA, CAT_BEST, KEA_CROSS, KEA_TOTAL_MODELS, keaCategoryForSlug, formatGrade };
