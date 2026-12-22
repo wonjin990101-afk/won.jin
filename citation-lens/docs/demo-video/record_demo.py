@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-협찬 빼고 보세요 — 시연 영상 화면 녹화 스크립트 (Playwright record_video + 나레이션 타임라인)
+한 달 뒤 고지서 — 시연 영상 화면 녹화 스크립트 (Playwright record_video + 나레이션 타임라인)
 
-- 대상: 공개 배포 https://citation-lens.onrender.com (GENRANK_API_KEYenv 연결 상태)
+- 대상: 공개 배포 https://citation-lens.onrender.com (GENRANK_API_KEY env 연결 상태)
 - 나레이션: docs/demo-video/audio/s1.mp3 ~ s8.mp3 (speech 명령 · ko-kr-podcaster-4)
 - 실행: python3 docs/demo-video/record_demo.py
-  결과: docs/demo-video/raw/citation-lens-demo-v16.webm, docs/demo-video/timeline.json
+  결과: docs/demo-video/raw/*.webm, docs/demo-video/timeline.json
 """
 import json
 import os
@@ -18,9 +18,9 @@ HERE = Path(__file__).resolve().parent
 RAW = HERE / "raw"
 AUDIO = HERE / "audio"
 BASE = os.environ.get("DEMO_BASE_URL", "https://citation-lens.onrender.com")
-SLUG_A = "health-vitamins-best-multivitamin-2"
-SLUG_B = "home-appliances-small-transactional-air-fryer"
-SLUG_C = "beauty-masks-best-general-2"
+SLUG_A = "home-air-best-humidity"
+SLUG_B = "air-purifiers-offer-value-money-ko"
+SLUG_C = "home-vacuums-best-general"
 
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/workspace/.pw-browsers")
 os.environ.setdefault(
@@ -40,14 +40,14 @@ def audio_len(path: Path) -> float:
 
 
 CAPTIONS = [
-    "AI 추천 링크 10개 중 몇 개가 돈 받은 협찬 글일까?",
-    "실측 팩트 — 23곳 중 10곳(43.5%) 협찬·제휴 · 깨끗한 원문 질문당 4.3곳",
-    "협찬·제휴 표기 원문 가리기 + 앞뒤 30자 스니펫",
-    "협찬 원문 단독 근거 대조 — 홈플래닛 2L · Munjjing 18L",
-    "질문 페이지 — 원문 실측 + 운영자 1차 원문 발행 키트",
-    "발행 키트 4종 — FAQPage JSON-LD · 팩트시트 · 체크리스트 · HTML",
-    "GenRank API 실시간 검색 — '비타민'",
-    "지금 체험: citation-lens.onrender.com · 출처: GenRank.com",
+    "AI가 1위로 추천한 LG전자, 360kWh에선 400kWh 문턱을 넘어 월 +19,990원",
+    "슬라이더를 움직이면 즉시 재계산 — 400kWh +24,160원",
+    "영수증 상세: 기본·전력량·기후·연료·부가세·기금 · 라벨 대비 +12,200원",
+    "계절 전환(7~8월 450kWh) · 보유 가전 누적 담기(?added=)",
+    "1등급 대안 모델명 복사 → DQ136MWRA 클립보드",
+    "질문을 바꾸면 전면 재계산 — 공기청정기 +2,060원 · 청소기 +1,800원",
+    "GenRank 실시간 → /e 엔티티: 순위·추이·KEA 공시 제원표",
+    "한 달 뒤 고지서 — citation-lens.onrender.com",
 ]
 
 
@@ -59,7 +59,6 @@ def main():
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        t_start = time.monotonic()
         ctx = browser.new_context(
             viewport={"width": 1280, "height": 720},
             record_video_dir=str(RAW),
@@ -67,13 +66,11 @@ def main():
             device_scale_factor=1,
             locale="ko-KR",
         )
+        t_start = time.monotonic()  # 웹엠 녹화 시작 시점과 타임라인 원점을 맞춘다
         page = ctx.new_page()
+        page.set_default_timeout(8000)
         page.goto(BASE + "/", wait_until="networkidle", timeout=120000)
-        page.wait_for_selector("h1", timeout=30000)
-        try:
-            page.wait_for_selector("[data-featured-status].is-ok", timeout=60000)
-        except Exception:
-            pass
+        page.wait_for_selector("h1#h1", timeout=30000)
         page.wait_for_timeout(500)
 
         s1 = (time.monotonic() - t_start) + 1.2
@@ -89,20 +86,20 @@ def main():
               const st = document.createElement('style');
               st.textContent = `
                 #demo-cap {
-                  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
-                  max-width: 1080px; padding: 10px 22px; z-index: 99999; pointer-events: none;
-                  background: rgba(20,17,13,.88); color: #F5F0E4; border-radius: 3px;
-                  font: 600 20px/1.35 'Noto Sans CJK KR', 'Noto Sans KR', system-ui, sans-serif;
+                  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+                  max-width: 1120px; padding: 9px 20px; z-index: 99999; pointer-events: none;
+                  background: #191C1D; color: #F2EEE5;
+                  font: 600 19px/1.35 'Noto Sans CJK KR', 'Noto Sans KR', system-ui, sans-serif;
                   letter-spacing: -0.01em; text-align: center; opacity: 0;
-                  transition: opacity .35s ease; box-shadow: 0 4px 18px rgba(0,0,0,.25);
+                  transition: opacity .35s ease;
                 }
-                #demo-cap.is-on { opacity: 1; }
-                #demo-cap b { color: #FF6B3D; font-weight: 800; margin-right: .45em; }
+                #demo-cap.is-on { opacity: .94; }
+                #demo-cap b { color: #F08A62; font-weight: 800; margin-right: .45em; }
               `;
               document.head.appendChild(st);
               const d = document.createElement('div');
               d.id = 'demo-cap';
-              d.innerHTML = '<b>협찬 빼고 보세요</b><span id="demo-cap-text"></span>';
+              d.innerHTML = '<b>한 달 뒤 고지서</b><span id="demo-cap-text"></span>';
               document.body.appendChild(d);
             }
             """
@@ -144,112 +141,143 @@ def main():
             except Exception:
                 pass
 
-        def scroll_by(dy):
+        def set_slider(v):
             try:
-                page.evaluate("(dy) => window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: 'smooth' })", dy)
-            except Exception:
-                pass
+                page.evaluate(
+                    """(v) => { const s = document.getElementById('kwh'); s.value = v; s.dispatchEvent(new Event('input', {bubbles:true})); }""",
+                    v,
+                )
+                print(f'[slider] set {v} -> {page.inner_text("#h1")[:70]}', flush=True)
+            except Exception as ex:
+                print('[slider] ERR', repr(ex)[:300], flush=True)
 
         def run():
-            # ── S1: 첫 화면 히어로 ────────────────────────────────────────
+            # ── S1: 첫 화면 — H1 실측 결론 + 슬라이더 + 영수증 카드 ──────────
             wait_until(starts[0])
             caption(CAPTIONS[0])
-            wait_until(starts[0] + 3.0)
-            scroll_by(200)
-            wait_until(starts[0] + 7.5)
+            wait_until(starts[0] + 5.0)
+            scroll_to_css("#receiptCard", 90)
+            wait_until(starts[0] + 8.5)
             page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' })")
             wait_until(starts[0] + lens[0])
 
-            # ── S2: 실측 팩트 3개 ────────────────────────────────────────
+            # ── S2: 슬라이더 조작 — 즉시 재계산 ───────────────────────────
             wait_until(starts[1])
             caption(CAPTIONS[1])
-            scroll_to_css("[data-facts-strip]", 70)
-            wait_until(starts[1] + 8.0)
-            scroll_by(120)
+            wait_until(starts[1] + 1.5)
+            set_slider(400)
+            wait_until(starts[1] + 4.0)
+            set_slider(200)
+            wait_until(starts[1] + 6.5)
+            set_slider(360)
             wait_until(starts[1] + lens[1])
 
-            # ── S3: 필터 — 협찬·제휴 표기 원문 가리기 ─────────────────────
+            # ── S3: 영수증 상세 내역 펼치기 ───────────────────────────────
             wait_until(starts[2])
             caption(CAPTIONS[2])
-            scroll_to_css("[data-filter-bar]", 80)
+            try:
+                page.locator("details.bill-accordion summary").click()
+            except Exception:
+                pass
             wait_until(starts[2] + 2.0)
-            try:
-                page.uncheck("#filter-sponsored")
-            except Exception:
-                pass
-            wait_until(starts[2] + 4.6)
-            try:
-                page.check("#filter-sponsored")
-            except Exception:
-                pass
-            wait_until(starts[2] + 5.6)
-            scroll_to_css("[data-q-panel]", 90)
+            scroll_to_css("#breakdown", 160)
+            wait_until(starts[2] + 5.5)
+            scroll_to_css("[data-alt-row]", 260)
             wait_until(starts[2] + lens[2])
 
-            # ── S4: 협찬 원문 단독 근거 대조 표 ──────────────────────────
+            # ── S4: 계절 전환 & 누적 담기 ─────────────────────────────────
             wait_until(starts[3])
             caption(CAPTIONS[3])
-            scroll_to_css(f"[data-q-panel][data-slug='{SLUG_B}'] [data-solo-box]", 120)
-            wait_until(starts[3] + 4.8)
-            scroll_by(160)
+            try:
+                page.goto(BASE + "/q/" + SLUG_A + "?kwh=360&month=7", wait_until="networkidle", timeout=60000)
+                page.wait_for_selector("h1#h1", timeout=15000)
+                page.wait_for_timeout(300)
+                scroll_to_css("#control", 40)
+            except Exception:
+                pass
+            wait_until(starts[3] + 3.4)
+            try:
+                page.goto(BASE + "/q/" + SLUG_A + "?kwh=360&month=12", wait_until="networkidle", timeout=60000)
+                page.wait_for_selector("#receiptCard", timeout=15000)
+                page.wait_for_timeout(300)
+                page.locator("details.bill-accordion summary").click()
+                page.wait_for_timeout(600)
+                scroll_to_css("[data-add-link]", 260)
+                page.wait_for_timeout(200)
+                page.locator("a[data-add-link]").first.click()
+                page.wait_for_load_state("networkidle", timeout=60000)
+                page.wait_for_timeout(400)
+                scroll_to_css("#control", 40)
+            except Exception:
+                pass
             wait_until(starts[3] + lens[3])
 
-            # ── S5: 질문 페이지 — 원문 실측 상단 ─────────────────────────
+            # ── S5: 1등급 대안 모델명 복사 ───────────────────────────────
             wait_until(starts[4])
             caption(CAPTIONS[4])
             try:
-                page.click(f"[data-q-chip][data-slug='{SLUG_A}']")
-                page.wait_for_selector(".verdict-num", timeout=40000)
+                page.goto(BASE + "/", wait_until="networkidle", timeout=120000)
+                page.wait_for_selector("#copyAltBtn", timeout=30000)
+                page.wait_for_timeout(300)
+            except Exception:
+                pass
+            scroll_to_css(".actions", 260)
+            wait_until(starts[4] + 2.0)
+            try:
+                page.locator("#copyAltBtn").click()
+            except Exception:
+                pass
+            wait_until(starts[4] + 4.5)
+            scroll_to_css("#toast", 360)
+            wait_until(starts[4] + lens[4])
+
+            # ── S6: 질문 2 · 질문 3 — 전면 재계산 ─────────────────────────
+            wait_until(starts[5])
+            caption(CAPTIONS[5])
+            try:
+                page.goto(BASE + "/q/" + SLUG_B, wait_until="networkidle", timeout=120000)
+                page.wait_for_selector("h1#h1", timeout=30000)
                 page.wait_for_timeout(400)
             except Exception:
                 pass
-            page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' })")
-            wait_until(starts[4] + 4.0)
-            scroll_to_css("[data-report-sponsor-top]", 70)
-            wait_until(starts[4] + lens[4])
-
-            # ── S6: 운영자 1차 원문 발행 키트 4종 ────────────────────────
-            wait_until(starts[5])
-            caption(CAPTIONS[5])
-            scroll_to_css("#kit", 70)
-            wait_until(starts[5] + 4.6)
-            scroll_by(330)
+            wait_until(starts[5] + 4.5)
+            try:
+                page.goto(BASE + "/q/" + SLUG_C, wait_until="networkidle", timeout=120000)
+                page.wait_for_selector("h1#h1", timeout=30000)
+                page.wait_for_timeout(400)
+            except Exception:
+                pass
             wait_until(starts[5] + lens[5])
 
-            # ── S7: GenRank API 실시간 검색 — '비타민' ──────────────────
+            # ── S7: /e 엔티티 — 순위·추이·KEA 공시 제원표 ──────────────────
             wait_until(starts[6])
             caption(CAPTIONS[6])
             try:
-                page.click("a.brand")
-                page.wait_for_selector("#q", timeout=15000)
-                page.wait_for_timeout(250)
-                page.type("#q", "비타민", delay=120)
-                page.press("#q", "Enter")
-                page.wait_for_selector("[data-live-cat]", timeout=30000)
-                page.wait_for_timeout(200)
-                scroll_to_css("[data-live-results]", 84)
-                wait_until(starts[6] + 3.0)
-                page.click('[data-live-cat="products-health-vitamins"]')
-                page.wait_for_selector("[data-live-slug]", timeout=30000)
-                wait_until(starts[6] + 5.2)
-                page.locator("[data-live-slug]").first.click()
-                page.wait_for_selector(".verdict-num", timeout=40000)
+                page.goto(BASE + "/c/products-home-air", wait_until="networkidle", timeout=120000)
+                page.wait_for_timeout(600)
+                scroll_to_css(".top-list", 120)
             except Exception:
                 pass
+            wait_until(starts[6] + 3.5)
+            try:
+                page.goto(BASE + "/e/lg%EC%A0%84%EC%9E%90", wait_until="networkidle", timeout=120000)
+                page.wait_for_timeout(600)
+            except Exception:
+                pass
+            wait_until(starts[6] + 6.0)
+            scroll_to_css("[data-kea-cat='dehumidifier']", 100)
             wait_until(starts[6] + lens[6])
 
-            # ── S8: 엔딩 — 소개·푸터 ────────────────────────────────────
+            # ── S8: 엔딩 ─────────────────────────────────────────────────
             wait_until(starts[7])
             caption(CAPTIONS[7])
             try:
-                page.click("a.brand")
-                page.wait_for_selector("#about", timeout=15000)
-                page.wait_for_timeout(400)
+                page.goto(BASE + "/", wait_until="networkidle", timeout=120000)
+                page.wait_for_timeout(600)
             except Exception:
                 pass
-            scroll_to_css("#about", 70)
-            wait_until(starts[7] + 3.6)
-            page.evaluate("window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })")
+            wait_until(starts[7] + 3.2)
+            page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' })")
             wait_until(starts[7] + lens[7] + 1.2)
             try:
                 page.evaluate("document.getElementById('demo-cap').classList.remove('is-on')")

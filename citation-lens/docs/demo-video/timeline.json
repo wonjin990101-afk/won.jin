@@ -1,0 +1,36 @@
+{
+  "base_url": "https://citation-lens.onrender.com",
+  "video_seconds": 122.7,
+  "gap_seconds": 1.5,
+  "starts": [
+    4.84,
+    23.06,
+    37.29,
+    55.91,
+    68.92,
+    81.14,
+    98.05,
+    112.82
+  ],
+  "narration_seconds": [
+    16.72,
+    12.73,
+    17.12,
+    11.51,
+    10.72,
+    15.41,
+    13.27,
+    7.28
+  ],
+  "captions": [
+    "AI가 1위로 추천한 LG전자, 360kWh에선 400kWh 문턱을 넘어 월 +19,990원",
+    "슬라이더를 움직이면 즉시 재계산 — 400kWh +24,160원",
+    "영수증 상세: 기본·전력량·기후·연료·부가세·기금 · 라벨 대비 +12,200원",
+    "계절 전환(7~8월 450kWh) · 보유 가전 누적 담기(?added=)",
+    "1등급 대안 모델명 복사 → DQ136MWRA 클립보드",
+    "질문을 바꾸면 전면 재계산 — 공기청정기 +2,060원 · 청소기 +1,800원",
+    "GenRank 실시간 → /e 엔티티: 순위·추이·KEA 공시 제원표",
+    "한 달 뒤 고지서 — citation-lens.onrender.com"
+  ],
+  "video_path": "/workspace/monetization/genrank-citation-lens/docs/demo-video/raw/page@e8cf233de5c20fd92112ff2b8248bfbd.webm"
+}

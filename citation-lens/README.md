@@ -129,7 +129,6 @@ GenRank 페이지 링크: 질문 `https://www.genrank.com/ko-kr/q/{slug}` · 카
 
 ## 문서
 
-- `docs/SUBMISSION.md` — 공모전 제출 기록(점수·심사평·커밋·영상·설명)
-- `docs/verify-result.json` — verify.py 결과
-- `docs/screenshots/` — 데스크톱 1440×900 · 모바일 390×844 스크린샷
-- `docs/demo-video/` — 시연 영상 · `record_demo.py`
+- 시연 영상: https://youtu.be/SwNpyYUa_us (2:03, 2026-12-23 공개 업로드) · `docs/demo-video/citation-lens-demo-v9.mp4`
+- `docs/verify-result.json` — verify.py 결과(208/208) · `docs/screenshots/` — 데스크톱 1440×900 · 모바일 390×844 · 라이브 스크린샷
+- `docs/demo-video/` — 시연 영상 · `record_demo.py` · `audio/s1~s8.mp3` · `timeline.json`
