@@ -7,6 +7,7 @@ Citation Lens — 로컬 E2E 검수 스크립트 (Playwright + 내장 서버)
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -276,11 +277,32 @@ def main():
             check("landing rows show GenRank question URL text next to data", "genrank.com/ko-kr/q/" in page.inner_text("[data-demo-row] .q-links").replace("\n", " "),
                   page.inner_text("[data-demo-row] .q-links")[:130].replace("\n", " / "))
             check("landing shows concrete opportunity callout (24곳 중 21곳 87.5% FAQPage JSON-LD 미보유)",
-                  page.locator(".hero .opp-callout[data-opp-callout]").count() == 1
-                  and "24곳 중 21곳(87.5%)" in page.inner_text(".hero .opp-callout") and "FAQPage JSON-LD 미보유" in page.inner_text(".hero .opp-callout")
-                  and "수치 표 미보유" in page.inner_text(".hero .opp-callout") and "즉시 상위권 공략 가능" in page.inner_text(".hero .opp-callout")
-                  and "1차 근거 발행 스튜디오" in page.inner_text(".hero .opp-callout"),
-                  page.inner_text(".hero .opp-callout")[:220].replace("\n", " / "))
+                  page.locator("#about .opp-callout-hero[data-opp-callout]").count() == 1
+                  and "24곳 중 21곳(87.5%)" in page.inner_text(".opp-callout-hero") and "FAQPage JSON-LD 미보유" in page.inner_text(".opp-callout-hero")
+                  and "수치 표 미보유" in page.inner_text(".opp-callout-hero") and "즉시 상위권 공략 가능" in page.inner_text(".opp-callout-hero")
+                  and "1차 근거 발행 스튜디오" in page.inner_text(".opp-callout-hero")
+                  and "상위 인용에 걸린 인용 35건 중 FAQPage JSON-LD 원문 4건(11%)" in page.inner_text(".opp-callout-hero")
+                  and "JSON-LD 자체가 없는 원문 20건(57%)" in page.inner_text(".opp-callout-hero"),
+                  page.inner_text(".opp-callout-hero")[:260].replace("\n", " / "))
+            # v1.5 첫 화면: 설명 문단보다 검색·질문이 먼저 — 첫 뷰포트(1440×900) 안에 검색과 첫 질문이 들어온다
+            sbox = page.locator(".hero form.search").bounding_box()
+            wbox = page.locator(".who-when").bounding_box()
+            qbox = page.locator("[data-demo-row]").first.bounding_box()
+            check("landing first screen: search box sits right under the headline, before long copy, within the first viewport",
+                  sbox is not None and wbox is not None and sbox["y"] < 620 and wbox["y"] > sbox["y"] + 300,
+                  f"search y={sbox and round(sbox['y'])} who-when y={wbox and round(wbox['y'])}")
+            check("landing first screen: first question row starts in the first viewport (1440×900) without scrolling",
+                  qbox is not None and qbox["y"] < 900, f"first row y={qbox and round(qbox['y'])}")
+            check("landing first screen: hero has no long explanatory paragraph before search (who-when & lede moved below questions)",
+                  page.evaluate("() => { const h = document.querySelector('.hero'); return h.querySelectorAll('.who-when, .lede').length; }") == 0
+                  and page.locator("#about .who-when").count() == 1 and page.locator("#about .lede").count() == 1)
+            rv_text = page.inner_text("[data-revisit-bar]")
+            check("landing revisit bar: this-week vs last-week change, next measurement date & D-day on first screen",
+                  page.locator("[data-revisit-bar]").count() == 1 and "전주(2026-12-13) 대비 근거 점수 54→62(▲8)" in rv_text
+                  and "다음 측정 주" in rv_text and "2026-12-27(일)" in rv_text and "2026-12-28(월) 09:00 KST" in rv_text
+                  and page.locator("[data-revisit-dday]").inner_text().strip().startswith("D-")
+                  and "내 도메인 신규 인용" in rv_text and "빈틈 해소" in rv_text,
+                  rv_text[:240].replace("\n", " / "))
             dl_links = page.locator("[data-demo-row] .q-data-row a.data-genrank-link")
             check("landing: GenRank question/category links sit next to the question numbers (3 rows × 2)",
                   dl_links.count() == 6 and "GenRank 질문 원문" in page.inner_text("[data-demo-row] .q-data-row")
@@ -327,6 +349,26 @@ def main():
             check("report audit table lists cited pages with JSON-LD / table / canonical flags", page.locator(".audit-table tbody tr").count() == 8
                   and page.locator(".audit-table tbody tr[data-no-faq]").count() >= 1,
                   page.locator(".audit-table tbody tr").count())
+            check("report audit table has 7 evidence columns incl. question-type headings + per-row data attrs & H1",
+                  page.locator(".audit-table thead th").count() == 7 and "질문형 제목" in page.inner_text(".audit-table thead")
+                  and page.locator(".audit-table tbody tr[data-audit-url]").count() == 8
+                  and page.locator(".audit-table tbody tr[data-audit-faq='1']").count() == 1
+                  and page.locator(".audit-table tbody tr[data-audit-qh='2']").count() >= 1
+                  and page.locator(".audit-table tbody tr[data-audit-cited='2']").count() >= 1
+                  and page.locator(".audit-table .audit-h1").count() >= 3,
+                  page.locator(".audit-table thead th").count())
+            ev_text = page.inner_text("[data-evidence-card]")
+            check("report evidence card: citation-weighted insight + per-URL proof (FAQPage·JSON-LD 0·duplicate H1·table·question headings)",
+                  page.locator("[data-evidence-card]").count() == 1
+                  and "열어 본 상위 인용 7곳에 걸린 인용 12건 중" in ev_text and "FAQPage JSON-LD가 있는 원문에 걸린 인용은 2건(17%)" in ev_text
+                  and "5건(42%)" in ev_text and "JSON-LD가 전혀 없는 원문" in ev_text
+                  and page.locator("[data-evidence-card] [data-ev-faq]").count() == 1 and "brandatlas.co.kr" in page.inner_text("[data-ev-faq]")
+                  and page.locator("[data-evidence-card] [data-ev-nojson]").count() == 1 and "blog.naver.com" in page.inner_text("[data-ev-nojson]")
+                  and page.locator("[data-evidence-card] [data-ev-duph1]").count() == 1 and "guro-ud.co.kr" in page.inner_text("[data-ev-duph1]") and "udc-bg.kr" in page.inner_text("[data-ev-duph1]")
+                  and "수치 표(<table>) 보유 2곳 · 질문형 제목(?) 보유 1곳" in ev_text and "429" in page.inner_text("[data-ev-failed]"),
+                  ev_text[:260].replace("\n", " / "))
+            check("report evidence card sits above the audit table inside 01 opportunity section",
+                  page.evaluate("() => { const e = document.querySelector('#opportunity [data-evidence-card]'); const t = document.querySelector('#opportunity [data-audit-panel]'); return !!(e && t && (e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)); }") is True)
             check("report has no removed consensus/bias comparison framing", all(w not in page.inner_text("body") for w in ["합의", "고립 AI", "합의도", "편향", "편중", "자카드", "교차 인용"]))
             check("report shows next-action prescriptions & quick action bar", page.locator("#opportunity .rx-card").count() == 3 and page.locator("#opportunity .next-actions .na-card").count() == 4,
                   page.locator("#opportunity .rx-card").count())
@@ -423,8 +465,8 @@ def main():
             page.wait_for_selector(".verdict-num")
             check("tracking returns to same-week waiting state after restoring baseline", page.locator("[data-track-panel]").get_attribute("data-track-status") == "same-week")
             # 02 1차 근거 발행 키트 — FAQPage JSON-LD · 팩트시트 · 편집자 체크리스트
-            check("kit section renders 3 publishing kit cards", page.locator("#kit [data-kit-card]").count() == 3
-                  and page.locator("[data-kit-pre='faq']").count() == 1 and page.locator("[data-kit-pre='facts']").count() == 1 and page.locator("[data-kit-pre='checklist']").count() == 1,
+            check("kit section renders 4 publishing kit cards (faq · facts · checklist · html)", page.locator("#kit [data-kit-card]").count() == 4
+                  and page.locator("[data-kit-pre='faq']").count() == 1 and page.locator("[data-kit-pre='facts']").count() == 1 and page.locator("[data-kit-pre='checklist']").count() == 1 and page.locator("[data-kit-pre='html']").count() == 1,
                   page.locator("#kit [data-kit-card]").count())
             faq_pre = page.locator("[data-kit-pre='faq']").text_content() or ""
             check("kit 01 FAQPage JSON-LD code generated from question & data", '<script type="application/ld+json">' in faq_pre and '"@type": "FAQPage"' in faq_pre
@@ -466,6 +508,23 @@ def main():
             dl2_text = open(dl2_path, encoding="utf-8").read() if dl2_path else ""
             check("download kit 02 as .md (fact sheet)", dl2.suggested_filename == "citation-lens-factsheet-dental-network-brands-affordable.md" and dl2_text.startswith("# [공식 기관·브랜드] 1차 근거 팩트시트"),
                   dl2.suggested_filename)
+            html_kit = page.locator("[data-kit-pre='html']").text_content() or ""
+            check("kit 04 publish-ready HTML block: question <h3> headings + <table> + FAQPage JSON-LD script in one <section>",
+                  html_kit.startswith("<!-- Citation Lens 1차 근거 게시용 HTML 블록") and '<section class="primary-fact"' in html_kit
+                  and html_kit.count("<h3>") >= 4 and "<table>" in html_kit and '<script type="application/ld+json">' in html_kit and '"@type": "FAQPage"' in html_kit
+                  and "[YYYY-MM-DD]" in html_kit, html_kit[:120].replace("\n", " / "))
+            page.locator("[data-action='copy-kit'][data-kit='html']").scroll_into_view_if_needed()
+            page.locator("[data-action='copy-kit'][data-kit='html']").click()
+            page.wait_for_timeout(250)
+            clip_html = page.evaluate("navigator.clipboard.readText()")
+            check("copy kit 04 (publish-ready HTML block) to clipboard", clip_html.startswith("<!-- Citation Lens 1차 근거 게시용 HTML 블록") and "<table>" in clip_html, clip_html[:70].replace("\n", " / "))
+            with page.expect_download() as dl_info3:
+                page.locator("[data-action='download-kit'][data-kit='html']").click()
+            dl3 = dl_info3.value
+            dl3_path = dl3.path()
+            dl3_text = open(dl3_path, encoding="utf-8").read() if dl3_path else ""
+            check("download kit 04 as .html (publish block)", dl3.suggested_filename == "citation-lens-publish-block-dental-network-brands-affordable.html" and "<script type=\"application/ld+json\">" in dl3_text,
+                  dl3.suggested_filename)
             page.click('#opportunity [data-action="copy-action-brief"]')
             page.wait_for_timeout(300)
             clip_ab = page.evaluate("navigator.clipboard.readText()")
@@ -677,7 +736,7 @@ def main():
             mp.locator("#kit").scroll_into_view_if_needed()
             mp.wait_for_timeout(150)
             mp.screenshot(path=os.path.join(SHOTS, "mobile-09-kit.png"))
-            check("mobile publishing kit rendered & no horizontal overflow", mp.locator("#kit [data-kit-card]").count() == 3
+            check("mobile publishing kit rendered & no horizontal overflow", mp.locator("#kit [data-kit-card]").count() == 4
                   and mp.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0)
             mp.locator("#track").scroll_into_view_if_needed()
             mp.wait_for_timeout(150)
@@ -702,7 +761,7 @@ def main():
             fp.click("a.q-link[data-slug='promising-altcoins-ko']")
             fp.wait_for_selector(".verdict-num")
             check("file:// hash route opens report", "#/q/promising-altcoins-ko" in fp.url and fp.inner_text(".verdict-num") == "73", fp.url)
-            check("file:// report renders audit snapshot & publishing kit", fp.locator("#kit [data-kit-card]").count() == 3 and fp.locator("#opportunity [data-audit-panel][data-audit-status='ok']").count() == 1)
+            check("file:// report renders audit snapshot & publishing kit", fp.locator("#kit [data-kit-card]").count() == 4 and fp.locator("#opportunity [data-audit-panel][data-audit-status='ok']").count() == 1)
             fp.screenshot(path=os.path.join(SHOTS, "file-demo-report.png"))
             fp.click('[data-action="open-connect"]')
             fp.wait_for_selector("#connect-dialog[open]")
@@ -786,7 +845,7 @@ def main():
                 check("live: report uses live question text", "합리적인 가격의 네트워크 치과 브랜드는?" in lp.inner_text(".q-title"))
                 check("live: verdict computed", lp.inner_text(".verdict-num").isdigit(), lp.inner_text(".verdict-num") + " " + lp.inner_text(".verdict-grade"))
                 check("live: report has opportunity section, audit snapshot, kit & week preview", lp.locator("#opportunity .rx-card").count() == 3 and lp.locator(".week-preview").count() == 1
-                      and "전주 대비 프리뷰" in lp.inner_text(".week-preview") and lp.locator("#kit [data-kit-card]").count() == 3
+                      and "전주 대비 프리뷰" in lp.inner_text(".week-preview") and lp.locator("#kit [data-kit-card]").count() == 4
                       and lp.evaluate("window.CitationLens.getAudit().status") == "ok",
                       (lp.inner_text(".week-preview")[:120] + " · audit=" + str(lp.evaluate("window.CitationLens.getAudit()"))).replace("\n", " / "))
                 check("live: featured/first HTML kit link opens report kit section", lp.locator("#kit [data-kit-pre='faq']").text_content().count('"@type": "FAQPage"') >= 1)
@@ -887,6 +946,31 @@ def main():
               'class="opp-callout opp-callout-hero"' in land and "24곳 중 21곳(87.5%)" in land and "즉시 상위권 공략 가능" in land
               and land.count('class="data-genrank-link"') >= 6 and "GenRank 질문 원문" in land and "발행 완료 · 다음 주 추적" in land,
               land.count('class="data-genrank-link"'))
+        check("SSR landing v1.5: search before who-when, revisit bar + D-day, weighted citation insight in first HTML",
+              land.find('data-form="search"') < land.find('class="who-when"') and 'data-revisit-bar' in land and 'data-revisit-dday' in land
+              and "2026-12-28(월) 09:00 KST" in land and "상위 인용에 걸린 인용 35건 중" in land and "JSON-LD 자체가 없는 원문 20건(57%)" in land
+              and 'href="/states"' in land and 'href="/design"' in land,
+              (land.find('data-form="search"'), land.find('class="who-when"')))
+        check("SSR report v1.5: evidence card + 7-column audit table + kit 04 publish-ready HTML in first HTML",
+              'data-evidence-card' in html and "열어 본 상위 인용 7곳에 걸린 인용" in html and "2건(17%)" in html and "5건(42%)" in html
+              and "같은 H1 문구를 중복 게시한 원문 2곳" in html
+              and html.count('<th scope="col">') >= 7 and '질문형 제목' in html and 'data-audit-qh=' in html
+              and 'data-kit-card="html"' in html and "citation-lens-publish-block-" in html)
+        states_html = urllib.request.urlopen(BASE + "/states", timeout=10).read().decode("utf-8")
+        check("/states: slow·empty·timeout·429·502·503·search-empty·audit-failed previews with data-error-code & retry",
+              'data-state-demo="slow"' in states_html and 'loading-slow' in states_html
+              and all(('data-error-code="%s"' % c) in states_html for c in ["EMPTY", "TIMEOUT", "RATE_LIMITED", "UPSTREAM_ERROR", "UNAVAILABLE", "AUDIT_FAILED"])
+              and 'lr-empty' in states_html and states_html.count('다시 시도') >= 4 and 'data-state-demo="search-empty"' in states_html)
+        design_html = urllib.request.urlopen(BASE + "/design", timeout=10).read().decode("utf-8")
+        check("/design: color tokens #F2EEE5·#191C1D·#C94A26, WCAG contrast, breakpoints, AI-design checklist",
+              all(x in design_html for x in ["#F2EEE5", "#191C1D", "#C94A26", "14.80:1", "1020px", "640px", "흔한 AI 디자인 체크리스트", "그라데이션", "0건"])
+              and 'style="background:#F2EEE5' in design_html)
+        css = open(os.path.join(ROOT, "style.css"), encoding="utf-8").read()
+        check("style.css: no gradients, no backdrop-filter, no left accent-bar cards, radius only 2px/pill",
+              css.count("gradient") == 0 and css.count("backdrop-filter") == 0
+              and not re.search(r"border-left:\s*[3-9]px solid var\(--(accent|t-public)", css)
+              and "border-radius: 2px" in css and css.count("border-radius") <= 14,
+              (css.count("gradient"), css.count("border-radius")))
         fallback_html = urllib.request.urlopen(BASE + "/q/some-live-only-question-xyz", timeout=10).read().decode("utf-8")
         check("SSR: 404 fallback report links GenRank question page & uses /og/{slug}.svg",
               "https://www.genrank.com/ko-kr/q/" in fallback_html
@@ -902,6 +986,9 @@ def main():
         check("README: 데스크톱(1280px) & 모바일(390×844) ASCII 텍스트 와이어프레임과 CSS 레이아웃 규칙 수록",
               "ASCII" in readme and "1280" in readme and "390×844" in readme and "┌" in readme and "└" in readme
               and "와이어프레임" in readme and "@media (max-width" in readme and "#F2EEE5" in readme and "WCAG" in readme)
+        check("README: v1.5 sections (first-screen restructure, evidence card, /states, /design, publish HTML kit)",
+              "v1.5" in readme and "원문 구조 실증" in readme and "/states" in readme and "/design" in readme
+              and "그라데이션 0" in readme and "게시용 HTML 블록" in readme and "재방문 배너" in readme)
         idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
         check("index.html embeds initial question data with GenRank links beside each question", 'id="initial-questions-json"' in idx and idx.count("https://www.genrank.com/ko-kr/q/") >= 6)
         src_all = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read() + open(os.path.join(ROOT, "lens-core.js"), encoding="utf-8").read() + open(os.path.join(ROOT, "server.js"), encoding="utf-8").read() + idx

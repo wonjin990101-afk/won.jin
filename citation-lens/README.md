@@ -1,7 +1,7 @@
 # Citation Lens — 1차 근거 발행 스튜디오 (Primary Source Publishing Studio)
 
-> **GenRank.com 개발 트랙 공모전 출품작 — v1.4**
-> 질문 하나로 AI 답변의 **인용 원문을 실제로 열어(HTTP/HTML)** JSON-LD·수치 표(`<table>`)·canonical을 점검하고, GenRank 인용 데이터와 교차해 **AI가 참조할 1차 근거 빈틈(Opportunity)**을 짚은 뒤, 버튼 한 번으로 **FAQPage JSON-LD · 팩트시트 Markdown · 편집자 체크리스트** 3종 발행 키트를 생성·복사·다운로드하는 웹 앱입니다.
+> **GenRank.com 개발 트랙 공모전 출품작 — v1.5**
+> 질문 하나로 AI 답변의 **인용 원문을 실제로 열어(HTTP/HTML)** JSON-LD·수치 표(`<table>`)·canonical을 점검하고, GenRank 인용 데이터와 교차해 **AI가 참조할 1차 근거 빈틈(Opportunity)**을 짚은 뒤, 버튼 한 번으로 **FAQPage JSON-LD · 팩트시트 Markdown · 편집자 체크리스트 · 게시용 HTML 블록** 4종 발행 키트를 생성·복사·다운로드하는 웹 앱입니다.
 >
 > **공개 배포** <https://citation-lens.onrender.com> · **정적 체험판** <https://wonjin990101-afk.github.io/won.jin/citation-lens/> · **시연 영상(1:56)** <https://youtu.be/T6kw-kn46Tw>
 
@@ -16,7 +16,7 @@ node server.js                       # → http://localhost:8787 (체험 모드 
 GENRANK_API_KEY=grk_... node server.js   # 또는 화면 상단 '체험 모드 · API 연결'에서 키 입력(서버 메모리에만 보관)
 
 # 3) E2E 테스트 (Playwright Chromium 필요)
-python3 tests/verify.py              # 154개 검사 — 데스크톱·모바일 390·file://·모의 GenRank 실시간 흐름·동적 OG SVG·.ics 추적
+python3 tests/verify.py              # 170개 검사 — 데스크톱·모바일 390·file://·모의 GenRank 실시간 흐름·동적 OG SVG·.ics 추적·v1.5 첫 화면/실증/키트04
 ```
 
 - **배포본 첫 화면은 서버 환경변수 `GENRANK_API_KEY`로 GenRank API v2를 실시간 호출**합니다. `GET /api/status`가 `{"connected": true, "keySource": "env"}`를 반환하고, 첫 화면 질문 3개와 보고서가 그 실응답으로 만들어집니다.
@@ -35,6 +35,34 @@ python3 tests/verify.py              # 154개 검사 — 데스크톱·모바일
 
 - 보조: `GET /api/v2/models` — API 키 연결 검증(`POST /api/key`) 1회. 프록시는 위 경로만 허용(`server.js` `ALLOWED_ROUTES`·`buildUpstreamQuery` 화이트리스트)하고, 서버 메모리에서 `https://www.genrank.com/api/v2/*`로 전달합니다.
 - 응답을 5분 서버 캐시(`X-CitationLens-Cache: HIT/MISS/STALE`)에 두고, `/runs`와 `x-citationlens-refresh: 1` 요청은 캐시를 우회합니다.
+
+---
+
+## v1.5 핵심 — 7차 보강 (첫 화면 재배치 · 원문 구조 실증 · 게시용 HTML 블록 · /states · /design)
+
+### 1) 첫 화면: 설명 문단 대신 검색·질문이 먼저, 바로 아래 ‘재방문 배너’
+- v1.4까지 히어로에 ‘누가, 어느 순간에’ 박스 + 2단 설명 문단(`.lede`) + 공략 기회 콜아웃이 검색창 위에 길게 놓여 있었습니다. v1.5는 **히어로 = 킥커 + H1 + 한 줄 부제 + 검색창(`form.search`) + 추천 검색어 칩**만 두고, `.who-when`·`.lede`·공략 기회 콜아웃은 질문 목록 **아래 `#about` 섹션**으로 내렸습니다. 1440×900 첫 뷰포트 안에 검색창과 첫 질문 행이 함께 들어옵니다.
+- 검색창 바로 아래 **재방문 배너 `.revisit-bar`** — “다시 오면 달라지는 것”: ① 이번 주(2026-52) 전주(2026-12-13) 대비 근거 점수 변화(예: `54→62(▲8) · 49→53(▲4) · 56→73(▲17) — 3개 상승 질문`) ② 다음 측정 주 `2026-12-27(일)` 측정 → **`2026-12-28(월) 09:00 KST`** 재측정 알림 `.ics` + **D-day 배지(`D-5`)** ③ ‘내 도메인 신규 인용·빈틈 해소 자동 비교’ 안내 ④ `질문 고르고 발행 추적 시작 →`.
+- 즉 재방문 이유가 ‘추적 기능 안’이 아니라 **첫 화면 첫 눈높이**에 문장·날짜·D-day로 표시됩니다.
+
+### 2) 원문 구조 실증(`[data-evidence-card]`) — “이 서비스라서 알 수 있었던 것”
+- 보고서 01 발행 기회 최상단 — **GenRank 인용 횟수 × 실제 HTTP 구조 점검**을 가중해 새 사실을 문장으로: 치과 질문 `열어 본 상위 인용 7곳에 걸린 인용 12건 중 FAQPage JSON-LD가 있는 원문에 걸린 인용은 2건(17%)뿐 — 5건(42%)은 JSON-LD가 전혀 없는 원문에서 나왔습니다.` 3문항 합계 `35건 중 4건(11%) · JSON-LD 자체가 없는 원문 20건(57%)`.
+- 문장 아래 **원문별 근거 목록**: ① FAQPage JSON-LD 보유 1곳 `brandatlas.co.kr (인용 2건)` ② JSON-LD 자체가 0인 원문 3곳 `blog.naver.com · youtube.com · mirnetwork.co.kr` ③ **같은 H1 문구를 중복 게시한 원문 2곳** `guro-ud.co.kr · udc-bg.kr — “30년 이상, 전국 105개 지점…”` ④ 수치 표 2곳·질문형 제목 1곳·FAQPage+표+질문형 제목 모두 보유 1곳 ⑤ 자동 요청을 거부해 열지 못한 원문(429 등).
+- 원문 구조 점검 표에 **`질문형 제목` 열**과 **`H1` 줄**을 추가해 7열(인용 원문·HTTP·JSON-LD·수치 표·canonical·meta description·질문형 제목)로 확장, 각 행에 `data-audit-url/faq/table/qh/canonical/meta/cited` 속성.
+
+### 3) 발행 키트 04 — 게시용 HTML 블록
+- 공식 페이지 본문에 그대로 붙이는 단일 `<section class="primary-fact">` 블록: 질문형 `<h3>` 제목 · `<table>` 핵심 기준표 · FAQ 문단 · `<script type="application/ld+json">` FAQPage 까지. 복사·`.html` 다운로드(`citation-lens-publish-block-{slug}.html`). 키트는 **4종**(01 FAQPage JSON-LD · 02 팩트시트 Markdown · 03 편집자 체크리스트 · 04 게시용 HTML 블록).
+
+### 4) 상태 화면 미리보기 `/states` · 디자인 사양 `/design` (첫 HTML 푸터 링크)
+- **`/states`** — 느린 응답(10초 초과 `.loading-slow`) · 빈 결과(`EMPTY`) · 응답 시간 초과(`TIMEOUT`) · 429 `RATE_LIMITED` · 502 `UPSTREAM_ERROR` · 503 `UNAVAILABLE` · 검색 0건(`.lr-empty`) · `AUDIT_FAILED` 8가지를 실제 앱과 같은 클래스·문구·`data-error-code`·다시 시도로 렌더링.
+- **`/design`** — 컬러 토큰 10개 스와치(실제 hex·WCAG 대비 14.80:1/10.11:1/4.86:1/6.18:1/6.95:1) · 타이포 샘플 · 브레이크포인트 1020/760/640/420 실제 전환 표 · ‘흔한 AI 디자인 체크리스트’.
+- **디자인에서 걷어낸 흔한 패턴**: `style.css` **그라데이션 0건**(빈 막대도 점선 테두리로 대체), **왼쪽 색 띠 카드 0건**(`.who-when`·`.opp-callout`·`.week-preview`·`.kit-lead`·`.track-panel`의 border-left 강조를 위쪽 굵은 괘선 border-top으로 변경), backdrop-filter 0건, 이모지 0개, 웹폰트 0건, border-radius는 2px·원형·검색어 칩뿐.
+
+### 5) 첫 HTML(SSR)에 GenRank API 실응답 3질문
+- 키가 있는 서버에서는 첫 HTML을 그릴 때 서버가 GenRank API v2 `/questions/{slug}/results`를 직접 호출(3질문 병렬 4초 제한 · 2분 메모리 캐시 · 실패 시 체험 스냅샷 폴백)해 **첫 HTML에 `GenRank API 실응답 · 측정 주 … · 3개 질문`·질문별 실수치·`q-badge-live` 배지**를 넣습니다. 실패해도 체험 스냅샷으로 정상 응답합니다.
+
+### 6) 테스트 170/170
+`tests/verify.py`에 v1.5 신규 검사를 추가했습니다: 첫 화면 순서·첫 뷰포트 검색/첫 질문 노출·재방문 배너(D-day)·가중 인용 실증 문장·원문별 근거 목록·7열 점검 표+H1·`data-audit-*` 속성·키트 04 복사/다운로드·`/states` 8상태·`/design` 토큰·`style.css` 그라데이션/왼쪽 띠 0건·SSR 첫 HTML v1.5.
 
 ---
 
@@ -185,7 +213,7 @@ python3 tests/verify.py              # 154개 검사 — 데스크톱·모바일
 | --- | --- | --- | --- |
 | ![모바일 근거 지도](docs/screenshots/mobile-04-map-open.png) | ![모바일 출처별 인용 범위](docs/screenshots/mobile-05-coverage.png) | ![모바일 체크리스트](docs/screenshots/mobile-07-checklist.png) | ![모바일 발행 키트](docs/screenshots/mobile-09-kit.png) |
 
-> 스크린샷은 `tests/verify.py`(Playwright E2E, **154개 검사**)가 실제 화면을 캡처해 `docs/screenshots/`에 갱신합니다. 1440×900 데스크톱과 390×844 모바일(+2x), `file://` 체험 모드, 모의 GenRank 업스트림 실시간 흐름(429·빈 결과·502·503·타임아웃·새 측정 주)을 포함합니다.
+> 스크린샷은 `tests/verify.py`(Playwright E2E, **170개 검사**)가 실제 화면을 캡처해 `docs/screenshots/`에 갱신합니다. 1440×900 데스크톱과 390×844 모바일(+2x), `file://` 체험 모드, 모의 GenRank 업스트림 실시간 흐름(429·빈 결과·502·503·타임아웃·새 측정 주)을 포함합니다.
 
 ---
 
@@ -202,21 +230,19 @@ python3 tests/verify.py              # 154개 검사 — 데스크톱·모바일
 │ │ .hero  display:grid; grid-template-columns:1.55fr .72fr; gap:48px                        │ │
 │ │ .hero-copy                                         │ │ aside.week-note (paper, 1px ink) │ │
 │ │  .kicker  mono 11px accent-dark                    │ │  이번 주 출처 지수 2026-52       │ │
-│ │  H1 serif clamp(2.35rem,5.3vw,4.35rem)             │ │  질문 6,549 · 답변 39,155       │ │
+│ │  H1 serif clamp(2.2rem,4.6vw,3.75rem)             │ │  질문 6,549 · 답변 39,155       │ │
 │ │    “AI가 인용할 1차 근거를, 3분 만에 발행.”         │ │  인용 226,399                   │ │
-│ │  .who-when  border-left:3px accent, paper-3        │ │  가장 많이 인용된 출처 5곳       │ │
-│ │  .lede                                           │ │  GenRank.com 출처 지수 전체 보기 ↗│ │
-│ │  form.search  input + [빈틈 찾기 →]                │ └────────────────────────────────┘ │
-│ │  .chip-row  [치과][이커머스][알트코인][은행]         │                                    │
-│ │  ┌ .opp-callout ─ border:2px ink; border-left:8px accent ─────────────┐                     │ │
-│ │  │ 공략 기회 수치 · 실시간 원문 HTML 구조 추출 × GenRank 인용 교차 …  │                     │ │
-│ │  │ 상위 인용 원문 24곳 중 21곳(87.5%)이 FAQPage JSON-LD 미보유 …       │                     │ │
-│ │  └──────────────────────────────────────────────────────────────────┘                     │ │
+│ │  .hero-motto 한 줄 부제                            │ │  가장 많이 인용된 출처 5곳       │ │
+│ │  form.search  input + [빈틈 찾기 →] ← 첫 뷰포트     │ │  GenRank.com 출처 지수 전체 보기 ↗│ │
+│ │  .chip-row  [치과][이커머스][알트코인][은행]         │ └────────────────────────────────┘ │
 │ └────────────────────────────────────────────────────┘                                    │ │
+│ section.revisit-bar ─ 전주(2026-12-13) 대비 근거 점수 54→62(▲8) … · 다음 측정 주 2026-12-28(월) 09:00 KST · D-5 │
 │ (연결 시) section.live-results — API 검색 결과                                              │
+│ section.sample-section#sample-questions — 질문 목록 (첫 행이 첫 뷰포트 900px 안에 들어옴)     │
+│ section.about-section#about — 누구를 위한, 어떤 순간의 도구인가                                 │
+│   .who-when(border-top:3px accent) · .lede · .opp-callout-hero(border-top:8px accent)       │
 │ section.published-section — 발행 완료 · 다음 주 월요일 인용 반영 추적 (있을 때)               │
 │ section.saved-section — 저장한 질문 · 내 기준점과 측정 주 변화 추적 (있을 때)                   │
-│ section.sample-section                                                                       │
 │  H2 “지금 GenRank API가 답한 질문” / featured-status 줄 …                                  │
 │  ol.question-index  border-top:1px ink                                                      │
 │   └ li.q-row > div.q-card > div.q-row-grid (grid-template-columns: 40px 1fr 140px 22px; gap:16px) │
@@ -269,16 +295,13 @@ python3 tests/verify.py              # 154개 검사 — 데스크톱·모바일
 │ .hero  grid-template-columns:1fr │  (max-width:1020px에서 2열→1열)
 │  .kicker 10px                    │
 │  H1 serif 2.35rem→clamp          │
-│  .who-when (border-left 3px accent)│
-│  .lede 14.5px                    │
+│  .hero-motto (1줄 부제)           │
 │  form.search  flex-direction:column│ input 밑줄 2px ink + [빈틈 찾기 →] 좌측 정렬
 │  .chip-row  [치과][이커머스][알트코인][은행] │
-│  ┌ .opp-callout ───────────────┐ │
-│  │ 공략 기회 수치 …              │ │  padding 12px · oc-big 1.1rem
-│  │ 24곳 중 21곳(87.5%) …         │ │
-│  └─────────────────────────────┘ │
 │  aside.week-note (아래로 스택)     │
-│ ol.question-index                │
+│ section.revisit-bar (1열)         │  전주 대비 변화 · 다음 측정 주 2026-12-28(월) · D-5
+│ ol.question-index                 │
+│ section.about-section#about       │  who-when · lede · .opp-callout-hero (24곳 중 21곳 87.5%)
 │  li.q-row > .q-row-grid          │  max-width:760px: grid-template-columns:26px minmax(0,1fr) 18px
 │   [01] 제목 serif 17.5px →        │  .q-mix display:none (mixbar 숨김)
 │        .q-meta mono 10px          │
@@ -327,7 +350,7 @@ python3 tests/verify.py              # 154개 검사 — 데스크톱·모바일
 
 ### 타이포그래피 (시스템 폰트만, 웹폰트 요청 0건)
 
-- **제목(세리프)**: `"Noto Serif CJK KR", "Noto Serif KR", "Nanum Myeongjo", "Batang", Georgia, serif` — 히어로 `clamp(2.35rem, 5.3vw, 4.35rem)`/1.13, 보고서 질문 제목 `clamp(1.85rem, 4.2vw, 3.3rem)`/1.18, 섹션 제목 `clamp(1.5rem, 2.6vw, 2rem)`.
+- **제목(세리프)**: `"Noto Serif CJK KR", "Noto Serif KR", "Nanum Myeongjo", "Batang", Georgia, serif` — 히어로 `clamp(2.2rem, 4.6vw, 3.75rem)`/1.13, 보고서 질문 제목 `clamp(1.85rem, 4.2vw, 3.3rem)`/1.18, 섹션 제목 `clamp(1.5rem, 2.6vw, 2rem)`.
 - **본문(산스)**: `"Pretendard", "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif` — 16px/1.6, `word-break: keep-all`, `overflow-wrap: break-word`.
 - **수치·라벨(모노)**: `"Noto Sans Mono CJK KR", "Liberation Mono", "D2Coding", ui-monospace, "SFMono-Regular", Consolas, monospace` — 메타·라벨·표 숫자(`font-variant-numeric: tabular-nums`), 키트 코드 미리 보기 11.5px.
 - 지면 폭 `--max: 1180px`, 좌우 여백 `--pad: clamp(18px, 3.2vw, 40px)`.
@@ -471,7 +494,7 @@ API 키 없이도 바로 체험할 수 있도록 **실제 공개 데이터 스�
 | `NOT_FOUND` (404) | 없는 질문 | 질문을 찾지 못함 (404) | 다시 시도 |
 | `AUDIT_FAILED` (원문 점검 패널) | `/api/source-audit` 실패 | 원문 구조 점검 실패 | 원문 구조 다시 점검 (GenRank 빈틈은 그대로 표시) |
 | 검색 0건 `.lr-empty` | 카테고리 0건 | — | 같은 단어로 다시 검색 / 검색어 지우기 |
-| 절전 지연 `.loading-slow` | 로딩 6초 초과 | — | “Render 무료 서버가 절전에서 깨는 중일 수 있습니다” 안내 |
+| 절전 지연 `.loading-slow` | 로딩 10초 초과 (`app.js slowHint()` setTimeout 10000ms) | — | “Render 무료 서버가 절전에서 깨는 중일 수 있습니다” 안내 · `/states`에서 미리보기 |
 
 ### 5-2. 그 밖의 안정성·보안
 
@@ -501,7 +524,7 @@ monetization/genrank-citation-lens/
 │   ├── SUBMISSION.md   # 제출 기록·심사평·점수 변화
 │   └── verify-result.json
 ├── tests/
-│   └── verify.py       # Playwright 로컬 E2E 검수 (154개 체크 + 모의 GenRank 업스트림)
+│   └── verify.py       # Playwright 로컬 E2E 검수 (170개 체크 + 모의 GenRank 업스트림)
 └── README.md
 ```
 
@@ -512,7 +535,7 @@ node --check server.js && node --check app.js && node --check lens-core.js && no
 python3 tests/verify.py     # Playwright Chromium 필요, docs/screenshots/ 갱신
 ```
 
-`tests/verify.py`는 **154개 검사**로 다음을 확인합니다: `/api/status`·키 없음 401·프록시 라우트 거부·`/api/linkcheck`·`/api/source-audit` 사설 주소 차단·**`/og/{slug}.svg` 동적 SVG 카드(200·`image/svg+xml`)** → 첫 화면(**공략 기회 수치 콜아웃 24곳 중 21곳(87.5%)**·질문 카드 수치 옆 `data-genrank-link` 6개·**발행 완료 · 다음 주 추적 버튼**) → 보고서(**상단 공략 기회 수치 8곳 중 7곳(87.5%)**·verdict/원문 점검/발행 키트/도메인 섹션 수치 옆 GenRank 링크·**발행 완료 체크 저장(발행일·week_start·타겟 도메인 정규화)·`.ics` 다운로드(`DTSTART:20261228T000000Z`·`RRULE`·`VALARM`)·새 측정 주 비교(내 도메인 신규 인용·빈틈 해소)**) → 첫 화면(1차 근거 발행 스튜디오 히어로·누가/어느 순간·한 줄 발견·**공략 가능 빈틈 배지·발행 키트 바로 열기 링크**·주간 프리뷰·GenRank 링크) → 보고서(**01 발행 기회: 사전 점검 스냅샷 audit-status=ok·원문 표 8행·구조 점검 빈틈과 GenRank 빈틈 목록**·처방 카드 3장·주간 프리뷰·액션 브리프 복사 2종) → **02 발행 키트: 카드 3장·FAQPage JSON-LD 코드(`@type: FAQPage`·Question≥4)·팩트시트 Markdown(핵심 기준표·빠진 공식 근거 항목·원문 구조 점검 표)·편집자 체크리스트(체크박스 10+), 복사(클립보드), `.json`·`.md` 다운로드(파일명·내용 검증)** → 발견 5·근거 지도·출처 유형 구성·출처별 인용 범위·체크리스트 저장·북마크 스냅샷·주간 diff·저장 시점 갱신·첫 화면 행 저장 → 모바일 390×844(가로 넘침 0·매트릭스 내부 스크롤·발행 기회·발행 키트) → `file://` 체험 모드(발행 키트 포함) → 모의 GenRank 실시간 흐름(키 연결·실응답 첫 화면·`?week=` 전주 프리뷰·`새 측정 주 확인` 같은 주/새 주 강제 갱신·카테고리 검색·질문 목록·실시간 보고서·429·빈 결과·502·503·타임아웃 상태 UI·재시도·연결 해제) → SSR 첫 HTML(제목·본문·og·GenRank 링크·**01 발행 기회·원문 점검 스냅샷·발행 키트 FAQPage JSON-LD**)·sitemap·`index.html` 초기 데이터·**코드 전체에 v1.2 이전 프레이밍 표현이 남아 있지 않음**.
+`tests/verify.py`는 **170개 검사**로 다음을 확인합니다: `/api/status`·키 없음 401·프록시 라우트 거부·`/api/linkcheck`·`/api/source-audit` 사설 주소 차단·**`/og/{slug}.svg` 동적 SVG 카드(200·`image/svg+xml`)** → 첫 화면(**공략 기회 수치 콜아웃 24곳 중 21곳(87.5%)**·질문 카드 수치 옆 `data-genrank-link` 6개·**발행 완료 · 다음 주 추적 버튼**) → 보고서(**상단 공략 기회 수치 8곳 중 7곳(87.5%)**·verdict/원문 점검/발행 키트/도메인 섹션 수치 옆 GenRank 링크·**발행 완료 체크 저장(발행일·week_start·타겟 도메인 정규화)·`.ics` 다운로드(`DTSTART:20261228T000000Z`·`RRULE`·`VALARM`)·새 측정 주 비교(내 도메인 신규 인용·빈틈 해소)**) → 첫 화면(1차 근거 발행 스튜디오 히어로·누가/어느 순간·한 줄 발견·**공략 가능 빈틈 배지·발행 키트 바로 열기 링크**·주간 프리뷰·GenRank 링크) → 보고서(**01 발행 기회: 사전 점검 스냅샷 audit-status=ok·원문 표 8행·구조 점검 빈틈과 GenRank 빈틈 목록**·처방 카드 3장·주간 프리뷰·액션 브리프 복사 2종) → **02 발행 키트: 카드 3장·FAQPage JSON-LD 코드(`@type: FAQPage`·Question≥4)·팩트시트 Markdown(핵심 기준표·빠진 공식 근거 항목·원문 구조 점검 표)·편집자 체크리스트(체크박스 10+), 복사(클립보드), `.json`·`.md` 다운로드(파일명·내용 검증)** → 발견 5·근거 지도·출처 유형 구성·출처별 인용 범위·체크리스트 저장·북마크 스냅샷·주간 diff·저장 시점 갱신·첫 화면 행 저장 → 모바일 390×844(가로 넘침 0·매트릭스 내부 스크롤·발행 기회·발행 키트) → `file://` 체험 모드(발행 키트 포함) → 모의 GenRank 실시간 흐름(키 연결·실응답 첫 화면·`?week=` 전주 프리뷰·`새 측정 주 확인` 같은 주/새 주 강제 갱신·카테고리 검색·질문 목록·실시간 보고서·429·빈 결과·502·503·타임아웃 상태 UI·재시도·연결 해제) → SSR 첫 HTML(제목·본문·og·GenRank 링크·**01 발행 기회·원문 점검 스냅샷·발행 키트 FAQPage JSON-LD**)·sitemap·`index.html` 초기 데이터·**코드 전체에 v1.2 이전 프레이밍 표현이 남아 있지 않음**.
 
 ---
 

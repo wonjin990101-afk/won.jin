@@ -1,6 +1,6 @@
 {
-  "passed": 154,
-  "total": 154,
+  "passed": 170,
+  "total": 170,
   "results": [
     {
       "name": "server /api/status",
@@ -25,7 +25,7 @@
     {
       "name": "source-audit endpoint blocks private addresses (SSRF guard)",
       "ok": true,
-      "detail": "{'ok': True, 'auditedAt': '2026-12-22T05:42:03.517Z', 'results': [{'url': 'http://127.0.0.1:1/', 'finalUrl': 'http://127.0.0.1:1/', 'status': 0, 'ok': False, 'title': '', 'ms': 0, 'error': '내부 주소는 확인할 수 없습니다', 'jsonLdCount': 0, 'jsonLdTypes': [], 'hasFaqPage': False, 'hasArticle': False, 'hasTable': False, 'tableCount': 0, 'hasCanonical': False, 'canonical': '', 'hasMetaDescription': False, 'metaDescriptionLength': 0, 'hasOgTitle': False, 'h1': '', 'questionHeadings': 0, 'textLength': 0}, {'url'"
+      "detail": "{'ok': True, 'auditedAt': '2026-12-22T19:38:14.361Z', 'results': [{'url': 'http://127.0.0.1:1/', 'finalUrl': 'http://127.0.0.1:1/', 'status': 0, 'ok': False, 'title': '', 'ms': 0, 'error': '내부 주소는 확인할 수 없습니다', 'jsonLdCount': 0, 'jsonLdTypes': [], 'hasFaqPage': False, 'hasArticle': False, 'hasTable': False, 'tableCount': 0, 'hasCanonical': False, 'canonical': '', 'hasMetaDescription': False, 'metaDescriptionLength': 0, 'hasOgTitle': False, 'h1': '', 'questionHeadings': 0, 'textLength': 0}, {'url'"
     },
     {
       "name": "source-audit rejects empty url list",
@@ -115,7 +115,27 @@
     {
       "name": "landing shows concrete opportunity callout (24곳 중 21곳 87.5% FAQPage JSON-LD 미보유)",
       "ok": true,
-      "detail": "공략 기회 수치 · 실시간 원문 HTML 구조 추출 × GenRank 인용 교차 기반 1차 근거 발행 스튜디오 /  / 상위 인용 원문 24곳 중 21곳(87.5%)이 FAQPage JSON-LD 미보유 · 수치 표 미보유 20곳 — 지금 1차 근거를 발행하면 구조화 데이터 기준 즉시 상위권 공략 가능 /  / 실시간 원문 HTML에서 JSON-LD·<table>·canonical을 직접 추출해 GenRa"
+      "detail": "공략 기회 수치 · 실시간 원문 HTML 구조 추출 × GenRank 인용 교차 기반 1차 근거 발행 스튜디오 /  / 상위 인용 원문 24곳 중 21곳(87.5%)이 FAQPage JSON-LD 미보유 · 수치 표 미보유 20곳 — 지금 1차 근거를 발행하면 구조화 데이터 기준 즉시 상위권 공략 가능 /  / 실시간 원문 HTML에서 JSON-LD·<table>·canonical을 직접 추출해 GenRank 인용 데이터와 맞댄 결과 · 질문 3개 · 열린 원문 21곳 중 F"
+    },
+    {
+      "name": "landing first screen: search box sits right under the headline, before long copy, within the first viewport",
+      "ok": true,
+      "detail": "search y=435 who-when y=1736"
+    },
+    {
+      "name": "landing first screen: first question row starts in the first viewport (1440×900) without scrolling",
+      "ok": true,
+      "detail": "first row y=828"
+    },
+    {
+      "name": "landing first screen: hero has no long explanatory paragraph before search (who-when & lede moved below questions)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landing revisit bar: this-week vs last-week change, next measurement date & D-day on first screen",
+      "ok": true,
+      "detail": "다시 오면 달라지는 것 · 이번 주 2026-12-20 측정 기준 /  / 주간 변화 전주(2026-12-13) 대비 근거 점수 54→62(▲8) · 49→53(▲4) · 56→73(▲17) — 3개 상승 질문 /  / 다음 측정 주 2026-12-27(일) 측정 → 2026-12-28(월) 09:00 KST D-5에 내 도메인 신규 인용·빈틈 해소 자동 비교 · 알림 .ics 지원 /  / 질문 고르고 발행 추적 시작 →"
     },
     {
       "name": "landing: GenRank question/category links sit next to the question numbers (3 rows × 2)",
@@ -183,6 +203,21 @@
       "detail": "8"
     },
     {
+      "name": "report audit table has 7 evidence columns incl. question-type headings + per-row data attrs & H1",
+      "ok": true,
+      "detail": "7"
+    },
+    {
+      "name": "report evidence card: citation-weighted insight + per-URL proof (FAQPage·JSON-LD 0·duplicate H1·table·question headings)",
+      "ok": true,
+      "detail": "원문 구조 실증 — 이 서비스라서 알 수 있었던 것 (GenRank 인용 횟수 × 실제 HTTP 점검 · 2026-12-22) /  / 열어 본 상위 인용 7곳에 걸린 인용 12건 중 FAQPage JSON-LD가 있는 원문에 걸린 인용은 2건(17%)뿐 — 5건(42%)은 JSON-LD가 전혀 없는 원문에서 나왔습니다. /  / FAQPage JSON-LD 보유 1곳 / brandatlas.co.kr (인용 2건) — “@type: FAQPage” 실제 확인 / JSON-LD 자체"
+    },
+    {
+      "name": "report evidence card sits above the audit table inside 01 opportunity section",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "report has no removed consensus/bias comparison framing",
       "ok": true,
       "detail": ""
@@ -220,12 +255,12 @@
     {
       "name": "'발행 완료 · 다음 주 추적' stores publish date, week_start & baseline snapshot",
       "ok": true,
-      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'url': 'https://www.genrank.com/ko-kr/q/dental-network-brands-affordable', 'categoryUrl': 'https://www.genrank.com/ko-kr/c/services-health-dental', 'publishedAt': '2026-12-22', 'weekStart': '2026-12-20', 'nextDate': '2026-12-28', 'targetDomain': '', 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'shared"
+      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'url': 'https://www.genrank.com/ko-kr/q/dental-network-brands-affordable', 'categoryUrl': 'https://www.genrank.com/ko-kr/c/services-health-dental', 'publishedAt': '2026-12-23', 'weekStart': '2026-12-20', 'nextDate': '2026-12-28', 'targetDomain': '', 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'shared"
     },
     {
       "name": "tracking panel switches to published state (next Monday 2026-12-28 + same-week waiting)",
       "ok": true,
-      "detail": "발행 완료 · 다음 주 월요일 인용 반영 추적 중 / 발행 완료 2026-12-22 → 다음 추적 2026-12-28(월) /  / 기준 측정 주 2026-12-20 · 지금 측정 주 2026-12-20 /  / 타겟 도메인 (선택) / 다음 주 월요일 알림 .ics 내려받기 / 추적 해제 /  / 다음 측정 주 2026-12-28(월) 알림 대기 중 — 그날 이 화면을 다시 열면 ① 내"
+      "detail": "발행 완료 · 다음 주 월요일 인용 반영 추적 중 / 발행 완료 2026-12-23 → 다음 추적 2026-12-28(월) /  / 기준 측정 주 2026-12-20 · 지금 측정 주 2026-12-20 /  / 타겟 도메인 (선택) / 다음 주 월요일 알림 .ics 내려받기 / 추적 해제 /  / 다음 측정 주 2026-12-28(월) 알림 대기 중 — 그날 이 화면을 다시 열면 ① 내"
     },
     {
       "name": "target domain (optional) is normalized & saved",
@@ -248,9 +283,9 @@
       "detail": ""
     },
     {
-      "name": "kit section renders 3 publishing kit cards",
+      "name": "kit section renders 4 publishing kit cards (faq · facts · checklist · html)",
       "ok": true,
-      "detail": "3"
+      "detail": "4"
     },
     {
       "name": "kit 01 FAQPage JSON-LD code generated from question & data",
@@ -286,6 +321,21 @@
       "name": "download kit 02 as .md (fact sheet)",
       "ok": true,
       "detail": "citation-lens-factsheet-dental-network-brands-affordable.md"
+    },
+    {
+      "name": "kit 04 publish-ready HTML block: question <h3> headings + <table> + FAQPage JSON-LD script in one <section>",
+      "ok": true,
+      "detail": "<!-- Citation Lens 1차 근거 게시용 HTML 블록 — [공식 기관·브랜드] 공식 페이지 본문에 붙이고 [ ] 빈칸을 공식 값으로 채운 뒤 게시하세요. --> / <section class=\"primary"
+    },
+    {
+      "name": "copy kit 04 (publish-ready HTML block) to clipboard",
+      "ok": true,
+      "detail": "<!-- Citation Lens 1차 근거 게시용 HTML 블록 — [공식 기관·브랜드] 공식 페이지 본문에 붙이고 [ ] "
+    },
+    {
+      "name": "download kit 04 as .html (publish block)",
+      "ok": true,
+      "detail": "citation-lens-publish-block-dental-network-brands-affordable.html"
     },
     {
       "name": "copy action brief (Markdown) to clipboard",
@@ -350,7 +400,7 @@
     {
       "name": "bookmark stores metric snapshot",
       "ok": true,
-      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797918139969, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'sharedShare': 0.3076923076923077, 'gapCount': 2, 'uncitedModels': 0, 'headline': '1차 출처 공백 2종(언론·참고자료) · 인용 65%가 업"
+      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797968310054, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'sharedShare': 0.3076923076923077, 'gapCount': 2, 'uncitedModels': 0, 'headline': '1차 출처 공백 2종(언론·참고자료) · 인용 65%가 업"
     },
     {
       "name": "copy summary toast",
@@ -420,7 +470,7 @@
     {
       "name": "landing shows '발행 완료 · 다음 주 추적' section with .ics button & published row state",
       "ok": true,
-      "detail": "발행 완료 · 다음 주 월요일 인용 반영 추적 /  / 발행 완료로 기록한 질문은 다음 주 월요일 재측정 알림 .ics를 받고, 새 측정 주가 오면 내 도메인 신규 인용 여부와 빈틈 해소 여부를 자동으로 맞대어 보여 줍니다. 이 브라우저에만 저장됩니다. /  / 발행 완료합리적인 가격의 네트워크 치과 브랜드는? / 발행 완료 2026-12-22 · 기준 측정 주 2026-1"
+      "detail": "발행 완료 · 다음 주 월요일 인용 반영 추적 /  / 발행 완료로 기록한 질문은 다음 주 월요일 재측정 알림 .ics를 받고, 새 측정 주가 오면 내 도메인 신규 인용 여부와 빈틈 해소 여부를 자동으로 맞대어 보여 줍니다. 이 브라우저에만 저장됩니다. /  / 발행 완료합리적인 가격의 네트워크 치과 브랜드는? / 발행 완료 2026-12-23 · 기준 측정 주 2026-1"
     },
     {
       "name": "desktop: no page errors",
@@ -730,7 +780,7 @@
     {
       "name": "SSR report: audit snapshot, opportunity & publishing kit in first HTML",
       "ok": true,
-      "detail": "25"
+      "detail": "31"
     },
     {
       "name": "SSR report: concrete opportunity callout + GenRank links beside numbers + tracking panel in first HTML",
@@ -741,6 +791,31 @@
       "name": "SSR landing: concrete opportunity callout + data links beside numbers in first HTML",
       "ok": true,
       "detail": "6"
+    },
+    {
+      "name": "SSR landing v1.5: search before who-when, revisit bar + D-day, weighted citation insight in first HTML",
+      "ok": true,
+      "detail": "(3665, 16091)"
+    },
+    {
+      "name": "SSR report v1.5: evidence card + 7-column audit table + kit 04 publish-ready HTML in first HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "/states: slow·empty·timeout·429·502·503·search-empty·audit-failed previews with data-error-code & retry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "/design: color tokens #F2EEE5·#191C1D·#C94A26, WCAG contrast, breakpoints, AI-design checklist",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "style.css: no gradients, no backdrop-filter, no left accent-bar cards, radius only 2px/pill",
+      "ok": true,
+      "detail": "(0, 12)"
     },
     {
       "name": "SSR: 404 fallback report links GenRank question page & uses /og/{slug}.svg",
@@ -754,6 +829,11 @@
     },
     {
       "name": "README: 데스크톱(1280px) & 모바일(390×844) ASCII 텍스트 와이어프레임과 CSS 레이아웃 규칙 수록",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "README: v1.5 sections (first-screen restructure, evidence card, /states, /design, publish HTML kit)",
       "ok": true,
       "detail": ""
     },

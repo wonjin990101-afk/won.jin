@@ -629,12 +629,138 @@ function ogCardSvg(slug) {
     '<text x="72" y="594" font-family="' + MONO + '" font-size="19" fill="#34393B">https://citation-lens.onrender.com/q/' + esc(slug) + '</text>' +
   '</svg>';
 }
-function renderLandingPage(req) {
+// ── 첫 HTML SSR용 실응답 질문 (키가 있으면 서버가 직접 GenRank API를 호출해 첫 HTML에 넣는다) ──
+let ssrFeaturedCache = { at: 0, featured: null, auditSummaries: null };
+async function getSsrFeatured() {
+  const key = getKey();
+  if (!key) return null;
+  if (ssrFeaturedCache.featured && (Date.now() - ssrFeaturedCache.at) < 120000) return ssrFeaturedCache;
+  const slugs = DEMO.order.slice(0, 3);
+  try {
+    const raws = await Promise.all(slugs.map(async (slug) => {
+      const upPath = 'questions/' + encodeURIComponent(slug) + '/results?language=ko';
+      const up = await upstreamRequest(UPSTREAM_BASE + '/' + upPath, { headers: { Authorization: 'Bearer ' + key }, timeout: 4000 });
+      if (up.status !== 200) return null;
+      try { return JSON.parse(up.body.toString('utf8')); } catch (e) { return null; }
+    }));
+    const items = [], auditSummaries = {};
+    raws.forEach((raw, i) => {
+      if (!raw || !raw.question) return;
+      const slug = slugs[i];
+      const demoRaw = DEMO.questions[slug];
+      const dq = demoRaw && demoRaw.question;
+      if (dq) {
+        if (!Array.isArray(raw.question.categoryNames) || !raw.question.categoryNames.length) raw.question.categoryNames = dq.categoryNames || [];
+        if (!raw.question.url) raw.question.url = dq.url;
+        if (!raw.question.categoryUrl && !raw.question.category_url) raw.question.category_url = dq.category_url || '';
+      }
+      const rep = Core.analyze(raw, { source: 'live', baseline: DEMO.baseline });
+      const curWeek = rep.weekStart || (raw.meta && raw.meta.week_start) || '';
+      const ps = DEMO.prevSnapshots && DEMO.prevSnapshots[slug];
+      if (ps && curWeek && ps.weekStart === Core.addDaysISO(curWeek, -7)) rep.prevSnapshot = ps;
+      items.push(rep);
+      const da = DEMO.audits && DEMO.audits[slug];
+      if (da && Array.isArray(da.results)) auditSummaries[slug] = Core.summarizeAudit(rep, da.results, { auditedAt: da.auditedAt || null });
+    });
+    if (!items.length) return null;
+    const featured = { status: 'ok', items: items, error: null, weekStart: items[0].weekStart || null };
+    ssrFeaturedCache = { at: Date.now(), featured: featured, auditSummaries: auditSummaries };
+    return ssrFeaturedCache;
+  } catch (e) {
+    return ssrFeaturedCache.featured ? ssrFeaturedCache : null;
+  }
+}
+async function renderLandingPage(req) {
   const origin = originOf(req);
-  const html = Core.renderLanding(DEMO, { connected: !!getKey(), saved: [] });
+  const opts = { connected: !!getKey(), saved: [] };
+  if (getKey()) {
+    const f = await getSsrFeatured();
+    if (f && f.featured) { opts.featured = f.featured; opts.auditSummaries = f.auditSummaries || {}; }
+  }
+  const html = Core.renderLanding(DEMO, opts);
   return injectPage(getTemplate(), {
     title: DEFAULT_TITLE, desc: DEFAULT_DESC, url: origin + '/', image: origin + '/og.png', ssrHtml: html
   });
+}
+
+// ── /states — 빈 결과 · 느린 응답 · 오류 화면 미리보기 (실제 앱과 같은 클래스·문구) ──
+function utilShell(title, desc, body) {
+  return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escapeHtml(title) + '</title>' +
+    '<meta name="description" content="' + escapeHtml(desc) + '"><link rel="stylesheet" href="/style.css">' +
+    '<style>.util-page{max-width:1060px;margin:0 auto;padding:26px 22px 64px}.util-back{font-family:var(--mono);font-size:12px}.util-h{font-family:var(--serif);font-size:clamp(1.6rem,3.4vw,2.3rem);margin:16px 0 6px}.util-lede{color:var(--ink-2);font-size:14px;line-height:1.7;max-width:760px}.util-block{border:1px solid var(--ink);background:var(--paper-3);padding:16px 18px;margin-top:16px}.util-k{font-family:var(--mono);font-size:11px;letter-spacing:.07em;color:var(--accent-dark)}.util-where{font-family:var(--mono);font-size:11px;color:var(--muted);margin:4px 0 10px}.util-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.util-swatch{border:1px solid var(--ink);min-height:74px;display:flex;flex-direction:column;justify-content:flex-end;padding:6px;font-family:var(--mono);font-size:10.5px}.util-table{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.6}.util-table th,.util-table td{border-bottom:1px solid var(--rule);padding:7px 6px;text-align:left;vertical-align:top}.util-spec{border:1px solid var(--rule);padding:10px 12px;margin-top:8px}.util-bar{height:8px;background:var(--accent)}@media(max-width:640px){.util-page{padding:18px 14px 48px}.util-block{padding:12px}}</style>' +
+    '</head><body><div class="util-page"><p><a class="util-back" href="/">← Citation Lens 첫 화면으로</a></p>' + body + '</div></body></html>';
+}
+function statePanel(code, title, msg, retryLabel) {
+  return '<div class="error-state lr-error" data-error-code="' + escapeHtml(code) + '" role="alert">' +
+    '<p class="error-title">' + escapeHtml(title) + '</p>' +
+    '<p class="error-msg">' + escapeHtml(msg) + '</p>' +
+    '<div class="lr-actions"><a class="btn btn-primary btn-sm" href="/">' + escapeHtml(retryLabel || '다시 시도') + '</a></div>' +
+  '</div>';
+}
+function renderStatesPage() {
+  const blocks = [];
+  function block(id, kicker, where, inner) {
+    blocks.push('<section class="util-block" data-state-demo="' + id + '"><span class="util-k">' + escapeHtml(kicker) + '</span><p class="util-where">' + escapeHtml(where) + '</p>' + inner + '</section>');
+  }
+  block('slow', '1. 느린 응답 — 로딩 10초 초과 안내', '보고서 로딩 · app.js slowHint() → .loading-slow (setTimeout 10000ms) · 실제 앱과 같은 문구',
+    '<p class="loading-line">GenRank.com API에서 질문 결과를 불러오는 중…</p>' +
+    '<p class="loading-slow" data-slow-hint>10초 넘게 걸리고 있습니다. Render 무료 서버가 절전에서 깨는 중이면 첫 요청이 최대 50초 걸릴 수 있습니다. 이 화면은 그대로 두면 응답이 오는 대로 보고서를 그립니다.</p>');
+  block('empty', '2. 빈 결과 — EMPTY', 'app.js ERROR_STATES.EMPTY · errorPanelHtml() → data-error-code="EMPTY"',
+    statePanel('EMPTY', '빈 결과', '빈 결과 — GenRank API가 빈 결과를 돌려줬습니다. 잠시 뒤 다시 시도해 주세요.', '다시 시도'));
+  block('timeout', '3. 느린 응답 — 응답 시간 초과 (TIMEOUT)', 'AbortController 15초 초과 · 서버 업스트림 18초 초과 → HTTP 504 TIMEOUT',
+    statePanel('TIMEOUT', '응답 시간 초과', '응답 시간 초과 — 응답이 정해진 시간(15초) 안에 오지 않았습니다. Render 무료 서버가 절전에서 깨는 중이면 첫 요청이 최대 50초 걸릴 수 있습니다. 잠시 뒤 다시 시도해 주세요.', '다시 시도'));
+  block('rate', '4. API 오류 — 요청 한도 초과 (429 RATE_LIMITED)', 'Retry-After 초를 읽어 안내 · errorPanelHtml()',
+    statePanel('RATE_LIMITED', '요청 한도 초과 (429)', '이번 분 요청 한도를 넘었습니다. 7초 뒤에 다시 시도해 주세요.', '다시 시도'));
+  block('upstream', '5. API 오류 — GenRank.com 연결 오류 (502 UPSTREAM_ERROR)', '서버 프록시가 업스트림 연결 실패 시 502 · errorPanelHtml()',
+    statePanel('UPSTREAM_ERROR', '요청 실패 — GenRank.com 연결 오류 (502)', '요청 실패 — GenRank.com API에 연결하지 못했습니다(502). 서버가 잠시 과부하이거나 네트워크가 끊겼을 수 있습니다. 잠시 뒤 다시 시도해 주세요.', '다시 시도'));
+  block('unavailable', '6. API 오류 — 인덱스 응답 없음 (503 UNAVAILABLE)', 'GenRank 인덱스 일시 응답 불가 · 503',
+    statePanel('UNAVAILABLE', '요청 실패 — 인덱스 응답 없음 (503)', '요청 실패 — GenRank 인덱스가 지금 응답하지 않습니다(503). 잠시 뒤 다시 시도해 주세요.', '다시 시도'));
+  block('search-empty', '7. 빈 결과 — 검색 0건 (.lr-empty)', '첫 화면 GenRank.com 카테고리 검색 · app.js runLiveSearch()',
+    '<p class="lr-empty">GenRank.com 인덱스에서 ‘없는단어’와 맞는 카테고리를 찾지 못했습니다. 다른 단어로 검색해 보세요. (예: 치과, 임플란트, 스토어, 은행)</p>' +
+    '<div class="lr-actions"><a class="btn btn-ghost btn-sm" href="/">같은 단어로 다시 검색</a><a class="btn btn-ghost btn-sm" href="/">검색어 지우기</a></div>');
+  block('audit-failed', '8. 원문 구조 점검 실패 (AUDIT_FAILED)', 'POST /api/source-audit 실패 시 01 섹션 원문 점검 패널 — GenRank 인용 빈틈은 그대로 표시',
+    '<div class="audit-panel" data-audit-panel data-audit-status="error"><p class="audit-summary is-error" data-error-code="AUDIT_FAILED"><b>원문 구조 점검 실패</b> — 원문을 불러오지 못했습니다</p><div class="audit-actions"><a class="btn btn-ghost btn-sm" href="/">원문 구조 다시 점검</a><span class="audit-hint">GenRank 인용 데이터만으로 계산한 빈틈은 아래에 그대로 표시합니다.</span></div></div>');
+  const body = '<h1 class="util-h">상태 화면 미리보기 — 빈 결과 · 느린 응답 · API 오류</h1>' +
+    '<p class="util-lede">실제 앱(<code>app.js</code> <code>ERROR_STATES</code> · <code>errorPanelHtml()</code> · <code>slowHint()</code>)이 이 상황에서 그리는 것과 같은 클래스·문구를 그대로 렌더링한 페이지입니다. 각 오류 박스에는 <code>data-error-code</code>가 붙고 <b>다시 시도</b> 버튼이 있습니다(이 미리보기에서는 첫 화면으로 이동). 실제 앱에서는 같은 요청을 다시 보냅니다. <a href="/">첫 화면으로</a></p>' + blocks.join('');
+  return utilShell('상태 화면 미리보기 — Citation Lens', '빈 결과·느린 응답·API 오류 상태를 실제 앱과 같은 클래스로 보여 주는 미리보기 페이지', body);
+}
+
+// ── /design — 디자인 사양 (에디토리얼 포렌식 인쇄물) ──
+function renderDesignPage() {
+  const tokens = [
+    ['--paper', '#F2EEE5', '배경 (인쇄 용지)', '#191C1D'], ['--paper-2', '#E9E3D5', '보조 면', '#191C1D'], ['--paper-3', '#FAF7F1', '카드·안내면', '#191C1D'],
+    ['--ink', '#191C1D', '본문 잉크 · 대비 14.80:1', '#F2EEE5'], ['--ink-2', '#34393B', '보조 텍스트 · 10.11:1', '#F2EEE5'], ['--muted', '#6D6759', '캡션 · 4.86:1', '#F2EEE5'],
+    ['--accent', '#C94A26', '주홍 강조', '#F2EEE5'], ['--accent-dark', '#9C3517', '주홍 텍스트 · 6.18:1', '#F2EEE5'], ['--accent-light', '#F08A62', '어두운 면 강조 · 6.95:1', '#191C1D'], ['--rule', '#CFC6B5', '가는 구분선', '#191C1D']
+  ];
+  const sw = '<div class="util-grid">' + tokens.map(t => '<div class="util-swatch" style="background:' + t[1] + ';color:' + t[3] + '"><b>' + escapeHtml(t[0]) + '</b><span>' + escapeHtml(t[1]) + ' · ' + escapeHtml(t[2]) + '</span></div>').join('') + '</div>';
+  const checks = [
+    ['보라·파랑 그라데이션', '0건', 'style.css에 gradient 0건 (빈 막대도 점선 테두리로 대체)'],
+    ['이모지 아이콘', '0개', 'UI 표식은 텍스트 문자(↗ → ▲ ▼ ✓)와 CSS 도형(.mk, .mixseg)만 사용'],
+    ['한쪽에 색 띠를 두른 카드', '0건', 'v1.5에서 border-left 강조 띠를 모두 위쪽 굵은 괘선(border-top)으로 변경'],
+    ['비슷비슷한 카드·숫자 상자 격자', '0건', '첫 화면은 질문 목록(행) · 보고서는 번호 매긴 섹션(01~09)의 인쇄 보고서 흐름'],
+    ['빛나는 유리 상자(blur·glow)', '0건', 'backdrop-filter·filter 0건, box-shadow 3건(인셋 구분선·포커스 링·다이얼로그 오프셋 그림자뿐)'],
+    ['웹폰트 요청', '0건', '시스템 폰트 스택만 사용 (Noto Serif CJK KR / Pretendard / Noto Sans Mono CJK KR 등)'],
+    ['둥근 모서리 남발', '0건(칩 제외)', 'border-radius는 2px 이하 또는 원형 도트·검색어 칩(999px)뿐']
+  ];
+  const checkTable = '<table class="util-table"><thead><tr><th>흔한 AI 디자인 패턴</th><th>이 서비스</th><th>근거 (style.css · lens-core.js)</th></tr></thead><tbody>' + checks.map(c => '<tr><td>' + escapeHtml(c[0]) + '</td><td><b>' + escapeHtml(c[1]) + '</b></td><td>' + escapeHtml(c[2]) + '</td></tr>').join('') + '</tbody></table>';
+  const bp = '<table class="util-table"><thead><tr><th>브레이크포인트</th><th>실제 전환 (style.css @media)</th></tr></thead><tbody>' +
+    '<tr><td>1280px 데스크톱</td><td>본문 최대 1180px · 히어로 2열(minmax(0,1.55fr) / minmax(250px,.72fr)) · 질문 행 4열 그리드</td></tr>' +
+    '<tr><td>≤1020px</td><td>히어로 1열 · 처방·gap 카드 1열 · .week-note max-width 540px</td></tr>' +
+    '<tr><td>≤760px</td><td>검색창 세로 스택 · 질문 행 3열(번호·본문·→) · mixbar 숨김 · 버튼 가로 배치</td></tr>' +
+    '<tr><td>≤640px (390×844)</td><td>처방·다음 행동 카드 1단 · 터치 최소 높이(버튼 40px·칩 32px) · ev-list 1열</td></tr>' +
+    '<tr><td>≤420px</td><td>h1 2.05rem · 브랜드명 15.5px · 비교표 보조 라벨 숨김</td></tr>' +
+    '</tbody></table>';
+  const body = '<h1 class="util-h">디자인 사양 — 에디토리얼 포렌식 인쇄물 (Editorial Forensic Print)</h1>' +
+    '<p class="util-lede">Citation Lens의 화면은 생성형 AI 기본 템플릿(보라 그라데이션·유리 상자·이모지·균일 카드 격자)을 쓰지 않고, <b>인쇄 보고서·법정 서류</b>의 문법으로 설계했습니다: 용지색 바탕 #F2EEE5, 잉크 #191C1D, 주홍 #C94A26, 세리프 제목 + 모노 라벨 + 산세리프 본문, 얇은 괘선과 번호 매긴 섹션. 이 페이지는 <code>style.css</code>의 실제 토큰·미디어쿼리·클래스를 그대로 펼쳐 보여 줍니다. <a href="/">첫 화면으로</a></p>' +
+    '<section class="util-block"><span class="util-k">01 컬러 토큰 (:root) 과 WCAG 대비</span>' + sw + '</section>' +
+    '<section class="util-block"><span class="util-k">02 타이포그래피 — 웹폰트 0건, 시스템 스택</span>' +
+      '<p style="font-family:var(--serif);font-size:clamp(2rem,4vw,3.2rem);line-height:1.15;margin:8px 0">AI가 인용할 1차 근거를, 3분 만에 발행.</p>' +
+      '<p style="font-family:var(--mono);font-size:11px;letter-spacing:.11em">1차 근거 발행 스튜디오 · GENRANK.COM 공개 데이터 · 모노 라벨</p>' +
+      '<p style="font-size:16px;line-height:1.78;max-width:640px">본문은 산세리프 16px/1.78. 제목은 세리프(Noto Serif CJK KR), 수치는 모노(Noto Sans Mono CJK KR). 폰트 파일 요청 0건.</p></section>' +
+    '<section class="util-block"><span class="util-k">03 레이아웃 · 브레이크포인트별 실제 전환</span>' + bp + '</section>' +
+    '<section class="util-block"><span class="util-k">04 흔한 AI 디자인 체크리스트</span>' + checkTable + '</section>' +
+    '<section class="util-block"><span class="util-k">05 모바일 390×844 검증</span><p style="font-size:13px;line-height:1.7">1단 스택 · 가로 넘침 0(<code>documentElement.scrollWidth − innerWidth ≤ 0</code>) · 넓은 표(원문 점검·인용 매트릭스)는 내부 가로 스크롤 · 터치 최소 높이 40px. <code>tests/verify.py</code>가 모바일 390×844 뷰포트에서 같은 항목을 검사합니다.</p></section>';
+  return utilShell('디자인 사양 — Citation Lens', 'Citation Lens 디자인 사양: 컬러 토큰·WCAG 대비·타이포그래피·브레이크포인트·흔한 AI 디자인 체크리스트', body);
 }
 function renderDemoReportPage(req, slug) {
   const origin = originOf(req);
@@ -661,7 +787,7 @@ function renderFallbackReportPage(req, slug) {
 }
 function sitemapXml(req) {
   const origin = originOf(req);
-  const urls = ['/'].concat(DEMO.order.map((s) => '/q/' + s));
+  const urls = ['/'].concat(DEMO.order.map((s) => '/q/' + s)).concat(['/design', '/states']);
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map((p) => '  <url><loc>' + escapeHtml(origin + p) + '</loc><changefreq>weekly</changefreq></url>').join('\n') +
@@ -736,8 +862,14 @@ const server = http.createServer(async (req, res) => {
   // 페이지
   if (method === 'GET' || method === 'HEAD') {
     if (pathname === '/' || pathname === '/index.html') {
-      const html = renderLandingPage(req);
+      const html = await renderLandingPage(req);
       return sendText(res, 200, html, 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' });
+    }
+    if (pathname === '/states' || pathname === '/states/') {
+      return sendText(res, 200, renderStatesPage(), 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' });
+    }
+    if (pathname === '/design' || pathname === '/design/') {
+      return sendText(res, 200, renderDesignPage(), 'text/html; charset=utf-8', { 'Cache-Control': 'no-cache' });
     }
     const qm = pathname.match(/^\/q\/([a-z0-9\-]{1,160})\/?$/i);
     if (qm) {

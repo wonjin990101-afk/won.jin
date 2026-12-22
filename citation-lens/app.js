@@ -776,6 +776,17 @@
       if (statusEl) { statusEl.className = 'featured-status is-loading'; statusEl.innerHTML = 'GenRank API에서 실응답을 불러오는 중… <button class="btn btn-ghost btn-sm" type="button" data-action="check-new-week">새 측정 주 확인</button>'; }
     }
     filterDemoRows(state.lastSearchQuery);
+    // 재방문 배너와 히어로 공략 기회 수치를 실응답 기준으로 다시 계산한다
+    if (live) {
+      var rv = $('[data-revisit-bar]');
+      if (rv) rv.outerHTML = Core.renderRevisitRibbon(f.items, { published: enrichedPublished(), today: Core.kstToday() });
+      var slot = $('[data-hero-opp-slot]');
+      if (slot) {
+        var sums = {};
+        f.items.forEach(function (r) { var s = auditSummaryForSlug(r.question.slug, r); if (s) sums[r.question.slug] = s; });
+        slot.innerHTML = Core.opportunityHeroCallout(Core.opportunityAggregate(f.items, sums));
+      }
+    }
   }
 
   // ── 새 측정 주 확인 → 응답 갱신 (GenRank /runs?language=ko로 최신 완료 주 확인) ──
@@ -1097,7 +1108,7 @@
     setTimeout(function () {
       var el = document.querySelector(sel);
       if (el) el.hidden = false;
-    }, 6000);
+    }, 10000);
   }
   async function renderLiveReportView(slug, opts) {
     opts = opts || {};
@@ -1328,9 +1339,12 @@
         if (action === 'copy-kit') {
           if (kind === 'faq') copyText(part.snippet, 'FAQPage JSON-LD(<script> 블록)를 복사했습니다 — 공식 페이지 <head>에 붙여 넣으세요');
           else if (kind === 'facts') copyText(part.markdown, '팩트시트 Markdown을 복사했습니다');
+          else if (kind === 'html') copyText(part.block, '게시용 HTML 블록을 복사했습니다 — 공식 페이지 본문에 붙여 넣으세요');
           else copyText(part.markdown, '편집자 체크리스트 Markdown을 복사했습니다');
         } else {
-          downloadText(part.filename, kind === 'faq' ? part.json : part.markdown, kind === 'faq' ? 'application/ld+json' : 'text/markdown');
+          if (kind === 'faq') downloadText(part.filename, part.json, 'application/ld+json');
+          else if (kind === 'html') downloadText(part.filename, part.block, 'text/html');
+          else downloadText(part.filename, part.markdown, 'text/markdown');
         }
         return;
       }
