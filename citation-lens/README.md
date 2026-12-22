@@ -89,6 +89,12 @@ python3 tests/verify.py              # 132개 검사 — 데스크톱 1440·모�
 | --- | --- |
 | ![발행 키트](docs/screenshots/desktop-20-kit.png) | ![렌즈가 찾은 것](docs/screenshots/desktop-06-findings.png) |
 
+실제 배포본에서 `원문 구조 다시 점검`을 실행해 실시간 HTTP 점검으로 갱신된 01 발행 기회 화면과 02 발행 키트 화면입니다(2026-12-22).
+
+| 배포본 01 발행 기회 — 실시간 원문 구조 점검 | 배포본 02 1차 근거 발행 키트 |
+| --- | --- |
+| ![배포본 발행 기회](docs/screenshots/live-2026-12-22-gap-live-audit.png) | ![배포본 발행 키트](docs/screenshots/live-2026-12-22-kit.png) |
+
 | 04 근거 지도 (행 펼침: 인용 목록 + 답변 원문) | 05 출처 유형 구성 (이 질문 vs 이번 주 전체 출처 지수) | 06 출처별 인용 범위 (출처 × AI 매트릭스) |
 | --- | --- | --- |
 | ![근거 지도](docs/screenshots/desktop-05-map-open.png) | ![출처 유형 구성](docs/screenshots/desktop-07-types.png) | ![출처별 인용 범위](docs/screenshots/desktop-08-coverage.png) |
