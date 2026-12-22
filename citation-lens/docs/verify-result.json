@@ -1,6 +1,6 @@
 {
-  "passed": 112,
-  "total": 112,
+  "passed": 132,
+  "total": 132,
   "results": [
     {
       "name": "server /api/status",
@@ -23,9 +23,19 @@
       "detail": "{'ok': True, 'results': [{'url': 'http://127.0.0.1:1/', 'finalUrl': 'http://127.0.0.1:1/', 'status': 0, 'ok': False, 'title': '', 'ms': 0, 'error': '내부 주소는 확인할 수 없습니다'}, {'url': 'http://localhost/', 'finalUrl': 'http://localhost/', 'status': 0, 'ok': False, 'title': '', 'ms': 0, 'error': '내부 주소는 확인할 수 없습니다'}]}"
     },
     {
+      "name": "source-audit endpoint blocks private addresses (SSRF guard)",
+      "ok": true,
+      "detail": "{'ok': True, 'auditedAt': '2026-12-22T05:11:12.797Z', 'results': [{'url': 'http://127.0.0.1:1/', 'finalUrl': 'http://127.0.0.1:1/', 'status': 0, 'ok': False, 'title': '', 'ms': 0, 'error': '내부 주소는 확인할 수 없습니다', 'jsonLdCount': 0, 'jsonLdTypes': [], 'hasFaqPage': False, 'hasArticle': False, 'hasTable': False, 'tableCount': 0, 'hasCanonical': False, 'canonical': '', 'hasMetaDescription': False, 'metaDescriptionLength': 0, 'hasOgTitle': False, 'h1': '', 'questionHeadings': 0, 'textLength': 0}, {'url'"
+    },
+    {
+      "name": "source-audit rejects empty url list",
+      "ok": true,
+      "detail": "{'ok': False, 'error': '점검할 url이 없습니다.', 'code': 'NO_URLS'}"
+    },
+    {
       "name": "landing h1",
       "ok": true,
-      "detail": "AI는 답을 내기 전에, / 무엇을 읽었을까."
+      "detail": "AI가 인용할 1차 근거를, / 3분 만에 발행."
     },
     {
       "name": "landing sample rows",
@@ -40,12 +50,12 @@
     {
       "name": "landing who-when one-liner",
       "ok": true,
-      "detail": "누가, 어느 순간에 여나\n— AI 검색 답에 브랜드·제품·정책이 오를 때, 마케터·PR·에디터가 그 답의 근거가 독립적인지·1차 출처인지 10초"
+      "detail": "누가, 어느 순간에 여나\n— 로컬·중소 서비스 콘텐츠 담당자(1인 운영자)가 자사 공식 페이지 대신 제3자 블로그만 AI 답변에 인용되는 걸 발"
     },
     {
       "name": "landing rows show one-line finding",
       "ok": true,
-      "detail": "한 줄 발견 AI 합의도 5/100 (합의 붕괴) · 1차 출처 공백 2종(언론·참고자료) · 인용 65%가 업체·개인 사이트 편중"
+      "detail": "한 줄 발견 1차 출처 공백 2종(언론·참고자료) · 인용 65%가 업체·개인 사이트"
     },
     {
       "name": "landing rows link directly to GenRank question & category",
@@ -58,14 +68,24 @@
       "detail": "4"
     },
     {
-      "name": "landing rows show AI agreement & primary gap badges",
+      "name": "landing rows show '공략 가능 빈틈' opportunity badge with audit numbers",
       "ok": true,
-      "detail": "6개 AI 합의 구조 합의 집단 3개(4·1·1) · 고립 AI 2곳(Claude, Gemini) · 같은 출처 공유 3/15쌍(20%) · 1차 출처 공백 2종(언론·참고자료)"
+      "detail": "공략 가능 빈틈 상위 인용 7곳 중 FAQPage JSON-LD 1곳 · 수치 표 2곳 — 상위 인용 7곳 중 6곳이 FAQPage JSON-LD 없음"
+    },
+    {
+      "name": "landing rows have '발행 키트 바로 열기' direct links",
+      "ok": true,
+      "detail": "['/q/dental-network-brands-affordable#kit', '/q/e-commerce-platforms-easiest-beginners-launching-first-store-ko#kit', '/q/promising-altcoins-ko#kit']"
+    },
+    {
+      "name": "landing has no removed consensus/bias comparison framing",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "landing rows show weekly change preview before saving",
       "ok": true,
-      "detail": "주간 변화 프리뷰 전주(2026-12-13) 대비 근거 점수 54→62 (▲8점) · 1차 출처 3→2 (▼1건) · 교차 인용률 8%→31% (▲23%p) · AI 합의도 1%→5% (▲4%p) · 1차 출처 공백 1→2 (▲1종) — 저장하면 내 기준점으로 추적"
+      "detail": "주간 변화 프리뷰 전주(2026-12-13) 대비 근거 점수 54→62 (▲8점) · 1차 출처 3→2 (▼1건) · 복수 답변 인용 출처 비율 8%→31% (▲23%p) · 1차 출처 공백 1→2 (▲1종) — 저장하면 내 기준점으로 추적"
     },
     {
       "name": "landing rows show '저장하고 매주 추적' buttons",
@@ -75,7 +95,7 @@
     {
       "name": "landing rows show GenRank question URL text next to data",
       "ok": true,
-      "detail": "GenRank.com 질문 페이지 / www.genrank.com/ko-kr/q/dental-network-brands-affordable ↗ / 카테고리 순위 ↗ / 저장하고 매주 추적"
+      "detail": "GenRank.com 질문 페이지 / www.genrank.com/ko-kr/q/dental-network-brands-affordable ↗ / 카테고리 순위 ↗ / 발행 키트 바로 열기 → / 저장하고 매주 추적"
     },
     {
       "name": "search filter narrows demo rows",
@@ -105,7 +125,7 @@
     {
       "name": "report meta description",
       "ok": true,
-      "detail": "인용 20건이 13개 사이트에 흩어져 있고, 2개 이상 AI가 함께 본 출처는 4곳(31%)입니다. 인용의 65%가 기타(업체·개인 사이트)이며, 공공·언론·참고자료 등 1차 출처는 2건(10%)입니다. · GenRank.com 2026-52주 데이터 · 출처: GenRank.com"
+      "detail": "AI 답변 6곳이 인용 20건을 13개 사이트에서 가져왔고, 그중 1차 출처(공공·언론·참고자료)는 2건(10%)입니다. 인용의 65%가 기타(업체·개인 사이트)이며, 4곳의 출처가 2개 이상 AI 답변에 등장했습니다. · GenRank.com 2026-52주 데이터 · 출처: GenRank.com"
     },
     {
       "name": "report canonical/og:url",
@@ -118,9 +138,24 @@
       "detail": "62 C+ · 부분 확인 필요"
     },
     {
-      "name": "report gap section with AI consensus & missing primary types",
+      "name": "report opportunity section with source-structure audit & missing primary types",
       "ok": true,
-      "detail": "6개 AI 합의 진단 /  / AI 합의도 / 5 / /100 / 합의 붕괴 /  / 출처를 인용한 AI 6곳 · 합의 집단 3개 · 고립 AI 2곳(Claude, Gemini) / 같은 출처를 공유한 AI 쌍 3/15쌍(20%) · AI 쌍 평균 자카드 유사도 5.2/100 / 같은 출처를 공유했다고 독립 검증은 아닙니다. 합의도가 낮을수록 같은 답변"
+      "detail": "인용 원문 8곳 구조 점검 — 열림 7곳 · 실패 1곳 · FAQPage JSON-LD 1곳 · JSON-LD(전체) 4곳 · 수치 표(<table>) 2곳 · canonical 4곳 · meta description 4곳 · 질문형 제목 1곳"
+    },
+    {
+      "name": "report shows audit-derived & GenRank opportunity list ('공략 가능 빈틈')",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "report audit table lists cited pages with JSON-LD / table / canonical flags",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "report has no removed consensus/bias comparison framing",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "report shows next-action prescriptions & quick action bar",
@@ -130,7 +165,7 @@
     {
       "name": "report shows week-over-week preview before saving",
       "ok": true,
-      "detail": "전주 대비 프리뷰 저장 전에도 지난 측정 주(2026-12-13)와 지금(2026-12-20)을 비교합니다. 전주 데이터는 방법론 v7.1 기준입니다(이번 주 v7.2). 근거 점수 54→62 (+8점) · 1차 출처 3→2 (−1건) · 교차 인용률 8%→31% (+23%p) · AI 합의도 1%→5% (+4%p) · "
+      "detail": "전주 대비 프리뷰 저장 전에도 지난 측정 주(2026-12-13)와 지금(2026-12-20)을 비교합니다. 전주 데이터는 방법론 v7.1 기준입니다(이번 주 v7.2). 근거 점수 54→62 (+8점) · 1차 출처 3→2 (−1건) · 복수 답변 인용 출처 비율 8%→31% (+23%p) · 1차 출처 공백 1→2 ("
     },
     {
       "name": "report verdict links to next actions",
@@ -138,14 +173,54 @@
       "detail": ""
     },
     {
+      "name": "kit section renders 3 publishing kit cards",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "kit 01 FAQPage JSON-LD code generated from question & data",
+      "ok": true,
+      "detail": "<script type=\"application/ld+json\"> / { /   \"@context\": \"https://schema.org\", /   \"@type\": \"FAQPage\", /   \"inLanguage\": \"ko-KR\","
+    },
+    {
+      "name": "kit 02 fact sheet Markdown includes criteria table & missing official source template",
+      "ok": true,
+      "detail": "# [공식 기관·브랜드] 1차 근거 팩트시트 — 합리적인 가격의 네트워크 치과 브랜드는? /  / - **대상 질문:** 합리적인 가격의 네트워크 치과"
+    },
+    {
+      "name": "kit 03 editor checklist Markdown has actionable checkboxes",
+      "ok": true,
+      "detail": "16"
+    },
+    {
+      "name": "copy kit 01 (FAQPage JSON-LD script block) to clipboard",
+      "ok": true,
+      "detail": "<script type=\"application/ld+json\"> / { /   \"@context\": \"https://schema.org\", /   \"@ty"
+    },
+    {
+      "name": "copy kit 02 (fact sheet Markdown) to clipboard",
+      "ok": true,
+      "detail": "# [공식 기관·브랜드] 1차 근거 팩트시트 — 합리적인 가격의 네트워크 치과 브랜드는? /  / - **대상 질문"
+    },
+    {
+      "name": "download kit 01 as .json (pure FAQPage schema)",
+      "ok": true,
+      "detail": "citation-lens-faq-dental-network-brands-affordable.json"
+    },
+    {
+      "name": "download kit 02 as .md (fact sheet)",
+      "ok": true,
+      "detail": "citation-lens-factsheet-dental-network-brands-affordable.md"
+    },
+    {
       "name": "copy action brief (Markdown) to clipboard",
       "ok": true,
-      "detail": "# Citation Lens — 실무 액션 브리프 /  / **질문:** 합리적인 가격의 네트워크 치과 브랜드는? / **측정:** Ge"
+      "detail": "# Citation Lens — 실무 액션 브리프 (1차 근거 발행) /  / **질문:** 합리적인 가격의 네트워크 치과 브랜드는?"
     },
     {
       "name": "copy action brief (Slack format) to clipboard",
       "ok": true,
-      "detail": "*Citation Lens — 실무 액션 브리프* / *질문:* 합리적인 가격의 네트워크 치과 브랜드는? / *진단:* AI 합의도 "
+      "detail": "*Citation Lens — 실무 액션 브리프 (1차 근거 발행)* / *질문:* 합리적인 가격의 네트워크 치과 브랜드는? / *진"
     },
     {
       "name": "report findings count",
@@ -160,17 +235,17 @@
     {
       "name": "report brief section rendered",
       "ok": true,
-      "detail": "# Citation Lens — 근거 검증 브리프 /  / **질문:** 합리적인 가격의 네트워크 치과 브랜드는? / "
+      "detail": "# Citation Lens — 근거 검증 및 1차 근거 발행 브리프 /  / **질문:** 합리적인 가격의 네트워"
     },
     {
       "name": "copy brief (Markdown) to clipboard",
       "ok": true,
-      "detail": "# Citation Lens — 근거 검증 브리프 /  / **질문:** 합리적인 가격의 네트워크 치과 브랜드는? / **측정:** Ge"
+      "detail": "# Citation Lens — 근거 검증 및 1차 근거 발행 브리프 /  / **질문:** 합리적인 가격의 네트워크 치과 브랜드는?"
     },
     {
       "name": "copy brief (Slack format) to clipboard",
       "ok": true,
-      "detail": "*Citation Lens — 근거 검증 브리프* / *질문:* 합리적인 가격의 네트워크 치과 브랜드는? / *측정:* GenRank"
+      "detail": "*Citation Lens — 근거 검증 및 1차 근거 발행 브리프* / *질문:* 합리적인 가격의 네트워크 치과 브랜드는? / *측"
     },
     {
       "name": "model row opens detail",
@@ -200,7 +275,7 @@
     {
       "name": "bookmark stores metric snapshot",
       "ok": true,
-      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797914978478, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'consensusShare': 0.3076923076923077, 'agreement': 0.05222222222222221, 'agreementPct': 5.2, 'clusterCount': 3, 'ga"
+      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797916286293, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'sharedShare': 0.3076923076923077, 'gapCount': 2, 'uncitedModels': 0, 'headline': '1차 출처 공백 2종(언론·참고자료) · 인용 65%가 업"
     },
     {
       "name": "copy summary toast",
@@ -210,7 +285,7 @@
     {
       "name": "linkcheck returns rows",
       "ok": true,
-      "detail": "12 rows — 12곳 확인 · 10곳 열림 · 1곳 접근 거부 · 1곳 응답 없음 — 제목은 지금 페이지의 실제 제목과 GenRank 기록을 비교했습니다. ·  · 열림200 · udc-bg.kr ↗ · 유디치과 브랜드 | 범계유디치과 · 제목 같음 · 열림200 · hira.or.kr ↗ · (페이지 제목 없음) · 페이지 제목 없음 · 거부429 · genrank.com ↗ · Vercel Security Checkpoint · 제목 다름 · 열림20"
+      "detail": "12 rows — 12곳 확인 · 10곳 열림 · 1곳 접근 거부 · 1곳 응답 없음 — 제목은 지금 페이지의 실제 제목과 GenRank 기록을 대조했습니다. ·  · 열림200 · udc-bg.kr ↗ · 유디치과 브랜드 | 범계유디치과 · 제목 같음 · 열림200 · hira.or.kr ↗ · (페이지 제목 없음) · 페이지 제목 없음 · 거부429 · genrank.com ↗ · Vercel Security Checkpoint · 제목 다름 · 열림20"
     },
     {
       "name": "connect dialog rejects bad format",
@@ -245,12 +320,12 @@
     {
       "name": "landing saved question shows weekly diff",
       "ok": true,
-      "detail": "지난 저장 시점 대비 근거 점수 58→62 (+4점) · 1차 출처 1→2 (+1건) · 교차 인용률 20%→31% (+11%p)"
+      "detail": "지난 저장 시점 대비 근거 점수 58→62 (+4점) · 1차 출처 1→2 (+1건)"
     },
     {
       "name": "report shows weekly diff box",
       "ok": true,
-      "detail": "주간 변화 감지 저장한 시점(측정 주 2026-12-13)과 지금(2026-12-20)을 비교했습니다. 근거 점수 58→62 (+4점) · 1차 출처 1→2 (+1건) · 교차 인용률 20%→31% (+11%p) /  / 근거 점수 / 58 → 62 / ▲ 4점 / 1차 출처 / 1 → 2"
+      "detail": "주간 변화 감지 저장한 시점(측정 주 2026-12-13)과 지금(2026-12-20)을 대조했습니다. 근거 점수 58→62 (+4점) · 1차 출처 1→2 (+1건) /  / 근거 점수 / 58 → 62 / ▲ 4점 / 1차 출처 / 1 → 2 / ▲ 1건 / 복수 답변 인용 출처 비율 / 31% "
     },
     {
       "name": "refresh snapshot updates baseline & hides diff",
@@ -298,7 +373,12 @@
       "detail": "{'sw': 690, 'cw': 352}"
     },
     {
-      "name": "mobile gap section & prescriptions rendered",
+      "name": "mobile opportunity section & prescriptions rendered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile publishing kit rendered & no horizontal overflow",
       "ok": true,
       "detail": ""
     },
@@ -326,6 +406,11 @@
       "name": "file:// hash route opens report",
       "ok": true,
       "detail": "file:///workspace/monetization/genrank-citation-lens/index.html#/q/promising-altcoins-ko"
+    },
+    {
+      "name": "file:// report renders audit snapshot & publishing kit",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "file:// connect dialog explains server needed",
@@ -375,17 +460,17 @@
     {
       "name": "live: featured row shows resolved category name & week",
       "ok": true,
-      "detail": "01 / 합리적인 가격의 네트워크 치과 브랜드는? / 치과 · 측정 주 2026-12-13 · 인용 8건 · 출처 7곳 · 근거 점수 48 (C) GenRank API 실응답 / 한 줄 발견 AI 합의도 3/100 (합의 붕괴"
+      "detail": "01 / 합리적인 가격의 네트워크 치과 브랜드는? / 치과 · 측정 주 2026-12-13 · 인용 8건 · 출처 7곳 · 근거 점수 48 (C) GenRank API 실응답 / 한 줄 발견 1차 출처 공백 2종(언론·참고자료"
     },
     {
-      "name": "live: featured rows show consensus/gap badges",
+      "name": "live: featured rows show '공략 가능 빈틈' badge & kit link",
       "ok": true,
-      "detail": "6개 AI 합의 구조 합의 집단 4개(2·1·1·1) · 고립 AI 3곳(Claude, Gemini, 네이버 AI탭) · 같은 출처 공유 1/10쌍(10%) · 1차 출처 공백 2종(언론·참고자료)"
+      "detail": "공략 가능 빈틈 상위 인용 7곳 중 FAQPage JSON-LD 1곳 · 수치 표 2곳 — 상위 인용 7곳 중 6곳이 FAQPage JSON-LD 없음"
     },
     {
       "name": "live: featured rows show prev-week preview fetched with ?week=",
       "ok": true,
-      "detail": "주간 변화 프리뷰 전주(2026-12-06) 대비 근거 점수 36→48 (▲12점) · 1차 출처 0→1 (▲1건) · 교차 인용률 17%→14% (▼3%p) · AI 합의도 5%→3% (▼2%p) · 1차 출처 공백 3→2 (▼1종) — 저장하면 내 기준점으로 추적"
+      "detail": "주간 변화 프리뷰 전주(2026-12-06) 대비 근거 점수 36→48 (▲12점) · 1차 출처 0→1 (▲1건) · 복수 답변 인용 출처 비율 17%→14% (▼3%p) · 1차 출처 공백 3→2 (▼1종) — 저장하면 내 기준점으로 추적"
     },
     {
       "name": "live: check-new-week (same week) says already latest",
@@ -400,7 +485,7 @@
     {
       "name": "live: after new week, prev-week preview uses old week (2026-12-13)",
       "ok": true,
-      "detail": "주간 변화 프리뷰 전주(2026-12-13) 대비 근거 점수 48→57 (▲9점) · 1차 출처 1→2 (▲1건) · 교차 인용률 14%→13% (▼1%p) · 1차 출처 공백 2→1 (▼1종) — 저장하면 내 기준점으로 추적"
+      "detail": "주간 변화 프리뷰 전주(2026-12-13) 대비 근거 점수 48→57 (▲9점) · 1차 출처 1→2 (▲1건) · 복수 답변 인용 출처 비율 14%→13% (▼1%p) · 1차 출처 공백 2→1 (▼1종) — 저장하면 내 기준점으로 추적"
     },
     {
       "name": "live: category search lists category",
@@ -428,9 +513,14 @@
       "detail": "57 C+ · 부분 확인 필요"
     },
     {
-      "name": "live: report has gap section & week preview",
+      "name": "live: report has opportunity section, audit snapshot, kit & week preview",
       "ok": true,
-      "detail": "전주 대비 프리뷰 저장 전에도 지난 측정 주(2026-12-13)와 지금(2026-12-20)을 비교합니다. 근거 점수 48→57 (+9점) · 1차 출처 1→2 (+1건) · 교차 인용률 14%→13% (−1%p) · 1차 출처 공백 2→1 (−1종) · 인용 8→9"
+      "detail": "전주 대비 프리뷰 저장 전에도 지난 측정 주(2026-12-13)와 지금(2026-12-20)을 비교합니다. 근거 점수 48→57 (+9점) · 1차 출처 1→2 (+1건) · 복수 답변 인용 출처 비율 14%→13 · audit={'status': 'ok', 'source': 'snapshot', 'error': None, 'summary': {'total': 8, 'ok': 7, 'failed': 1, 'withFaq': 1, 'withTable': 2, 'withCanonical': 4, 'opportunities': ['audit-faq', 'audit-canonical', 'audit-meta', 'primary-gap']}}"
+    },
+    {
+      "name": "live: featured/first HTML kit link opens report kit section",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "live: report header has check-new-week button",
@@ -533,7 +623,7 @@
       "detail": ""
     },
     {
-      "name": "SSR landing: who-when + one-line finding + GenRank links",
+      "name": "SSR landing: who-when + one-line finding + opportunity badge + kit link + GenRank links",
       "ok": true,
       "detail": ""
     },
@@ -543,9 +633,14 @@
       "detail": "15"
     },
     {
-      "name": "SSR report: gap section, prescriptions, week preview in first HTML",
+      "name": "SSR report: opportunity section, prescriptions, week preview in first HTML",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "SSR report: audit snapshot, opportunity & publishing kit in first HTML",
+      "ok": true,
+      "detail": "23"
     },
     {
       "name": "SSR: 404 fallback report links GenRank question page",
@@ -554,6 +649,11 @@
     },
     {
       "name": "index.html embeds initial question data with GenRank links beside each question",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "code & page have no consensus/AI-comparison framing",
       "ok": true,
       "detail": ""
     },

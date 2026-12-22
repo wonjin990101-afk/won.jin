@@ -207,6 +207,12 @@ def main():
         st, body = http_json("/api/linkcheck", "POST", {"urls": ["http://127.0.0.1:1/", "http://localhost/"]})
         check("linkcheck blocks private addresses",
               st == 200 and all((not r.get("ok")) and "내부" in (r.get("error") or "") for r in body.get("results", [])), body)
+        st, body = http_json("/api/source-audit", "POST", {"urls": ["http://127.0.0.1:1/", "http://localhost/"]})
+        check("source-audit endpoint blocks private addresses (SSRF guard)",
+              st == 200 and body.get("ok") is True and len(body.get("results", [])) == 2
+              and all((not r.get("ok")) and "내부" in (r.get("error") or "") and "hasFaqPage" in r for r in body.get("results", [])), body)
+        st, body = http_json("/api/source-audit", "POST", {})
+        check("source-audit rejects empty url list", st == 400 and body.get("code") == "NO_URLS", body)
 
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
@@ -223,7 +229,7 @@ def main():
             page.goto(BASE + "/", wait_until="networkidle")
             page.screenshot(path=os.path.join(SHOTS, "desktop-01-landing-viewport.png"))
             page.screenshot(path=os.path.join(SHOTS, "desktop-02-landing-full.png"), full_page=True)
-            check("landing h1", "무엇을" in page.inner_text("h1"), page.inner_text("h1").replace("\n", " / "))
+            check("landing h1", "1차 근거" in page.inner_text("h1") and "3분 만에 발행" in page.inner_text("h1"), page.inner_text("h1").replace("\n", " / "))
             check("landing sample rows", page.locator("[data-demo-row]").count() == 3, page.locator("[data-demo-row]").count())
             check("landing no horizontal overflow", page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0)
             check("landing who-when one-liner", page.locator(".who-when").count() == 1 and "누가, 어느 순간에" in page.inner_text(".who-when"), page.inner_text(".who-when")[:80])
@@ -234,9 +240,14 @@ def main():
                   and any(h.startswith("https://www.genrank.com/ko-kr/q/") for h in hrefs)
                   and any("/ko-kr/c/" in h for h in hrefs), hrefs[:4])
             check("landing quick search chips", page.locator("[data-quick-q]").count() >= 3, page.locator("[data-quick-q]").count())
-            check("landing rows show AI agreement & primary gap badges", page.locator("[data-demo-row] .q-gap").count() == 3
-                  and "합의 집단" in page.inner_text("[data-demo-row] .q-gap") and "고립 AI" in page.inner_text("[data-demo-row] .q-gap") and "1차 출처 공백" in page.inner_text("[data-demo-row] .q-gap"),
-                  page.inner_text("[data-demo-row] .q-gap")[:160])
+            check("landing rows show '공략 가능 빈틈' opportunity badge with audit numbers", page.locator("[data-demo-row] .q-opp").count() == 3
+                  and "공략 가능 빈틈" in page.inner_text("[data-demo-row] .q-opp") and "FAQPage JSON-LD" in page.inner_text("[data-demo-row] .q-opp") and "수치 표" in page.inner_text("[data-demo-row] .q-opp"),
+                  page.inner_text("[data-demo-row] .q-opp")[:180])
+            kit_links = page.locator("[data-demo-row] .q-kit-link")
+            check("landing rows have '발행 키트 바로 열기' direct links", kit_links.count() == 3 and all("#kit" in kit_links.nth(i).get_attribute("href") for i in range(kit_links.count()))
+                  and "발행 키트 바로 열기" in page.inner_text("[data-demo-row] .q-kit-link"), [kit_links.nth(i).get_attribute("href") for i in range(kit_links.count())])
+            landing_body = page.inner_text("body")
+            check("landing has no removed consensus/bias comparison framing", all(w not in landing_body for w in ["합의", "고립 AI", "합의도", "편향", "편중", "자카드"]))
             check("landing rows show weekly change preview before saving", page.locator("[data-demo-row] .q-week").count() == 3
                   and "주간 변화 프리뷰" in page.inner_text("[data-demo-row] .q-week") and "54→62" in page.inner_text("[data-demo-row] .q-week"),
                   page.inner_text("[data-demo-row] .q-week")[:180])
@@ -269,25 +280,79 @@ def main():
             check("report canonical/og:url", "/q/dental-network-brands-affordable" in (page.get_attribute('link[rel="canonical"]', "href") or ""),
                   page.get_attribute('link[rel="canonical"]', "href"))
             check("report verdict score", page.inner_text(".verdict-num") == "62", page.inner_text(".verdict-num") + " " + page.inner_text(".verdict-grade"))
-            check("report gap section with AI consensus & missing primary types", page.locator("#gap").count() == 1
-                  and page.locator("#gap [data-agreement]").inner_text() == "5" and page.locator("#gap [data-gap-count]").inner_text() == "2"
-                  and "합의 붕괴" in page.inner_text("#gap") and "언론" in page.inner_text("#gap") and "참고자료" in page.inner_text("#gap"),
-                  page.inner_text("#gap .gap-grid")[:180].replace("\n", " / "))
-            check("report shows next-action prescriptions & quick action bar", page.locator("#gap .rx-card").count() == 3 and page.locator("#gap .next-actions .na-card").count() == 4,
-                  page.locator("#gap .rx-card").count())
+            check("report opportunity section with source-structure audit & missing primary types", page.locator("#opportunity").count() == 1
+                  and page.locator("#opportunity [data-gap-count]").inner_text() == "2"
+                  and "1차 출처 공백" in page.inner_text("#opportunity") and "언론" in page.inner_text("#opportunity") and "참고자료" in page.inner_text("#opportunity")
+                  and page.locator("#opportunity [data-audit-panel][data-audit-status='ok']").count() == 1
+                  and "FAQPage JSON-LD" in page.inner_text("[data-audit-summary]") and "수치 표" in page.inner_text("[data-audit-summary]"),
+                  page.inner_text("#opportunity [data-audit-summary]")[:220].replace("\n", " / "))
+            check("report shows audit-derived & GenRank opportunity list ('공략 가능 빈틈')", page.locator("#opp-list .opp-item").count() >= 4
+                  and "구조화 데이터 빈틈" in page.inner_text("#opp-list") and "1차 출처 빈틈" in page.inner_text("#opp-list"),
+                  page.locator("#opp-list .opp-item").count())
+            check("report audit table lists cited pages with JSON-LD / table / canonical flags", page.locator(".audit-table tbody tr").count() == 8
+                  and page.locator(".audit-table tbody tr[data-no-faq]").count() >= 1,
+                  page.locator(".audit-table tbody tr").count())
+            check("report has no removed consensus/bias comparison framing", all(w not in page.inner_text("body") for w in ["합의", "고립 AI", "합의도", "편향", "편중", "자카드", "교차 인용"]))
+            check("report shows next-action prescriptions & quick action bar", page.locator("#opportunity .rx-card").count() == 3 and page.locator("#opportunity .next-actions .na-card").count() == 4,
+                  page.locator("#opportunity .rx-card").count())
             check("report shows week-over-week preview before saving", page.locator(".week-preview").count() == 1 and "전주 대비 프리뷰" in page.inner_text(".week-preview")
                   and "54 → 62" in page.inner_text(".week-preview"),
                   page.inner_text(".week-preview")[:180].replace("\n", " / "))
-            check("report verdict links to next actions", "결과 → 다음 행동" in page.inner_text(".verdict-next") and page.locator(".verdict-next [data-action='copy-action-brief']").count() == 1)
-            page.click('#gap [data-action="copy-action-brief"]')
+            check("report verdict links to next actions", "결과 → 다음 행동" in page.inner_text(".verdict-next") and page.locator(".verdict-next [data-action='copy-action-brief']").count() == 1
+                  and "발행 키트 열기" in page.inner_text(".verdict-next"))
+            # 02 1차 근거 발행 키트 — FAQPage JSON-LD · 팩트시트 · 편집자 체크리스트
+            check("kit section renders 3 publishing kit cards", page.locator("#kit [data-kit-card]").count() == 3
+                  and page.locator("[data-kit-pre='faq']").count() == 1 and page.locator("[data-kit-pre='facts']").count() == 1 and page.locator("[data-kit-pre='checklist']").count() == 1,
+                  page.locator("#kit [data-kit-card]").count())
+            faq_pre = page.locator("[data-kit-pre='faq']").text_content() or ""
+            check("kit 01 FAQPage JSON-LD code generated from question & data", '<script type="application/ld+json">' in faq_pre and '"@type": "FAQPage"' in faq_pre
+                  and '"@type": "Question"' in faq_pre and '"@type": "Answer"' in faq_pre and '합리적인 가격의 네트워크 치과 브랜드는?' in faq_pre and faq_pre.count('"@type": "Question"') >= 4,
+                  faq_pre[:120].replace("\n", " / "))
+            facts_pre = page.locator("[data-kit-pre='facts']").text_content() or ""
+            check("kit 02 fact sheet Markdown includes criteria table & missing official source template", facts_pre.startswith("# [공식 기관·브랜드] 1차 근거 팩트시트") and "## 2. 핵심 기준표" in facts_pre
+                  and "| 항목 | 공식 수치·기준 |" in facts_pre and "## 3. 빠진 공식 근거 항목" in facts_pre and "언론 0건" in facts_pre and "## 4. 인용 원문 구조 점검" in facts_pre and "FAQPage" in facts_pre,
+                  facts_pre[:80].replace("\n", " / "))
+            checklist_pre = page.locator("[data-kit-pre='checklist']").text_content() or ""
+            check("kit 03 editor checklist Markdown has actionable checkboxes", checklist_pre.startswith("# 편집자·팀 전달용 실행 체크리스트") and checklist_pre.count("- [ ]") >= 10
+                  and "FAQPage JSON-LD" in checklist_pre and "리치 결과 테스트" in checklist_pre,
+                  checklist_pre.count("- [ ]"))
+            page.locator("[data-action='copy-kit'][data-kit='faq']").scroll_into_view_if_needed()
+            page.locator("[data-action='copy-kit'][data-kit='faq']").click()
+            page.wait_for_timeout(300)
+            clip_kit = page.evaluate("navigator.clipboard.readText()")
+            check("copy kit 01 (FAQPage JSON-LD script block) to clipboard", clip_kit.startswith('<script type="application/ld+json">') and '"@type": "FAQPage"' in clip_kit, clip_kit[:80].replace("\n", " / "))
+            page.locator("[data-action='copy-kit'][data-kit='facts']").click()
+            page.wait_for_timeout(250)
+            clip_facts = page.evaluate("navigator.clipboard.readText()")
+            check("copy kit 02 (fact sheet Markdown) to clipboard", clip_facts.startswith("# [공식 기관·브랜드] 1차 근거 팩트시트") and "## 4. 인용 원문 구조 점검" in clip_facts, clip_facts[:60].replace("\n", " / "))
+            with page.expect_download() as dl_info:
+                page.locator("[data-action='download-kit'][data-kit='faq']").click()
+            dl = dl_info.value
+            dl_path = dl.path()
+            faq_dl = open(dl_path, encoding="utf-8").read() if dl_path else ""
+            try:
+                faq_dl_json = json.loads(faq_dl) if faq_dl else {}
+            except Exception:
+                faq_dl_json = {}
+            check("download kit 01 as .json (pure FAQPage schema)", dl.suggested_filename == "citation-lens-faq-dental-network-brands-affordable.json"
+                  and faq_dl_json.get("@type") == "FAQPage" and faq_dl_json.get("@context") == "https://schema.org" and len(faq_dl_json.get("mainEntity", [])) >= 4,
+                  dl.suggested_filename)
+            with page.expect_download() as dl_info2:
+                page.locator("[data-action='download-kit'][data-kit='facts']").click()
+            dl2 = dl_info2.value
+            dl2_path = dl2.path()
+            dl2_text = open(dl2_path, encoding="utf-8").read() if dl2_path else ""
+            check("download kit 02 as .md (fact sheet)", dl2.suggested_filename == "citation-lens-factsheet-dental-network-brands-affordable.md" and dl2_text.startswith("# [공식 기관·브랜드] 1차 근거 팩트시트"),
+                  dl2.suggested_filename)
+            page.click('#opportunity [data-action="copy-action-brief"]')
             page.wait_for_timeout(300)
             clip_ab = page.evaluate("navigator.clipboard.readText()")
             check("copy action brief (Markdown) to clipboard", clip_ab.startswith("# Citation Lens — 실무 액션 브리프") and "처방 1" in clip_ab and "근거 공백" in clip_ab,
                   clip_ab[:70].replace("\n", " / "))
-            page.click('#gap [data-action="copy-action-brief-slack"]')
+            page.click('#opportunity [data-action="copy-action-brief-slack"]')
             page.wait_for_timeout(300)
             clip_ab2 = page.evaluate("navigator.clipboard.readText()")
-            check("copy action brief (Slack format) to clipboard", clip_ab2.startswith("*Citation Lens — 실무 액션 브리프*") and "• " in clip_ab2,
+            check("copy action brief (Slack format) to clipboard", clip_ab2.startswith("*Citation Lens — 실무 액션 브리프") and "• " in clip_ab2,
                   clip_ab2[:70].replace("\n", " / "))
             page.evaluate("window.scrollTo(0, 0)")
             page.wait_for_timeout(300)
@@ -298,16 +363,16 @@ def main():
             page.wait_for_timeout(600)  # 랜딩에서 올라오는 부드러운 스크롤이 끝난 뒤 상단 캡처
             page.screenshot(path=os.path.join(SHOTS, "desktop-04-report-top.png"))
             brief_pre = page.locator("[data-brief-pre]").text_content() or ""
-            check("report brief section rendered", page.locator("#brief").count() == 1 and "# Citation Lens — 근거 검증 브리프" in brief_pre and "## 실행 체크리스트" in brief_pre,
+            check("report brief section rendered", page.locator("#brief").count() == 1 and "Citation Lens — 근거 검증 및 1차 근거 발행 브리프" in brief_pre and "## 실행 체크리스트" in brief_pre and "## 1차 출처 공백 진단" in brief_pre,
                   brief_pre[:60].replace("\n", " / "))
             page.click('#brief [data-action="copy-brief"]')
             page.wait_for_timeout(300)
             clip = page.evaluate("navigator.clipboard.readText()")
-            check("copy brief (Markdown) to clipboard", clip.startswith("# Citation Lens — 근거 검증 브리프") and "## 렌즈가 찾은 것" in clip and "## 실행 체크리스트" in clip, clip[:70].replace("\n", " / "))
+            check("copy brief (Markdown) to clipboard", clip.startswith("# Citation Lens — 근거 검증 및 1차 근거 발행 브리프") and "## 렌즈가 찾은 것" in clip and "## 실행 체크리스트" in clip, clip[:70].replace("\n", " / "))
             page.click('#brief [data-action="copy-brief-slack"]')
             page.wait_for_timeout(300)
             clip2 = page.evaluate("navigator.clipboard.readText()")
-            check("copy brief (Slack format) to clipboard", clip2.startswith("*Citation Lens — 근거 검증 브리프*") and "• " in clip2, clip2[:70].replace("\n", " / "))
+            check("copy brief (Slack format) to clipboard", clip2.startswith("*Citation Lens — 근거 검증 및 1차 근거 발행 브리프*") and "• " in clip2, clip2[:70].replace("\n", " / "))
             page.evaluate("window.scrollTo(0, 0)")
 
             # 모델 행 펼치기 (첫 행)
@@ -322,8 +387,8 @@ def main():
             # 섹션별 스크린샷 (고정 상단바가 섹션을 가리지 않도록 캡처 동안만 static으로, 토스트는 가림)
             page.evaluate("const t = document.getElementById('toast'); if (t) t.hidden = true;")
             page.evaluate("document.querySelectorAll('.topbar').forEach(e => e.style.position = 'static')")
-            for sel, name in [("#gap", "desktop-17-gap.png"), ("#findings", "desktop-06-findings.png"), ("#bias", "desktop-07-bias.png"),
-                              ("#cross", "desktop-08-cross.png"), ("#checklist", "desktop-09-checklist.png")]:
+            for sel, name in [("#opportunity", "desktop-17-gap.png"), ("#kit", "desktop-20-kit.png"), ("#findings", "desktop-06-findings.png"), ("#types", "desktop-07-types.png"),
+                              ("#coverage", "desktop-08-coverage.png"), ("#checklist", "desktop-09-checklist.png")]:
                 el = page.locator(sel)
                 el.scroll_into_view_if_needed()
                 page.wait_for_timeout(150)
@@ -465,16 +530,22 @@ def main():
             # 매트릭스 가로 스크롤 가능 & 페이지 넘침 없음
             mw = mp.evaluate("(() => { const w = document.querySelector('.matrix-wrap'); return {sw: w.scrollWidth, cw: w.clientWidth}; })()")
             check("mobile matrix scrolls inside wrapper", mw["sw"] > mw["cw"], mw)
-            mp.locator("#cross").scroll_into_view_if_needed()
-            mp.screenshot(path=os.path.join(SHOTS, "mobile-05-cross.png"))
-            mp.locator("#bias").scroll_into_view_if_needed()
-            mp.screenshot(path=os.path.join(SHOTS, "mobile-06-bias.png"))
+            mp.locator("#coverage").scroll_into_view_if_needed()
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-05-coverage.png"))
+            mp.locator("#types").scroll_into_view_if_needed()
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-06-types.png"))
             mp.locator("#checklist").scroll_into_view_if_needed()
             mp.screenshot(path=os.path.join(SHOTS, "mobile-07-checklist.png"))
-            mp.locator("#gap").scroll_into_view_if_needed()
+            mp.locator("#opportunity").scroll_into_view_if_needed()
             mp.wait_for_timeout(150)
             mp.screenshot(path=os.path.join(SHOTS, "mobile-08-gap.png"))
-            check("mobile gap section & prescriptions rendered", mp.locator("#gap .rx-card").count() == 3 and mp.locator("#gap .next-actions .na-card").count() == 4)
+            check("mobile opportunity section & prescriptions rendered", mp.locator("#opportunity .rx-card").count() == 3 and mp.locator("#opportunity .next-actions .na-card").count() == 4
+                  and mp.locator("#opportunity [data-audit-panel][data-audit-status='ok']").count() == 1)
+            mp.locator("#kit").scroll_into_view_if_needed()
+            mp.wait_for_timeout(150)
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-09-kit.png"))
+            check("mobile publishing kit rendered & no horizontal overflow", mp.locator("#kit [data-kit-card]").count() == 3
+                  and mp.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0)
             check("mobile: no page errors", len(m_err) == 0, m_err)
             check("mobile: no console errors", len(m_console) == 0, m_console)
             check("mobile: no failed requests", len(m_failed) == 0, m_failed)
@@ -492,6 +563,7 @@ def main():
             fp.click("a.q-link[data-slug='promising-altcoins-ko']")
             fp.wait_for_selector(".verdict-num")
             check("file:// hash route opens report", "#/q/promising-altcoins-ko" in fp.url and fp.inner_text(".verdict-num") == "73", fp.url)
+            check("file:// report renders audit snapshot & publishing kit", fp.locator("#kit [data-kit-card]").count() == 3 and fp.locator("#opportunity [data-audit-panel][data-audit-status='ok']").count() == 1)
             fp.screenshot(path=os.path.join(SHOTS, "file-demo-report.png"))
             fp.click('[data-action="open-connect"]')
             fp.wait_for_selector("#connect-dialog[open]")
@@ -541,8 +613,9 @@ def main():
                 row0_text = lp.locator("[data-featured-list] li").first.inner_text()
                 check("live: featured row shows resolved category name & week", "치과" in row0_text and "측정 주 2026-12-13" in row0_text, row0_text[:120].replace("\n", " / "))
                 lp.screenshot(path=os.path.join(SHOTS, "desktop-15-live-landing.png"), full_page=False)
-                check("live: featured rows show consensus/gap badges", lp.locator("[data-featured-list] .q-gap").count() == 3 and "합의 집단" in lp.inner_text("[data-featured-list] .q-gap"),
-                      lp.inner_text("[data-featured-list] .q-gap")[:160])
+                check("live: featured rows show '공략 가능 빈틈' badge & kit link", lp.locator("[data-featured-list] .q-opp").count() == 3 and "공략 가능 빈틈" in lp.inner_text("[data-featured-list] .q-opp")
+                      and lp.locator("[data-featured-list] .q-kit-link").count() == 3,
+                      lp.inner_text("[data-featured-list] .q-opp")[:160])
                 check("live: featured rows show prev-week preview fetched with ?week=", lp.locator("[data-featured-list] .q-week").count() == 3
                       and "전주(2026-12-06)" in lp.inner_text("[data-featured-list] .q-week"),
                       lp.inner_text("[data-featured-list] .q-week")[:180])
@@ -573,9 +646,11 @@ def main():
                 check("live: report renders from GenRank API response", "GenRank API 실응답" in lp.inner_text(".head-tags"), lp.inner_text(".head-tags"))
                 check("live: report uses live question text", "합리적인 가격의 네트워크 치과 브랜드는?" in lp.inner_text(".q-title"))
                 check("live: verdict computed", lp.inner_text(".verdict-num").isdigit(), lp.inner_text(".verdict-num") + " " + lp.inner_text(".verdict-grade"))
-                check("live: report has gap section & week preview", lp.locator("#gap .rx-card").count() == 3 and lp.locator(".week-preview").count() == 1
-                      and "전주 대비 프리뷰" in lp.inner_text(".week-preview"),
-                      lp.inner_text(".week-preview")[:150].replace("\n", " / ") if lp.locator(".week-preview").count() else "none")
+                check("live: report has opportunity section, audit snapshot, kit & week preview", lp.locator("#opportunity .rx-card").count() == 3 and lp.locator(".week-preview").count() == 1
+                      and "전주 대비 프리뷰" in lp.inner_text(".week-preview") and lp.locator("#kit [data-kit-card]").count() == 3
+                      and lp.evaluate("window.CitationLens.getAudit().status") == "ok",
+                      (lp.inner_text(".week-preview")[:120] + " · audit=" + str(lp.evaluate("window.CitationLens.getAudit()"))).replace("\n", " / "))
+                check("live: featured/first HTML kit link opens report kit section", lp.locator("#kit [data-kit-pre='faq']").text_content().count('"@type": "FAQPage"') >= 1)
                 check("live: report header has check-new-week button", lp.locator('.head-actions [data-action="check-new-week"]').count() == 1)
                 check("live: baseline compare from /sources", lp.locator("table.compare").count() == 1, lp.locator("table.compare thead").inner_text() if lp.locator("table.compare").count() else "none")
                 lp.locator(".model-row").first.locator("summary").click()
@@ -656,12 +731,18 @@ def main():
         check("SSR report: base href for relative assets", '<base href="/">' in html)
         land = urllib.request.urlopen(BASE + "/", timeout=10).read().decode("utf-8")
         check("SSR landing: sample questions in first HTML", "합리적인 가격의 네트워크 치과 브랜드는?" in land and "초보자가 온라인 스토어" in land)
-        check("SSR landing: who-when + one-line finding + GenRank links", ("who-when" in land) and ("q-finding" in land) and ("q-links" in land) and ("data-featured-status" in land))
+        check("SSR landing: who-when + one-line finding + opportunity badge + kit link + GenRank links", ("who-when" in land) and ("q-finding" in land) and ("q-links" in land) and ("data-featured-status" in land)
+              and ("q-opp" in land) and ("공략 가능 빈틈" in land) and ("발행 키트 바로 열기" in land) and ("q-kit-link" in land))
         check("SSR landing: GenRank question URL & links next to each question in first HTML", land.count("https://www.genrank.com/ko-kr/q/") >= 6 and "data-genrank-url" in land, land.count("https://www.genrank.com/ko-kr/q/"))
-        check("SSR report: gap section, prescriptions, week preview in first HTML", 'id="gap"' in html and "근거 공백" in html and "rx-card" in html and "week-preview" in html and "전주 대비 프리뷰" in html)
+        check("SSR report: opportunity section, prescriptions, week preview in first HTML", 'id="opportunity"' in html and "발행 기회" in html and "rx-card" in html and "week-preview" in html and "전주 대비 프리뷰" in html)
+        check("SSR report: audit snapshot, opportunity & publishing kit in first HTML", 'data-audit-panel' in html and 'data-audit-status="ok"' in html and "공략 가능 빈틈" in html
+              and 'data-kit-root' in html and "FAQPage" in html and "mainEntity" in html and "1차 근거 발행 키트" in html and "팩트시트" in html and "편집자·팀 전달용 실행 체크리스트" in html and "언론 보도나 보도자료" in html,
+              html.count("FAQPage"))
         check("SSR: 404 fallback report links GenRank question page", "https://www.genrank.com/ko-kr/q/" in urllib.request.urlopen(BASE + "/q/some-live-only-question-xyz", timeout=10).read().decode("utf-8"))
         idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
         check("index.html embeds initial question data with GenRank links beside each question", 'id="initial-questions-json"' in idx and idx.count("https://www.genrank.com/ko-kr/q/") >= 6)
+        src_all = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read() + open(os.path.join(ROOT, "lens-core.js"), encoding="utf-8").read() + open(os.path.join(ROOT, "server.js"), encoding="utf-8").read() + idx
+        check("code & page have no consensus/AI-comparison framing", all(w not in src_all for w in ["합의", "consensus", "고립 AI", "편향", "편중", "자카드", "교차 인용", "AI 간 비교"]))
         sm = urllib.request.urlopen(BASE + "/sitemap.xml", timeout=10).read().decode("utf-8")
         check("sitemap lists question pages", "/q/promising-altcoins-ko" in sm and "/q/dental-network-brands-affordable" in sm)
 

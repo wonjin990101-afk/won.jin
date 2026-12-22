@@ -1,8 +1,8 @@
 {
   "name": "citation-lens",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "private": true,
-  "description": "Citation Lens — GenRank.com 데이터로 질문별 AI 답변의 인용 출처를 해부하는 웹 앱 (공모전 MVP)",
+  "description": "Citation Lens — 1차 근거 발행 스튜디오: GenRank.com 인용 데이터와 인용 원문 HTTP/HTML 구조 점검(JSON-LD·수치 표·canonical)으로 1차 근거 빈틈을 찾고 FAQPage JSON-LD·팩트시트·편집자 체크리스트 발행 키트를 생성하는 웹 앱",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

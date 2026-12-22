@@ -3,7 +3,9 @@
  * 무의존성 Node(18+) 서버:
  *   1) 정적 파일 + 서버사전렌더(SSR) HTML (검색 노출용 메타·본문 포함)
  *   2) GenRank.com API v2 프록시 (/api/genrank/*) — API 키를 서버 메모리/환경변수에만 보관
- *   3) 인용 링크 상태 확인 (/api/linkcheck) — SSRF 방지(사설 IP 차단) 포함
+ *   3) 인용 링크 상태 확인 (/api/linkcheck) · 인용 원문 구조 점검 (/api/source-audit)
+ *      — SSRF 방지(사설 IP 차단) 포함. /api/source-audit는 상위 인용 URL을 실제 HTTP로 열어
+ *        JSON-LD(FAQPage/Article) 유무·<table> 수치표·canonical·meta description을 추출한다.
  *
  * 실행:  node server.js            → http://localhost:8787
  *        GENRANK_API_KEY=grk_... node server.js
@@ -395,6 +397,105 @@ async function handleLinkCheck(req, res) {
   sendJson(res, 200, { ok: true, results: results });
 }
 
+// ── 인용 원문 구조 점검 (JSON-LD · <table> · canonical · meta description) ─────
+const auditCache = new Map(); // url -> { expires, data }
+const AUDIT_CACHE_TTL_MS = 10 * 60 * 1000;
+function emptyAuditStructure() {
+  return { jsonLdCount: 0, jsonLdTypes: [], hasFaqPage: false, hasArticle: false, hasTable: false, tableCount: 0, hasCanonical: false, canonical: '', hasMetaDescription: false, metaDescriptionLength: 0, hasOgTitle: false, h1: '', questionHeadings: 0, textLength: 0 };
+}
+function fetchAuditPage(u, redirectsLeft) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const started = Date.now();
+    function finish(obj) { if (settled) return; settled = true; resolve(Object.assign({ url: u.href, finalUrl: u.href, status: 0, ok: false, title: '', ms: Date.now() - started, error: null }, emptyAuditStructure(), obj)); }
+    let lib;
+    try { lib = u.protocol === 'https:' ? https : http; } catch (e) { return finish({ error: '지원하지 않는 주소' }); }
+    let req;
+    try {
+      req = lib.request({
+        protocol: u.protocol, hostname: u.hostname, port: u.port || (u.protocol === 'https:' ? 443 : 80),
+        path: u.pathname + u.search, method: 'GET',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; CitationLens/1.0; source structure audit)',
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'ko-KR,ko;q=0.9,en;q=0.8'
+        }
+      }, (res) => {
+        const status = res.statusCode || 0;
+        if ([301, 302, 303, 307, 308].indexOf(status) !== -1 && res.headers.location && redirectsLeft > 0) {
+          res.resume();
+          let next;
+          try { next = new URL(res.headers.location, u); } catch (e) { return finish({ status, error: '잘못된 리다이렉트' }); }
+          validatePublicUrl(next.href).then((nu) => fetchAuditPage(nu, redirectsLeft - 1)).then((r) => finish(r)).catch((e) => finish({ status, error: e.message }));
+          return;
+        }
+        const chunks = []; let size = 0; let ended = false;
+        function complete() {
+          if (ended) return; ended = true;
+          const buf = Buffer.concat(chunks);
+          const contentType = res.headers['content-type'] || '';
+          const html = decodePage(buf, contentType);
+          let struct = null;
+          try { struct = Core.parsePageStructure(html); } catch (e) { struct = emptyAuditStructure(); }
+          finish(Object.assign({}, struct, {
+            status, ok: status >= 200 && status < 400, finalUrl: u.href,
+            title: parseTitle(buf, contentType), error: null
+          }));
+        }
+        res.on('data', (c) => {
+          if (ended) return;
+          size += c.length; chunks.push(c);
+          if (size >= 131072) { try { res.destroy(); } catch (e) {} complete(); }
+        });
+        res.on('end', complete);
+        res.on('error', () => { if (!ended) finish({ status, error: '응답 스트림 오류' }); });
+      });
+    } catch (e) { return finish({ error: e.message || '요청 실패' }); }
+    req.setTimeout(5000, () => { try { req.destroy(new Error('timeout')); } catch (e) {} });
+    req.on('error', (err) => {
+      const msg = (err.code === 'ETIMEDOUT' || /timeout/i.test(err.message || '')) ? '시간 초과 (5초)' :
+        (err.code === 'ENOTFOUND' ? '도메인을 찾을 수 없음' : (err.code === 'ECONNREFUSED' ? '연결 거부' : (err.code === 'ECONNRESET' ? '연결이 끊김' : (err.code || err.message || '요청 실패'))));
+      finish({ error: msg });
+    });
+    req.end();
+  });
+}
+async function handleSourceAudit(req, res) {
+  let body;
+  try { body = JSON.parse(await readBody(req, 32 * 1024)); } catch (e) { return sendJson(res, 400, { ok: false, error: '잘못된 요청입니다.', code: 'BAD_REQUEST' }); }
+  const urls = Array.isArray(body.urls) ? body.urls.filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u) && u.length < 2000).slice(0, 8) : [];
+  if (!urls.length) return sendJson(res, 400, { ok: false, error: '점검할 url이 없습니다.', code: 'NO_URLS' });
+  const results = new Array(urls.length);
+  let next = 0;
+  async function worker() {
+    while (next < urls.length) {
+      const i = next++;
+      const raw = urls[i];
+      const cached = auditCache.get(raw);
+      if (cached && cached.expires > Date.now()) { results[i] = cached.data; continue; }
+      try {
+        const u = await validatePublicUrl(raw);
+        const r = await fetchAuditPage(u, 3);
+        const data = {
+          url: raw, finalUrl: r.finalUrl, status: r.status, ok: !!r.ok, title: r.title || '', error: r.error || null, ms: r.ms || 0,
+          jsonLdCount: r.jsonLdCount || 0, jsonLdTypes: r.jsonLdTypes || [], hasFaqPage: !!r.hasFaqPage, hasArticle: !!r.hasArticle,
+          hasTable: !!r.hasTable, tableCount: r.tableCount || 0, hasCanonical: !!r.hasCanonical, canonical: r.canonical || '',
+          hasMetaDescription: !!r.hasMetaDescription, metaDescriptionLength: r.metaDescriptionLength || 0, hasOgTitle: !!r.hasOgTitle,
+          h1: r.h1 || '', questionHeadings: r.questionHeadings || 0, textLength: r.textLength || 0
+        };
+        results[i] = data;
+        if (data.ok) auditCache.set(raw, { expires: Date.now() + AUDIT_CACHE_TTL_MS, data: data });
+      } catch (e) {
+        results[i] = Object.assign({ url: raw, finalUrl: raw, status: 0, ok: false, title: '', ms: 0, error: (e && e.message) || '주소 확인 실패' }, emptyAuditStructure());
+      }
+    }
+  }
+  const workers = [];
+  for (let w = 0; w < Math.min(4, urls.length); w++) workers.push(worker());
+  await Promise.all(workers);
+  sendJson(res, 200, { ok: true, auditedAt: new Date().toISOString(), results: results });
+}
+
 // ── SSR · 메타 주입 ────────────────────────────────────────────────────────
 function originOf(req) {
   const proto = (req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || (req.socket.encrypted ? 'https' : 'http');
@@ -424,9 +525,15 @@ function injectPage(html, m) {
   if (m.ssrHtml != null) html = html.replace('<!--SSR_CONTENT-->', m.ssrHtml);
   return html;
 }
-const DEFAULT_TITLE = 'Citation Lens — AI 답의 근거 공백·합의 붕괴 진단';
-const DEFAULT_DESC = '질문 하나로 6개 AI 서비스 답변의 인용 출처를 해부하고, AI 합의도·빠진 1차 출처(근거 공백)·다음 행동 처방을 제시합니다. GenRank.com 공개 데이터 기반.';
+const DEFAULT_TITLE = 'Citation Lens — 1차 근거 발행 스튜디오 (AI 인용 빈틈·발행 키트)';
+const DEFAULT_DESC = '질문 하나로 AI 답변의 인용 원문을 실제로 열어 JSON-LD·수치 표를 점검하고, 1차 근거 빈틈과 함께 FAQPage JSON-LD·팩트시트·편집자 체크리스트 발행 키트를 생성합니다. GenRank.com 공개 데이터 기반.';
 
+function demoAuditFor(report, slug) {
+  const a = DEMO.audits && DEMO.audits[slug];
+  if (!a || !Array.isArray(a.results)) return null;
+  const summary = Core.summarizeAudit(report, a.results, { auditedAt: a.auditedAt || null });
+  return { status: 'ok', source: 'snapshot', summary: summary, fetchedAt: null };
+}
 function renderLandingPage(req) {
   const origin = originOf(req);
   const html = Core.renderLanding(DEMO, { connected: !!getKey(), saved: [] });
@@ -441,7 +548,7 @@ function renderDemoReportPage(req, slug) {
   const m = report.metrics;
   const title = report.question.text + ' — Citation Lens';
   const desc = (m.verdict.line + ' ' + (m.verdict.sub || '')).trim().slice(0, 150) + ' · GenRank.com ' + (report.weekLabel || '2026-52') + '주 데이터 · 출처: GenRank.com';
-  const html = Core.renderReport(report, { connected: !!getKey(), isSaved: false, checked: {}, prevSnapshot: (DEMO.prevSnapshots && DEMO.prevSnapshots[slug]) || null });
+  const html = Core.renderReport(report, { connected: !!getKey(), isSaved: false, checked: {}, prevSnapshot: (DEMO.prevSnapshots && DEMO.prevSnapshots[slug]) || null, audit: demoAuditFor(report, slug) });
   return injectPage(getTemplate(), {
     title: title, desc: desc, url: origin + '/q/' + slug, image: origin + '/og.png', ssrHtml: html, baseHref: true
   });
@@ -511,6 +618,7 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/key' && method === 'POST') return handleSetKey(req, res);
   if (pathname === '/api/key' && method === 'DELETE') return handleDeleteKey(req, res);
   if (pathname === '/api/linkcheck' && method === 'POST') return handleLinkCheck(req, res);
+  if (pathname === '/api/source-audit' && method === 'POST') return handleSourceAudit(req, res);
   if (pathname.indexOf('/api/genrank/') === 0 && (method === 'GET' || method === 'HEAD')) return handleProxy(req, res, urlObj);
 
   // SEO
@@ -542,5 +650,5 @@ server.listen(PORT, () => {
   const mode = getKey() ? (keySource() === 'env' ? 'GenRank API 키: 환경변수(GENRANK_API_KEY) 연결됨' : 'GenRank API 키: 연결됨') : '체험 모드(키 없음) — 화면에서 API 키를 연결할 수 있음';
   console.log('Citation Lens server → http://localhost:' + PORT);
   console.log('  ' + mode);
-  console.log('  GenRank API 프록시: /api/genrank/* · 링크 검증: /api/linkcheck · 상태: /api/status');
+  console.log('  GenRank API 프록시: /api/genrank/* · 링크 검증: /api/linkcheck · 원문 구조 점검: /api/source-audit · 상태: /api/status');
 });

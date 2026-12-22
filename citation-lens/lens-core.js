@@ -3,7 +3,8 @@
  * ------------------------------------------------------------------------------
  *  - GenRank.com API v2 /questions/{slug}/results 응답을 정규화하고
  *  - 출처 유형 분류(API type 우선, 없으면 도메인 규칙으로 추정)
- *  - 근거 점검 점수, 출처 편중, 교차 인용, 발견 사항, 체크리스트를 계산
+ *  - 근거 점검 점수, 1차 출처 공백, 출처 유형 구성, 인용 원문 구조 점검, 발견 사항, 체크리스트를 계산
+ *  - 1차 근거 발행 키트(FAQPage JSON-LD·팩트시트·편집자 체크리스트)를 생성
  *  - 보고서/랜딩 HTML을 문자열로 렌더(서버사전렌더 + 브라우저 렌더 공용)
  */
 (function (root, factory) {
@@ -22,7 +23,7 @@
     { key: 'reference', label: '참고자료',  long: '위키·참고 자료',           note: '백과·위키' },
     { key: 'portal',    label: '포털·블로그', long: '포털·블로그',            note: '네이버 블로그·티스토리 등' },
     { key: 'community', label: '커뮤니티',  long: '커뮤니티',                 note: '카페·포럼·질문답변' },
-    { key: 'directory', label: '리뷰·중개', long: '리뷰 및 중개 플랫폼',       note: '지도·리뷰·예약·비교' },
+    { key: 'directory', label: '리뷰·중개', long: '리뷰 및 중개 플랫폼',       note: '지도·리뷰·예약·목록' },
     { key: 'shopping',  label: '쇼핑',      long: '쇼핑',                    note: '상품·스토어' },
     { key: 'social',    label: '소셜',      long: '소셜 미디어',              note: '영상·SNS' },
     { key: 'other',     label: '기타',      long: '기타(업체·개인 사이트)',    note: '업체·개인 홈페이지, 분류 밖 사이트' }
@@ -435,7 +436,7 @@
     var top3Count = 0;
     domainList.slice().sort(function (a, b) { return b.count - a.count; }).slice(0, 3).forEach(function (d) { top3Count += d.count; });
     var top3Share = totalCitations ? top3Count / totalCitations : 0;
-    var consensusShare = distinctDomains ? sharedDomains.length / distinctDomains : 0;
+    var sharedShare = distinctDomains ? sharedDomains.length / distinctDomains : 0;
 
     var typeSegments = TYPE_KEYS.map(function (k) {
       var count = typeCounts[k] || 0;
@@ -462,35 +463,12 @@
       });
     });
 
-    // 쌍별 겹침
-    var pairs = [];
-    for (var i = 0; i < models.length; i++) {
-      for (var j = i + 1; j < models.length; j++) {
-        var a = models[i], b = models[j];
-        if (!a.citationCount && !b.citationCount) continue;
-        var shared = 0, union = 0;
-        var keys = {};
-        Object.keys(a.domainSet).forEach(function (k) { keys[k] = 1; });
-        Object.keys(b.domainSet).forEach(function (k) { keys[k] = 1; });
-        Object.keys(keys).forEach(function (k) {
-          if (a.domainSet[k] && b.domainSet[k]) shared++;
-          union++;
-        });
-        pairs.push({
-          a: a.model.short, b: b.model.short, aName: a.model.name, bName: b.model.name,
-          shared: shared, union: union, jaccard: union ? shared / union : 0,
-          comparable: a.citationCount > 0 && b.citationCount > 0
-        });
-      }
-    }
-    pairs.sort(function (x, y) { return (y.shared - x.shared) || ((y.comparable ? y.jaccard : -1) - (x.comparable ? x.jaccard : -1)); });
-
     // 점수
     var coverage = answeredModels ? citedResponses / answeredModels : 0;
     var diversity = answeredModels ? Math.min(1, distinctDomains / (answeredModels * 2.2)) : 0;
     var primaryScore = Math.min(1, primaryShare / 0.30);
     var concentration = 1 - topDomainShare;
-    var score = Math.round(coverage * 15 + diversity * 20 + primaryScore * 25 + consensusShare * 20 + concentration * 15);
+    var score = Math.round(coverage * 15 + diversity * 20 + primaryScore * 25 + sharedShare * 20 + concentration * 15);
     var grade = gradeOf(score);
 
     var totalModels = models.length;
@@ -501,7 +479,7 @@
       if (!minByModel || ms.citationCount < minByModel.citationCount) minByModel = ms;
     });
 
-    // 기준선 비교 행
+    // 주간 출처 지수 기준선과의 유형별 비중 표
     var compare = null;
     if (baseline) {
       compare = TYPE_KEYS.map(function (k) {
@@ -510,47 +488,6 @@
         return { type: k, label: typeLabel(k), qCount: typeCounts[k] || 0, qShare: qShare, bShare: bShare, delta: qShare - bShare };
       });
     }
-
-    // ── AI 합의 진단: 6개 AI가 같은 출처를 보고 답했는가 ─────────────────────
-    // 합의도 = 출처를 인용한 AI 쌍들의 자카드 유사도 평균(0~1).
-    // 서로 출처를 하나라도 공유한 AI끼리 이어 합의 집단(연결 요소)을 만들고,
-    // 어떤 AI와도 출처를 공유하지 않은 AI를 '고립 AI'로 잡는다.
-    var citingModels = active.filter(function (ms) { return ms.citationCount > 0; });
-    var compPairs = pairs.filter(function (p) { return p.comparable; });
-    var agreement = compPairs.length ? compPairs.reduce(function (a, p) { return a + p.jaccard; }, 0) / compPairs.length : 0;
-    var sharedPairCount = compPairs.filter(function (p) { return p.shared > 0; }).length;
-    var parent = citingModels.map(function (_, i) { return i; });
-    function findRoot(i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; }
-    for (var ci = 0; ci < citingModels.length; ci++) {
-      for (var cj = ci + 1; cj < citingModels.length; cj++) {
-        var da = citingModels[ci].domainSet, db = citingModels[cj].domainSet, sharesAny = false;
-        for (var dk in da) { if (db[dk]) { sharesAny = true; break; } }
-        if (sharesAny) { var ra = findRoot(ci), rb = findRoot(cj); if (ra !== rb) parent[ra] = rb; }
-      }
-    }
-    var clusterMap = {};
-    citingModels.forEach(function (ms, i) { var r = findRoot(i); (clusterMap[r] = clusterMap[r] || []).push({ id: ms.model.id, name: ms.model.name, short: ms.model.short }); });
-    var clusters = Object.keys(clusterMap).map(function (k) { return clusterMap[k]; }).sort(function (a, b) { return b.length - a.length; });
-    var isolatedModels = citingModels.filter(function (ms) {
-      return clusters.some(function (c) { return c.length === 1 && c[0].id === ms.model.id; });
-    }).map(function (ms) {
-      var tc = {};
-      ms.citations.forEach(function (c) { tc[c.type] = (tc[c.type] || 0) + 1; });
-      return {
-        id: ms.model.id, name: ms.model.name, short: ms.model.short,
-        types: Object.keys(tc).sort(function (x, y) { return tc[y] - tc[x]; }).map(function (t) { return { type: t, label: typeLabel(t), count: tc[t] }; })
-      };
-    });
-    var agreementPct = Math.round(agreement * 1000) / 10;
-    var agreementLevel = agreement >= 0.40 ? '탄탄한 합의' : (agreement >= 0.15 ? '약한 합의' : '합의 붕괴');
-    var consensus = {
-      agreement: agreement, agreementPct: agreementPct, level: agreementLevel,
-      collapse: agreement < 0.15 || clusters.length > 1,
-      comparablePairs: compPairs.length, sharedPairs: sharedPairCount,
-      sharedPairShare: compPairs.length ? sharedPairCount / compPairs.length : 0,
-      citingModels: citingModels.length, clusters: clusters, clusterCount: clusters.length,
-      isolatedModels: isolatedModels, largestCluster: clusters.length ? clusters[0].length : 0
-    };
 
     // ── 1차 출처 공백(Citation Gap) 진단: 공공·언론·참고자료 중 빠진 유형 ────
     var PRIMARY_KEYS = ['public', 'media', 'reference'];
@@ -615,7 +552,7 @@
         distinctUrls: Object.keys(distinctUrls).length,
         sharedDomains: sharedDomains,
         singleDomains: singleDomains,
-        consensusShare: consensusShare,
+        sharedShare: sharedShare,
         topDomainShare: topDomainShare,
         top3Share: top3Share,
         topDomain: domainList.slice().sort(function (a, b) { return b.count - a.count; })[0] || null,
@@ -638,15 +575,12 @@
         avgCitations: avgCitations,
         maxByModel: maxByModel ? { name: maxByModel.model.name, short: maxByModel.model.short, count: maxByModel.citationCount } : null,
         minByModel: minByModel ? { name: minByModel.model.name, short: minByModel.model.short, count: minByModel.citationCount } : null,
-        pairs: pairs,
         compare: compare,
-        consensus: consensus,
         gap: gap
       }
     };
 
-    report.metrics.consensus = consensus;
-    report.metrics.gap = gap;
+    report.metrics.opportunity = buildGenrankOpportunity(report);
     report.metrics.prescriptions = buildPrescriptions(report);
     report.metrics.findings = buildFindings(report);
     report.metrics.checklist = buildChecklist(report);
@@ -683,9 +617,9 @@
       sub = m.answeredModels ? '답변 ' + m.answeredModels + '개 모두 출처가 없거나, API 응답에 인용 정보가 비어 있습니다.' : '측정된 답변이 없습니다.';
       return { line: line, sub: sub };
     }
-    line = '인용 ' + num(m.totalCitations) + '건이 ' + num(m.distinctDomains) + '개 사이트에 흩어져 있고, 2개 이상 AI가 함께 본 출처는 ' + m.sharedDomains.length + '곳(' + pctInt(m.consensusShare) + '%)입니다.';
+    line = 'AI 답변 ' + m.answeredModels + '곳이 인용 ' + num(m.totalCitations) + '건을 ' + num(m.distinctDomains) + '개 사이트에서 가져왔고, 그중 1차 출처(공공·언론·참고자료)는 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%)입니다.';
     if (m.dominant) {
-      sub = '인용의 ' + pctInt(m.dominant.share) + '%가 ' + typeLong(m.dominant.type) + '이며, 공공·언론·참고자료 등 1차 출처는 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%)입니다.';
+      sub = '인용의 ' + pctInt(m.dominant.share) + '%가 ' + typeLong(m.dominant.type) + '이며, ' + m.sharedDomains.length + '곳의 출처가 2개 이상 AI 답변에 등장했습니다.';
     } else {
       sub = '';
     }
@@ -707,30 +641,65 @@
     if (!m.totalCitations) {
       return m.answeredModels ? 'AI 답변 ' + m.answeredModels + '곳 모두 인용 출처 없음' : '측정된 답변 없음';
     }
-    // 한 줄 발견도 '편중 %'보다 '6개 AI 합의도 vs 1차 출처 공백'을 먼저 말한다.
     var parts = [];
-    if (m.consensus) {
-      parts.push('AI 합의도 ' + pctInt(m.consensus.agreement) + '/100' + (m.consensus.level === '합의 붕괴' ? ' (합의 붕괴)' : ''));
-    }
     if (m.gap && m.gap.primaryMissingCount > 0) {
       parts.push('1차 출처 공백 ' + m.gap.primaryMissingCount + '종(' + m.gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ')');
     } else {
-      parts.push(m.primaryCount === 0 ? '1차 출처 0건' : '1차 출처 ' + m.primaryCount + '건');
+      parts.push(m.primaryCount === 0 ? '1차 출처 0건' : '1차 출처 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%)');
     }
     if (m.dominant) {
-      var skew = m.dominant.share >= 0.5 ? ' 편중' : '';
-      parts.push('인용 ' + pctInt(m.dominant.share) + '%가 ' + headlineTypeName(m.dominant.type) + skew);
+      parts.push('인용 ' + pctInt(m.dominant.share) + '%가 ' + headlineTypeName(m.dominant.type));
     }
     if (m.uncitedModels.length) parts.push('출처 없는 답변 ' + m.uncitedModels.length + '곳');
     return parts.join(' · ');
   }
 
-  // ── 다음 행동 처방 카드 (근거 공백 보완 · AI 합의 붕괴 · 오늘의 실행) ──────
+  // GenRank 인용 데이터만으로 계산한 '1차 근거 발행 빈틈(Opportunity)' — 원문 구조 점검 결과와 합쳐 쓴다
+  function buildGenrankOpportunity(report) {
+    var m = report.metrics;
+    var gap = m.gap || {};
+    var out = [];
+    if (!m.totalCitations) return out;
+    if (gap.primaryMissingCount > 0) {
+      out.push({
+        id: 'primary-gap', tag: '1차 출처 빈틈', source: 'genrank',
+        title: '1차 출처 공백 ' + gap.primaryMissingCount + '종 — ' + gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ' 인용 0건',
+        detail: '인용 ' + num(m.totalCitations) + '건 중 1차 출처는 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%)뿐' + (gap.baselinePrimaryShare != null ? ' (이번 주 전체 출처 지수 1차 출처 비중 ' + pctInt(gap.baselinePrimaryShare) + '%)' : '') + '. 빠진 유형의 공식 자료를 발행하면 AI가 인용할 1차 근거가 생깁니다.',
+        action: '팩트시트(키트 02)에 빠진 유형별 공식 수치·기준일을 채워 공개 URL로 게시하세요.'
+      });
+    }
+    if (gap.officialHintCount === 0) {
+      out.push({
+        id: 'official-page', tag: '공식 안내 빈틈', source: 'genrank',
+        title: '공식 도움말·FAQ 성격의 인용 0건',
+        detail: '고객센터·도움말·요금·가이드 페이지를 인용한 AI 답변이 없습니다. 질문·답 쌍을 Q&A 형식으로 정리한 공식 페이지가 비어 있는 자리입니다.',
+        action: 'FAQPage JSON-LD(키트 01)를 붙인 공식 Q&A 페이지를 게시하세요.'
+      });
+    }
+    if (m.dominant && m.dominant.share >= 0.5 && ['public', 'media', 'reference'].indexOf(m.dominant.type) === -1) {
+      out.push({
+        id: 'first-party', tag: '공식 페이지 빈틈', source: 'genrank',
+        title: '인용의 ' + pctInt(m.dominant.share) + '%가 ' + typeLong(m.dominant.type) + ' — 공식 1차 페이지가 비어 있습니다',
+        detail: typeLong(m.dominant.type) + ' ' + m.dominant.count + '건이 인용됐지만 공공·언론·참고자료 등 1차 출처는 ' + m.primaryCount + '건입니다. 공식 기준을 담은 페이지가 있으면 인용이 공식 근거로 옮겨갈 수 있습니다.',
+        action: '공식 페이지에 기준표(<table>)와 FAQPage JSON-LD를 함께 게시하세요.'
+      });
+    }
+    if (m.sharedDomains.length && m.sharedShare >= 0.2) {
+      out.push({
+        id: 'source-reuse', tag: '출처 재사용', source: 'genrank',
+        title: '출처 ' + m.distinctDomains + '곳 중 ' + m.sharedDomains.length + '곳(' + pctInt(m.sharedShare) + '%)이 2개 이상 AI 답변에 등장',
+        detail: '여러 답변이 같은 2차 페이지를 함께 읽었습니다. 그 페이지가 바뀌면 답도 함께 바뀌므로, 공식 1차 페이지로 근거를 고정할 자리가 있습니다.',
+        action: '자주 인용된 출처(' + m.sharedDomains.slice(0, 2).map(function (d) { return d.domain; }).join(', ') + ')의 내용을 공식 수치·기준일로 다시 확인해 공식 페이지에 게시하세요.'
+      });
+    }
+    return out.slice(0, 3);
+  }
+
+  // ── 다음 행동 처방 카드 (근거 공백 보완 · 발행 키트 게시 · 오늘의 실행) ──────
   function buildPrescriptions(report) {
     var m = report.metrics;
     var out = [];
     var gap = m.gap;
-    var cons = m.consensus;
 
     // 처방 1 — 1차 출처 공백
     if (gap.primaryMissingCount > 0) {
@@ -741,7 +710,7 @@
       if (gap.dominantType && gap.dominantShare >= 0.5) why += ' 이 질문 인용의 ' + pctInt(gap.dominantShare) + '%는 ' + typeLabel(gap.dominantType) + '입니다.';
       var steps = gap.primaryMissing.map(function (x) {
         if (x.type === 'public') return { type: 'public', text: '공공·공식 문서 페이지 — 정부·공공기관의 기준·요금·통계를 표와 수치로 정리하고 원문 링크와 기준일을 명시한 자사 공식 안내 페이지(FAQ 포함)를 공개하세요.' };
-        if (x.type === 'media') return { type: 'media', text: '언론 보도 근거 — 비교표·수치·출처를 담은 1장 팩트시트(공개 URL)를 만들어 보도자료에 붙이고, 기자 문의 페이지에 기준일과 정의를 명시하세요.' };
+        if (x.type === 'media') return { type: 'media', text: '언론 보도 근거 — 기준표·수치·출처를 담은 1장 팩트시트(공개 URL)를 만들어 보도자료에 붙이고, 기자 문의 페이지에 기준일과 정의를 명시하세요.' };
         return { type: 'reference', text: '참고자료(백과·위키)형 페이지 — 용어 정의·분류·역사를 중립적으로 정리해 위키·백과 편집자가 인용할 수 있는 기준 페이지를 만드세요.' };
       });
       if (gap.officialHintCount === 0) {
@@ -764,47 +733,27 @@
       });
     }
 
-    // 처방 2 — AI 합의 붕괴 / 고립 AI
-    if (cons.citingModels > 0) {
-      var isoNames = cons.isolatedModels.map(function (x) { return x.name; });
-      var clusterTxt = cons.clusters.map(function (c) {
-        if (c.length === 1) return c[0].short + ' 단독';
-        return c.map(function (x) { return x.short; }).join('+') + ' ' + c.length + '곳';
-      }).join(' / ');
-      var consWhy = '같은 출처를 공유한 AI 쌍은 ' + cons.comparablePairs + '쌍 중 ' + cons.sharedPairs + '쌍(' + pctInt(cons.sharedPairShare) + '%)이고, 출처를 인용한 AI ' + cons.citingModels + '곳의 합의 집단은 ' + cons.clusterCount + '개 — ' + clusterTxt + '입니다. ' +
-        (cons.isolatedModels.length
-          ? ('다른 AI와 출처를 하나도 공유하지 않은 고립 AI는 ' + cons.isolatedModels.length + '곳(' + isoNames.join(', ') + ')입니다.')
-          : '모든 AI가 어떤 식으로든 출처를 이어 주고 있습니다만, 출처 겹침 비율은 ' + pctInt(cons.sharedPairShare) + '%에 그칩니다.');
-      var consActions = [];
-      cons.isolatedModels.slice(0, 3).forEach(function (iso) {
-        var t = iso.types.slice(0, 2).map(function (x) { return x.label + ' ' + x.count + '건'; }).join('·');
-        consActions.push({ type: 'isolated', text: iso.name + '가 본 출처 유형: ' + (t || '-') + ' — 이 유형에 맞는 근거 자료를 따로 준비하세요.' });
-      });
-      if (cons.clusters[0] && cons.clusters[0].length >= 2) {
-        var topShared = m.sharedDomains.slice(0, 3).map(function (d) { return d.domain; }).join(' · ');
-        consActions.push({ type: 'cluster', text: '가장 큰 합의 집단(' + cons.clusters[0].length + '곳)이 함께 본 출처' + (topShared ? ' — ' + topShared : '') + ' — 이 페이지들의 내용을 최신으로 유지하세요.' });
-      }
-      if (!consActions.length) {
-        consActions.push({ type: 'cluster', text: 'AI들이 공통으로 본 출처의 내용이 지금도 정확한지 확인하고, 한 유형에 쏠리지 않게 다른 유형의 근거를 보강하세요.' });
-      }
-      out.push({
-        id: 'gap-consensus', kind: 'consensus', tag: 'AI 합의 붕괴',
-        title: cons.clusterCount > 1
-          ? ('AI 합의도 ' + cons.agreementPct + '/100 — ' + cons.citingModels + '개 AI가 ' + cons.clusterCount + '개 집단으로 갈렸습니다')
-          : ('AI 합의도 ' + cons.agreementPct + '/100 — 한 집단이지만 출처 겹침은 ' + pctInt(cons.sharedPairShare) + '%입니다'),
-        why: consWhy, actions: consActions, targetTypes: []
-      });
-    }
+    // 처방 2 — 1차 근거 발행 키트 게시
+    out.push({
+      id: 'publish-kit', kind: 'kit', tag: '발행 키트 게시',
+      title: '공식 페이지에 FAQPage JSON-LD·팩트시트를 넣어 1차 근거로 게시',
+      why: 'AI 답변은 인용할 수 있는 공개 페이지가 있어야 인용합니다. 이 질문의 인용 ' + num(m.totalCitations) + '건 중 공식 안내 성격은 ' + gap.officialHintCount + '건, 1차 출처는 ' + m.primaryCount + '건입니다. 02 섹션의 발행 키트 3종을 복사해 공식 페이지에 붙이면 됩니다.',
+      actions: [
+        { type: 'kit', text: '키트 01 — FAQPage JSON-LD 스키마 코드를 공식 페이지 <head>에 넣고 리치 결과 테스트로 인식 여부를 확인하세요.' },
+        { type: 'kit', text: '키트 02 — 팩트시트 초안의 [ ] 빈칸을 공식 수치와 기준일로 채워 공개 URL로 게시하세요.' },
+        { type: 'kit', text: '키트 03 — 편집자 전달 체크리스트를 웹 담당자에게 그대로 넘겨 게시·검증을 마치세요.' }
+      ], targetTypes: []
+    });
 
-    // 처방 3 — 오늘의 실행 순서 (검증 → 공유)
+    // 처방 3 — 오늘의 실행 순서 (검증 → 게시 → 추적)
     out.push({
       id: 'act-verify', kind: 'action', tag: '오늘의 실행',
-      title: '결과를 다음 행동으로 — 공백 보완 → 원문 검증 → 브리프 공유',
-      why: '이 보고서의 진단을 담당자에게 그대로 넘기고, 공개한 뒤 다음 측정 주에 같은 질문을 다시 확인하세요.',
+      title: '결과를 다음 행동으로 — 빈틈 확인 → 발행 키트 게시 → 다음 측정 주 확인',
+      why: '이 보고서의 빈틈 진단과 키트를 담당자에게 그대로 넘기고, 게시한 뒤 다음 측정 주에 같은 질문을 다시 확인하세요.',
       actions: [
-        { type: 'do', text: '위 공백 보완 처방을 담당자에게 복사해 전달하고, 다음 측정 주에 이 질문을 다시 열어 변화를 확인하세요.' },
-        { type: 'do', text: '‘인용 링크 N곳 상태 확인’을 눌러 원문 링크 ' + Math.min(12, m.distinctUrls) + '곳의 현재 상태와 제목을 직접 확인하세요.' },
-        { type: 'do', text: '‘실무 액션 브리프 복사’로 이 진단과 처방을 슬랙·보고서에 1클릭으로 붙여 넣으세요.' }
+        { type: 'do', text: '01 섹션의 원문 구조 점검에서 JSON-LD·수치 표가 없는 상위 인용 원문을 확인하세요.' },
+        { type: 'do', text: '02 섹션에서 발행 키트 3종을 복사·다운로드해 공식 페이지에 게시하세요.' },
+        { type: 'do', text: '‘실무 액션 브리프 복사’로 진단과 처방을 슬랙·보고서에 1클릭으로 붙여 넣으세요.' }
       ], targetTypes: []
     });
     return out;
@@ -815,13 +764,13 @@
     opts = opts || {};
     var m = report.metrics;
     var q = report.question;
-    var cons = m.consensus, gap = m.gap;
+    var gap = m.gap;
     var L = [];
-    L.push('# Citation Lens — 실무 액션 브리프');
+    L.push('# Citation Lens — 실무 액션 브리프 (1차 근거 발행)');
     L.push('');
     L.push('**질문:** ' + q.text);
     L.push('**측정:** GenRank.com · ' + weekTextOf(report) + (report.methodology ? ' · 방법론 ' + report.methodology : '') + ' · AI 서비스 ' + m.totalModels + '곳');
-    L.push('**진단:** AI 합의도 ' + (cons ? cons.agreementPct + '/100 (' + cons.level + ' · 합의 집단 ' + cons.clusterCount + '개)' : '-') + ' · 1차 출처 공백 ' + (gap ? gap.primaryMissingCount + '종' + (gap.primaryMissingCount ? ' (' + gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ')' : '') : '-') + ' · 1차 출처 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%)');
+    L.push('**진단:** 1차 출처 공백 ' + (gap ? gap.primaryMissingCount + '종' + (gap.primaryMissingCount ? ' (' + gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ')' : '') : '-') + ' · 1차 출처 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%) · 공식 안내 인용 ' + (gap ? gap.officialHintCount : '-') + '건');
     L.push('**한 줄 발견:** ' + (m.headline || buildHeadline(report)));
     L.push('');
     (m.prescriptions || []).forEach(function (rx, i) {
@@ -833,7 +782,7 @@
     L.push('## 근거 링크');
     L.push('- GenRank.com 질문 페이지: ' + q.url);
     if (q.categoryUrl) L.push('- GenRank.com 카테고리 순위: ' + q.categoryUrl);
-    if (opts.url) L.push('- Citation Lens 보고서: ' + opts.url);
+    if (opts.url) L.push('- Citation Lens 보고서(발행 키트 포함): ' + opts.url);
     L.push('');
     L.push('_Citation Lens가 GenRank.com 공개 데이터를 가공한 진단이며 GenRank.com의 공식 발표·보증이 아닙니다._');
     return L.join('\n');
@@ -843,11 +792,11 @@
     opts = opts || {};
     var m = report.metrics;
     var q = report.question;
-    var cons = m.consensus, gap = m.gap;
+    var gap = m.gap;
     var L = [];
-    L.push('*Citation Lens — 실무 액션 브리프*');
+    L.push('*Citation Lens — 실무 액션 브리프 (1차 근거 발행)*');
     L.push('*질문:* ' + q.text);
-    L.push('*진단:* AI 합의도 ' + (cons ? cons.agreementPct + '/100 (' + cons.level + ')' : '-') + ' · 1차 출처 공백 ' + (gap ? gap.primaryMissingCount + '종' : '-') + ' · 1차 출처 ' + m.primaryCount + '건');
+    L.push('*진단:* 1차 출처 공백 ' + (gap ? gap.primaryMissingCount + '종' : '-') + ' · 1차 출처 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%) · 공식 안내 인용 ' + (gap ? gap.officialHintCount : '-') + '건');
     L.push('');
     (m.prescriptions || []).forEach(function (rx, i) {
       L.push('*' + (i + 1) + '. [' + rx.tag + '] ' + rx.title + '*');
@@ -861,7 +810,7 @@
     return L.join('\n');
   }
 
-  // ── 저장 스냅샷 · 측정 주 변경 비교(diff) ─────────────────────────────────
+  // ── 저장 스냅샷 · 측정 주 변경 diff ──────────────────────────────────────
   function snapshotOf(report) {
     var m = report.metrics;
     return {
@@ -875,10 +824,7 @@
       sharedDomains: m.sharedDomains.length,
       primaryCount: m.primaryCount,
       primaryShare: m.primaryShare,
-      consensusShare: m.consensusShare,
-      agreement: m.consensus ? m.consensus.agreement : 0,
-      agreementPct: m.consensus ? m.consensus.agreementPct : 0,
-      clusterCount: m.consensus ? m.consensus.clusterCount : 0,
+      sharedShare: m.sharedShare,
       gapCount: m.gap ? m.gap.primaryMissingCount : 0,
       uncitedModels: m.uncitedModels.length,
       headline: m.headline || buildHeadline(report),
@@ -900,8 +846,7 @@
     var rows = [
       { key: 'score', label: '근거 점수', prev: Number(prev.score) || 0, cur: Number(cur.score) || 0, unit: '점', pctLabel: false },
       { key: 'primary', label: '1차 출처', prev: Number(prev.primaryCount) || 0, cur: Number(cur.primaryCount) || 0, unit: '건', pctLabel: false },
-      { key: 'consensus', label: '교차 인용률', prev: pctInt100(prev.consensusShare), cur: pctInt100(cur.consensusShare), unit: '%p', pctLabel: true },
-      { key: 'agreement', label: 'AI 합의도', prev: pctInt100(prev.agreement), cur: pctInt100(cur.agreement), unit: '%p', pctLabel: true },
+      { key: 'shared', label: '복수 답변 인용 출처 비율', prev: pctInt100(prev.sharedShare), cur: pctInt100(cur.sharedShare), unit: '%p', pctLabel: true },
       { key: 'gap', label: '1차 출처 공백', prev: Number(prev.gapCount) || 0, cur: Number(cur.gapCount) || 0, unit: '종', pctLabel: false },
       { key: 'citations', label: '인용', prev: Number(prev.totalCitations) || 0, cur: Number(cur.totalCitations) || 0, unit: '건', pctLabel: false },
       { key: 'domains', label: '고유 출처', prev: Number(prev.distinctDomains) || 0, cur: Number(cur.distinctDomains) || 0, unit: '곳', pctLabel: false }
@@ -920,7 +865,7 @@
     var m = report.metrics;
     var q = report.question;
     var L = [];
-    L.push('# Citation Lens — 근거 검증 브리프');
+    L.push('# Citation Lens — 근거 검증 및 1차 근거 발행 브리프');
     L.push('');
     L.push('**질문:** ' + q.text);
     L.push('**측정:** GenRank.com · ' + weekTextOf(report) + (report.methodology ? ' · 방법론 ' + report.methodology : '') + ' · AI 서비스 ' + m.totalModels + '곳');
@@ -934,9 +879,9 @@
     L.push('## 렌즈가 찾은 것');
     m.findings.forEach(function (f, i) { L.push((i + 1) + '. **[' + f.tag + ']** ' + f.title + ' — ' + f.detail); });
     L.push('');
-    L.push('## AI 합의 & 근거 공백 진단');
-    if (m.consensus) L.push('- AI 합의도 ' + m.consensus.agreementPct + '/100 (' + m.consensus.level + ') · 합의 집단 ' + m.consensus.clusterCount + '개 · 고립 AI ' + m.consensus.isolatedModels.length + '곳');
-    if (m.gap) L.push('- 1차 출처 공백 ' + m.gap.primaryMissingCount + '종' + (m.gap.primaryMissingCount ? ' (' + m.gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ')' : '') + ' · 1차 출처 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%)');
+    L.push('## 1차 출처 공백 진단');
+    if (m.gap) L.push('- 1차 출처 공백 ' + m.gap.primaryMissingCount + '종' + (m.gap.primaryMissingCount ? ' (' + m.gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ')' : '') + ' · 1차 출처 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%) · 공식 안내 인용 ' + m.gap.officialHintCount + '건');
+    (m.opportunity || []).forEach(function (o, i) { L.push('- [빈틈] ' + o.tag + ' — ' + o.title + ' · ' + o.action); });
     L.push('');
     L.push('## 다음 행동 처방');
     (m.prescriptions || []).forEach(function (rx, i) {
@@ -951,9 +896,9 @@
     if (pLinks.length) pLinks.forEach(function (l) { L.push('- ' + l.domain + ' — ' + (l.title || '(제목 없음)') + ' — ' + l.url); });
     else L.push('- 없음. 공공기관·언론 보도에서 같은 내용을 따로 검색해 확인하세요.');
     L.push('');
-    L.push('## 여러 AI가 함께 본 출처 (' + m.sharedDomains.length + '곳)');
+    L.push('## 2개 이상 AI 답변에 등장한 출처 (' + m.sharedDomains.length + '곳)');
     if (m.sharedDomains.length) {
-      m.sharedDomains.slice(0, 5).forEach(function (d) { L.push('- ' + d.domain + ' — ' + d.modelCount + '개 AI · ' + d.count + '회' + (d.titles && d.titles[0] ? ' — ' + d.titles[0] : '')); });
+      m.sharedDomains.slice(0, 5).forEach(function (d) { L.push('- ' + d.domain + ' — ' + d.modelCount + '개 AI 답변 · ' + d.count + '회' + (d.titles && d.titles[0] ? ' — ' + d.titles[0] : '')); });
     } else {
       L.push('- 없음 (AI마다 다른 출처를 인용)');
     }
@@ -964,7 +909,7 @@
     L.push('## 출처');
     L.push('- GenRank.com 질문 페이지: ' + q.url);
     if (q.categoryUrl) L.push('- GenRank.com 카테고리 순위: ' + q.categoryUrl);
-    if (opts.url) L.push('- Citation Lens 보고서: ' + opts.url);
+    if (opts.url) L.push('- Citation Lens 보고서(발행 키트 포함): ' + opts.url);
     L.push('');
     L.push('_Citation Lens가 GenRank.com 공개 데이터를 가공한 분석이며 GenRank.com의 공식 발표·보증이 아닙니다._');
     return L.join('\n');
@@ -975,7 +920,7 @@
     var m = report.metrics;
     var q = report.question;
     var L = [];
-    L.push('*Citation Lens — 근거 검증 브리프*');
+    L.push('*Citation Lens — 근거 검증 및 1차 근거 발행 브리프*');
     L.push('*질문:* ' + q.text);
     L.push('*측정:* GenRank.com · ' + weekTextOf(report) + ' · AI 서비스 ' + m.totalModels + '곳');
     L.push('*근거 점검 점수:* ' + m.score + '/100 (' + m.grade + ' · ' + m.gradeLabel + ') — Citation Lens 자체 지표');
@@ -999,52 +944,13 @@
     var out = [];
     function add(tag, title, detail) { out.push({ tag: tag, title: title, detail: detail }); }
 
-    if (m.dominant) {
-      var baseShare = b ? (b.typeShares[m.dominant.type] || 0) : null;
-      var cmp = '';
-      var skew = m.dominant.share >= 0.5;
-      if (baselineValid(b)) {
-        var ratio = baseShare > 0 ? m.dominant.share / baseShare : null;
-        if (ratio) {
-          if (ratio >= 1.15) { skew = true; cmp = ' 이번 주 전체 출처 지수의 같은 유형 비중은 ' + pctInt(baseShare) + '%로, 이 질문이 ' + ratio.toFixed(1) + '배 높습니다.'; }
-          else if (ratio <= 0.85) { cmp = ' 이번 주 전체 출처 지수의 같은 유형 비중은 ' + pctInt(baseShare) + '%로, 이 질문은 그보다 낮습니다.'; }
-          else { cmp = ' 이번 주 전체 출처 지수의 같은 유형 비중(' + pctInt(baseShare) + '%)과 비슷한 수준입니다.'; }
-        }
-      }
-      add(skew ? '출처 편중' : '최다 유형',
-        skew ? ('인용의 ' + pctInt(m.dominant.share) + '%가 ' + typeLong(m.dominant.type) + '에 쏠렸습니다') : ('인용의 ' + pctInt(m.dominant.share) + '%가 ' + typeLong(m.dominant.type) + ', 가장 큰 유형입니다'),
-        num(m.dominant.count) + '건이 이 유형입니다.' + cmp + (skew ? ' 한 유형의 출처만으로 판단하지 않도록 다른 종류의 근거를 한 번 더 확인하세요.' : ' 한 유형에 쏠리지는 않았지만, 다른 유형의 근거가 실제로 같은 결론을 뒷받침하는지 확인하세요.'));
-    }
-
-    if (m.consensus && m.consensus.citingModels > 0) {
-      var cons = m.consensus;
-      var topShared = m.sharedDomains[0];
-      var consTitle;
-      if (cons.clusterCount > 1) {
-        consTitle = 'AI 합의도 ' + cons.agreementPct + '/100 — ' + cons.citingModels + '개 AI가 ' + cons.clusterCount + '개 집단으로 갈렸습니다';
-      } else {
-        consTitle = 'AI 합의도 ' + cons.agreementPct + '/100 — 출처를 공유한 AI 쌍은 ' + cons.sharedPairs + '/' + cons.comparablePairs + '쌍(' + pctInt(cons.sharedPairShare) + '%)입니다';
-      }
-      var consDetail = '출처를 인용한 AI 쌍 ' + cons.comparablePairs + '쌍 중 같은 출처를 하나라도 공유한 쌍은 ' + cons.sharedPairs + '쌍(' + pctInt(cons.sharedPairShare) + '%)이고, AI 쌍 평균 자카드 유사도(합의도)는 ' + cons.agreementPct + '/100입니다.';
-      if (cons.isolatedModels.length) consDetail += ' 다른 AI와 출처를 전혀 공유하지 않은 고립 AI는 ' + cons.isolatedModels.length + '곳(' + cons.isolatedModels.map(function (x) { return x.name; }).join(', ') + ')입니다.';
-      if (topShared) consDetail += ' 가장 많이 겹친 곳은 ' + topShared.domain + '(' + topShared.modelCount + '개 AI · ' + topShared.count + '회)입니다.';
-      consDetail += ' 같은 출처를 여러 AI가 봤다는 것이 독립 검증은 아니듯, 합의도가 낮다는 것은 같은 답변이라도 근거가 서로 다르다는 신호입니다.';
-      add('AI 합의 붕괴', consTitle, consDetail);
-    } else if (m.sharedDomains.length) {
-      var topShared = m.sharedDomains[0];
-      add('교차 인용', '2개 이상 AI가 함께 본 출처는 ' + m.distinctDomains + '곳 중 ' + m.sharedDomains.length + '곳(' + pctInt(m.consensusShare) + '%)입니다',
-        '가장 많이 겹친 곳은 ' + topShared.domain + '(' + topShared.modelCount + '개 AI · ' + topShared.count + '회)입니다. 여러 AI가 같은 출처를 인용했다는 것은 서로 독립적으로 검증했다는 뜻이 아닐 수 있습니다.');
-    } else {
-      add('교차 인용', '2개 이상 AI가 함께 본 출처가 없습니다',
-        'AI마다 서로 다른 ' + m.distinctDomains + '곳을 근거로 삼았습니다. 같은 결론이 여러 답변에 나와도 근거는 한 곳에 기대지 않았습니다.');
-    }
-
-    if (m.uncitedModels.length) {
-      add('출처 누락', m.uncitedModels.join(', ') + ' 답변에는 인용 출처가 없습니다',
-        '답변 ' + m.answeredModels + '곳 중 ' + m.citedResponses + '곳만 출처를 인용했습니다. 출처 없이 단정한 내용은 직접 검색해 확인하세요.');
-    }
-
-    if (m.primaryCount === 0) {
+    // 1) 1차 출처 공백 (발행 빈틈과 직결)
+    if (m.gap && m.gap.primaryMissingCount > 0) {
+      add('1차 출처 공백', '공공·언론·참고자료 중 ' + m.gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ' 인용이 0건입니다',
+        '인용 ' + num(m.totalCitations) + '건 중 1차 출처는 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%)입니다.' +
+        (m.gap.baselinePrimaryShare != null ? ' 이번 주 전체 출처 지수의 1차 출처 비중은 ' + pctInt(m.gap.baselinePrimaryShare) + '%입니다.' : '') +
+        ' 빠진 유형(' + m.gap.primaryMissing.map(function (x) { return typeLong(x.type); }).join('·') + ')의 공식 자료를 공개하면 AI가 인용할 1차 근거가 생깁니다.');
+    } else if (m.primaryCount === 0) {
       add('1차 출처 없음', '공공·언론·참고자료 등 1차 출처가 한 건도 없습니다',
         '인용 ' + m.totalCitations + '건이 모두 ' + (m.typeSegments.filter(function (t) { return ['public', 'media', 'reference'].indexOf(t.type) === -1; }).map(function (t) { return typeLabel(t.type); }).join('·') || '기타 사이트') + '입니다. 공식 기관·언론 보도에서 같은 내용을 따로 확인하세요.');
     } else {
@@ -1060,16 +966,47 @@
         Object.keys(pTypes).map(function (k) { return typeLabel(k) + ' ' + pTypes[k] + '건'; }).join(' · ') + '. 인용의 나머지는 업체·개인 사이트와 포털·블로그 등 2차 자료입니다. 1차 출처 원문을 먼저 열어 확인하세요.');
     }
 
+    // 2) 출처 유형 구성 (기준선은 주간 전체 출처 지수)
+    if (m.dominant) {
+      var baseShare = b ? (b.typeShares[m.dominant.type] || 0) : null;
+      var cmp = '';
+      if (baselineValid(b)) {
+        var ratio = baseShare > 0 ? m.dominant.share / baseShare : null;
+        if (ratio) {
+          if (ratio >= 1.15) cmp = ' 이번 주 전체 출처 지수의 같은 유형 비중은 ' + pctInt(baseShare) + '%로, 이 질문이 ' + ratio.toFixed(1) + '배 높습니다.';
+          else if (ratio <= 0.85) cmp = ' 이번 주 전체 출처 지수의 같은 유형 비중은 ' + pctInt(baseShare) + '%로, 이 질문은 그보다 낮습니다.';
+          else cmp = ' 이번 주 전체 출처 지수의 같은 유형 비중(' + pctInt(baseShare) + '%)과 비슷한 수준입니다.';
+        }
+      }
+      add('출처 유형 구성', '인용의 ' + pctInt(m.dominant.share) + '%가 ' + typeLong(m.dominant.type) + ', 가장 큰 유형입니다',
+        num(m.dominant.count) + '건이 이 유형입니다.' + cmp + ' 다른 유형의 근거가 같은 결론을 뒷받침하는지도 확인하세요.');
+    }
+
+    // 3) 여러 답변에 등장한 출처 (출처 단위 사실)
+    if (m.sharedDomains.length) {
+      var topShared = m.sharedDomains[0];
+      add('출처 재사용', '출처 ' + m.distinctDomains + '곳 중 ' + m.sharedDomains.length + '곳(' + pctInt(m.sharedShare) + '%)이 2개 이상 AI 답변에 등장했습니다',
+        '가장 많이 등장한 곳은 ' + topShared.domain + '(' + topShared.modelCount + '개 AI 답변 · ' + topShared.count + '회)입니다. 여러 답변이 같은 2차 페이지를 근거로 삼았다면 그 페이지가 바뀌면 답도 함께 바뀝니다 — 공식 1차 페이지로 근거를 고정할 자리입니다.');
+    } else {
+      add('출처 재사용', '2개 이상 AI 답변에 등장한 출처가 없습니다',
+        'AI마다 서로 다른 ' + m.distinctDomains + '곳을 근거로 삼았습니다. 인용된 원문이 각각 어떤 사이트인지 확인하세요.');
+    }
+
+    // 4) 출처 없는 답변
+    if (m.uncitedModels.length) {
+      add('출처 누락', m.uncitedModels.join(', ') + ' 답변에는 인용 출처가 없습니다',
+        '답변 ' + m.answeredModels + '곳 중 ' + m.citedResponses + '곳만 출처를 인용했습니다. 출처 없이 단정한 내용은 직접 검색해 확인하세요.');
+    }
+
+    // 5) 브랜드명 일치 / GenRank 자기 인용 / 근거 넓이
     if (m.brandNamedCount > 0) {
-      add('브랜드명 일치', '추천된 이름이 제목에 들어간 인용이 ' + m.brandNamedCount + '건입니다',
+      add('브랜드명 일치', '이름이 제목에 들어간 인용이 ' + m.brandNamedCount + '건입니다',
         '해당 도메인: ' + m.brandNamedDomains.slice(0, 5).join(', ') + (m.brandNamedDomains.length > 5 ? ' 외 ' + (m.brandNamedDomains.length - 5) + '곳' : '') + '. 제목에 브랜드·업체 이름이 있다는 것은 공식 또는 업체 측 자료일 가능성이 높습니다. 제3자 검증 자료인지 직접 확인하세요.');
     }
-
-    if (m.selfCitations > 0) {
+    if (m.selfCitations > 0 && out.length < 5) {
       add('GenRank 자기 인용', 'AI 답변이 GenRank.com 질문 페이지를 ' + m.selfCitations + '회 인용했습니다',
-        m.selfCiteModels.join(', ') + '의 답변이 GenRank.com 페이지를 근거로 삼았습니다. 순위 플랫폼 자신의 페이지가 AI의 근거가 된 것은 흥미롭지만, 독립 출처로 보기는 어렵습니다.');
+        m.selfCiteModels.join(', ') + '의 답변이 GenRank.com 페이지를 근거로 삼았습니다. 순위 플랫폼 자신의 페이지가 AI의 근거가 된 것으로, 독립 출처로 보기는 어렵습니다.');
     }
-
     if (m.maxByModel && out.length < 5) {
       add('근거 넓이', '답변당 평균 ' + m.avgCitations + '건 인용, 가장 넓은 답변은 ' + m.maxByModel.name + ' ' + m.maxByModel.count + '건',
         '가장 좁은 답변은 ' + (m.minByModel ? m.minByModel.name + ' ' + m.minByModel.count + '건' : '-') + '. ' + num(m.distinctDomains) + '개 사이트 중 한 AI만 인용한 곳은 ' + m.singleDomains.length + '곳입니다.');
@@ -1181,13 +1118,12 @@
     }).join('') + '</ul>';
   }
 
-  // 질문 행 (첫 화면·실시간 목록 공용): 한 줄 핵심 발견 + GenRank.com 질문/카테고리 직접 링크 포함
-  // + 첫 화면에서 바로 보이는 '6개 AI 합의도 vs 근거 공백' 배지 + 전주 대비 주간 변화 프리뷰
+  // 질문 행 (첫 화면·실시간 목록 공용): 한 줄 핵심 발견 · 공략 가능 빈틈 · 발행 키트 바로 열기 + GenRank.com 질문/카테고리 직접 링크 + 전주 대비 주간 변화 프리뷰
   function shortDiffText(prev, report) {
     if (!prev) return '';
     var d = diffSnapshots(prev, snapshotOf(report));
     if (!d || d.sameWeek) return '';
-    var keys = ['score', 'primary', 'consensus', 'agreement', 'gap'];
+    var keys = ['score', 'primary', 'shared', 'gap'];
     var parts = [];
     d.rows.forEach(function (r) {
       if (keys.indexOf(r.key) === -1 || r.delta === 0) return;
@@ -1197,6 +1133,418 @@
     });
     if (!parts.length) return '전주(' + d.prevWeek + ')와 수치 변화 없음';
     return parts.join(' · ');
+  }
+
+  // ── 인용 원문 HTTP/HTML 구조 점검 (서버 /api/source-audit 호출 · 브라우저 분석) ──
+  function auditTargets(report, max) {
+    var map = {};
+    (report.responses || []).forEach(function (r) {
+      (r.citations || []).forEach(function (c) {
+        if (!safeUrl(c.url)) return;
+        var e = map[c.url] || (map[c.url] = { url: c.url, domain: c.domain, count: 0, models: {} });
+        e.count += 1; e.models[r.modelId] = 1;
+      });
+    });
+    var list = Object.keys(map).map(function (k) { var e = map[k]; e.modelCount = Object.keys(e.models).length; return e; });
+    list.sort(function (a, b) { return (b.count - a.count) || (b.modelCount - a.modelCount) || a.url.localeCompare(b.url); });
+    return list.slice(0, max || 8).map(function (x) { return x.url; });
+  }
+
+  function stripTags(s) {
+    return String(s || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function collectLdTypes(node, out) {
+    if (!node) return;
+    if (Array.isArray(node)) { node.forEach(function (n) { collectLdTypes(n, out); }); return; }
+    if (typeof node !== 'object') return;
+    var t = node['@type'];
+    if (typeof t === 'string') { if (out.indexOf(t) === -1) out.push(t); }
+    else if (Array.isArray(t)) { t.forEach(function (x) { if (typeof x === 'string' && out.indexOf(x) === -1) out.push(x); }); }
+    if (node['@graph']) collectLdTypes(node['@graph'], out);
+    Object.keys(node).forEach(function (k) { if (k !== '@type' && k !== '@graph' && typeof node[k] === 'object') collectLdTypes(node[k], out); });
+  }
+  // HTML 문자열 → JSON-LD 유무·타입, <table> 수치표, canonical, meta description, og:title, 질문형 제목(h2~h4) 수
+  function parsePageStructure(html) {
+    var h = String(html || '');
+    var res = {
+      jsonLdCount: 0, jsonLdTypes: [], hasFaqPage: false, hasArticle: false,
+      hasTable: false, tableCount: 0, hasCanonical: false, canonical: '',
+      hasMetaDescription: false, metaDescriptionLength: 0, hasOgTitle: false,
+      h1: '', questionHeadings: 0, textLength: stripTags(h).length
+    };
+    var re = /<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi, m;
+    while ((m = re.exec(h))) {
+      res.jsonLdCount += 1;
+      var body = m[1].trim(), parsed = null;
+      try { parsed = JSON.parse(body); } catch (e) {}
+      if (parsed) collectLdTypes(parsed, res.jsonLdTypes);
+      else if (/FAQPage/i.test(body) && res.jsonLdTypes.indexOf('FAQPage') === -1) res.jsonLdTypes.push('FAQPage');
+    }
+    res.hasFaqPage = res.jsonLdTypes.indexOf('FAQPage') !== -1;
+    res.hasArticle = res.jsonLdTypes.some(function (t) { return /^(Article|NewsArticle|BlogPosting|TechArticle)$/i.test(t); });
+    var tables = h.match(/<table\b/gi); res.tableCount = tables ? tables.length : 0; res.hasTable = res.tableCount > 0;
+    var cm = /<link\b[^>]*rel\s*=\s*["']canonical["'][^>]*>/i.exec(h);
+    if (cm) {
+      var hm = /href\s*=\s*["']([^"']+)["']/i.exec(cm[0]);
+      if (hm) { res.hasCanonical = true; res.canonical = hm[1].slice(0, 300); }
+    }
+    var dm = /<meta\b[^>]*name\s*=\s*["']description["'][^>]*>/i.exec(h);
+    if (dm) {
+      var dc = /content\s*=\s*["']([^"']*)["']/i.exec(dm[0]);
+      res.hasMetaDescription = true; res.metaDescriptionLength = dc ? dc[1].length : 0;
+    }
+    res.hasOgTitle = /<meta\b[^>]*property\s*=\s*["']og:title["'][^>]*>/i.test(h);
+    var h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(h);
+    res.h1 = h1 ? stripTags(h1[1]).slice(0, 160) : '';
+    var hre = /<h[2-4]\b[^>]*>([\s\S]*?)<\/h[2-4]>/gi, hm2;
+    while ((hm2 = hre.exec(h))) {
+      var t2 = stripTags(hm2[1]);
+      if (t2 && (t2.indexOf('?') !== -1 || t2.indexOf('？') !== -1)) res.questionHeadings += 1;
+    }
+    return res;
+  }
+
+  // 원문 구조 점검 결과 + GenRank 인용 데이터 → '공략 가능 빈틈(Opportunity)' 요약
+  function summarizeAudit(report, results, meta) {
+    meta = meta || {};
+    var list = Array.isArray(results) ? results : [];
+    var okList = list.filter(function (r) { return r && r.ok; });
+    var n = okList.length;
+    var s = {
+      total: list.length, ok: n, failed: list.length - n,
+      withFaq: okList.filter(function (r) { return r.hasFaqPage; }).length,
+      withJsonLd: okList.filter(function (r) { return (Number(r.jsonLdCount) || 0) > 0; }).length,
+      withTable: okList.filter(function (r) { return r.hasTable; }).length,
+      withCanonical: okList.filter(function (r) { return r.hasCanonical; }).length,
+      withMetaDescription: okList.filter(function (r) { return r.hasMetaDescription; }).length,
+      withQuestionHeadings: okList.filter(function (r) { return (Number(r.questionHeadings) || 0) > 0; }).length,
+      auditedAt: meta.auditedAt || null, results: list,
+      genrank: (report && report.metrics && report.metrics.opportunity) || [], opportunities: []
+    };
+    var opp = [];
+    if (n > 0) {
+      if (s.withFaq === 0) {
+        opp.push({ id: 'audit-faq', tag: '구조화 데이터 빈틈', source: 'audit',
+          title: '상위 인용 ' + n + '곳 모두 FAQPage JSON-LD가 없습니다',
+          detail: '실제로 열어 본 인용 원문 ' + n + '곳 중 FAQPage 구조화 데이터를 가진 페이지가 0곳입니다. 질문·답 형식의 공식 페이지에 FAQPage JSON-LD를 붙이면 이 질문에서 구조화된 1차 근거를 가진 원문이 됩니다.',
+          action: '발행 키트 01의 FAQPage JSON-LD를 공식 페이지 <head>에 붙이세요.' });
+      } else if (s.withFaq < n) {
+        opp.push({ id: 'audit-faq', tag: '구조화 데이터 빈틈', source: 'audit',
+          title: '상위 인용 ' + n + '곳 중 ' + (n - s.withFaq) + '곳이 FAQPage JSON-LD 없음',
+          detail: 'FAQPage 구조화 데이터를 가진 인용 원문은 ' + s.withFaq + '곳뿐입니다. 공식 페이지에 FAQPage JSON-LD를 붙여 같은 조건을 맞추세요.',
+          action: '발행 키트 01을 공식 페이지 <head>에 붙이세요.' });
+      }
+      if (s.withTable === 0) {
+        opp.push({ id: 'audit-table', tag: '수치 표 빈틈', source: 'audit',
+          title: '상위 인용 ' + n + '곳 모두 <table> 수치 표가 없습니다',
+          detail: '점검한 인용 원문 ' + n + '곳에 HTML <table>이 0개입니다. 기준일이 붙은 공식 수치 표를 <table>로 게시하면 AI가 읽을 수 있는 1차 수치 근거가 생깁니다.',
+          action: '팩트시트(키트 02)의 핵심 기준표를 HTML <table>로 공식 페이지에 게시하세요.' });
+      }
+      if (s.withCanonical < n) {
+        opp.push({ id: 'audit-canonical', tag: '기술 정비 빈틈', source: 'audit',
+          title: 'canonical 없는 인용 원문 ' + (n - s.withCanonical) + '곳',
+          detail: '점검한 ' + n + '곳 중 ' + s.withCanonical + '곳만 <link rel="canonical">을 갖고 있습니다. 공식 페이지에 canonical·meta description을 갖춰 중복·정규 URL을 명확히 하세요.',
+          action: '키트 03의 기술 체크리스트(canonical·meta description)를 적용하세요.' });
+      }
+      if (s.withMetaDescription < n) {
+        opp.push({ id: 'audit-meta', tag: '기술 정비 빈틈', source: 'audit',
+          title: 'meta description 없는 인용 원문 ' + (n - s.withMetaDescription) + '곳',
+          detail: '점검한 ' + n + '곳 중 ' + s.withMetaDescription + '곳만 meta description이 있습니다. 질문의 핵심 문장과 기준일을 담은 설명을 넣으세요.',
+          action: '키트 02 팩트시트 첫 문단을 meta description으로 쓰세요.' });
+      }
+      if (s.withQuestionHeadings === 0) {
+        opp.push({ id: 'audit-qhead', tag: 'Q&A 형식 빈틈', source: 'audit',
+          title: '질문형 제목(?)을 쓴 인용 원문이 0곳',
+          detail: '점검한 ' + n + '곳 어디에도 질문 형태의 h2~h4 제목이 없습니다. FAQ 질문을 제목으로, 답을 바로 아래 문단으로 두면 질문-답 쌍이 명확해집니다.',
+          action: '키트 01의 질문을 <h2>·<h3>로, 답을 그 아래 문단으로 그대로 배치하세요.' });
+      }
+    }
+    s.opportunities = opp.concat(s.genrank).slice(0, 6);
+    return s;
+  }
+
+  function renderOpportunityList(opps) {
+    if (!opps || !opps.length) return '<p class="audit-note">아직 확인된 빈틈이 없습니다.</p>';
+    return '<ol class="opp-list" id="opp-list" data-opp-list>' + opps.map(function (o, i) {
+      return '<li class="opp-item" data-opp="' + attr(o.id) + '" data-opp-source="' + attr(o.source || 'genrank') + '">' +
+        '<span class="opp-no">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<div class="opp-body"><span class="opp-tag">' + esc(o.tag) + '</span>' +
+        '<b class="opp-title">' + esc(o.title) + '</b>' +
+        '<p class="opp-detail">' + esc(o.detail) + '</p>' +
+        '<span class="opp-act">→ ' + esc(o.action) + '</span></div></li>';
+    }).join('') + '</ol>';
+  }
+
+  // 01 섹션의 '원문 구조 점검' 패널 — audit = { status, summary, error, source } | null
+  function renderAuditPanel(report, audit) {
+    var genOpp = (report.metrics && report.metrics.opportunity) || [];
+    var head = '';
+    var body = '';
+    if (!audit) {
+      head = '<p class="audit-summary" data-audit-summary><b>인용 원문 구조 점검</b> — 아직 실행 전입니다. ‘원문 구조 점검’을 누르면 상위 인용 URL ' + Math.min(8, report.metrics.distinctUrls) + '곳을 실제 HTTP로 열어 JSON-LD·수치 표·canonical을 확인합니다.</p>' +
+        '<div class="audit-actions"><button class="btn btn-primary" type="button" data-action="rerun-audit">원문 구조 점검 실행</button><span class="audit-hint">SSRF 방지(사설 IP 차단) · URL당 5초 · 최대 8곳</span></div>';
+      body = renderOpportunityList(genOpp);
+      return '<div class="audit-panel" data-audit-panel data-audit-status="idle">' + head + body + '</div>';
+    }
+    if (audit.status === 'loading') {
+      return '<div class="audit-panel" data-audit-panel data-audit-status="loading">' +
+        '<p class="audit-summary" data-audit-summary><b>인용 원문 구조 점검 중…</b> 상위 인용 URL을 실제 HTTP로 열어 JSON-LD·수치 표·canonical·meta를 확인하고 있습니다. (최대 8곳, 수 초)</p>' +
+        '<p class="audit-note">점검이 끝나면 여기에 빈틈 목록과 키트가 갱신됩니다.</p>' + renderOpportunityList(genOpp) + '</div>';
+    }
+    if (audit.status === 'error') {
+      return '<div class="audit-panel" data-audit-panel data-audit-status="error">' +
+        '<p class="audit-summary is-error" data-error-code="AUDIT_FAILED"><b>원문 구조 점검 실패</b> — ' + esc(audit.error || '원문을 불러오지 못했습니다') + '</p>' +
+        '<div class="audit-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="rerun-audit">원문 구조 다시 점검</button><span class="audit-hint">GenRank 인용 데이터만으로 계산한 빈틈은 아래에 그대로 표시합니다.</span></div>' +
+        renderOpportunityList(genOpp) + '</div>';
+    }
+    if (audit.status === 'unavailable') {
+      return '<div class="audit-panel" data-audit-panel data-audit-status="unavailable">' +
+        '<p class="audit-summary" data-audit-summary><b>원문 구조 점검</b> — 지금은 서버 모드가 아니어서 원문을 직접 열 수 없습니다. 아래 빈틈은 GenRank 인용 데이터만으로 계산했습니다. 배포 서버(<code>node server.js</code>)에서는 ‘원문 구조 점검’이 상위 인용 URL을 실제로 열어 JSON-LD·수치 표를 확인합니다.</p>' +
+        renderOpportunityList(genOpp) + '</div>';
+    }
+    var s = audit.summary || summarizeAudit(report, [], {});
+    var when = s.auditedAt ? String(s.auditedAt).slice(0, 10) : '';
+    var srcNote = audit.source === 'snapshot'
+      ? '사전 점검 스냅샷' + (when ? ' (' + esc(when) + ')' : '') + ' · ‘다시 점검’으로 지금 시점 실시간 재확인'
+      : '실시간 HTTP 점검' + (when ? ' (' + esc(when) + ')' : '');
+    var sum = '<p class="audit-summary" data-audit-summary><b>인용 원문 ' + s.total + '곳 구조 점검</b> — 열림 ' + s.ok + '곳' + (s.failed ? ' · 실패 ' + s.failed + '곳' : '') +
+      ' · FAQPage JSON-LD <b>' + s.withFaq + '곳</b> · JSON-LD(전체) ' + s.withJsonLd + '곳 · 수치 표(&lt;table&gt;) <b>' + s.withTable + '곳</b> · canonical ' + s.withCanonical + '곳 · meta description ' + s.withMetaDescription + '곳 · 질문형 제목 ' + s.withQuestionHeadings + '곳</p>';
+    var rows = (s.results || []).map(function (r) {
+      var dom = hostOf(r.domain || '', r.url) || '원문';
+      var link = extLink(r.url, esc(dom) + ' <span aria-hidden="true">↗</span>', 'audit-dom');
+      var title = r.title ? '<span class="audit-title">' + esc(r.title) + '</span>' : (r.error ? '<span class="audit-title is-err">' + esc(r.error) + '</span>' : '');
+      if (!r.ok) {
+        return '<tr><th scope="row">' + link + title + '</th><td><span class="audit-badge is-off">' + (r.status || '—') + '</span></td><td colspan="4" class="audit-fail">열지 못했습니다' + (r.error ? ' — ' + esc(r.error) : '') + '</td></tr>';
+      }
+      var ld = (r.jsonLdCount > 0) ? ((r.jsonLdTypes || []).slice(0, 3).map(function (t) { return esc(t); }).join(', ') || '있음') : '없음';
+      return '<tr' + (r.hasFaqPage ? '' : ' data-no-faq') + '><th scope="row">' + link + title + '</th>' +
+        '<td><span class="audit-badge is-ok">' + esc(String(r.status || 200)) + '</span></td>' +
+        '<td><span class="audit-flag' + (r.hasFaqPage ? ' is-on' : ' is-miss') + '">' + ld + '</span></td>' +
+        '<td><span class="audit-flag' + (r.hasTable ? ' is-on' : ' is-miss') + '">' + (r.hasTable ? '있음(' + (r.tableCount || 1) + ')' : '없음') + '</span></td>' +
+        '<td><span class="audit-flag' + (r.hasCanonical ? ' is-on' : ' is-miss') + '">' + (r.hasCanonical ? '있음' : '없음') + '</span></td>' +
+        '<td><span class="audit-flag' + (r.hasMetaDescription ? ' is-on' : ' is-miss') + '">' + (r.hasMetaDescription ? '있음' : '없음') + '</span></td></tr>';
+    }).join('');
+    var table = rows ? '<p class="matrix-hint">← 표를 좌우로 밀어 원문별 구조를 확인하세요.</p>' +
+      '<div class="audit-wrap" tabindex="0" role="region" aria-label="인용 원문 구조 점검 표">' +
+        '<table class="audit-table"><caption class="sr-only">인용 원문별 HTTP 상태·JSON-LD·수치 표·canonical·meta description 점검</caption>' +
+        '<thead><tr><th scope="col">인용 원문</th><th scope="col">HTTP</th><th scope="col">JSON-LD</th><th scope="col">수치 표</th><th scope="col">canonical</th><th scope="col">meta description</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table></div>' : '';
+    return '<div class="audit-panel" data-audit-panel data-audit-status="ok">' + sum + table +
+      '<div class="audit-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="rerun-audit">원문 구조 다시 점검</button><span class="audit-hint">' + srcNote + ' · 외부 사이트가 자동 요청을 거부하면 실패로 표시됩니다 · SSRF 방지(사설 IP 차단)</span></div>' +
+      renderOpportunityList(s.opportunities) + '</div>';
+  }
+
+  // ── 1차 근거 발행 키트 (FAQPage JSON-LD · 팩트시트 Markdown · 편집자 체크리스트) ──
+  function kstToday() {
+    try { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); } catch (e) { return ''; }
+  }
+  function mdCell(s) { return String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim(); }
+  function buildFaqItems(report, audit) {
+    var m = report.metrics, q = report.question, gap = m.gap;
+    var items = [];
+    var week = weekTextOf(report);
+    items.push({
+      q: q.text,
+      a: 'GenRank.com ' + week + ' 측정에서 이 질문의 AI 답변 ' + m.answeredModels + '곳은 인용 ' + m.totalCitations + '건을 ' + m.distinctDomains + '개 사이트에서 가져왔고, 1차 출처(공공·언론·참고자료)는 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%)입니다. [공식 기관·브랜드]의 공식 기준은 [공식 기준·수치]이며, 기준일은 [YYYY-MM-DD], 자세한 내용은 [공식 페이지 URL]에서 확인할 수 있습니다.'
+    });
+    if (gap.primaryMissingCount > 0) {
+      gap.primaryMissing.slice(0, 2).forEach(function (x) {
+        if (x.type === 'public') items.push({ q: '공공·공식 문서에서 이 내용을 어떻게 확인하나요?', a: '[정부·공공기관 문서명]에서 원문을 확인할 수 있습니다. 기준일은 [YYYY-MM-DD]이며, [공식 기관·브랜드] 공식 안내 페이지([공식 페이지 URL])에도 같은 기준을 정리했습니다.' });
+        else if (x.type === 'media') items.push({ q: '언론 보도나 보도자료로 확인할 수 있는 자료는 무엇인가요?', a: '기준표·수치·출처를 담은 1장 팩트시트를 [보도자료 URL]에 공개했습니다. 수치는 [YYYY-MM-DD] 기준이며, 기자 문의는 [이메일·전화]로 받습니다.' });
+        else items.push({ q: '이 주제의 용어 정의와 분류 기준은 어디에 있나요?', a: '용어 정의와 분류 기준을 [참고자료 페이지 URL]에 중립적으로 정리했습니다. 최종 수정일은 [YYYY-MM-DD]입니다.' });
+      });
+    }
+    items.push({ q: '공식 수치 기준표는 어디에서 확인하나요?', a: '[공식 기준표 URL]의 표에 항목별 공식 수치와 기준일([YYYY-MM-DD])을 정리했습니다. 주요 항목은 [항목 1], [항목 2], [요금·기한]입니다.' });
+    items.push({ q: '공식 문의는 어디에서 하나요?', a: '[공식 도움말·고객센터 URL]에서 절차·요금·조건을 확인할 수 있습니다. 최종 업데이트 [YYYY-MM-DD] · 문의 [이메일·전화]. 이 페이지는 GenRank.com ' + week + ' 측정을 기준으로 작성했습니다.' });
+    return items.slice(0, 5);
+  }
+  function faqJsonLdDoc(report, audit) {
+    var items = buildFaqItems(report, audit);
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      inLanguage: 'ko-KR',
+      dateModified: kstToday(),
+      about: { '@type': 'Thing', name: report.question.text },
+      mainEntity: items.map(function (it) {
+        return { '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } };
+      })
+    };
+  }
+  function faqSnippet(report, audit) {
+    return '<script type="application/ld+json">\n' + JSON.stringify(faqJsonLdDoc(report, audit), null, 2) + '\n</script>';
+  }
+
+  function factSheetMarkdown(report, audit) {
+    var m = report.metrics, q = report.question, gap = m.gap;
+    var L = [];
+    L.push('# [공식 기관·브랜드] 1차 근거 팩트시트 — ' + q.text);
+    L.push('');
+    L.push('- **대상 질문:** ' + q.text);
+    L.push('- **측정:** GenRank.com · ' + weekTextOf(report) + (report.methodology ? ' · 방법론 ' + report.methodology : ''));
+    L.push('- **발행 기준일:** [YYYY-MM-DD] (아래 공식 수치는 이 날짜 기준으로 확정)');
+    L.push('- **발행 URL:** [공식 페이지 URL]');
+    L.push('- **GenRank.com 질문 페이지:** ' + q.url + (q.categoryUrl ? ' · ' + q.categoryUrl : ''));
+    L.push('');
+    L.push('## 1. GenRank 인용 데이터 관찰');
+    L.push('');
+    L.push('- AI 답변 ' + m.answeredModels + '곳 · 인용 ' + num(m.totalCitations) + '건 · 고유 출처 ' + num(m.distinctDomains) + '곳');
+    L.push('- 1차 출처 ' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%) · 2차 자료 비중 ' + pctInt(gap.secondaryShare) + '% · 공식 안내(officialHint) 인용 ' + gap.officialHintCount + '건');
+    L.push('- 출처 유형 구성: ' + (m.typeSegments.slice().sort(function (a, b) { return b.count - a.count; }).map(function (t) { return typeLabel(t.type) + ' ' + t.count + '건(' + pctInt(t.share) + '%)'; }).join(' · ') || '-'));
+    L.push('- 1차 출처 공백: ' + (gap.primaryMissingCount ? gap.primaryMissingCount + '종 — ' + gap.primaryMissing.map(function (x) { return x.label + ' 0건'; }).join(' · ') : '없음 (공공·언론·참고자료 모두 있음)'));
+    L.push('- 2개 이상 AI 답변에 등장한 출처: ' + m.sharedDomains.length + '곳' + (m.sharedDomains.length ? ' (' + m.sharedDomains.slice(0, 3).map(function (d) { return d.domain; }).join(', ') + ')' : ''));
+    L.push('');
+    L.push('## 2. 핵심 기준표 (공식 수치로 채우세요)');
+    L.push('');
+    L.push('| 항목 | 공식 수치·기준 | 근거 문서 | 기준일 | 확인자 |');
+    L.push('| --- | --- | --- | --- | --- |');
+    L.push('| 공식 명칭·서비스 범위 | [ ] | [ ] | [YYYY-MM-DD] | [ ] |');
+    L.push('| 가격·요금·이용 조건 | [ ] | [ ] | [YYYY-MM-DD] | [ ] |');
+    gap.primaryMissing.slice(0, 3).forEach(function (x) {
+      if (x.type === 'public') L.push('| 공공·공식 문서 기준 | [ ] | [정부·공공기관 문서 URL] | [YYYY-MM-DD] | [ ] |');
+      else if (x.type === 'media') L.push('| 언론 보도·보도자료 수치 | [ ] | [보도자료 URL] | [YYYY-MM-DD] | [ ] |');
+      else L.push('| 용어 정의·분류 기준 | [ ] | [참고자료 페이지 URL] | [YYYY-MM-DD] | [ ] |');
+    });
+    L.push('| 상담·문의 창구 | [ ] | [공식 도움말 URL] | [YYYY-MM-DD] | [ ] |');
+    L.push('');
+    L.push('## 3. 빠진 공식 근거 항목 (발행 체크)');
+    L.push('');
+    if (gap.primaryMissingCount) {
+      gap.primaryMissing.forEach(function (x) {
+        if (x.type === 'public') L.push('- [ ] **공공 0건** — 정부·공공기관 기준·통계를 표와 수치로 정리한 공식 안내 페이지를 공개하고 원문 링크·기준일을 명시');
+        else if (x.type === 'media') L.push('- [ ] **언론 0건** — 기준표·수치·출처를 담은 1장 팩트시트(공개 URL)를 보도자료에 붙이고 기자 문의처·기준일을 명시');
+        else L.push('- [ ] **참고자료 0건** — 용어 정의·분류·역사를 중립적으로 정리한 기준 페이지(최종 수정일 명시)를 공개');
+      });
+    } else {
+      L.push('- [ ] 1차 출처 3종(공공·언론·참고자료)이 모두 인용됨 — 원문의 기준일과 수치가 지금도 같은지 확인');
+    }
+    if (gap.officialHintCount === 0) L.push('- [ ] **공식 도움말·FAQ 0건** — 절차·요금·조건을 Q&A 형식으로 정리하고 FAQPage JSON-LD를 붙인 공식 페이지 게시');
+    var s = audit || null;
+    if (s && s.ok != null) {
+      if (s.withFaq === 0) L.push('- [ ] **FAQPage JSON-LD 없음** — 상위 인용 ' + s.ok + '곳 모두 없음 → 키트 01을 공식 페이지 <head>에 삽입');
+      else if (s.withFaq < s.ok) L.push('- [ ] **FAQPage JSON-LD 보완** — 상위 인용 ' + s.ok + '곳 중 ' + s.withFaq + '곳만 보유, ' + (s.ok - s.withFaq) + '곳 없음 → 키트 01을 공식 페이지 <head>에 삽입');
+      if (s.withTable === 0) L.push('- [ ] **수치 표(<table>) 없음** — 상위 인용 ' + s.ok + '곳 모두 없음 → 핵심 기준표를 HTML <table>로 게시');
+      if (s.withCanonical < s.ok) L.push('- [ ] **canonical 없음** — 상위 인용 ' + (s.ok - s.withCanonical) + '곳 → 공식 페이지에 <link rel="canonical"> 설정');
+      if (s.withMetaDescription < s.ok) L.push('- [ ] **meta description 없음** — 상위 인용 ' + (s.ok - s.withMetaDescription) + '곳 → 질문 핵심 문장과 기준일을 설명으로 설정');
+      if (s.withQuestionHeadings === 0) L.push('- [ ] **질문형 제목 없음** — 상위 인용 ' + s.ok + '곳 모두 없음 → FAQ 질문을 <h2>·<h3> 제목으로 배치');
+    }
+    L.push('');
+    L.push('## 4. 인용 원문 구조 점검' + (s && s.auditedAt ? ' (점검일 ' + String(s.auditedAt).slice(0, 10) + ')' : ''));
+    L.push('');
+    if (s && s.results && s.results.length) {
+      L.push('| 인용 원문 | HTTP | JSON-LD | 수치 표 | canonical | meta description |');
+      L.push('| --- | --- | --- | --- | --- | --- |');
+      s.results.forEach(function (r) {
+        var dom = hostOf(r.domain || '', r.url) || r.url;
+        if (!r.ok) { L.push('| ' + mdCell(dom) + ' | ' + mdCell(r.status || '—') + ' | 열지 못함 (' + mdCell(r.error || '') + ') | — | — | — |'); return; }
+        var ld = (r.jsonLdCount > 0) ? ((r.hasFaqPage ? 'FAQPage 있음' : 'FAQPage 없음') + ' · ' + ((r.jsonLdTypes || []).slice(0, 2).join(', ') || '기타')) : '없음';
+        L.push('| ' + mdCell(dom) + ' | ' + mdCell(r.status) + ' | ' + mdCell(ld) + ' | ' + (r.hasTable ? '있음(' + (r.tableCount || 1) + ')' : '없음') + ' | ' + (r.hasCanonical ? '있음' : '없음') + ' | ' + (r.hasMetaDescription ? '있음' : '없음') + ' |');
+      });
+    } else {
+      L.push('아직 원문 구조 점검 전입니다. Citation Lens 보고서의 ‘원문 구조 점검’을 실행하면 상위 인용 URL을 실제로 열어 JSON-LD·수치 표·canonical을 표로 채웁니다.');
+    }
+    L.push('');
+    L.push('## 5. 출처');
+    L.push('');
+    L.push('- GenRank.com 질문 페이지: ' + q.url);
+    if (q.categoryUrl) L.push('- GenRank.com 카테고리 순위: ' + q.categoryUrl);
+    L.push('- GenRank.com 주간 출처 지수: https://www.genrank.com/ko-kr/sources');
+    L.push('- Citation Lens 보고서: [이 보고서 URL]');
+    L.push('');
+    L.push('_Citation Lens가 GenRank.com 공개 데이터를 가공한 초안이며 GenRank.com의 공식 발표·보증이 아닙니다. [ ] 부분을 공식 수치로 채워 게시하세요._');
+    return L.join('\n');
+  }
+
+  function editorChecklistMarkdown(report, audit) {
+    var m = report.metrics, q = report.question, gap = m.gap;
+    var s = audit || null;
+    var L = [];
+    L.push('# 편집자·팀 전달용 실행 체크리스트 — ' + q.text);
+    L.push('');
+    L.push('- **대상 질문:** ' + q.text);
+    L.push('- **GenRank.com 질문 페이지:** ' + q.url);
+    L.push('- **목표 게시 위치:** [공식 페이지 URL] · **담당자:** [이름] · **요청 기한:** [YYYY-MM-DD]');
+    L.push('');
+    L.push('## A. 콘텐츠 (담당: 콘텐츠 책임자)');
+    L.push('');
+    L.push('- [ ] 팩트시트의 모든 [ ] 빈칸을 공식 수치와 기준일(YYYY-MM-DD)로 채웠다');
+    L.push('- [ ] 공식 명칭과 URL을 확인했다 (GenRank.com 질문 페이지: ' + q.url + ')');
+    if (gap.primaryMissingCount) {
+      L.push('- [ ] 빠진 1차 출처 유형 ' + gap.primaryMissingCount + '종(' + gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ')을 각각 전용 자료로 보완했다: ' + gap.primaryMissing.map(function (x) { return x.type === 'media' ? '보도자료·팩트시트' : (x.type === 'public' ? '공공 문서 기준 페이지' : '용어 정의·참고자료 페이지'); }).join(', '));
+    } else {
+      L.push('- [ ] 1차 출처 3종(공공·언론·참고자료) 원문의 기준일과 수치를 다시 확인했다');
+    }
+    L.push('- [ ] 모든 수치에 기준일과 원문 링크를 붙였다');
+    L.push('- [ ] FAQ 질문 ' + buildFaqItems(report, audit).length + '개를 확정하고, 각 답을 2~3문장으로 다듬었다');
+    L.push('');
+    L.push('## B. 기술 (담당: 웹·마케팅 담당자)');
+    L.push('');
+    L.push('- [ ] 공식 페이지 <head>에 FAQPage JSON-LD(<script type="application/ld+json">)를 넣었다 — 발행 키트 01 복사');
+    L.push('- [ ] Google 리치 결과 테스트에서 FAQPage 인식·구문 오류 0을 확인했다');
+    L.push('- [ ] <link rel="canonical">과 <meta name="description">을 이 페이지에 맞게 설정했다');
+    L.push('- [ ] 핵심 수치를 HTML <table>로 게시했다 (표를 이미지로만 올리지 않았다)');
+    L.push('- [ ] FAQ 질문을 <h2>·<h3> 제목으로, 답을 바로 아래 문단으로 배치했다');
+    L.push('- [ ] og:title·og:description이 질문의 핵심 문장을 담도록 설정했다');
+    if (s && s.ok != null) {
+      if (s.withFaq === 0) L.push('- [ ] 상위 인용 ' + s.ok + '곳 모두 FAQPage JSON-LD가 없었다 — 게시 후 리치 결과 테스트로 확인');
+      if (s.withTable === 0) L.push('- [ ] 상위 인용 ' + s.ok + '곳 모두 <table> 수치 표가 없었다 — 기준표를 HTML <table>로 게시');
+      if (s.withCanonical < s.ok) L.push('- [ ] 상위 인용 ' + (s.ok - s.withCanonical) + '곳에 canonical이 없었다 — 공식 페이지 canonical 설정 확인');
+    }
+    L.push('');
+    L.push('## C. 게시 후 (담당: 마케팅 담당자)');
+    L.push('');
+    L.push('- [ ] 공식 페이지 게시 후 URL이 sitemap·내부 링크에 반영됐는지 확인했다');
+    L.push('- [ ] 게시 URL을 GenRank.com 질문 페이지·보도자료·고객센터에서 안내했다 (공개 절차에 따른 경우)');
+    L.push('- [ ] Citation Lens 보고서에서 ‘새 측정 주 확인’을 눌러 같은 질문의 다음 측정 주를 확인했다');
+    L.push('- [ ] 이 질문을 ‘저장하고 매주 추적’해 측정 주 변화를 내 기준점으로 기록했다');
+    L.push('');
+    L.push('_Citation Lens — 1차 근거 발행 스튜디오가 생성한 편집·기술 체크리스트 초안입니다._');
+    return L.join('\n');
+  }
+
+  function buildPublishingKit(report, audit) {
+    var slug = (report.question && report.question.slug) || 'question';
+    var doc = faqJsonLdDoc(report, audit);
+    var json = JSON.stringify(doc, null, 2);
+    var snippet = '<script type="application/ld+json">\n' + json + '\n</script>';
+    return {
+      slug: slug,
+      faq: {
+        doc: doc, items: buildFaqItems(report, audit), json: json, snippet: snippet,
+        filename: 'citation-lens-faq-' + slug + '.json'
+      },
+      facts: { markdown: factSheetMarkdown(report, audit), filename: 'citation-lens-factsheet-' + slug + '.md' },
+      checklist: { markdown: editorChecklistMarkdown(report, audit), filename: 'citation-lens-editor-checklist-' + slug + '.md' }
+    };
+  }
+
+  function renderPublishingKit(report, audit) {
+    var kit = buildPublishingKit(report, audit);
+    var s = audit && audit.ok != null ? audit : null;
+    var lead = s
+      ? '상위 인용 ' + s.ok + '곳 원문 구조 점검 결과(FAQPage JSON-LD ' + s.withFaq + '곳 · 수치 표 ' + s.withTable + '곳)와 GenRank 인용 데이터를 반영해 3종 초안을 자동 생성했습니다. [ ] 빈칸만 공식 값으로 채워 게시하세요.'
+      : 'GenRank 인용 데이터 기준으로 3종 초안을 자동 생성했습니다. 원문 구조 점검을 실행하면 FAQPage JSON-LD·수치 표 유무까지 반영합니다. [ ] 빈칸만 공식 값으로 채워 게시하세요.';
+    function card(no, kind, title, desc, body, filename, copyLabel) {
+      return '<article class="kit-card" id="kit-' + attr(kind) + '" data-kit-card="' + attr(kind) + '">' +
+        '<div class="kit-head"><span class="kit-no">키트 ' + no + '</span><h3>' + esc(title) + '</h3></div>' +
+        '<p class="kit-desc">' + esc(desc) + '</p>' +
+        '<div class="kit-actions">' +
+          '<button class="btn btn-primary btn-sm" type="button" data-action="copy-kit" data-kit="' + attr(kind) + '">' + esc(copyLabel) + '</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-action="download-kit" data-kit="' + attr(kind) + '">' + esc(filename) + ' 내려받기</button>' +
+        '</div>' +
+        '<details class="kit-details" open><summary>미리 보기</summary><pre class="kit-pre" data-kit-pre="' + attr(kind) + '">' + esc(body) + '</pre></details>' +
+      '</article>';
+    }
+    return '<div class="kit-root" data-kit-root>' +
+      '<p class="kit-lead">' + esc(lead) + '</p>' +
+      '<div class="kit-grid">' +
+        card('01', 'faq', 'FAQPage JSON-LD 스키마 코드', '질문 + 데이터 기반 핵심 Q&A ' + kit.faq.items.length + '개. 공식 페이지 <head>에 그대로 붙이는 <script type="application/ld+json"> 블록입니다. (내려받기는 순수 .json)', kit.faq.snippet, kit.faq.filename, 'FAQPage JSON-LD 복사') +
+        card('02', 'facts', '1차 근거 팩트시트 Markdown 초안', '질문 · GenRank 인용 관찰 · 핵심 기준표(표) · 빠진 공식 근거 항목 템플릿 · 인용 원문 구조 점검 표. 보도자료·공식 페이지 원문으로 바로 옮길 수 있습니다.', kit.facts.markdown, kit.facts.filename, '팩트시트 Markdown 복사') +
+        card('03', 'checklist', '편집자·팀 전달용 실행 체크리스트', '콘텐츠 책임자 · 웹 담당자 · 마케팅 담당자에게 그대로 전달하는 체크박스 목록(JSON-LD 삽입·리치 결과 테스트·canonical·<table>·게시 후 확인).', kit.checklist.markdown, kit.checklist.filename, '체크리스트 Markdown 복사') +
+      '</div>' +
+      '<p class="kit-note">다운로드는 파일명 그대로 브라우저로 내려받습니다: <code>' + esc(kit.faq.filename) + '</code> · <code>' + esc(kit.facts.filename) + '</code> · <code>' + esc(kit.checklist.filename) + '</code></p>' +
+    '</div>';
   }
 
   function renderQuestionRow(report, opts) {
@@ -1211,27 +1559,28 @@
     var badge = opts.live
       ? '<span class="q-badge q-badge-live">GenRank API 실응답</span>'
       : '<span class="q-badge">2026-52주 스냅샷</span>';
-    // 구조적 발견: 한 줄 발견(합의도·공백)을 보완해 합의 집단·고립 AI 구성을 바로 보여 준다
-    var gapBadge = '';
-    var gapTxt = '';
-    if (m.consensus) {
-      var cons = m.consensus;
-      gapTxt = m.gap.primaryMissingCount
-        ? ('1차 출처 공백 ' + m.gap.primaryMissingCount + '종(' + m.gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ')')
-        : '1차 출처 공백 없음';
-      gapBadge = '<span class="q-gap" data-agreement="' + attr(cons.agreementPct) + '" data-gap-count="' + m.gap.primaryMissingCount + '"><b>6개 AI 합의 구조</b> 합의 집단 ' + cons.clusterCount + '개(' + cons.clusters.map(function (c) { return c.length; }).join('·') + ')' +
-        (cons.isolatedModels.length ? ' · 고립 AI ' + cons.isolatedModels.length + '곳(' + esc(cons.isolatedModels.map(function (x) { return x.name; }).join(', ')) + ')' : ' · 고립 AI 없음') +
-        ' · 같은 출처 공유 ' + cons.sharedPairs + '/' + cons.comparablePairs + '쌍(' + pctInt(cons.sharedPairShare) + '%)' + ' · ' + esc(gapTxt) + '</span>';
+    // '공략 가능 빈틈' — 원문 구조 점검(JSON-LD·수치 표)이 있으면 그 수치를, 없으면 GenRank 인용 데이터 빈틈을 바로 표시
+    var oppHtml = '';
+    var oppTxt = '';
+    var s = opts.auditSummary || null;
+    if (s) {
+      oppTxt = '상위 인용 ' + s.ok + '곳 중 FAQPage JSON-LD ' + s.withFaq + '곳 · 수치 표 ' + s.withTable + '곳' +
+        (s.opportunities && s.opportunities.length ? ' — ' + s.opportunities[0].title : '');
+    } else if (m.opportunity && m.opportunity.length) {
+      oppTxt = m.opportunity.slice(0, 2).map(function (o) { return o.title; }).join(' · ');
     }
-    // 주간 변화 프리뷰: 저장하지 않아도 전주(지난 측정 주) 대비 변화를 보여 준다
+    if (oppTxt) {
+      oppHtml = '<span class="q-opp" data-opp-badge><b>공략 가능 빈틈</b> ' + esc(oppTxt) + '</span>';
+    }
     var weekBadge = '';
     var weekTxt = shortDiffText(opts.prevSnapshot, report);
     if (weekTxt) {
       weekBadge = '<span class="q-week"><b>주간 변화 프리뷰</b> 전주(' + esc(opts.prevSnapshot.weekStart || '') + ') 대비 ' + esc(weekTxt) + ' — 저장하면 내 기준점으로 추적</span>';
     }
     var savedBtn = '<button class="q-save-btn" type="button" data-action="save-row" data-slug="' + attr(slug) + '" aria-pressed="' + (opts.saved ? 'true' : 'false') + '">' + (opts.saved ? '저장됨 ✓' : '저장하고 매주 추적') + '</button>';
+    var kitHref = '/q/' + slug + '#kit';
     return '' +
-      '<li class="q-row" data-demo-row data-qtext="' + attr((q.text + ' ' + cat + ' ' + headline + ' ' + gapTxt + ' ' + slug).toLowerCase()) + '" data-genrank-url="' + attr(q.url) + '">' +
+      '<li class="q-row" data-demo-row data-qtext="' + attr((q.text + ' ' + cat + ' ' + headline + ' ' + oppTxt + ' ' + slug).toLowerCase()) + '" data-genrank-url="' + attr(q.url) + '">' +
         '<div class="q-card">' +
           '<a class="q-link" href="/q/' + attr(slug) + '" data-link data-slug="' + attr(slug) + '">' +
             '<span class="q-no">' + idx + '</span>' +
@@ -1239,7 +1588,7 @@
               '<span class="q-text">' + esc(q.text) + '</span>' +
               '<span class="q-meta">' + esc(metaLine) + ' ' + badge + '</span>' +
               '<span class="q-finding"><b>한 줄 발견</b> ' + esc(headline) + '</span>' +
-              gapBadge +
+              oppHtml +
               weekBadge +
             '</span>' +
             '<span class="q-mix">' + mixBar(m.typeSegments, { cls: 'mixbar-sm' }) + '</span>' +
@@ -1249,6 +1598,7 @@
             '<span class="q-links-label">GenRank.com 질문 페이지</span>' +
             extLink(q.url, esc(String(q.url || '').replace(/^https?:\/\//, '')) + ' ↗', 'q-ext') +
             (q.categoryUrl ? extLink(q.categoryUrl, '카테고리 순위 ↗', 'q-ext') : '') +
+            '<a class="q-kit-link" href="' + attr(kitHref) + '" data-link data-kit-open="' + attr(slug) + '">발행 키트 바로 열기 →</a>' +
             savedBtn +
           '</div>' +
         '</div>' +
@@ -1266,6 +1616,7 @@
     var savedSlugSet = {};
     saved.forEach(function (s) { if (s && s.slug) savedSlugSet[s.slug] = 1; });
     var prevSnaps = demo.prevSnapshots || {};
+    var demoAudits = demo.audits || {};
     var reports = [];
     if (liveMode) {
       reports = featured.items;
@@ -1281,13 +1632,19 @@
     }
     var rows = reports.map(function (r, i) {
       var slug = r.question.slug;
-      return renderQuestionRow(r, { index: i + 1, live: liveMode, prevSnapshot: r.prevSnapshot || prevSnaps[slug] || null, saved: !!savedSlugSet[slug] });
+      var as = null;
+      if (liveMode) {
+        as = (opts.auditSummaries && opts.auditSummaries[slug]) || null;
+      } else if (demoAudits[slug] && demoAudits[slug].results) {
+        as = summarizeAudit(r, demoAudits[slug].results, { auditedAt: demoAudits[slug].auditedAt });
+      }
+      return renderQuestionRow(r, { index: i + 1, live: liveMode, prevSnapshot: r.prevSnapshot || prevSnaps[slug] || null, saved: !!savedSlugSet[slug], auditSummary: as });
     }).join('');
 
-    var sectionTitle = liveMode ? '지금 GenRank API가 답한 질문' : '2026-52주 질문 해부';
+    var sectionTitle = liveMode ? '지금 GenRank API가 답한 질문' : '2026-52주 질문 — 공략 가능 빈틈과 발행 키트';
     var sectionDesc = liveMode
-      ? '배포 서버가 GenRank API v2에서 지금 불러온 실응답입니다. 질문을 누르면 같은 응답으로 보고서를 엽니다.'
-      : '공개 에디션 질문 페이지의 이름·출처를 2026-52주 스냅샷으로 정리했습니다. API를 연결하면 이 자리에 지금의 GenRank API 실응답이 표시됩니다.';
+      ? '배포 서버가 GenRank API v2에서 지금 불러온 실응답입니다. 질문을 누르면 같은 응답으로 보고서와 발행 키트를 엽니다.'
+      : '공개 에디션 질문의 이름·출처를 2026-52주 스냅샷으로 정리하고, 상위 인용 원문의 구조(JSON-LD·수치 표·canonical)를 실제로 점검해 빈틈을 붙였습니다. API를 연결하면 이 자리에 지금의 GenRank API 실응답이 표시됩니다.';
     var featuredStatus = '';
     if (liveMode) {
       featuredStatus = '<p class="featured-status is-ok" data-featured-status><i class="conn-dot" aria-hidden="true"></i>GenRank API 실응답 · 측정 주 ' + esc(featured.weekStart || '') + ' · ' + reports.length + '개 질문' +
@@ -1298,7 +1655,7 @@
     } else if (connected) {
       featuredStatus = '<p class="featured-status is-loading" data-featured-status>GenRank API에서 실응답을 불러오는 중… <button class="btn btn-ghost btn-sm" type="button" data-action="check-new-week">새 측정 주 확인</button></p>';
     } else {
-      featuredStatus = '<p class="featured-status" data-featured-status>체험 모드 — 2026-52주 공개 에디션 스냅샷 3개 질문입니다. 전주(2026-51주) 대비 주간 변화 프리뷰도 함께 표시합니다. 상단 ‘체험 모드 · API 연결’로 키를 연결하면 이 자리에 GenRank API 실응답이 표시되고 ‘새 측정 주 확인’으로 최신 측정 주를 갱신할 수 있습니다.</p>';
+      featuredStatus = '<p class="featured-status" data-featured-status>체험 모드 — 2026-52주 공개 에디션 스냅샷 3개 질문입니다. 상위 인용 원문 구조 점검 스냅샷과 전주(2026-51주) 대비 주간 변화 프리뷰도 함께 표시합니다. 상단 ‘체험 모드 · API 연결’로 키를 연결하면 이 자리에 GenRank API 실응답이 표시되고 ‘새 측정 주 확인’으로 최신 측정 주를 갱신할 수 있습니다.</p>';
     }
 
     var stats = b ? '' +
@@ -1320,7 +1677,7 @@
     var savedHtml = '';
     if (saved.length) {
       savedHtml = '<section class="saved-section" aria-label="저장한 질문">' +
-        '<div class="section-head"><h2>저장한 질문 · 내 기준점과 측정 주 변화 추적</h2><p>이 브라우저에만 저장됩니다. 질문을 저장하면 그 시점의 스냅샷이 <b>내 기준점</b>이 되어, 측정 주가 바뀌면 점수·1차 출처·교차 인용률·AI 합의도 변화를 내 기준으로 비교해 보여 줍니다.</p></div>' +
+        '<div class="section-head"><h2>저장한 질문 · 내 기준점과 측정 주 변화 추적</h2><p>이 브라우저에만 저장됩니다. 질문을 저장하면 그 시점의 스냅샷이 <b>내 기준점</b>이 되어, 측정 주가 바뀌면 점수·1차 출처·복수 답변 인용 출처 비율·1차 출처 공백 변화를 내 기준으로 보여 줍니다.</p></div>' +
         '<ol class="question-index">' + saved.map(function (s) {
           var diffLine = '';
           if (s.diff && !s.diff.sameWeek) {
@@ -1341,14 +1698,15 @@
       '<main class="landing">' +
         '<section class="hero">' +
           '<div class="hero-copy">' +
-            '<p class="kicker">AI 답변 인용 검증 · GENRANK.COM 공개 데이터 · 2026-52주 · AI 서비스 6곳</p>' +
-            '<h1>AI는 답을 내기 전에,<br><em>무엇을</em> 읽었을까.</h1>' +
-            '<p class="who-when"><b>누가, 어느 순간에 여나</b> — AI 검색 답에 브랜드·제품·정책이 오를 때, 마케터·PR·에디터가 그 답의 근거가 독립적인지·1차 출처인지 10초 안에 확인해 슬랙·보고서에 붙여 넣는 순간.</p>' +
-            '<p class="lede">질문 하나를 고르면 6개 AI 서비스의 답변이 인용한 출처를 유형별로 나누고, 겹치는 근거와 한쪽으로 쏠린 근거를 찾아냅니다. AI 답변을 인용하거나 추천을 근거로 결정하기 전에, 그 답이 무엇을 읽었는지 확인하세요.</p>' +
+            '<p class="kicker">1차 근거 발행 스튜디오 · GENRANK.COM 공개 데이터 · 2026-52주 · AI 서비스 6곳</p>' +
+            '<h1>AI가 인용할 <em>1차 근거</em>를,<br>3분 만에 발행.</h1>' +
+            '<p class="hero-motto">“AI는 답을 내기 전에, 무엇을 읽었을까” — 그 답에 읽힐 <b>공식 페이지</b>를 오늘 만드세요.</p>' +
+            '<p class="who-when"><b>누가, 어느 순간에 여나</b> — 로컬·중소 서비스 콘텐츠 담당자(1인 운영자)가 자사 공식 페이지 대신 제3자 블로그만 AI 답변에 인용되는 걸 발견한 직후, 3분 안에 공식 팩트시트와 FAQ JSON-LD를 뽑아 자사 사이트에 게시하는 순간.</p>' +
+            '<p class="lede">질문 하나를 고르면 6개 AI 답변이 인용한 상위 원문을 실제로 열어 <b>JSON-LD·수치 표(&lt;table&gt;)·canonical</b>을 점검하고, GenRank 인용 횟수·1차 출처 공백과 교차해 <b>AI가 참조할 1차 근거 빈틈</b>을 짚어 줍니다. 버튼 한 번으로 <b>FAQPage JSON-LD·팩트시트·편집자 체크리스트</b> 3종 발행 키트를 만들어 복사·다운로드하세요.</p>' +
             '<form class="search" role="search" data-form="search" autocomplete="off">' +
               '<label class="sr-only" for="q">질문이나 키워드 검색</label>' +
               '<input id="q" name="q" type="search" placeholder="질문·키워드 검색 (예: 치과, 스토어, 알트코인)" maxlength="100">' +
-              '<button class="btn btn-primary" type="submit">해부하기 <span aria-hidden="true">→</span></button>' +
+              '<button class="btn btn-primary" type="submit">빈틈 찾기 <span aria-hidden="true">→</span></button>' +
             '</form>' +
             '<div class="chip-row" aria-label="추천 검색어">' +
               '<span class="chip-label">바로 검색</span>' +
@@ -1357,7 +1715,7 @@
               '<button class="chip" type="button" data-quick-q="알트코인">알트코인</button>' +
               '<button class="chip" type="button" data-quick-q="은행">은행</button>' +
             '</div>' +
-            '<p class="search-hint" data-search-hint>' + (connected ? 'GenRank API에 연결됐습니다. 키워드를 검색하면 GenRank.com 카테고리 → 질문 → 실응답 보고서까지 이어집니다. 아래 질문도 지금 API 실응답으로 불러옵니다.' : '체험 모드 · 아래 2026-52주 공개 에디션 질문 3개를 바로 열 수 있습니다. API를 연결하면 전체 질문을 검색하고, 아래 질문도 실응답으로 불러옵니다.') + '</p>' +
+            '<p class="search-hint" data-search-hint>' + (connected ? 'GenRank API에 연결됐습니다. 키워드를 검색하면 GenRank.com 카테고리 → 질문 → 실응답 보고서 → 발행 키트까지 이어집니다. 아래 질문도 지금 API 실응답으로 불러옵니다.' : '체험 모드 · 아래 2026-52주 공개 에디션 질문 3개를 바로 열 수 있습니다. API를 연결하면 전체 질문을 검색하고, 아래 질문도 실응답으로 불러옵니다.') + '</p>' +
           '</div>' +
           '<aside class="week-note" aria-label="이번 주 출처 지수">' +
             '<p class="note-label">이번 주 출처 지수 <span>2026-52</span></p>' + stats +
@@ -1379,17 +1737,17 @@
         '<section class="how" aria-label="읽는 법">' +
           '<h2>이렇게 읽습니다</h2>' +
           '<div class="how-grid">' +
-            '<div class="how-item"><span class="how-no">01</span><h3>근거 공백 & 다음 행동</h3><p>6개 AI 합의도와 빠진 1차 출처(공백)를 먼저 진단하고, 지금 만들 페이지·자료를 처방 카드로 제시합니다. ‘실무 액션 브리프’로 1클릭 복사합니다.</p></div>' +
-            '<div class="how-item"><span class="how-no">02</span><h3>근거 지도</h3><p>여섯 AI가 각각 어떤 이름을 말하고 어떤 사이트를 인용했는지 한 줄씩 보여 줍니다. 출처 한 칸을 누르면 원문 링크와 답변 원문이 열립니다.</p></div>' +
-            '<div class="how-item"><span class="how-no">03</span><h3>출처 성향 & 교차 인용</h3><p>인용이 어느 유형에 쏠렸는지 이번 주 전체 출처 지수와 비교하고, 같은 출처를 여러 AI가 봤는지 매트릭스로 확인합니다.</p></div>' +
-            '<div class="how-item"><span class="how-no">04</span><h3>인용 전 확인</h3><p>링크 상태와 페이지 제목을 실제로 확인하고, 인용 전에 열어 볼 원문 체크리스트를 만듭니다. 체크 상태는 이 브라우저에 저장됩니다.</p></div>' +
+            '<div class="how-item"><span class="how-no">01</span><h3>발행 빈틈</h3><p>인용된 상위 원문을 실제로 열어 FAQPage JSON-LD·수치 표·canonical 유무를 확인하고, GenRank 인용 데이터의 1차 출처 공백·출처 유형 구성과 교차해 AI가 참조할 빈틈을 짚습니다.</p></div>' +
+            '<div class="how-item"><span class="how-no">02</span><h3>1차 근거 발행 키트</h3><p>질문에 바로 붙일 수 있는 FAQPage JSON-LD 스키마 코드, 팩트시트 Markdown 초안, 편집자·팀 전달 체크리스트 3종을 자동 생성해 미리 보고 복사·다운로드(<code>.json</code>/<code>.md</code>)합니다.</p></div>' +
+            '<div class="how-item"><span class="how-no">03</span><h3>근거 지도</h3><p>여섯 AI가 각각 어떤 이름을 말하고 어떤 사이트를 인용했는지 한 줄씩 보여 줍니다. 출처 한 칸을 누르면 원문 링크와 답변 원문이 열립니다.</p></div>' +
+            '<div class="how-item"><span class="how-no">04</span><h3>출처 유형 구성 · 인용 범위</h3><p>인용이 어떤 유형의 사이트에서 왔는지 이번 주 전체 출처 지수와 나란히 두고, 출처별로 몇 개 AI 답변에 등장했는지 확인합니다. 링크 상태와 체크리스트로 원문을 검증합니다.</p></div>' +
           '</div>' +
-          '<p class="how-more"><b>재방문 장치</b> — 각 질문의 <b>주간 변화 프리뷰(전주 대비)</b>는 저장하지 않아도 첫 화면에서 바로 보이고, 질문을 ‘저장하고 매주 추적’하면 그 시점이 내 기준점이 되어 다음 측정 주부터 ‘내 저장 시점 대비’ 변화를 비교합니다. 보고서의 ‘실무 액션 브리프’와 ‘공유용 근거 검증 브리프’는 Markdown·Slack 형식으로 한 번에 복사해 슬랙·노션·보고서에 붙여 넣을 수 있습니다.</p>' +
+          '<p class="how-more"><b>재방문 장치</b> — 각 질문의 <b>주간 변화 프리뷰(전주 대비)</b>는 저장하지 않아도 첫 화면에서 바로 보이고, 질문을 ‘저장하고 매주 추적’하면 그 시점이 내 기준점이 되어 다음 측정 주부터 ‘내 저장 시점 대비’ 변화를 보여 줍니다. 보고서의 ‘실무 액션 브리프’와 ‘공유용 근거 브리프’는 Markdown·Slack 형식으로 한 번에 복사할 수 있습니다.</p>' +
         '</section>' +
 
         '<section class="method-note" aria-label="데이터 안내">' +
           '<h2>데이터와 한계</h2>' +
-          '<p>이 화면은 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">GenRank.com</a> 공개 데이터를 Citation Lens가 가공한 분석입니다. GenRank.com의 공식 발표나 보증이 아니며, 순위나 브랜드를 평가·보증하지 않습니다. 출처 유형은 GenRank.com API가 제공하는 분류를 우선 사용하고, 비어 있으면 도메인 규칙으로 추정합니다(추정값은 화면에 표시). ‘근거 점검 점수’는 Citation Lens 자체 지표로 GenRank.com 점수와 무관합니다. 질문 하나의 수치는 답변 표본이 적어 방향성으로만 읽어야 합니다.</p>' +
+          '<p>이 화면은 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">GenRank.com</a> 공개 데이터를 Citation Lens가 가공한 분석입니다. GenRank.com의 공식 발표나 보증이 아니며, 순위나 브랜드를 평가·보증하지 않습니다. 출처 유형은 GenRank.com API가 제공하는 분류를 우선 사용하고, 비어 있으면 도메인 규칙으로 추정합니다(추정값은 화면에 표시). ‘근거 점검 점수’는 Citation Lens 자체 지표로 GenRank.com 점수와 무관합니다. 질문 하나의 수치는 답변 표본이 적어 방향성으로만 읽어야 합니다. 발행 키트의 [ ] 빈칸은 공식 값으로 채워 쓰는 초안입니다.</p>' +
         '</section>' +
       '</main>' +
       renderFooter({ week: '2026-52주(2026-12-20 측정)', methodology: 'v7.2', questionUrl: '', sourcesUrl: 'https://www.genrank.com/ko-kr/sources' });
@@ -1424,6 +1782,8 @@
     var modeTag = report.demo
       ? '<span class="tag tag-demo">체험 모드 · 2026-52주 공개 에디션 스냅샷</span>'
       : '<span class="tag tag-live">GenRank API 실응답</span>';
+    var audit = opts.audit || null;
+    var auditSummary = (audit && audit.status === 'ok' && audit.summary) ? audit.summary : null;
 
     var respHtml = report.responses.map(function (r) {
       var hiddenNote = '';
@@ -1483,15 +1843,15 @@
         '</details>';
     }).join('');
 
-    // 출처 성향
+    // 출처 유형 구성
     var legendHtml = renderLegend(m.typeSegments);
-    var biasLegend = '<ul class="bias-legend">' + m.typeSegments.slice().sort(function (a, b) { return b.count - a.count; }).map(function (s) {
-      return '<li>' + sw(s.type) + '<span class="bl-name">' + esc(typeLong(s.type)) + '</span><b>' + s.count + '건</b><span class="bl-pct">' + pctInt(s.share) + '%</span></li>';
+    var typesLegend = '<ul class="types-legend">' + m.typeSegments.slice().sort(function (a, b) { return b.count - a.count; }).map(function (s) {
+      return '<li>' + sw(s.type) + '<span class="tl-name">' + esc(typeLong(s.type)) + '</span><b>' + s.count + '건</b><span class="tl-pct">' + pctInt(s.share) + '%</span></li>';
     }).join('') + '</ul>';
 
     var compareHtml = '';
     if (m.compare && baselineValid(report.baseline)) {
-      compareHtml = '<table class="compare"><caption class="sr-only">이 질문과 2026-52주 전체 출처 지수의 출처 유형 비중 비교</caption>' +
+      compareHtml = '<table class="compare"><caption class="sr-only">이 질문과 2026-52주 전체 출처 지수의 출처 유형 비중</caption>' +
         '<thead><tr><th scope="col">출처 유형</th><th scope="col">이 질문</th><th scope="col">전체 ' + esc(report.baseline.week || '지수') + '</th></tr></thead><tbody>' +
         m.compare.map(function (c) {
           var qPct = pctInt(c.qShare), bPct = pctInt(c.bShare);
@@ -1502,10 +1862,10 @@
         }).join('') + '</tbody></table>' +
         '<p class="note">전체 지수(2026-52주, GenRank.com 출처 지수)는 유형별 ‘인용 답변’ 비중의 표면 합이고, 이 질문은 인용 건수 기준이라 집계 단위가 다릅니다. 큰 차이의 방향을 읽는 참고용입니다. <a href="' + attr(report.baseline.url) + '" target="_blank" rel="noopener noreferrer">출처: GenRank.com 출처 지수 ↗</a></p>';
     } else {
-      compareHtml = '<p class="note">전체 출처 지수 기준선을 불러오지 못해 비교를 생략했습니다.</p>';
+      compareHtml = '<p class="note">전체 출처 지수 기준선을 불러오지 못해 기준선 표를 생략했습니다.</p>';
     }
 
-    // 교차 인용 매트릭스
+    // 출처별 인용 범위 매트릭스 (출처 × AI 답변)
     var matrixModels = report.models;
     var matRows = [];
     function matRow(d) {
@@ -1526,20 +1886,16 @@
       '</tr>';
     }
     if (m.sharedDomains.length) {
-      matRows.push('<tr class="grp"><th colspan="' + (matrixModels.length + 2) + '" scope="colgroup">여러 AI가 함께 본 출처 <span>' + m.sharedDomains.length + '곳</span></th></tr>');
+      matRows.push('<tr class="grp"><th colspan="' + (matrixModels.length + 2) + '" scope="colgroup">2개 이상 AI 답변에 등장한 출처 <span>' + m.sharedDomains.length + '곳</span></th></tr>');
       m.sharedDomains.slice(0, 14).forEach(function (d) { matRows.push(matRow(d)); });
     }
     if (m.singleDomains.length) {
-      matRows.push('<tr class="grp grp-single"><th colspan="' + (matrixModels.length + 2) + '" scope="colgroup">한 AI만 본 출처 <span>' + m.singleDomains.length + '곳</span></th></tr>');
+      matRows.push('<tr class="grp grp-single"><th colspan="' + (matrixModels.length + 2) + '" scope="colgroup">1개 AI 답변에서만 등장한 출처 <span>' + m.singleDomains.length + '곳</span></th></tr>');
       m.singleDomains.slice(0, 16).forEach(function (d) { matRows.push(matRow(d)); });
       if (m.singleDomains.length > 16) {
         matRows.push('<tr class="more"><th colspan="' + (matrixModels.length + 2) + '">외 ' + (m.singleDomains.length - 16) + '곳은 ‘근거 지도’에서 AI별로 확인할 수 있습니다.</th></tr>');
       }
     }
-
-    var pairRows = m.pairs.map(function (p) {
-      return '<tr' + (p.comparable ? '' : ' class="is-muted"') + '><th scope="row">' + esc(p.aName) + ' × ' + esc(p.bName) + '</th><td>' + p.shared + '곳</td><td>' + (p.comparable ? pctInt(p.jaccard) + '%' : '한쪽 출처 없음') + '</td></tr>';
-    }).join('');
 
     // 렌즈가 찾은 것
     var findingsHtml = m.findings.map(function (f, i) {
@@ -1562,15 +1918,14 @@
       '</li>';
     }).join('');
 
-    // 링크 검증에 보여 줄 링크 수
     var lcCount = Math.min(12, m.distinctUrls);
 
     // 저장 스냅샷 대비 주간 변화(diff) — 측정 주가 바뀐 경우에만 표시
     var diffHtml = '';
     if (opts.diff && !opts.diff.sameWeek) {
       var df = opts.diff;
-      diffHtml = '<section class="diff-box" aria-label="저장한 스냅샷과 주간 비교">' +
-        '<p class="diff-head"><span class="diff-kicker">주간 변화 감지</span> 저장한 시점(측정 주 ' + esc(df.prevWeek || '이전') + ')과 지금(' + esc(df.curWeek || '') + ')을 비교했습니다.' + (df.summary.length ? ' ' + esc(df.summary.join(' · ')) : ' 수치 변화는 없습니다.') + '</p>' +
+      diffHtml = '<section class="diff-box" aria-label="저장한 스냅샷과 주간 변화">' +
+        '<p class="diff-head"><span class="diff-kicker">주간 변화 감지</span> 저장한 시점(측정 주 ' + esc(df.prevWeek || '이전') + ')과 지금(' + esc(df.curWeek || '') + ')을 대조했습니다.' + (df.summary.length ? ' ' + esc(df.summary.join(' · ')) : ' 수치 변화는 없습니다.') + '</p>' +
         '<ul class="diff-list">' + df.rows.map(function (row) {
           var cls = row.delta > 0 ? 'is-up' : (row.delta < 0 ? 'is-down' : 'is-same');
           var suf = row.pctLabel ? '%' : '';
@@ -1584,7 +1939,7 @@
     // 공유용 브리프
     var briefMd = briefMarkdown(report, { url: opts.selfUrl || '' });
     var briefHtml = '<section class="section" id="brief" aria-labelledby="h-brief">' +
-      '<header class="sec-head"><span class="sec-no">08</span><h2 id="h-brief">공유용 근거 검증 브리프</h2><p>발견·1차 출처·체크리스트를 그대로 슬랙·노션·보고서에 붙여 넣을 수 있게 정리했습니다. 한 번에 복사해 팀에 공유하세요.</p></header>' +
+      '<header class="sec-head"><span class="sec-no">09</span><h2 id="h-brief">공유용 근거 검증 브리프</h2><p>발견·1차 출처 공백·체크리스트를 그대로 슬랙·노션·보고서에 붙여 넣을 수 있게 정리했습니다. 한 번에 복사해 팀에 공유하세요.</p></header>' +
       '<div class="brief-actions">' +
         '<button class="btn btn-primary" type="button" data-action="copy-brief">Markdown 브리프 복사</button>' +
         '<button class="btn" type="button" data-action="copy-brief-slack">Slack 형식으로 복사</button>' +
@@ -1594,7 +1949,7 @@
       '</details>' +
     '</section>';
 
-    // 전주 대비 주간 변화 프리뷰 — 저장 전에도 보고서 상단에서 비교
+    // 전주 대비 주간 변화 프리뷰 — 저장 전에도 보고서 상단에서 확인
     var weekPreviewHtml = '';
     if (opts.prevSnapshot) {
       var wd = diffSnapshots(opts.prevSnapshot, snapshotOf(report));
@@ -1611,31 +1966,26 @@
             var arrow = row.delta > 0 ? '▲' : (row.delta < 0 ? '▼' : '–');
             return '<li class="' + cls + '"><span>' + esc(row.label) + '</span><b>' + row.prev + suf + ' → ' + row.cur + suf + '</b><i>' + arrow + ' ' + Math.abs(row.delta) + (row.pctLabel ? '%p' : row.unit) + '</i></li>';
           }).join('') + '</ul>' +
-          '<p class="week-preview-foot">질문을 저장하면 이 스냅샷이 <b>내 기준점</b>이 되어, 다음 측정 주부터 ‘내 저장 시점 대비’ 변화를 비교합니다.</p>' +
+          '<p class="week-preview-foot">질문을 저장하면 이 스냅샷이 <b>내 기준점</b>이 되어, 다음 측정 주부터 ‘내 저장 시점 대비’ 변화를 보여 줍니다.</p>' +
         '</section>';
       }
     }
 
-    // 01 근거 공백 & 다음 행동 (Citation Gap → Next Action)
-    var cons = m.consensus || { agreementPct: 0, level: '', clusterCount: 0, isolatedModels: [], clusters: [], comparablePairs: 0, sharedPairs: 0, sharedPairShare: 0, citingModels: 0, largestCluster: 0 };
+    // 01 발행 기회 — 원문 구조 점검 × GenRank 인용 데이터
     var gp = m.gap || { primaryMissing: [], primaryMissingCount: 0, primaryCovered: [], secondaryShare: 0, officialHintCount: 0, baselinePrimaryShare: null, dominantType: null, dominantShare: 0 };
-    var clusterHtml = (cons.clusters || []).map(function (c) {
-      var names = c.map(function (x) { return esc(x.short); }).join(' · ');
-      return '<li class="gc-item' + (c.length === 1 ? ' is-isolated' : '') + '"><b>' + names + '</b><span>' + c.length + '곳' + (c.length === 1 ? ' · 고립' : '') + '</span></li>';
-    }).join('');
     var missingChips = gp.primaryMissingCount
       ? gp.primaryMissing.map(function (x) { return '<span class="gap-chip is-missing">' + esc(x.label) + ' 0건</span>'; }).join('')
       : '<span class="gap-chip is-ok">1차 출처 3종 모두 있음</span>';
     var coveredChips = (gp.primaryCovered || []).map(function (x) { return '<span class="gap-chip">' + esc(x.label) + ' ' + x.count + '건</span>'; }).join('');
-    var consFacts = '<ul class="gap-facts">' +
-      '<li>출처를 인용한 AI <b>' + cons.citingModels + '곳</b> · 합의 집단 <b>' + cons.clusterCount + '개</b>' + (cons.isolatedModels.length ? ' · 고립 AI <b>' + cons.isolatedModels.length + '곳</b>(' + esc(cons.isolatedModels.map(function (x) { return x.name; }).join(', ')) + ')' : '') + '</li>' +
-      '<li>같은 출처를 공유한 AI 쌍 <b>' + cons.sharedPairs + '/' + cons.comparablePairs + '쌍(' + pctInt(cons.sharedPairShare) + '%)</b> · AI 쌍 평균 자카드 유사도 <b>' + esc(cons.agreementPct) + '/100</b></li>' +
-      '<li>같은 출처를 공유했다고 독립 검증은 아닙니다. 합의도가 낮을수록 같은 답변이라도 근거가 서로 다릅니다.</li>' +
-    '</ul>';
     var gapFacts = '<ul class="gap-facts">' +
       '<li>인용 <b>' + num(m.totalCitations) + '건</b> 중 1차 출처 <b>' + m.primaryCount + '건(' + pctInt(m.primaryShare) + '%)</b> · 2차 자료 비중 <b>' + pctInt(gp.secondaryShare) + '%</b></li>' +
-      '<li>‘이번 주 전체 출처 지수’의 1차 출처 비중은 <b>' + pctInt(gp.baselinePrimaryShare || 0) + '%</b>입니다' + (gp.baselinePrimaryShare != null ? ' — 이 질문과 같은 유형이 빠졌는지 비교해 보세요.' : '.') + '</li>' +
+      '<li>‘이번 주 전체 출처 지수’의 1차 출처 비중은 <b>' + pctInt(gp.baselinePrimaryShare || 0) + '%</b>' + (gp.baselinePrimaryShare != null ? ' — 이 질문에서 빠진 유형을 함께 확인하세요.' : '.') + '</li>' +
       '<li>공식 안내·도움말 성격의 인용 <b>' + gp.officialHintCount + '건</b> · 출처 없는 답변 <b>' + m.uncitedModels.length + '곳</b></li>' +
+    '</ul>';
+    var dataFacts = '<ul class="gap-facts">' +
+      '<li>AI 답변 <b>' + m.answeredModels + '곳</b> · 인용 <b>' + num(m.totalCitations) + '건</b> · 고유 출처 <b>' + num(m.distinctDomains) + '곳</b> · 2개 이상 AI 답변에 등장한 출처 <b>' + m.sharedDomains.length + '곳(' + pctInt(m.sharedShare) + '%)</b></li>' +
+      '<li>가장 큰 유형: <b>' + (m.dominant ? esc(typeLong(m.dominant.type)) + ' ' + pctInt(m.dominant.share) + '%(' + m.dominant.count + '건)' : '-') + '</b>' + (m.gap.dominantShare >= 0.5 ? ' — 공식 1차 페이지가 비어 있는 자리입니다.' : '') + '</li>' +
+      '<li>근거 점검 점수 <b>' + m.score + '/100 (' + esc(m.grade) + ')</b> — Citation Lens 자체 지표 (GenRank.com 점수와 무관)</li>' +
     '</ul>';
     var rxHtml = (m.prescriptions || []).map(function (rx, i) {
       return '<li class="rx-card" data-rx="' + attr(rx.id) + '">' +
@@ -1646,36 +1996,42 @@
       '</li>';
     }).join('');
     var gapHtml = '' +
-      '<section class="section gap-section" id="gap" aria-labelledby="h-gap">' +
-        '<header class="sec-head"><span class="sec-no">01</span><h2 id="h-gap">근거 공백 & 다음 행동</h2><p>이 답을 인용하기 전에 — 6개 AI의 근거가 얼마나 갈렸는지(합의도), 어떤 1차 근거가 빠졌는지(공백), 그래서 지금 무엇을 할지(처방)를 먼저 봅니다.</p></header>' +
+      '<section class="section gap-section" id="opportunity" aria-labelledby="h-opportunity">' +
+        '<header class="sec-head"><span class="sec-no">01</span><h2 id="h-opportunity">발행 기회 — AI가 참조할 1차 근거 빈틈</h2><p>인용된 상위 원문을 실제 HTTP로 열어 JSON-LD·수치 표(&lt;table&gt;)·canonical을 점검하고, GenRank 인용 데이터(1차 출처 공백·출처 유형)와 교차해 지금 발행하면 AI가 참조할 1차 근거 빈틈을 짚습니다.</p></header>' +
         '<div class="next-actions" aria-label="결과에서 다음 행동으로">' +
-          '<a class="na-card" href="#gap-rx"><span class="na-no">01</span><b>근거 공백 보완</b><span>빠진 1차 출처 채우기</span></a>' +
-          '<button class="na-card" type="button" data-action="copy-action-brief"><span class="na-no">02</span><b>실무 액션 브리프</b><span>처방 1클릭 복사</span></button>' +
-          '<a class="na-card" href="#linkcheck"><span class="na-no">03</span><b>원문 링크 검증</b><span>인용 ' + lcCount + '곳 상태 확인</span></a>' +
-          '<a class="na-card" href="#brief"><span class="na-no">04</span><b>공유용 브리프</b><span>Markdown · Slack</span></a>' +
+          '<a class="na-card" href="#opp-list"><span class="na-no">01</span><b>공략 가능 빈틈</b><span>원문 구조 × GenRank 인용</span></a>' +
+          '<a class="na-card" href="#kit"><span class="na-no">02</span><b>발행 키트 열기</b><span>FAQ JSON-LD · 팩트시트 · 체크리스트</span></a>' +
+          '<button class="na-card" type="button" data-action="copy-action-brief"><span class="na-no">03</span><b>실무 액션 브리프</b><span>처방 1클릭 복사</span></button>' +
+          '<a class="na-card" href="#linkcheck"><span class="na-no">04</span><b>원문 링크 검증</b><span>인용 ' + lcCount + '곳 상태 확인</span></a>' +
         '</div>' +
+        renderAuditPanel(report, audit) +
         '<div class="gap-grid">' +
-          '<div class="gap-card">' +
-            '<span class="gap-kicker">6개 AI 합의 진단</span>' +
-            '<p class="gap-big"><span>AI 합의도</span> <b data-agreement data-agreement-decimal="' + attr(cons.agreementPct) + '">' + pctInt(cons.agreement) + '</b><small>/100</small> <span class="gap-level' + (cons.level === '합의 붕괴' ? ' is-collapse' : '') + '">' + esc(cons.level) + '</span></p>' +
-            consFacts +
-            '<ol class="cluster-list" aria-label="합의 집단">' + clusterHtml + '</ol>' +
-          '</div>' +
           '<div class="gap-card">' +
             '<span class="gap-kicker">1차 출처 공백 진단</span>' +
             '<p class="gap-big"><span>공백</span> <b data-gap-count>' + gp.primaryMissingCount + '</b><small>종</small> ' + missingChips + '</p>' +
             gapFacts +
             '<p class="gap-covered">' + (coveredChips || '1차 출처 없음') + '</p>' +
           '</div>' +
+          '<div class="gap-card">' +
+            '<span class="gap-kicker">이 질문의 인용 데이터</span>' +
+            '<p class="gap-big"><span>근거 점수</span> <b data-score>' + m.score + '</b><small>/100</small> <span class="gap-level">' + esc(m.grade) + ' · ' + esc(m.gradeLabel) + '</span></p>' +
+            dataFacts +
+          '</div>' +
         '</div>' +
         '<ol class="rx-list" id="gap-rx" aria-label="다음 행동 처방 카드">' + rxHtml + '</ol>' +
         '<div class="rx-actions">' +
           '<button class="btn btn-primary" type="button" data-action="copy-action-brief">실무 액션 브리프 복사 (Markdown)</button>' +
           '<button class="btn" type="button" data-action="copy-action-brief-slack">Slack 형식으로 복사</button>' +
+          '<a class="btn btn-ghost" href="#kit">발행 키트 열기 →</a>' +
           '<a class="btn btn-ghost" href="#linkcheck">원문 링크 검증 →</a>' +
-          '<a class="btn btn-ghost" href="#brief">공유용 브리프 →</a>' +
         '</div>' +
       '</section>';
+
+    // 02 1차 근거 발행 키트
+    var kitHtml = '<section class="section kit-section" id="kit" aria-labelledby="h-kit">' +
+      '<header class="sec-head"><span class="sec-no">02</span><h2 id="h-kit">1차 근거 발행 키트 — 3분 만에 게시</h2><p>AI 답변에 인용될 공식 1차 근거 자산을 즉시 생성합니다. ① FAQPage JSON-LD 스키마 코드 ② 팩트시트 Markdown 초안 ③ 편집자·팀 전달 체크리스트 — 미리 보고 복사·다운로드(<code>.json</code>/<code>.md</code>)하세요.</p></header>' +
+      renderPublishingKit(report, auditSummary) +
+    '</section>';
 
     var topbar = renderTopbar({ connected: !!opts.connected });
 
@@ -1691,6 +2047,7 @@
             '<p class="q-meta">' + esc(weekMeta + method) + ' · AI 서비스 ' + m.totalModels + '곳 · <a href="' + attr(q.url) + '" target="_blank" rel="noopener noreferrer">GenRank.com 질문 페이지 ↗</a>' + (q.categoryUrl ? ' · <a href="' + attr(q.categoryUrl) + '" target="_blank" rel="noopener noreferrer">카테고리 순위 ↗</a>' : '') + '</p>' +
           '</div>' +
           '<div class="head-actions">' +
+            '<a class="btn btn-primary" href="#kit">발행 키트 열기</a>' +
             '<button class="btn btn-ghost" type="button" data-action="bookmark" aria-pressed="' + (opts.isSaved ? 'true' : 'false') + '">' + (opts.isSaved ? '저장됨 ✓' : '질문 저장') + '</button>' +
             '<button class="btn btn-ghost" type="button" data-action="copy-link">링크 복사</button>' +
             '<button class="btn btn-ghost" type="button" data-action="copy-summary">요약 복사</button>' +
@@ -1715,51 +2072,52 @@
             '<dl class="verdict-stats">' +
               '<div><dt>인용</dt><dd>' + num(m.totalCitations) + '</dd></div>' +
               '<div><dt>고유 출처</dt><dd>' + num(m.distinctDomains) + '</dd></div>' +
-              '<div><dt>함께 본 출처</dt><dd>' + m.sharedDomains.length + '</dd></div>' +
               '<div><dt>1차 출처</dt><dd>' + m.primaryCount + '</dd></div>' +
+              '<div><dt>1차 출처 공백</dt><dd>' + gp.primaryMissingCount + '</dd></div>' +
               '<div><dt>출처 없는 답변</dt><dd>' + m.uncitedModels.length + '</dd></div>' +
             '</dl>' +
-            '<p class="verdict-disc">GenRank.com 점수·순위가 아닙니다. 점수 산식: 답변 중 출처 인용 비율(15) + 출처 다양성(20) + 1차 출처 비중(25) + 교차 인용(20) + 쏠림 완화(15).</p>' +
-            '<p class="verdict-next"><span>결과 → 다음 행동</span> <a href="#gap-rx">근거 공백 보완 처방</a> · <button class="link-btn" type="button" data-action="copy-action-brief">실무 액션 브리프 복사</button> · <a href="#linkcheck">원문 링크 검증</a> · <a href="#brief">브리프 공유</a></p>' +
+            '<p class="verdict-disc">GenRank.com 점수·순위가 아닙니다. 점수 산식: 답변 중 출처 인용 비율(15) + 출처 다양성(20) + 1차 출처 비중(25) + 복수 답변 인용 출처 비율(20) + 최다 출처 비중 완화(15).</p>' +
+            '<p class="verdict-next"><span>결과 → 다음 행동</span> <a href="#opportunity">① 공략 가능 빈틈</a> · <a href="#kit">② 발행 키트 열기</a> · <button class="link-btn" type="button" data-action="copy-action-brief">실무 액션 브리프 복사</button> · <a href="#linkcheck">원문 링크 검증</a></p>' +
           '</div>' +
         '</section>' +
 
         weekPreviewHtml +
         gapHtml +
+        kitHtml +
 
         '<section class="section" id="findings" aria-labelledby="h-findings">' +
-          '<header class="sec-head"><span class="sec-no">02</span><h2 id="h-findings">렌즈가 찾은 것</h2><p>이 질문의 인용 데이터에서만 읽히는 사실입니다.</p></header>' +
+          '<header class="sec-head"><span class="sec-no">03</span><h2 id="h-findings">렌즈가 찾은 것</h2><p>이 질문의 인용 데이터에서만 읽히는 사실입니다.</p></header>' +
           '<ol class="findings">' + findingsHtml + '</ol>' +
         '</section>' +
 
         '<section class="section" id="map" aria-labelledby="h-map">' +
-          '<header class="sec-head"><span class="sec-no">03</span><h2 id="h-map">근거 지도</h2><p>6개 AI가 각각 무엇을 말하고 어디를 인용했는지. 색은 출처 유형이며, 각 행을 누르면 인용 목록과 답변 원문이 열립니다.</p></header>' +
+          '<header class="sec-head"><span class="sec-no">04</span><h2 id="h-map">근거 지도</h2><p>6개 AI가 각각 무엇을 말하고 어디를 인용했는지. 색은 출처 유형이며, 각 행을 누르면 인용 목록과 답변 원문이 열립니다.</p></header>' +
           renderLegend(m.typeSegments) +
           '<ol class="model-rows">' + respHtml + '</ol>' +
           '<p class="note">출처 유형은 GenRank.com API의 분류를 우선 사용하고, 응답에 비어 있으면 Citation Lens가 도메인 규칙으로 추정합니다(‘추정’ 표시). 각 행의 숫자는 인용 횟수입니다.</p>' +
         '</section>' +
 
-        '<section class="section" id="bias" aria-labelledby="h-bias">' +
-          '<header class="sec-head"><span class="sec-no">04</span><h2 id="h-bias">출처 성향</h2><p>인용이 어떤 유형의 사이트에 쏠렸는지 봅니다. 전체 출처 지수와 비교해 이 질문만의 편중을 읽습니다.</p></header>' +
-          '<div class="bias-grid">' +
-            '<div class="bias-main">' +
+        '<section class="section" id="types" aria-labelledby="h-types">' +
+          '<header class="sec-head"><span class="sec-no">05</span><h2 id="h-types">출처 유형 구성</h2><p>이 질문의 인용이 어떤 유형의 사이트에서 왔는지 비중으로 보여 줍니다. 이번 주 전체 출처 지수와 나란히 두어 이 질문의 구성을 읽습니다.</p></header>' +
+          '<div class="types-grid">' +
+            '<div class="types-main">' +
               '<h3>이 질문의 인용 구성 <span>총 ' + num(m.totalCitations) + '건</span></h3>' +
               mixBar(m.typeSegments, { cls: 'mixbar-lg' }) +
-              biasLegend +
+              typesLegend +
             '</div>' +
-            '<div class="bias-compare">' +
-              '<h3>이번 주 전체 지수와 비교</h3>' +
+            '<div class="types-compare">' +
+              '<h3>이번 주 전체 출처 지수와 나란히</h3>' +
               compareHtml +
             '</div>' +
           '</div>' +
         '</section>' +
 
-        '<section class="section" id="cross" aria-labelledby="h-cross">' +
-          '<header class="sec-head"><span class="sec-no">05</span><h2 id="h-cross">교차 인용</h2><p>같은 출처를 여러 AI가 봤다고 해서 독립적인 검증은 아닙니다. 오히려 근거가 한 곳에 기대고 있다는 신호일 수 있습니다.</p></header>' +
+        '<section class="section" id="coverage" aria-labelledby="h-coverage">' +
+          '<header class="sec-head"><span class="sec-no">06</span><h2 id="h-coverage">출처별 인용 범위</h2><p>인용된 출처가 몇 개 AI 답변에 쓰였는지 보여 줍니다. 2개 이상 답변에 등장한 출처는 그 페이지가 바뀌면 여러 답이 함께 바뀔 수 있습니다.</p></header>' +
           '<div class="cross-stats">' +
-            '<div><b>' + m.sharedDomains.length + '</b><span>여러 AI가 함께 본 출처</span></div>' +
-            '<div><b>' + m.singleDomains.length + '</b><span>한 AI만 본 출처</span></div>' +
-            '<div><b>' + pctInt(m.consensusShare) + '%</b><span>출처 중 함께 본 비율</span></div>' +
+            '<div><b>' + m.sharedDomains.length + '</b><span>2개 이상 AI 답변에 등장한 출처</span></div>' +
+            '<div><b>' + m.singleDomains.length + '</b><span>1개 AI 답변에서만 등장한 출처</span></div>' +
+            '<div><b>' + pctInt(m.sharedShare) + '%</b><span>출처 중 복수 답변 인용 비율</span></div>' +
           '</div>' +
           '<p class="matrix-hint">← 표를 좌우로 밀어 6개 AI의 인용을 확인하세요.</p>' +
           '<div class="matrix-wrap" tabindex="0" role="region" aria-label="출처별 AI 인용 매트릭스">' +
@@ -1769,19 +2127,16 @@
             '</table>' +
           '</div>' +
           '<p class="matrix-key"><span class="mk mk1"></span> 1회 인용 <span class="mk mk2"></span> 2회 이상 인용 · 표 머리 이름: ' + report.models.map(function (mm) { return esc(mm.short) + '=' + esc(mm.name); }).join(', ') + '</p>' +
-          '<details class="pairs"><summary>AI 쌍별 인용 겹침(자카드 유사도) 보기</summary>' +
-            '<div class="pairs-wrap"><table class="pairs-table"><thead><tr><th scope="col">AI 쌍</th><th scope="col">함께 본 출처</th><th scope="col">겹침(합집합 대비)</th></tr></thead><tbody>' + pairRows + '</tbody></table></div>' +
-          '</details>' +
         '</section>' +
 
         '<section class="section" id="linkcheck" aria-labelledby="h-lc">' +
-          '<header class="sec-head"><span class="sec-no">06</span><h2 id="h-lc">링크 검증</h2><p>인용된 링크를 실제로 열어 지금 상태와 페이지 제목을 확인합니다. GenRank에 기록된 제목과 다르면 ‘제목 다름’으로 표시합니다.</p></header>' +
+          '<header class="sec-head"><span class="sec-no">07</span><h2 id="h-lc">인용 원문 링크 검증</h2><p>인용된 링크를 실제로 열어 지금 상태와 페이지 제목을 확인합니다. GenRank에 기록된 제목과 다르면 ‘제목 다름’으로 표시합니다.</p></header>' +
           '<div class="lc-bar"><button class="btn" type="button" data-action="linkcheck">인용 링크 ' + lcCount + '곳 상태 확인</button><span class="lc-hint" data-lc-hint>외부 사이트가 자동 요청을 거부하면 ‘거부’로 표시될 수 있습니다.</span></div>' +
           '<div class="lc-result" data-linkcheck-result aria-live="polite"></div>' +
         '</section>' +
 
         '<section class="section" id="checklist" aria-labelledby="h-ck">' +
-          '<header class="sec-head"><span class="sec-no">07</span><h2 id="h-ck">인용 전 체크리스트</h2><p>이 답변을 인용하거나 추천을 근거로 결정하기 전에 확인할 일입니다. 체크 상태는 이 브라우저에만 저장됩니다.</p></header>' +
+          '<header class="sec-head"><span class="sec-no">08</span><h2 id="h-ck">인용 전 체크리스트</h2><p>이 답변을 인용하거나 추천을 근거로 결정하기 전에 확인할 일입니다. 체크 상태는 이 브라우저에만 저장됩니다.</p></header>' +
           '<ul class="checklist">' + checklistHtml + '</ul>' +
           '<div class="ck-foot"><span data-ck-count></span><button class="btn btn-ghost btn-sm" type="button" data-action="reset-checks">체크 초기화</button></div>' +
         '</section>' +
@@ -1795,7 +2150,7 @@
   }
 
   function intentLabel(intent) {
-    var map = { best: '추천 질문', compare: '비교 질문', choose: '선택 질문', transactional: '거래 질문' };
+    var map = { best: '추천 질문', compare: '후보 검토 질문', choose: '선택 질문', transactional: '거래 질문' };
     return map[intent] || '';
   }
 
@@ -1807,12 +2162,13 @@
     lines.push('GenRank.com ' + (report.demo ? (report.weekLabel || '2026-52') + '주' : (report.weekStart || '') + ' 주') + ' · AI 서비스 ' + m.totalModels + '곳 · 출처: GenRank.com');
     lines.push('근거 점검 점수 ' + m.score + '/100 (' + m.grade + ' · ' + m.gradeLabel + ') — Citation Lens 자체 지표');
     if (m.headline) lines.push('한 줄 발견: ' + m.headline);
-    if (m.consensus) lines.push('AI 합의도 ' + m.consensus.agreementPct + '/100 (' + m.consensus.level + ' · 합의 집단 ' + m.consensus.clusterCount + '개 · 고립 AI ' + m.consensus.isolatedModels.length + '곳)');
-    if (m.gap) lines.push('1차 출처 공백 ' + m.gap.primaryMissingCount + '종' + (m.gap.primaryMissingCount ? ' (' + m.gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ')' : ''));
+    if (m.gap) lines.push('1차 출처 공백 ' + m.gap.primaryMissingCount + '종' + (m.gap.primaryMissingCount ? ' (' + m.gap.primaryMissing.map(function (x) { return x.label; }).join('·') + ')' : '') + ' · 공식 안내 인용 ' + m.gap.officialHintCount + '건');
+    if (m.opportunity && m.opportunity.length) lines.push('공략 가능 빈틈: ' + m.opportunity.slice(0, 2).map(function (o) { return o.title; }).join(' / '));
     lines.push(m.verdict.line);
     if (m.verdict.sub) lines.push(m.verdict.sub);
-    lines.push('인용 ' + m.totalCitations + '건 · 고유 출처 ' + m.distinctDomains + '곳 · 함께 본 출처 ' + m.sharedDomains.length + '곳 · 출처 없는 답변 ' + m.uncitedModels.length + '곳');
+    lines.push('인용 ' + m.totalCitations + '건 · 고유 출처 ' + m.distinctDomains + '곳 · 2개 이상 답변에 등장한 출처 ' + m.sharedDomains.length + '곳 · 출처 없는 답변 ' + m.uncitedModels.length + '곳');
     if (m.typeSegments.length) lines.push('출처 유형: ' + m.typeSegments.slice().sort(function (a, b) { return b.count - a.count; }).map(function (s) { return typeLabel(s.type) + ' ' + pctInt(s.share) + '%'; }).join(', '));
+    lines.push('발행 키트: FAQPage JSON-LD · 팩트시트 · 편집자 체크리스트 (보고서 02 섹션)');
     lines.push('질문 원문: ' + report.question.url);
     return lines.join('\n');
   }
@@ -1849,6 +2205,18 @@
     actionBriefMarkdown: actionBriefMarkdown,
     actionBriefSlack: actionBriefSlack,
     weekTextOf: weekTextOf,
-    safeUrl: safeUrl
+    safeUrl: safeUrl,
+    parsePageStructure: parsePageStructure,
+    auditTargets: auditTargets,
+    summarizeAudit: summarizeAudit,
+    renderAuditPanel: renderAuditPanel,
+    buildPublishingKit: buildPublishingKit,
+    buildFaqItems: buildFaqItems,
+    faqJsonLdDoc: faqJsonLdDoc,
+    faqSnippet: faqSnippet,
+    factSheetMarkdown: factSheetMarkdown,
+    editorChecklistMarkdown: editorChecklistMarkdown,
+    renderPublishingKit: renderPublishingKit,
+    kstToday: kstToday
   };
 });
