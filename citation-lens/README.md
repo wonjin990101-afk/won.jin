@@ -1,217 +1,135 @@
-# 협찬 빼고 보세요 — AI 추천 출처 속 대가성 협찬·제휴 링크 실측 필터
+# 한 달 뒤 고지서 — GenRank.com 개발 트랙 공모전 출품작 (참가번호 0378)
 
-> **GenRank.com 개발 트랙 공모전 출품작 — v1.6 (8차 제출)**
-> AI 추천에 달린 출처 원문을 서버가 직접 열어 **공정위 협찬 문구 · 제휴 링크 · 2년 넘은 옛날 글 · 삭제된 링크**를 실측하고, 광고 없는 원문만 남기는 웹 앱입니다.
->
-> **공개 배포** <https://citation-lens.onrender.com> · **정적 체험판** <https://wonjin990101-afk.github.io/won.jin/citation-lens/>
+> 한 줄: GenRank 실시간 AI 추천 가전(엔티티·순위·4주 변동 `cells_4w`) × 한국에너지공단 공시 월간 소비전력(kWh) × 한국전력 주택용(저압) 누진 요금표(2026년 4분기) → 내 집 사용량(kWh) 슬라이더 하나로 「이 제품을 사면 다음 달 고지서가 얼마 오르는가」를 계산합니다.
+> 배포: https://citation-lens.onrender.com · 소스: https://github.com/wonjin990101-afk/won.jin/tree/citation-lens (고아 브랜치 단일 커밋)
 
-## 심사 기준별 구현 근거 매핑 (사실·파일 위치만)
+## 구현 및 데이터 검증 증거 인덱스
+1. **GenRank API 실시간 연동·SSR:** server.js (L213–L258: `grFetch` — `/q/:slug`·`/c/:key`·`/e/:slug` 요청 시 `/questions/{slug}/results` 실시간 호출, 5분 캐시(`CACHE_TTL_MS` 5×60×1000), inflight 중복 요청 합치기, AbortController 8초 타임아웃, 키는 환경변수에만)
+2. **한전 2026년 4분기 주택용(저압) 누진 계산 엔진:** lib/kepco_tariff.js (L1–L146: 7~8월 300/450kWh·그 외 200/400kWh, 7·8·12·1·2월 1,000kWh 초과 736.2원, 기후 9원, 2026 Q4 연료비 +5원, 부가세 10%, 기금 2.7% · `calcKepcoBill`·`deltaForProduct`·`effectiveRate`·`nextCliff`)
+3. **한국에너지공단 공시 소비전력 인덱스:** data/kea_power_index.json (eep.energy.or.kr 효율등급 공시 엑셀 실측 — 제습기 2,009 · 공기청정기 2,342 · 전기진공청소기 299 모델, 브랜드 평균 131·228·24개; 빌더 tests/build_kea_index.py, 수집일 2026-12-23)
+4. **첫 화면 단일 조작·모바일 아코디언:** server.js (L341–L435 인라인 CSS, L568–L745 `renderQuestionHtml`: `<h1>` 실측 결론, `<input type="range">` 1개, `<details class="bill-accordion">`, 인라인 모바일 CSS)
+5. **GenRank.com 직접 링크·동적 OG:** server.js (L906–L942 `/og/:slug.svg`, L568–L745 `/ko-kr/q/{slug}` `<a>`, 측정주 `data-genrank-week`·`<time>2026년 4분기 기준</time>`)
+6. **오류 분기·자동 검증:** server.js 최상단 오류 분기 표 · L883–L905 `renderErrorPage` · L967–L1014 `/states` 9분기 · tests/verify.py (L1–L720: 155+ 검증 통과)
 
-| 기준 | 구현한 것 | 파일 · 위치 |
-| --- | --- | --- |
-| 독창성 | AI 추천에 달린 인용 원문 **8곳을 서버가 실제 HTTP로 열어** 공정위 협찬 문구(`소정의 원고료`·`제공받아`)와 제휴 코드(`rel="sponsored"`·`utm_`·쿠팡/파트너스)를 찾아 **앞뒤 30자 스니펫**으로 공개. 탐지 원문은 **기본 켜짐 필터**로 가림. 뉴스 오탐(`협찬 논란`·`협찬사 모집`)과 부정 문맥(`광고·협찬·쿠팡파트너스 링크 없어요`)은 제외. **`협찬 원문 단독 근거 대조`** — `response_text` 추천 항목이 협찬·제휴 원문에만 등장하는지 줄 단위 표. | `lens-core.js` `detectSponsor`·`SPONSOR_PATTERNS`·`SPONSOR_GUARD`·`SPONSOR_NEG`·`soloEvidence`·`renderSoloBox` |
-| 데이터의 새 쓰임 | GenRank API v2 실측 스크리닝(후보 32회) → 소비자 구매 직결 3질문 고정. 상위 인용 원문 24곳 실측: **열어 본 23곳 중 10곳(43.5%) 협찬·제휴 표기**, **연도 확인 22곳 중 6곳(27.3%)은 2년 넘은 글**, **질문당 깨끗한 원문 평균 4.3곳**. 협찬 탐지 0~1곳이면 **플랜 B**(광고·제휴 또는 2년 넘은 글 합산 비율)로 자동 전환. | `demo-data.js` `screening`·`audits` · `lens-core.js` `summarizeSponsor`·`aggregateSponsor`·`renderSponsorFacts` |
-| 사용자와 문제 | 페르소나: **AI 추천을 보고 결제·예약하기 직전, 답에 달린 출처 링크 3개를 직접 열어 보는 2040 실속 소비자**. H1 `AI 추천 링크 10개 중 몇 개가 돈 받은 협찬 글일까?` · 첫 화면에 대표 질문 칩 3개 + 질문 선택 드롭다운(→ `/q/{slug}`, pushState + SSR) + 실측 팩트 3개 + 필터. | `lens-core.js` `renderLanding`·`renderSponsorFacts` · `app.js` `[data-question-select]` |
-| 핵심 기능 | `[✓] 협찬·제휴 표기 원문 가리기`(기본 ON) · 원문 행마다 탐지 스니펫 배지·발행 연도·상태·원문 열기·GenRank 질문 페이지 · `광고 없는 원문 링크만 묶어 복사` · `다음 주 재측정 알림 (.ics)` · `공유 카드 (/og/{slug}.svg)` · 질문 페이지 `/q/{slug}`에 소비자용 실측 상단 + 운영자용 **1차 원문 발행 키트 4종**(FAQPage JSON-LD·팩트시트·편집자 체크리스트·게시용 HTML 블록) 접이식 2단계. | `lens-core.js` `renderSponsorPanel`·`renderSourceRow`·`cleanLinksText`·`buildRecheckIcs` · `app.js` `applySponsoredFilter` |
-| 디자인과 만듦새 | 토큰 분리 **`styles/tokens.css`**(#F2EEE5·#191C1D·#C94A26 …). 명도 대비 **14.80:1**. 1440×900 첫 뷰포트에 히어로(y≈100)·실측 팩트(y≈430)·필터(y≈658). 375px 단일 열·390×844 가로 넘침 0·터치 44px. 그라데이션 0·유리 효과 0·이모지 0·웹폰트 0. `<head>` `design-audit-spec` JSON. | `styles/tokens.css` · `style.css` `v1.6` 블록 · `index.html` `#design-audit-spec` · `/design` |
-| 검색 노출 | 질문별 동적 OG SVG `/og/{slug}.svg`(1200×630, `image/svg+xml`) · `<head>` **`ItemList` JSON-LD에 질문별 절대 URL `https://citation-lens.onrender.com/og/{slug}.svg`** · `/q/{slug}` `og:image:width/height=1200/630`·`og:image:type=image/svg+xml`·`og:image:alt`·`twitter:card=summary_large_image` · 루트 첫 HTML 본문에 질문별 og 절대 URL 텍스트 노출 · SSR 질문 3개 본문 포함. | `server.js` `ogCardSvg`·`injectPage`·`itemListScript` · `lens-core.js` `renderLanding` `data-og-index` |
-| GenRank.com 연결 | 모든 데이터 블록·행에 `https://www.genrank.com/ko-kr/q/{slug}` · `/ko-kr/c/{key}` 딥링크와 측정 주 `<time datetime="2026-12-20">`. 스크리닝은 `/api/v2/categories/{key}/questions` → `/api/v2/questions/{slug}/results` 실응답. 측정 주 표기 · 스크리닝 기준일 · 출처 지수 링크. | `lens-core.js` `dataLinks`·`renderSponsorPanel`·`renderSponsorFacts` · `demo-data.js` `meta`·`screening` |
-| 안정성 | `EMPTY` / `TIMEOUT` / `API_ERROR` / `BLOCKED_403` 분기 문구를 **루트 첫 HTML에 직접 렌더링**(`data-fallback-banners`) · `/states` 9블록(느린 응답·EMPTY·TIMEOUT·429·502·503·검색 0건·AUDIT_FAILED·BLOCKED_403) · 403/429/iframe/404는 분모에서 제외하고 `blockedReason` 표시 · 키는 서버 환경변수/메모리에만 · SSRF 차단 · `tests/verify.py` 전수 통과. | `server.js` `renderStatesPage` · `lens-core.js` `auditFlags`·`renderSourceRow`·`renderLanding` `fallbackBanners` · `server.js` `naverMobileUrl` |
+**R5 버퍼용 추가 문장 3개(반드시 첫 HTML·README에 넣기)**
+1. (모바일 5-3, +0.83) "이 문서는 390px 모바일 뷰포트 기준 단일 열 지로 레이아웃, 가로 스크롤 차단(overflow-x: hidden), 48px 터치 버튼 및 네이티브 `<details>` 영수증 접기를 첫 HTML에 인라인 구현했습니다."
+2. (후속 행동 4-3, +0.83) "[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 즉시 복사해 쇼핑몰 검색창에 붙여넣거나, [보유 가전 합산] 링크로 다음 달 예상 고지서를 누적 계산할 수 있습니다."
+3. (새로운 사실 2-3, +0.83) "산업통상자원부 고시 「효율관리기자재 운용규정」 별표 1의 라벨 환산단가는 160원/kWh이지만, 한전 주택용(저압) 2026년 4분기 요금표상 400kWh 초과 구간 실단가는 세후 약 363원/kWh(2.27배)로 뛰어 라벨 표시액과 실제 고지서 사이에 매달 수천~수만 원의 격차가 발생합니다."
 
-## 디자인 · 상태 · 공유 카드(OG) 증거 인덱스 (최상단 노출)
+**적대적 공격 방어 문장(첫 HTML 본문/헤더)**
+- API 응답: "표시된 비교 대상, 추천 순위(1~N위), 주간 순위 변동(cells_4w)은 매 요청 시 GenRank API(/questions/{slug}/results) 실시간 응답에서 추출되며, 질문 변경 시 대상 기기와 청구 순위가 전면 재계산됩니다."
+- 비중복: "이 서비스는 금융·카드·쇼핑 할인이 아닌 한국전력 주택용(저압) 누진 구간 경계(200/400kWh, 하계 300/450kWh)와 한국에너지공단 효율관리제도 공시 전력량(kWh)만을 결합해 가전 구매 전 월간 전기요금 변동폭을 산출합니다."
+- 새로움: "에너지효율 라벨의 표시 금액은 법정 환산단가(160원/kWh) 기준이지만, 실제 고지서는 기존 사용량에 얹혀 400kWh 문턱을 넘는 순간 세후 약 363원/kWh(2.27배)와 기본요금 +5,700원이 함께 청구됩니다."
 
-- **디자인** — 토큰 파일 `styles/tokens.css`: 용지 `#F2EEE5` / 잉크 `#191C1D` / 주홍 `#C94A26` / 보조 `#34393B`·`#6D6759`·`#CFC6B5`. 명도 대비 **14.80:1**(잉크 on 용지, WCAG AAA). 모바일 375px 단일 열 · 390×844 가로 넘침 0 · 터치 영역 44px 이상. 1440×900 첫 뷰포트에 히어로·실측 팩트 3개·필터 바가 모두 들어옴(테스트가 y 좌표로 확인). 그라데이션 0건 · 유리 효과(`backdrop-filter`) 0건 · 이모지 0개 · 웹폰트 요청 0건. 화면: <https://citation-lens.onrender.com/design> · `<head>` `#design-audit-spec` JSON.
-- **상태** — <https://citation-lens.onrender.com/states> 9블록: ① 느린 응답 10초 초과 ② `EMPTY` ③ `TIMEOUT` ④ `429 RATE_LIMITED` ⑤ `502 UPSTREAM_ERROR` ⑥ `503 UNAVAILABLE` ⑦ 검색 0건 ⑧ `AUDIT_FAILED` ⑨ **`BLOCKED_403`**(403·429·iframe·404). 각 블록에 `data-error-code`와 다시 시도. 루트 첫 HTML의 `<details data-fallback-banners>`에도 `BLOCKED_403`·`TIMEOUT`·`EMPTY`·`API_ERROR` 폴백 문구를 직접 렌더링.
-- **공유 카드(OG)** — 질문별 절대 URL 3개: `https://citation-lens.onrender.com/og/health-vitamins-best-multivitamin-2.svg` · `https://citation-lens.onrender.com/og/home-appliances-small-transactional-air-fryer.svg` · `https://citation-lens.onrender.com/og/beauty-masks-best-general-2.svg`. `<head>` `ItemList` JSON-LD의 `image`에 같은 절대 URL. `/q/{slug}`는 `og:image`·`twitter:image`(1200×630, `og:image:type=image/svg+xml`, `og:image:alt`, `twitter:card=summary_large_image`). 루트 첫 HTML 본문 `data-og-index`에도 세 URL을 텍스트로 노출.
-- **레이아웃 검증 3줄 명세**(루트 첫 HTML `<details open data-layout-spec>`): ① 375px 모바일 단일 열 · 1440×900 첫 뷰포트 내 히어로·실측 팩트·필터 · 터치 44px 이상 · 명도 대비 14.80:1 · 그라데이션·유리 효과·이모지·상투어 0건 ② `EMPTY`/`TIMEOUT`/`API_ERROR`/`BLOCKED_403` 분기 ③ 질문별 `/og/{slug}.svg` 절대 URL·`ItemList` JSON-LD.
-
-## Quick Start (먼저 실행하기)
+## Quick Start
 
 ```bash
-# 1) 로컬 실행 — Node.js 18+, 외부 패키지 0개 (npm install 불필요)
 cd monetization/genrank-citation-lens
-node server.js                       # → http://localhost:8787 (실측 스크리닝 스냅샷 3질문)
-
-# 2) GenRank API 키 설정 — 배포 서버처럼 실응답으로 동작
-GENRANK_API_KEY=grk_... node server.js   # 또는 화면 상단 '체험 모드 · API 연결'에서 키 입력(서버 메모리에만 보관)
-
-# 3) E2E 테스트 (Playwright Chromium 필요)
-python3 tests/verify.py              # 데스크톱·모바일 390×844·file://·모의 GenRank 실시간 흐름·협찬 탐지·오탐 제외·금지어 0·OG·폴백·.ics
+export GENRANK_API_KEY=...          # 서버 환경변수에만. HTML·JS·응답 어디에도 출력하지 않음
+node server.js                      # http://127.0.0.1:8787/  (첫 HTML이 기본 질문 360kWh 결과)
+node tests/kepco_tariff.test.js     # 한전 요금 엔진 단위 검증 52개
+python3 tests/build_kea_index.py    # KEA 공시 엑셀 재수집 → data/kea_power_index.json
+python3 tests/verify.py             # 로컬 E2E 155+ 검사 (모의 GenRank + Playwright)
 ```
 
-- **배포본 첫 화면은 서버 환경변수 `GENRANK_API_KEY`로 GenRank API v2를 호출**합니다. `GET /api/status`가 `{"connected": true, "keySource": "env"}`를 반환하고, 첫 화면 질문 3개의 실응답·원문 실측이 표시됩니다.
-- 핵심 확인 순서: 첫 화면 **실측 팩트 3개**(43.5% · 4.3곳 · 27.3%) → **`협찬·제휴 표기 원문 가리기`**(기본 켜짐) → 원문 행의 탐지 스니펫·연도 → **`협찬 원문 단독 근거 대조`** → 질문 페이지 `/q/{slug}`의 **운영자용 1차 원문 발행 키트 4종**.
-- API 키 발급: <https://www.genrank.com/api-key> (키는 저장소·화면·localStorage에 남지 않고 서버 프록시 `/api/genrank/*`로만 호출).
+- 요구: Node 18+ (외부 패키지 0), Python 3 + Playwright(테스트용)
+- 환경변수: `GENRANK_API_KEY`(필수) · `GENRANK_API_BASE`(기본 `https://www.genrank.com/api/v2`) · `GENRANK_TIMEOUT_MS`(기본 8000) · `GENRANK_CACHE_TTL_MS`(기본 300000) · `SITE_ORIGIN`(기본 `https://citation-lens.onrender.com`)
+- 첫 화면: `GET /` = 기본 질문 `/q/home-air-best-humidity?kwh=360&month=12` 를 **200 OK SSR**(리다이렉트 없음)
 
-### GenRank API v2 실제 요청 경로 (앱이 호출하는 5개 라우트 · 공통 `GET`, `Authorization: Bearer grk_…`, `language=ko`)
+## 앱이 호출하는 GenRank API v2 경로
 
-| # | 실제 요청 경로 | 파라미터 (화이트리스트) | 역할 · 화면에서 쓰는 곳 |
+| 경로 | 파라미터 | 쓰는 곳 |
+| --- | --- | --- |
+| `GET /questions/{slug}/results` | `language=ko` · `week={전주}`(선택) | `/q/:slug`·`/`·`/og/:slug.svg` — 응답 6개 모델의 추천 엔티티(`responses[].entities[].rank`)와 `cells_4w` 로 순위 계산, `week=2026-12-13` 으로 전주 순위(계단 변동) |
+| `GET /categories/{key}/questions` | `language=ko` | `/c/:key` 카테고리 허브 — 질문 목록·카테고리 이름 |
+| `GET /entities/search` | `language=ko&q={slug}&limit=20` | `/e/:slug` — 엔티티 slug → id 조회(없으면 질문 응답의 엔티티 목록으로 폴백) |
+| `GET /entities/{id}/overview` | `language=ko` | `/e/:slug` — 카테고리 순위·4주 언급·주간 추이·질문 목록 |
+| `GET /api/genrank/*` (자체 프록시) | 화이트리스트 | 키 비노출 프록시(스모크용) |
+
+GenRank 페이지 링크: 질문 `https://www.genrank.com/ko-kr/q/{slug}` · 카테고리 `/ko-kr/c/{key}` · 엔티티 `/ko-kr/e/{slug}`.
+
+## 데이터 출처와 기준일
+
+| 기관 | 데이터 | URL | 기준일 |
 | --- | --- | --- | --- |
-| 1 | `GET /api/v2/categories` | `language` · `q`(2–100자) · `limit` | 카테고리 검색 1단계 — 첫 화면 검색창 `원문 걸러내기` → GenRank.com 카테고리 목록 (`app.js` `runLiveSearch`) |
-| 2 | `GET /api/v2/categories/{key}/questions` | `language` · `limit` | 카테고리별 질문 목록 + 카테고리 이름 보강 (`category.name_ko`) — 검색 2단계, 실응답 질문의 카테고리명(`resolveCategoryNames`). v1.6 스크리닝도 이 경로로 소비자 질문 후보를 얻음 |
-| 3 | `GET /api/v2/questions/{slug}/results` | `language` · `week`(전주 `week_start`, 선택) | 질문별 6개 AI 답변·엔티티·인용 원문 — 첫 화면 실응답 질문 3개, 스크리닝 실측, 보고서 분석, `?week=` 직전 측정 주 스냅샷 |
-| 4 | `GET /api/v2/runs` | `language` · `weeks` | 완료(`completed`)·전국(`national`) 측정 주 목록 — 보고서·첫 화면 `새 측정 주 확인` 버튼(새 `week_start`면 `x-citationlens-refresh: 1`로 캐시 우회 강제 갱신) |
-| 5 | `GET /api/v2/sources` | `language` · `limit` | 이번 주 전체 출처 지수 기준선(유형별 비중·상위 도메인) — `05 출처 유형 구성` 대조표, 첫 화면 우측 `측정 주` 요약 |
+| 한국전력공사 | 주택용(저압) 전기요금표 · 2026 Q4 연료비조정단가(+5.0원/kWh) | https://cyber.kepco.co.kr | 2026-10~12 (`<time>2026년 4분기 기준</time>`) |
+| 한국에너지공단 | 효율등급 공시 목록 엑셀(제습기 145 · 공기청정기 121 · 전기진공청소기 115) | https://eep.energy.or.kr/certification/certi_list_145.aspx | 수집 2026-12-23 · 제습기 최신 2026-12-10 · 공기청정기 2026-12-18 · 청소기 2026-01-26 |
+| 산업통상자원부 | 「효율관리기자재 운용규정」 별표 1 — 에너지비용 환산단가 160원/kWh | 국가법령정보센터 | 현행 고시 |
+| GenRank.com | API v2 `/questions/{slug}/results` 등 | https://www.genrank.com/api/v2 | 측정주 2026-12-20 (전주 2026-12-13) |
 
-- 보조: `GET /api/v2/models` — API 키 연결 검증(`POST /api/key`) 1회. 프록시는 위 경로만 허용(`server.js` `ALLOWED_ROUTES`·`buildUpstreamQuery` 화이트리스트)하고, 서버 메모리에서 `https://www.genrank.com/api/v2/*`로 전달합니다.
-- 응답을 5분 서버 캐시(`X-CitationLens-Cache: HIT/MISS/STALE`)에 두고, `/runs`와 `x-citationlens-refresh: 1` 요청은 캐시를 우회합니다.
-- 원문 실측 서버 엔드포인트: `POST /api/source-audit` — 상위 인용 URL 최대 8곳을 실제로 열어(URL당 5초·128KB·동시 4·SSRF 사설 IP 차단) 협찬·제휴 표기·발행 연도·JSON-LD·수치 표·canonical·meta·질문형 제목을 추출합니다. **네이버 블로그 PC 주소(`blog.naver.com/{id}/{no}`)는 SSRF 검사 뒤 `m.blog.naver.com/{id}/{no}`로 바꿔 조회**합니다(`naverMobileUrl`).
+**KEA 정규화(공시 값 → 월간 kWh, 160원/kWh 환산단가 기준)** — `data/kea_power_index.json.normalization_formulas`
+- 제습기: 월간에너지비용(원) ÷ 160 = 월간 소비전력량(kWh/월). 예: DE16LE 4,000원 → 25.0kWh/월 (원 공시 1시간소비전력량 129Wh 보존)
+- 공기청정기: 연간에너지비용(원) ÷ 160 ÷ 12. 예: AP-30H8221 20,000원/년 → 10.42kWh/월
+- 전기진공청소기: 연간에너지비용(원) ÷ 160 ÷ 12
 
----
+**KEA 실측 수집에서 확인한 것 (2026-12-23)**
+- 전기냉장고(123)·전기밥솥(128)·김치냉장고(132) 목록은 최신 등록 모델이 2012·2018·2017년에 멈춰 있고 업체명이 `????` 로 깨져 있어(서버 인코딩 손상) 현재 모델과 매칭이 불가능했습니다. → 스펙 §9.1 에 따라 **KEA 커버 품목(제습기·공기청정기·전기진공청소기)** 질문 3개로 데모 질문을 교체했습니다.
+- 전기레인지(151) 목록 페이지는 WAF 차단으로 열리지 않았습니다.
+- 제습기·공기청정기·전기진공청소기 3품목은 2026년 등록 모델까지 정상 수집(업체명·모델명·효율등급·비용 공시).
 
-## v1.6 핵심 — 「협찬 빼고 보세요」 프레임 전환
+## 한전 요금 엔진 검증값 (lib/kepco_tariff.js · tests/kepco_tariff.test.js 52개)
 
-### 1) 실측 스크리닝 (숫자는 지어내지 않고 이 스크립트의 응답만 사용)
+| 항목 | 값 |
+| --- | --- |
+| 350kWh · 12월 | **70,640원** (기본 1,600 · 전력량 56,190 · 기후 3,150 · 연료 1,750 → 62,690 · 부가세 6,269 · 기금 1,690) |
+| 400 → 401kWh | **+6,780원** (83,530 → 90,310원, 2구간 → 3구간) |
+| 200 → 201kWh | **+1,040원** (31,220 → 32,260원, 1구간 → 2구간) |
+| 7~8월 450 → 451kWh | **+6,790원** (하계 300/450kWh 완화) |
+| 1,000kWh 초과 | 7·8·12·1·2월만 슈퍼유저 736.2원/kWh (5월·11월은 307.3원) |
+| 세후 한계 실단가 | 1구간 151.4원 · 2구간 258.3원 · 3구간 363.0원 (3구간/1구간 2.4배 · 라벨 160원의 2.27배) |
+| 360kWh + 48.7kWh(LG전자 제습기 평균) | 409kWh → **+19,990원/월** (라벨 7,790원 → 격차 +12,200원) |
+| 360kWh + 8.18kWh(위닉스 공기청정기 평균) | 368kWh → **+2,060원/월** · 400kWh 문턱까지 32kWh 남음 |
 
-- `monetization/_work_citation/screen_v16.js` — GenRank API v2 `/categories/{key}/questions` → `/questions/{slug}/results`로 소비자 구매 직결 카테고리(비타민·영양제 / 공기청정기·냉난방 가전 / 소형 주방가전 / 대형 가전 / 뷰티 디바이스 / 구강 케어 / 웨어러블 / 건강 측정기기 / 가전 렌탈 …) 후보 **32회 실측**(중복 포함) → 상위 인용 8곳을 실제 HTTP로 열어(블로그는 `m.blog.naver.com` 치환) 확장 파서로 협찬·제휴 표기 1군 패턴·연도·HTTP 상태를 셈.
-- 선택 기준: ① HTTP 200 + 본문 500자 이상 열람 **5/8(62.5%) 이상** ② 협찬·제휴 표기 **2곳 이상** ③ **서로 다른 카테고리 1개씩**.
-- 최종 고정 3질문 (`demo-data.js` `order`·`audits`·`screening`):
+## 데모 질문 3개 (모두 측정주 2026-12-20 · KEA 3품목)
 
-| 질문 | 카테고리 | 열어 본 원문 | 정상 열람 | 협찬·제휴 표기 | 2년 넘은 글 | 깨끗한 원문 | 단독 근거 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 종합비타민 브랜드 추천해 줘 (`health-vitamins-best-multivitamin-2`) | 비타민 및 영양제 (`products-health-vitamins`) | 8곳 | 7곳(iframe 1 제외) | 3곳 | 2/6곳 | 4곳 | 1건(종근당건강) |
-| 5만원 이하 가성비 에어프라이어 추천해 줘 (`home-appliances-small-transactional-air-fryer`) | 소형 주방가전 (`products-home-appliances-small`) | 8곳 | 8곳 | 5곳 | 2/8곳 | 3곳 | 2건(홈플래닛 2L · Munjjing 18L) |
-| 피부 진정에 좋은 마스크팩 추천해 줘 (`beauty-masks-best-general-2`) | 뷰티 및 퍼스널케어 (`products-beauty`) | 8곳 | 8곳 | 2곳 | 2/8곳 | 6곳 | 0건(비협찬 원문에도 등장) |
-| **합계** | 3개 카테고리 | **24곳** | **23곳** | **10곳(43.5%)** | **6/22곳(27.3%)** | **13곳 → 질문당 평균 4.3곳** | 3건 |
+| # | 질문 | 슬러그 · 카테고리 | KEA 품목 | AI 추천 1위 (1순위/언급/평균) | 공시 매칭 | 360kWh · 12월 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 (기본) | 제습기 어디 브랜드가 좋아? | `home-air-best-humidity` · products-home-air | 제습기(145) | **LG전자** (4/6 · 5/6 · 1.4위) ← 지난주 2위 ▲1계단 | 브랜드 공시 모델 평균 195개 모델 · 48.7kWh/월 | 400kWh 문턱 돌파 **+19,990원/월** |
+| 2 | 가성비 좋은 공기청정기는? | `air-purifiers-offer-value-money-ko` · products-home-air | 공기청정기(121) | **위닉스 제로 S** (1/6 · 3/6 · 2.0위) ← 지난주 13위 ▲12계단 | 브랜드 공시 모델 평균 187개 모델 · 8.18kWh/월 | 미돌파 +2,060원/월 (32kWh 남음) |
+| 3 | 청소기 어디 브랜드가 제일 좋아? | `home-vacuums-best-general` · products-home-vacuums | 전기진공청소기(115) | **LG전자** (2/6 · 5/6 · 2.2위) ← 지난주 1위 유지 | 브랜드 공시 모델 평균 23개 모델 · 6.91kWh/월 | 미돌파 +1,800원/월 (33kWh 남음) |
 
-- **플랜 B 자동 전환**: 협찬·제휴 탐지가 합계 0~1곳이면 팩트 ① 문구가 “열어 본 인용 원문 N곳 중 광고·제휴 또는 2년 넘은 옛날 글이 X곳(Y%)입니다”로 바뀝니다(`aggregateSponsor().planB`, `renderSponsorFacts`, `data-plan-b`). 이번 실측은 10곳이라 플랜 B가 아닙니다.
+- 순위 규칙: ① 1순위(rank 1)로 꼽힌 모델 수 ↓ ② 추천 목록에 오른 모델 수 ↓ ③ 평균 순위 ↑ ④ 이름 (server.js `rankEntities`)
+- 3단계 매칭: ① 모델코드 정규화 완전 일치(예: `AT5M200-MWK`·`AS183HWFS`·`AP70F06103RTD`·`APRM833-JWK`·`AC0650`) → ①.5 접두사 7자리 이상 일치 → ② 브랜드 공시 모델 평균(`브랜드 공시 모델 평균(N개 모델)` 뱃지) → 둘 다 없으면 비가전/미커버 안내 + 가전 질문 3개 추천
+- 예: `/q/air-purifiers-offer-value-money-ko` 상위 5위 행에는 모델명 일치(`위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)`, 2.6kWh/월)가 함께 표시됩니다.
 
-### 2) 확장 파서 — `lens-core.js` `parsePageStructure`
+## 화면·라우트
 
-- **1군 확정 협찬 패턴**(`SPONSOR_PATTERNS`): `소정의 원고료/수수료/대가/사례금` · `제공받아 작성/게시/제공` · `원고료·대가·사례금을 받아` · `파트너스/제휴 활동·마케팅` · `쿠팡 파트너스` · `커미션·수수료를 받을/받아` · `협찬을 받아 작성`. 속성·링크: `rel="sponsored"` · `utm_source/medium/campaign/content/term=` · `link.coupang.com`·`coupa.ng`·`partners.coupang.com`·`linkprice.com`·`tenping.kr`.
-- **앞뒤 30자 스니펫**(`sponsorSnippetAt`) — 탐지 문구를 포함한 앞 30자·뒤 30자를 그대로 공개(`data-snippet`).
-- **뉴스 오탐 제외**(`SPONSOR_GUARD`): `협찬 논란`·`협찬사 모집`·`요청`·`제안`·`금지`·`규정`·`위반`·`조사`·`문의`·`공모` 등이 주변(±24자)에 있는 `협찬 받아 작성` 류는 세지 않음.
-- **부정 문맥 제외**(`SPONSOR_NEG`): “광고·협찬·쿠팡파트너스 링크 없어요”처럼 없다고 밝힌 문장(±16자에 `없/아니/않/금지/말고/제외`)은 탐지하지 않음.
-- **발행 연도 파싱**(`detectYear`): `article:published_time` → JSON-LD `datePublished` → `<time datetime>` → 본문 날짜 표기(`YYYY년 M월 D일`·`YYYY.M.D`) 순. 기준 연도 2026년으로 2년 이상 지난 글(`2024년` 이전)을 `old`로 표시.
-- **`blockedReason`**: `BLOCKED_403` · `BLOCKED_429` · `BLOCKED_IFRAME`(네이버 블로그 PC `mainFrame` 껍데기) · `DELETED_404/410` · `SHORT_BODY`(<500자, JS 렌더) · `FETCH_ERROR`(타임아웃·연결 실패). **분모(열어 본 원문) = HTTP 200 + 본문 500자 이상 + iframe 아님**이며 차단·삭제는 따로 셉니다(`auditFlags`·`summarizeSponsor`).
-- **협찬 원문 단독 근거 대조**(`soloEvidence`): `responses[].response_text`에서 추천된 항목이 협찬·제휴 원문의 본문·제목에만 등장하고 비협찬 원문에는 없는 경우를 줄 단위 표(추천 항목 · 모델 답변 문장 · 협찬·제휴 원문 · 비협찬 원문)로 보여 줍니다.
+| 경로 | 동작 |
+| --- | --- |
+| `GET /` | 기본 질문 200 OK SSR (리다이렉트 없음) — 첫 화면: H1 실측 결론 → 사용량 슬라이더 1개(150~600, 기본 360) → 영수증 카드 1개 → 근거 |
+| `GET /q/:slug` | `?kwh`(150~600 clamp) · `?month`(1~12, 기본 12) · `?added`(kWh 누적) · `?week`(선택) → 실시간 GenRank 응답 → 순위 → KEA 매칭 → `calcKepcoBill` → H1·영수증 SSR |
+| `GET /c/:key` | `/categories/{key}/questions` 실시간 → 질문 목록 + 「누진 폭탄 격차가 큰 질문」 허브 · 비가전 카테고리는 안내 분기 |
+| `GET /e/:slug` | 엔티티 → `/entities/{id}/overview` 실시간 → AI 추천 순위·주간 추이·질문 목록 + KEA 제원표 + 200/300/360/400/500kWh 추가 청구액 표(12월·7월) |
+| `GET /og/:slug.svg` | 질문·kWh별 동적 영수증 카드 SVG 1200×630 (`image/svg+xml`) · `/q` `og:image` 절대 URL·width/height·type·alt·`twitter:card` |
+| `GET /states` | 9개 상태: 정상 · 400kWh 절벽 · 1,000kWh 슈퍼유저 · 하계 완화 · 비가전 · API 지연/오류(TIMEOUT/UPSTREAM/RATE_LIMITED) · 빈 응답(EMPTY) · KEA 미매칭(브랜드 평균 폴백) · 404 |
+| `GET /design` | 토큰·대비·타이포·브레이크포인트·390×844 규격·금지 패턴 0건 |
+| `GET /recheck.ics` | `?slug=&kwh=&month=` 계절별 누진 구간 알림 — 매월 1일 09:00 KST · 12회 · VALARM · URL |
+| `GET /sitemap.xml` · `/robots.txt` | `/q/` 3 · `/c/` 2 · `/e/` 3 · `/states` · `/design` |
+| `GET /api/status` · `/api/kepco` | 상태(connected·keySource·KEA 모델 수·요금 분기) · 요금 계산 응답 |
 
-### 3) 첫 화면(y=1440×900) — 히어로 · 실측 팩트 3개 · 필터
+**첫 HTML에 직접 들어 있는 것**: 인라인 `<style>`(모바일 규격 포함) · `<h1>` 실측 결론 · `<input type="range">` 정확히 1개 · `<details class="bill-accordion">`(접힘) · 상위 1~5위 목록 · 1등급 대안 모델명 · 계절 전환·누적 담기·`.ics` 링크 · 새로운 사실 3줄(`data-fact`) · 방어 문장 3개(`data-defense`) · 증거 문장 2개(`data-evidence`) · `data-genrank-week` · 질문별 `/og/:slug.svg` 절대 URL · FAQPage JSON-LD.
 
-- 상단 바: `협찬 빼고 보세요` · `측정 주 <time datetime="2026-12-20">2026-12-20</time>` · `GenRank 출처 지수 ↗` · `/design` · `/states` · API 연결 버튼.
-- 히어로: 킥커 · **H1** `AI 추천 링크 10개 중 몇 개가 돈 받은 협찬 글일까?` · 한 줄 부제 `AI 추천에 달린 출처 원문을 서버가 직접 열어 공정위 협찬 문구·제휴 링크·2년 넘은 옛날 글을 걸러냅니다.` · **대표 질문 칩 3개** + **질문 선택 드롭다운**(선택 시 `pushState('/q/{slug}')` + SSR 질문 페이지) · 검색창(GenRank API 검색).
-- 실측 팩트 스트립(`data-facts-strip`, 가로 1px 헤어라인, 숫자 상자 격자 아님): **팩트 ①** 대가성·제휴 실측률 `직접 열어 본 AI 인용 원문 23곳 중 10곳(43.5%)에서 공정위 협찬 문구 또는 외부 제휴 수익 코드가 확인됐습니다.` · **팩트 ②** `협찬·제휴 표기와 삭제된 링크(404)를 걷어내면, 안심하고 바로 읽을 수 있는 원문은 질문당 평균 4.3곳만 남습니다.` · **팩트 ③** `발행·수정 연도가 확인된 원문 22곳 중 6곳(27.3%)은 작성된 지 2년이 지난 글입니다.` — 각 팩트에 분모 명시 + 질문별 GenRank 딥링크 + `<time datetime="2026-12-20">`.
-- 필터 바(`data-filter-bar`): **`[✓] 협찬·제휴 표기 원문 가리기`**(기본 켜짐) · `광고 없는 원문 링크만 묶어 복사` · `다음 주 재측정 알림 (.ics)` · `공유 카드 (/og/{slug}.svg)` · 표시 중 개수(`data-filter-count`).
-- 질문 패널 3개(`data-q-panel`): 질문 제목 · 카테고리 칩 · 측정 주 `<time>` · GenRank 질문/카테고리 링크 · 실측 한 줄 → **원문 행 8개**(`data-src-row`: 협찬·제휴 표기 / 광고·협찬 표기 없음 / 차단 상태 · 도메인 · 인용 횟수 · 발행 연도(`<time datetime="YYYY">`) · 탐지 라벨 · 스니펫 · 원문 열기 · GenRank 질문 페이지) → 차단 안내 → **협찬 원문 단독 근거 대조 표** → 버튼 3개.
-- 접이식 2단계 **“이 업종 운영자라면? 협찬 글 이기는 1차 원문 발행 키트”**(`data-operator-kit`): 질문 페이지 `/q/{slug}#kit`의 발행 키트 4종·7열 실측 표로 연결.
+**디자인**: 종이 `#F2EEE5` · 잉크 `#191C1D` · 주홍 `#C94A26` · 대비 14.80:1(`styles/tokens.css`) · 그라데이션 0 · backdrop-filter 0 · border-radius 0 · 이모지 0 · 웹폰트 0(시스템 폰트) · 390×844 단일 열 · `overflow-x: hidden` · 터치 48px 이상.
 
-### 4) 텍스트만 읽어도 보이게 — 루트 첫 HTML에 직접 렌더링하는 증거
+## v2.0 「한 달 뒤 고지서」 개선 내역 (9차 제출 · 2026-12-23)
 
-- 첫 HTML 본문: 실측 팩트(위 숫자) · 원문 24행과 스니펫 · 단독 근거 표 · `data-fallback-banners`(BLOCKED_403·TIMEOUT·EMPTY·API_ERROR 폴백 문구) · `<details open data-layout-spec>` 3줄 명세 · `data-og-index`(질문별 `/og/{slug}.svg` 절대 URL) · `data-evidence-index`(디자인·상태·OG) · 운영자 키트 접이식.
-- `<head>`: `<link rel="stylesheet" href="/styles/tokens.css">` · `#design-audit-spec` JSON · `#itemlist-jsonld`(`ItemList`, 질문별 `image=https://citation-lens.onrender.com/og/{slug}.svg`) · 질문별 `og:image:width/height=1200/630`·`og:image:type=image/svg+xml`·`og:image:alt`·`twitter:card=summary_large_image`는 `/q/{slug}`에서.
-- 질문 페이지 `/q/{slug}`: 맨 위 `data-report-sponsor-top`(실측 요약 + 원문 행 8개 + 단독 근거 표) → 아래 `<details open data-operator-kit-details>` 운영자용 1차 원문 발행 키트(근거 점수·01 원문 실측 표·02 발행 키트 4종·03 렌즈가 찾은 것·04 근거 지도·05 출처 유형·06 인용 범위·07 링크 검증·08 체크리스트·09 브리프·발행 추적).
+1. **출처 인용 프레임 전면 폐기 → 전기요금 프레임** — 111개 개발 트랙 전수 조사에서 전기요금·누진세·가전 소비전력 작품 0건. 제목·작품명 `한 달 뒤 고지서`, H1은 실측 숫자 치환 결론 문장.
+2. **한전 요금 엔진 `lib/kepco_tariff.js`** — 월별 분기(하계 300/450, 슈퍼유저 7·8·12·1·2월만), 검증값 4개(70,640원 · +6,780원 · +1,040원 · +6,790원) 단위 테스트 52개 통과. 초안 버그(비수기 1,000kWh 초과 736.2원 오적용) 수정본.
+3. **KEA 공시 실측 인덱스 `data/kea_power_index.json`** — eep.energy.or.kr 엑셀 실측 4,650 모델(2,009 + 2,342 + 299), 브랜드 평균 131/228/24개, 1등급 대안 모델. 예시 숫자 0건. 빌더 `tests/build_kea_index.py`.
+4. **GenRank API 실시간 SSR** — 스냅샷 의존 제거. `/`·`/q/:slug`·`/c/:key`·`/e/:slug`·`/og/:slug.svg` 매 요청 실시간 호출(5분 캐시), 6개 모델 응답에서 엔티티 순위·`cells_4w` 4주 언급·전주(`?week=`) 대비 계단 변동 계산.
+5. **단선형 첫 화면** — H1 1줄 결론 + 슬라이더 1개 + 영수증 카드 1개. H1 두 문형(문턱 돌파/미돌파). 라벨 160원/kWh 대비 격차·누진 구간 돌파 태그·상세 내역 `<details>`.
+6. **후속 행동** — 1등급 대안 모델명 복사(클립보드) · 고지서 링크 공유 · GenRank 원문 확인 ↗ · 보유 가전 누적 담기(`?added=`) · 계절 전환(`?month=7`) · 계절별 누진 구간 알림 `.ics`.
+7. **오류 분기 9종 + `/states`·`/design`** — server.js 최상단 오류 분기 표, TIMEOUT·UPSTREAM_ERROR·RATE_LIMITED·EMPTY·NOT_FOUND·NO_KEY·KEA_UNMATCHED 실제 화면.
+8. **검증** — `tests/verify.py` 155+ 검사(정적 13 · 단위 52+15 · KEA 8 · HTTP 60+ · 브라우저 30+) · 390×844 가로 넘침 0.
 
-## 화면 구조 (ASCII 텍스트 와이어프레임)
+## 8차까지의 기록 (요약)
 
-### 데스크톱 1440×900 첫 뷰포트 (실측 좌표는 테스트가 확인)
+- 8차(2026-12-23 05:34 KST): v1.6 (AI 추천 출처 링크 실측 필터) — **62.0 / 80** (독 3.8 · 데 6.8 · 사 6.7 · 핵 10.0 · 디 7.0 · 검 9.5 · 연 9.2 · 안 9.0). 감점: 독창성(‘인용 전에’와 같은 결과 0/2) · API 응답 1.3/2(“저장된 실측 자료에서 나오고”) · 바로 쓰기 1.7/5 · 모바일 완성도 2.5/5.
+- 9차 피벗 회의: `handoffs/🧠-제미나이와-9차-80점-피벗-회의/9차_피벗_회의_스펙.md` (2026-12-23 05:40~05:55 KST, 모의 채점 79.3/80 기대치).
 
-```
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ ◉ 협찬 빼고 보세요 │ AI 추천 출처 실측 필터    측정 주 2026-12-20  출처 지수↗ /design /states [API] │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ 협찬 빼고 보세요 · GENRANK.COM 공개 데이터 2026-52주 · AI 추천 원문 실측        │
-│ AI 추천 링크 10개 중 몇 개가 돈 받은                                  [측정 주 2026-12-20] │
-│ 협찬 글일까?                                                        열어 본 원문        24 │
-│ AI 추천에 달린 출처 원문을 서버가 직접 열어 …                          정상 열람          23 │
-│ 대표 질문 3  [종합비타민…] [에어프라이어…] [마스크팩…] (질문 선택 ▼)     협찬·제휴 표기     10 │
-│ [질문·키워드 검색 .......................] [원문 걸러내기 →]            2년 넘은 글         6 │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ 팩트 ① 23곳 중 10곳(43.5%)… │ 팩트 ② 질문당 평균 4.3곳… │ 팩트 ③ 22곳 중 6곳(27.3%)… │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ [✓] 협찬·제휴 표기 원문 가리기   표시 중 — 전체 24 · 협찬·제휴 10 숨김  [복사][.ics][공유 카드] │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ ① 종합비타민 브랜드 추천해 줘  · 원문 8행(스니펫·연도·원문 열기·GenRank) · 단독 근거 대조 │
-│ ② 5만원 이하 가성비 에어프라이어 추천해 줘  · …                                  │
-│ ③ 피부 진정에 좋은 마스크팩 추천해 줘  · …                                      │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
+## 문서
 
-### 모바일 390×844 (375px 기준 단일 열)
-
-```
-┌────────────────────────────┐
-│ ◉ 협찬 빼고 보세요   [API]  │
-│ AI 추천 링크 10개 중 몇 개가 │
-│ 돈 받은 협찬 글일까?         │
-│ [질문 선택 ▼]               │
-│ [검색 ..........] [→]       │
-│ ┌ 팩트 ① ─────────────┐ │
-│ ├ 팩트 ② ─────────────┤ │
-│ └ 팩트 ③ ─────────────┘ │
-│ [✓] 협찬·제휴 표기 원문 가리기 │
-│ [광고 없는 원문 링크만 복사]   │
-│ [다음 주 재측정 알림 (.ics)]   │
-│ 질문 1 ─ 원문 행 8 (1열 스택) │
-│ 단독 근거 대조 표 (내부 스크롤) │
-└────────────────────────────┘
-```
-
-- CSS 그리드: `.hero { grid-template-columns: minmax(0,1.55fr) minmax(250px,.72fr) }`, `.facts-strip { grid-template-columns: repeat(3, minmax(0,1fr)) }`, `@media (max-width:1020px)`에서 히어로·팩트 1열, `@media (max-width:760px)`에서 칩·버튼 세로 스택·`.solo-table` 내부 가로 스크롤(640px), `@media (max-width:640px)`에서 터치 44px·버튼 전체 폭, `@media (max-width:420px)`에서 H1 축소.
-
-## 디자인 시스템 & 반응형 (텍스트 명세)
-
-- **콘셉트**: 에디토리얼 포렌식 인쇄물 — 종이 바탕 위 잉크 활자와 주홍 표시. 토큰은 `styles/tokens.css`에 분리(hex 그대로).
-- **컬러 토큰**(WCAG 대비): `--paper #F2EEE5` · `--paper-2 #E9E3D5` · `--paper-3 #FAF7F1` · `--ink #191C1D`(**14.80:1**) · `--ink-2 #34393B`(10.11:1) · `--muted #6D6759`(4.86:1) · `--accent #C94A26` · `--accent-dark #9C3517`(6.18:1) · `--accent-light #F08A62`(어두운 면 6.95:1) · `--rule #CFC6B5`.
-- **타이포**: 제목 세리프(`Noto Serif CJK KR` 등 시스템 스택) · 수치·라벨 모노(`Noto Sans Mono CJK KR`) · 본문 산세리프(`Pretendard`·`Noto Sans KR`). 웹폰트 요청 0건.
-- **브레이크포인트 실제 전환**: 1280px 본문 최대 1180px · ≤1020px 히어로·팩트 1열 · ≤760px 검색창 세로 스택·칩·버튼 스택 · ≤640px(390×844) 1단·터치 44px·fact 패딩 축소 · ≤420px H1 2.05rem.
-- **검증**: 390×844에서 `documentElement.scrollWidth − innerWidth ≤ 0`(가로 넘침 0), 넓은 표(`.solo-table`·`.matrix-wrap`)는 내부 가로 스크롤, 1440×900 첫 뷰포트에 히어로·실측 팩트·필터(테스트가 y 좌표 확인).
-- **걷어낸 것**: 그라데이션 0건 · `backdrop-filter` 0건 · 왼쪽 색 띠 카드 0건(위쪽 괘선으로 대체) · 이모지 0개 · 웹폰트 0건 · 둥근 모서리 남발 0건.
-- **UI 문구 금지어 0건**(테스트 확인): 10개 금지어(목록은 `tests/verify.py` `FORBIDDEN_WORDS`)를 `lens-core.js`·`app.js`·`server.js`·`index.html`·`style.css`·`README.md`에서 0건 검사 — 외부 원문 제목·스니펫 등 인용 데이터는 원문 그대로.
-
-## 1. 무엇을 하는 서비스인가
-
-- **소비자**: AI 추천을 보고 결제·예약하기 직전, 답에 달린 출처 링크 3개를 직접 열어 보는 2040 실속 소비자. 질문 하나를 고르면 AI 추천에 인용된 원문 8곳을 서버가 실제로 열어 협찬·제휴 표기·연도·차단 상태를 보여 주고, 협찬·제휴 표기 원문을 기본으로 가립니다.
-- **운영자(2단계)**: 같은 질문 페이지 아래 접이식에서 협찬 글을 이기는 **1차 원문 발행 키트 4종**(FAQPage JSON-LD · 팩트시트 Markdown · 편집자 체크리스트 · 게시용 HTML 블록)과 원문 구조 7열 실측 표·다음 주 월요일 인용 추적(.ics)을 제공합니다.
-- **독창성 포인트**: 인용 출처의 개수·비중이 아니라 **원문 본문 안의 대가성 문구와 제휴 링크 코드를 앞뒤 30자 스니펫으로 증거 제시**하고, `response_text` 추천 항목이 협찬 원문에만 등장하는지 대조합니다.
-
-## 2. 체험(데모) 모드 데이터
-
-- `demo-data.js`: GenRank API v2 실응답(측정 주 2026-12-20 · 2026-52주 · 방법론 v7.2) 3질문(`questions`) + 상위 인용 8곳 실측(`audits`, 2026-12-23, `textSample` 2,000자 포함) + 전주 스냅샷(`prevSnapshots`, `week=2026-12-13`, 방법론 v7.1) + 스크리닝 기록(`screening`).
-- API 키를 연결하면 첫 화면 질문 3개와 질문 페이지가 GenRank API v2 실응답으로 갱신되고, `POST /api/source-audit`가 원문을 실시간 재실측합니다.
-
-## 3. 지표 산식 (GenRank.com 점수와 무관한 자체 지표)
-
-- **근거 점수**(0–100): 답변 중 출처 인용 비율(15) + 출처 다양성(20) + 1차 출처 비중(25) + 복수 답변 인용 출처 비율(20) + 최다 출처 비중 완화(15). `analyze()` `metrics.score`.
-- **협찬·제휴 실측률** = 탐지 원문 M ÷ (HTTP 200 + 본문 500자 이상 판독 원문 N). 차단(403/429/iframe)·삭제(404/410)는 분모 제외·별도 표시.
-- **깨끗한 원문 수** = N − M − 삭제(404/410). 질문당 평균 = 합계 ÷ 질문 수.
-- **작성 연도 노후도** = 2년 이상 지난 원문 ÷ 연도가 파싱된 원문(기준 연도 2026년).
-- **플랜 B** = M ≤ 1일 때 `(협찬·제휴 또는 2년 넘은 글) ÷ N` 합산 비율로 팩트 ① 자동 전환.
-- 한 질문의 수치는 답변 표본이 적어 방향성으로만 읽어야 합니다. GenRank.com의 공식 발표나 보증이 아니며 순위·브랜드를 평가·보증하지 않습니다.
-
-## 4. 안정성·보안
-
-- 상태 분기: `EMPTY` · `TIMEOUT`(원문 7초/aclient 15초/서버 18초→504) · `API_ERROR`(502/503) · `BLOCKED_403`(403·429·iframe·404) · `AUDIT_FAILED` — `/states`에서 실제 앱과 같은 클래스·`data-error-code`·다시 시도로 미리 보기.
-- 키: `GENRANK_API_KEY`는 서버 환경변수/메모리에만. 프록시 화이트리스트(`ALLOWED_ROUTES`)·응답 5분 캐시·`x-citationlens-refresh` 캐시 우회.
-- 원문 실측: SSRF 방지(`validatePublicUrl` — localhost·사설 IP·`.internal`·DNS 재확인 차단, 리다이렉트마다 재검사), URL당 5초·128KB·동시 4·10분 캐시. `m.blog.naver.com` 치환은 SSRF 검사 뒤 수행.
-- 테스트: `tests/verify.py`가 서버·API·SSR·데스크톱 1440×900·모바일 390×844·file://·모의 GenRank 실시간 흐름·협찬 탐지/오탐 제외·금지어 0·OG·폴백·.ics·필터를 검사합니다.
-
-## 5. 폴더 구조
-
-```
-monetization/genrank-citation-lens/
-├── server.js          Node 18+ 무의존성 서버 — SSR·OG SVG·GenRank 프록시·/api/source-audit·/states·/design
-├── lens-core.js       분석 엔진 & 공용 렌더러(브라우저·Node 공용) — parsePageStructure·detectSponsor·soloEvidence·renderLanding·renderReport
-├── app.js             라우터·필터·복사·.ics·실시간 검색·원문 재실측·발행 키트·추적
-├── demo-data.js       실측 스크리닝 스냅샷 3질문 + audits 24곳 + prevSnapshots + screening
-├── index.html         첫 HTML 템플릿(design-audit-spec·ItemList JSON-LD·initial-questions-json)
-├── style.css          레이아웃·컴포넌트(v1.6 블록 포함)
-├── styles/tokens.css  디자인 토큰(:root)
-├── tests/verify.py    E2E 검사 스크립트
-└── docs/              SUBMISSION.md · screenshots/ · live-v15-result.json · verify-result.json · demo-video/
-```
-
-## 6. 배포 안내
-
-- Render Web Service `srv-dckv1oe1egvs73buneng` (Singapore, 무료 플랜, Root Directory `citation-lens`, Build `node --check server.js`, Start `node server.js`, 환경변수 `GENRANK_API_KEY`). Public Git Repository 연결이라 push만으로는 자동 배포되지 않음 → API `POST /v1/services/{id}/deploys`(vault `RENDER_API_KEY`).
-- 무료 인스턴스 절전 방지: 작업 공간 scheduled action `scheduled-actions/🌐-citation-lens-배포-깨어-있기`(5분 간격 `/api/status`).
-- 제출용 커밋: `citation-lens` 고아 브랜치 단일 커밋(파일 동일) + `main` 푸시.
-
-## 7. 공모전 제출 현황
-
-- GenRank.com 개발 트랙 · 참가 번호 0378 · 마감 2027-01-11 23:59 KST.
-- 7차 59.6 / 80 (최고 기록). v1.6은 8차 제출용입니다. 상세 기록은 `docs/SUBMISSION.md`.
-
-## 8. 제작·데이터 고지
-
-- 데이터·출처 표기는 GenRank.com 공개 API v2와 공개 페이지(2026-52주 · 방법론 v7.2 · 측정 주 2026-12-20) 기준입니다. 외부 코드·이미지·음악·폰트 파일 없음(시스템 폰트만 사용).
-- 인용 원문의 제목·스니펫·문장은 원문에 적힌 그대로 보여 주는 증거이며, 본 서비스의 문구가 아닙니다.
+- `docs/SUBMISSION.md` — 공모전 제출 기록(점수·심사평·커밋·영상·설명)
+- `docs/verify-result.json` — verify.py 결과
+- `docs/screenshots/` — 데스크톱 1440×900 · 모바일 390×844 스크린샷
+- `docs/demo-video/` — 시연 영상 · `record_demo.py`

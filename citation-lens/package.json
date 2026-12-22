@@ -1,15 +1,15 @@
 {
-  "name": "citation-lens",
-  "version": "1.4.0",
+  "name": "han-dal-dwi-gojiseo",
+  "version": "2.0.0",
   "private": true,
-  "description": "Citation Lens — 1차 근거 발행 스튜디오: GenRank.com 인용 데이터와 인용 원문 HTTP/HTML 구조 점검(JSON-LD·수치 표·canonical)으로 1차 근거 빈틈을 찾고 FAQPage JSON-LD·팩트시트·편집자 체크리스트 발행 키트를 생성하며, 발행 완료 → 다음 주 월요일(.ics) 인용 반영 추적과 질문별 동적 OG SVG·수치 옆 GenRank 링크·공략 기회 수치를 제공하는 웹 앱",
+  "description": "한 달 뒤 고지서 — GenRank 실시간 AI 추천 가전(엔티티·순위·cells_4w) × 한국에너지공단 공시 월간 소비전력(kWh) × 한국전력 주택용(저압) 누진 요금표(2026 Q4)로 내 집 사용량(kWh) 슬라이더 하나로 다음 달 고지서가 얼마 오르는지 계산하는 웹 앱",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check app.js && node --check lens-core.js && node --check demo-data.js"
+    "test:tariff": "node tests/kepco_tariff.test.js",
+    "build:data": "python3 tests/build_kea_index.py",
+    "check": "node --check server.js && node --check app.js && node --check lib/kepco_tariff.js"
   },
-  "engines": {
-    "node": ">=18"
-  },
+  "engines": { "node": ">=18" },
   "dependencies": {}
 }

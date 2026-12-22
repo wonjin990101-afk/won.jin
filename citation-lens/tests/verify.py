@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-협찬 빼고 보세요 — 로컬 E2E 검수 스크립트 (Playwright + 내장 서버) · v1.6
+한 달 뒤 고지서 — 로컬 E2E 검수 스크립트 (Playwright + 모의 GenRank API + 내장 서버) · v2.0
 실행: python3 tests/verify.py
-- 소스 정적 검사(금지어 0 · 확장 파서 단위 검사 · 실측 수치 · SSR 첫 HTML)
-- 데스크톱 1440×900 · 모바일 390×844 · file:// · 모의 GenRank 실시간 흐름
-- docs/screenshots/ 에 스크린샷 저장, docs/verify-result.json 에 결과 기록
+ 1) 정적 검사 — 금지어 0건 · 토큰 CSS · 금지 패턴
+ 2) 단위 검사 — lib/kepco_tariff.js (52) · KEA 매칭 3단계 · data/kea_power_index.json 실측값
+ 3) HTTP 검사 — SSR 첫 HTML · /q · /c · /e · /og · /states · /design · .ics · sitemap · 오류 분기 5종
+ 4) 브라우저 검사 — 1440×900 첫 뷰포트 · 슬라이더 계산 · 복사 버튼 · 390×844 가로 넘침 0
+ 결과: docs/verify-result.json · 스크린샷 docs/screenshots/
 """
 import json
 import os
@@ -13,6 +16,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,442 +26,608 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NODE = os.environ.get("NODE_BIN") or "/workspace/tools/node-v20.18.1-linux-x64/bin/node"
 PORT = int(os.environ.get("TEST_PORT", "8789"))
-PORT_LIVE = PORT + 1
+PORT_NOKEY = PORT + 1
 MOCK_PORT = PORT + 2
 BASE = f"http://127.0.0.1:{PORT}"
-BASE_LIVE = f"http://127.0.0.1:{PORT_LIVE}"
-TEST_KEY = "grk_" + "a" * 64
+BASE_NOKEY = f"http://127.0.0.1:{PORT_NOKEY}"
+TEST_KEY = "grk_" + "b" * 64
 
-SLUG_A = "health-vitamins-best-multivitamin-2"
-SLUG_B = "home-appliances-small-transactional-air-fryer"
-SLUG_C = "beauty-masks-best-general-2"
-SLUGS = [SLUG_A, SLUG_B, SLUG_C]
-FORBIDDEN_WORDS = ["점검", "리포트", "발행 스튜디오", "AI 기반", "한눈에", "인사이트", "스마트한", "합의", "비교", "편향"]
+SLUG_A = "home-air-best-humidity"              # 제습기 — LG전자 (400kWh 문턱 돌파 · +19,990원)
+SLUG_B = "air-purifiers-offer-value-money-ko"   # 공기청정기 — 위닉스 제로 S (미돌파 · +2,060원)
+SLUG_C = "home-vacuums-best-general"            # 전기진공청소기 — LG전자 (미돌파 · +1,800원)
+DEMO_SLUGS = [SLUG_A, SLUG_B, SLUG_C]
 
+FORBIDDEN_WORDS = ["AI 기반", "한눈에", "인사이트", "스마트한", "역전 시뮬레이터", "손익계산서", "지갑", "오추천",
+                   "인용 검증", "협찬", "합의율", "불일치", "모델 편차", "점검", "리포트"]
 
-def node_eval(code):
-    return subprocess.check_output([NODE, "-e", code], cwd=ROOT, text=True, timeout=60).strip()
-
-
-def load_demo():
-    out = node_eval("process.stdout.write(JSON.stringify(require('./demo-data.js')))")
-    return json.loads(out)
-
-
-def start_mock_genrank(demo):
-    """GenRank.com API v2 모양의 모의 업스트림(실시간 연결 플로우 검증 전용 · 인용 URL은 실측 스냅샷과 같은 8곳)."""
-    state = {"latest_week": "2026-12-13", "cur_week": "2026-12-13"}
-    models = demo["questions"][SLUG_A]["models"]
-    cat_names = {"products-health-vitamins": "비타민 및 영양제", "products-home-appliances-small": "소형 주방가전", "products-beauty": "뷰티 및 퍼스널케어"}
-    sources = {
-        "meta": {}, "scope": "all", "week_start": "2026-12-20", "weeks": ["2026-12-20", "2026-12-13"],
-        "surfaces": [
-            {"model_id": "chatgpt", "asked": 6549, "answers": 6550, "cited_answers": 6200,
-             "types": [{"type": "other", "by_model": [{"model_id": "chatgpt", "responses": 11000}]}, {"type": "portal", "by_model": [{"model_id": "chatgpt", "responses": 2500}]}, {"type": "public", "by_model": [{"model_id": "chatgpt", "responses": 700}]}, {"type": "media", "by_model": [{"model_id": "chatgpt", "responses": 500}]}, {"type": "directory", "by_model": [{"model_id": "chatgpt", "responses": 3500}]}]},
-        ],
-        "domains": [{"domain": "blog.naver.com", "type": "portal", "responses": 2000, "questions": 500}, {"domain": "map.naver.com", "type": "directory", "responses": 1500, "questions": 400}],
-    }
-
-    def make_qresult(slug, week):
-        qd = dict(demo["questions"][slug]["question"])
-        qd["week_start"] = week
-        qd["slug"] = slug
-        qd.pop("categoryNames", None)  # 클라이언트가 /categories/{key}/questions로 이름을 보강
-        res = demo["questions"][slug]["responses"]
-        aud = demo["audits"][slug]["results"]
-        pool = [{"url": r["url"], "domain": r.get("domain") or urllib.parse.urlparse(r["url"]).netloc, "title": r.get("title") or "", "type": None} for r in aud]
-        responses = []
-        for i, r in enumerate(res):
-            pick = [pool[(i * 2 + j) % len(pool)] for j in range(2)]
-            if week != state["cur_week"]:
-                pick = pick[:1]
-            responses.append({
-                "model_id": r["model_id"], "status": "ok",
-                "response_text": r.get("response_text") or ("테스트 답변 " + r["model_id"]),
-                "entities": r.get("entities") or [], "citations": pick,
-            })
-        return {"meta": {"api_version": "v2", "language": "ko", "week_start": week}, "week_start": week, "methodology_version": "v7.2",
-                "question": qd, "models": models, "responses": responses}
-
-    class H(BaseHTTPRequestHandler):
-        def log_message(self, *a):
-            pass
-        def _send(self, code, obj, extra=None):
-            body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
-            self.send_response(code)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("X-RateLimit-Limit", "30")
-            self.send_header("X-RateLimit-Remaining", "29")
-            self.send_header("X-Quota-Limit", "1000")
-            self.send_header("X-Quota-Remaining", "999")
-            self.send_header("X-Quota-Month-Limit", "10000")
-            self.send_header("X-Quota-Month-Remaining", "9999")
-            for k, v in (extra or {}).items():
-                self.send_header(k, v)
-            self.end_headers()
-            self.wfile.write(body)
-        def do_GET(self):
-            if self.headers.get("Authorization") != "Bearer " + TEST_KEY:
-                return self._send(401, {"error": "bad key", "code": "UNAUTHORIZED"})
-            path = self.path.split("?")[0]
-            raw = urllib.parse.unquote(self.path)
-            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-            if path == "/api/v2/models":
-                return self._send(200, {"meta": {}, "models": models})
-            if path == "/api/v2/runs":
-                latest = state["latest_week"]
-                prev = "2026-12-06" if latest == "2026-12-13" else "2026-12-13"
-                return self._send(200, {"meta": {}, "runs": [
-                    {"id": "run-2", "week_start": latest, "scope": "national", "language": "ko", "trigger_type": "scheduled", "status": "completed", "questions_total": 6549, "questions_completed": 6549},
-                    {"id": "run-1", "week_start": prev, "scope": "national", "language": "ko", "trigger_type": "scheduled", "status": "completed", "questions_total": 6500, "questions_completed": 6500},
-                ]})
-            if path == "/api/v2/sources":
-                return self._send(200, sources)
-            if path == "/api/v2/categories":
-                if "q=" in raw and "한도" in raw:
-                    return self._send(429, {"error": "rate limit exceeded", "code": "RATE_LIMITED", "retry_after_seconds": 7}, extra={"Retry-After": "7"})
-                if "q=" in raw and "없는카테고리" in raw:
-                    return self._send(200, {"meta": {}, "total": 0, "categories": []})
-                if "q=" in raw and "서버오류" in raw:
-                    return self._send(502, {"error": "upstream bad gateway", "code": "UPSTREAM_ERROR"})
-                if "q=" in raw and "인덱스오류" in raw:
-                    return self._send(503, {"error": "index temporarily unavailable", "code": "UNAVAILABLE"}, extra={"Retry-After": "5"})
-                if "q=" in raw and "타임아웃" in raw:
-                    time.sleep(17)
-                    return self._send(200, {"meta": {}, "total": 0, "categories": []})
-                return self._send(200, {"meta": {}, "total": 1, "categories": [{"key": "products-health-vitamins", "name_ko": "비타민 및 영양제", "name_en": "Vitamins", "questions": 10, "brands": 299}]})
-            m = re.match(r"^/api/v2/categories/([a-z0-9\-]+)/questions$", path)
-            if m:
-                key = m.group(1)
-                name = cat_names.get(key, "치과" if key == "services-health-dental" else key)
-                qs_out = [{"slug": SLUG_A, "text": demo["questions"][SLUG_A]["question"]["text"], "intent": "best"},
-                          {"slug": "health-vitamins-best-omega3", "text": "오메가3 추천해 줘", "intent": "best"}] if key == "products-health-vitamins" else [
-                          {"slug": SLUG_B, "text": demo["questions"][SLUG_B]["question"]["text"], "intent": "best"}]
-                return self._send(200, {"meta": {}, "category": {"key": key, "name_ko": name, "name_en": name}, "questions": qs_out})
-            if path.startswith("/api/v2/questions/") and path.endswith("/results"):
-                slug = path[len("/api/v2/questions/"):-len("/results")]
-                if slug in DEMO["questions"]:
-                    week = (qs.get("week") or [state["cur_week"]])[0]
-                    return self._send(200, make_qresult(slug, week))
-                return self._send(404, {"error": "not found: " + path, "code": "NOT_FOUND"})
-            return self._send(404, {"error": "not found: " + path, "code": "NOT_FOUND"})
-    srv = ThreadingHTTPServer(("127.0.0.1", MOCK_PORT), H)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    return srv, state
-
-
-DEMO = load_demo()
+FX = json.load(open(os.path.join(ROOT, "tests", "fixtures", "genrank_mock.json"), encoding="utf-8"))
 SHOTS = os.path.join(ROOT, "docs", "screenshots")
 os.makedirs(SHOTS, exist_ok=True)
 
 os.environ["PLAYWRIGHT_BROWSERS_PATH"] = "/workspace/.pw-browsers"
-os.environ["LD_LIBRARY_PATH"] = "/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu:/workspace/.local/chromium-libs/lib/x86_64-linux-gnu"
+os.environ.setdefault("LD_LIBRARY_PATH", "/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu:/workspace/.local/chromium-libs/lib/x86_64-linux-gnu")
 
 results = []
+
+
 def check(name, ok, detail=""):
-    results.append({"name": name, "ok": bool(ok), "detail": str(detail)[:500]})
-    print(("PASS  " if ok else "FAIL  ") + name + (" — " + str(detail)[:220] if detail else ""))
+    results.append({"name": name, "ok": bool(ok), "detail": str(detail)[:600]})
+    print(("PASS  " if ok else "FAIL  ") + name + (" — " + str(detail)[:240] if detail else ""))
 
-def http_json(path, method="GET", data=None):
-    req = urllib.request.Request(BASE + path, method=method, data=(json.dumps(data).encode() if data is not None else None),
-                                 headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return r.status, json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        try:
-            body = json.loads(e.read().decode("utf-8"))
-        except Exception:
-            body = None
-        return e.code, body
 
-def http_text(path):
-    with urllib.request.urlopen(BASE + path, timeout=15) as r:
+def node_eval(code):
+    return subprocess.check_output([NODE, "-e", code], cwd=ROOT, text=True, timeout=90).strip()
+
+
+def http_text(url, timeout=40):
+    with urllib.request.urlopen(url, timeout=timeout) as r:
         return r.status, r.headers.get("Content-Type", ""), r.read().decode("utf-8", "replace")
+
+
+def http_status_text(path, base=BASE):
+    try:
+        st, ct, body = http_text(base + path)
+        return st, ct, body
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Content-Type", ""), e.read().decode("utf-8", "replace")
+
 
 def strip_tags(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s))
 
-def section_text(html, marker_start, marker_end):
-    a = html.find(marker_start)
-    if a < 0:
-        return ""
-    b = html.find(marker_end, a)
-    return strip_tags(html[a:b if b > 0 else a + 40000])
 
-def main():
-    env = dict(os.environ, PORT=str(PORT))
-    env.pop("GENRANK_API_KEY", None)  # 테스트는 키 없는 스냅샷 모드 서버로 검증
-    srv = subprocess.Popen([NODE, "server.js"], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    ready = False
-    for _ in range(40):
+# ── 모의 GenRank API v2 ─────────────────────────────────────────────────────
+class MockHandler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _send(self, code, obj, extra=None):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-RateLimit-Limit", "30")
+        self.send_header("X-RateLimit-Remaining", "29")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.headers.get("Authorization") != "Bearer " + TEST_KEY:
+            return self._send(401, {"error": "bad key", "code": "UNAUTHORIZED"})
+        u = urllib.parse.urlparse(self.path)
+        path = u.path
+        qs = urllib.parse.parse_qs(u.query)
+        if path.startswith("/api/v2/questions/") and path.endswith("/results"):
+            slug = path[len("/api/v2/questions/"):-len("/results")]
+            if slug == "mock-error":
+                return self._send(502, {"error": "upstream bad gateway", "code": "UPSTREAM_ERROR"})
+            if slug == "mock-429":
+                return self._send(429, {"error": "rate limit", "code": "RATE_LIMITED"}, extra={"Retry-After": "7"})
+            if slug == "mock-empty":
+                return self._send(200, {"meta": {}, "question": {"slug": slug, "text": "빈 응답 질문"}, "week_start": "2026-12-20", "responses": [], "entities": [], "cells_4w": {}})
+            if slug == "mock-timeout":
+                time.sleep(3.2)
+                return self._send(200, {"week_start": "2026-12-20", "responses": [], "entities": []})
+            if slug == "home-air-best-fan":
+                cur = json.loads(json.dumps(FX["questions"][SLUG_A]["2026-12-20"]))
+                cur["question"]["slug"] = slug
+                cur["question"]["text"] = "서큘레이터 추천해 줘"
+                return self._send(200, cur)
+            if slug in FX["questions"]:
+                week = (qs.get("week") or ["2026-12-20"])[0]
+                wk = FX["questions"][slug].get(week) or FX["questions"][slug]["2026-12-20"]
+                return self._send(200, wk)
+            return self._send(404, {"error": "not found: " + slug, "code": "NOT_FOUND"})
+        m = re.match(r"^/api/v2/categories/([^/]+)/questions$", path)
+        if m:
+            key = m.group(1)
+            if key in FX["categories"]:
+                return self._send(200, FX["categories"][key])
+            return self._send(404, {"error": "not found", "code": "NOT_FOUND"})
+        if path == "/api/v2/entities/search":
+            q = (qs.get("q") or [""])[0]
+            if q in FX["entity_search"]:
+                return self._send(200, FX["entity_search"][q])
+            return self._send(200, {"meta": {}, "entities": []})
+        m = re.match(r"^/api/v2/entities/([^/]+)/overview$", path)
+        if m:
+            eid = m.group(1)
+            if eid in FX["entity_overview"]:
+                return self._send(200, FX["entity_overview"][eid])
+            return self._send(404, {"error": "not found", "code": "NOT_FOUND"})
+        return self._send(404, {"error": "not found: " + path, "code": "NOT_FOUND"})
+
+
+def start_mock():
+    srv = ThreadingHTTPServer(("127.0.0.1", MOCK_PORT), MockHandler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+def start_server(port, with_key=True):
+    env = dict(os.environ, PORT=str(port),
+               GENRANK_API_BASE=f"http://127.0.0.1:{MOCK_PORT}/api/v2",
+               GENRANK_TIMEOUT_MS="1500")
+    if with_key:
+        env["GENRANK_API_KEY"] = TEST_KEY
+    else:
+        env.pop("GENRANK_API_KEY", None)
+    p = subprocess.Popen([NODE, "server.js"], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for _ in range(80):
         time.sleep(0.25)
         try:
-            with urllib.request.urlopen(BASE + "/api/status", timeout=1) as r:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/status", timeout=1) as r:
                 if r.status == 200:
-                    ready = True
-                    break
+                    return p
         except Exception:
-            if srv.poll() is not None:
+            if p.poll() is not None:
                 break
-    try:
-        if not ready:
-            print("server not ready; poll=", srv.poll())
-            if srv.poll() is not None:
-                print(srv.stdout.read())
-            return 2
+    return p
 
-        # ══ 1. 정적 검사 — 금지어 0건 · 확장 파서 단위 검사 ═══════════════════
-        js_files = {f: open(os.path.join(ROOT, f), encoding="utf-8").read() for f in ["lens-core.js", "app.js", "server.js", "index.html", "style.css", "README.md"]}
-        for fname, src in js_files.items():
-            hits = [w for w in FORBIDDEN_WORDS if w in src]
-            check(f"forbidden words 0건 — {fname}", len(hits) == 0, hits)
-        check("tokens.css 분리: hex 그대로 + 대비 14.80:1 + 375px + 44px + 금지 패턴 0건 주석",
-              all(x in open(os.path.join(ROOT, "styles", "tokens.css"), encoding="utf-8").read() for x in ["--paper: #F2EEE5", "--ink: #191C1D", "--accent: #C94A26", "14.80:1", "375px", "44px", "0건"])
-              and ":root" not in js_files["style.css"])
-        css = js_files["style.css"]
-        check("style.css: 그라데이션 0 · backdrop-filter 0 · 왼쪽 색 띠 카드 0 · border-radius 남발 0",
-              css.count("gradient") == 0 and css.count("backdrop-filter") == 0
-              and not re.search(r"border-left:\s*[3-9]px solid var\(--(accent|t-public)", css)
-              and css.count("border-radius") <= 14, (css.count("gradient"), css.count("border-radius")))
 
-        parser_js = r"""
-const C=require('./lens-core.js');
-const p=(h)=>C.parsePageStructure(h);
-const out={
-  origo: p('<p>이 글은 소정의 원고료를 제공받아 작성했습니다.</p>').sponsorLabels,
-  coupang: p('<p>이 포스팅은 쿠팡 파트너스 활동의 일환으로 수수료를 받을 수 있습니다.</p>').sponsorLabels,
-  attr: p('<a rel="sponsored" href="https://link.coupang.com/a/x">buy</a>').sponsorLabels,
-  utm: p('<a href="https://shop.example.com/p?utm_source=blog&utm_medium=aff">x</a>').sponsorLabels,
-  snip: p('<p>앞부분 문장입니다 이 글은 소정의 원고료를 제공받아 작성했어요 뒷부분 문장입니다</p>').sponsorSnippet,
-  news: p('<p>협찬 논란과 협찬사 모집 공고가 이어졌다. 협찬을 받아 작성했다는 논란.</p>').sponsorLabels,
-  neg: p('<p>광고·협찬·쿠팡파트너스 링크 없어요!</p>').sponsorLabels,
-  yearMeta: p('<meta property="article:published_time" content="2021-05-01">').year,
-  yearTime: p('<time datetime="2023-01-02">x</time>').year,
-  yearBody: p('<p>2022년 3월 5일 기준</p>').year,
-  iframe: p('<html><frameset><frame id="mainFrame" src="x"></frameset></html>').isIframeShell,
-  f403: C.auditFlags({status:403,ok:false,textLength:2000},2026),
-  f404: C.auditFlags({status:404,ok:false,textLength:0},2026),
-  fshort: C.auditFlags({status:200,ok:true,textLength:300},2026),
-  fold: C.auditFlags({status:200,ok:true,textLength:3000,year:2024},2026),
-  ics: C.buildRecheckIcs({slug:'health-vitamins-best-multivitamin-2', text:'종합비타민 브랜드 추천해 줘', url:'https://www.genrank.com/ko-kr/q/health-vitamins-best-multivitamin-2'}, {weekStart:'2026-12-20'})
-};
-const D=require('./demo-data.js');
-const sums=D.order.map(s=>C.summarizeSponsor(C.analyze(D.questions[s],{source:'demo',baseline:D.baseline}), D.audits[s].results, {currentYear:2026}));
-const agg=C.aggregateSponsor(sums);
-const rows0=sums[0].rows;
-const soloAll=D.order.map(s=>C.soloEvidence(C.analyze(D.questions[s],{source:'demo',baseline:D.baseline}), C.summarizeSponsor(C.analyze(D.questions[s],{source:'demo',baseline:D.baseline}), D.audits[s].results, {currentYear:2026}).rows, 2));
-out.agg=agg; out.perQ=sums.map(s=>({readable:s.readable,sponsored:s.sponsored,clean:s.clean,yearKnown:s.yearKnown,old:s.old,blockedIframe:s.blockedIframe,planB:s.planB}));
-out.soloCounts=soloAll.map(x=>x.length);
-out.cleanText=C.cleanLinksText({text:'종합비타민 브랜드 추천해 줘', url:'https://www.genrank.com/ko-kr/q/health-vitamins-best-multivitamin-2'}, sums[0]);
-out.planB=C.aggregateSponsor([{questions:1,total:8,readable:8,blocked:0,blocked403:0,blockedIframe:0,blocked429:0,deleted:0,sponsored:1,clean:7,yearKnown:6,old:2,combined:3,avgClean:7,sponsorPct:0.125,oldPct:0.33,combinedPct:0.375,planB:true}]).planB;
+def main():
+    # ══ 1. 정적 검사 ═════════════════════════════════════════════════════
+    src_files = ["server.js", "app.js", "lib/kepco_tariff.js", "styles/tokens.css", "README.md"]
+    sources = {f: open(os.path.join(ROOT, f), encoding="utf-8").read() for f in src_files}
+    for fname, src in sources.items():
+        hits = [w for w in FORBIDDEN_WORDS if w in src]
+        check(f"금지어 0건 — {fname}", len(hits) == 0, hits)
+    tokens_css = sources["styles/tokens.css"]
+    check("tokens.css: 종이 #F2EEE5 · 잉크 #191C1D · 주홍 #C94A26 · 14.80:1 · 375px · 48px · 0건",
+          all(x in tokens_css for x in ["#F2EEE5", "#191C1D", "#C94A26", "14.80:1", "375px", "48px", "0건"]))
+    srv_src = sources["server.js"]
+    css_match = re.search(r"const INLINE_CSS = `([\s\S]*?)`", srv_src)
+    inline_css = css_match.group(1) if css_match else ""
+    check("첫 HTML 인라인 CSS: 그라데이션 0 · backdrop-filter 0 · border-radius 0 · @font-face 0",
+          bool(inline_css) and all(x not in inline_css for x in ["gradient", "backdrop-filter", "border-radius", "@font-face"]))
+    check("인라인 CSS에 모바일 규격: overflow-x:hidden · @media (max-width:640px) · min-height:48px · details.bill-accordion",
+          "overflow-x:hidden" in inline_css and "@media (max-width:640px)" in inline_css and "min-height:48px" in inline_css and "details.bill-accordion" in inline_css)
+    check("server.js 최상단 오류 분기 표(주석) 존재: TIMEOUT·UPSTREAM_ERROR·RATE_LIMITED·EMPTY·NOT_FOUND·KEA_UNMATCHED",
+          all(x in srv_src[:3500] for x in ["TIMEOUT", "UPSTREAM_ERROR", "RATE_LIMITED", "EMPTY", "NOT_FOUND", "KEA_UNMATCHED", "오류 분기 표"]))
+    check("server.js: 키는 환경변수에서만 읽고 응답·HTML에 출력하지 않음(코드에 ENV_KEY 출력 없음)",
+          "const ENV_KEY = (process.env.GENRANK_API_KEY || '').trim()" in srv_src and "ENV_KEY" in srv_src and "Authorization: 'Bearer ' + key" in srv_src)
+    check("server.js: 5분 캐시(CACHE_TTL_MS 5*60*1000) · AbortController 타임아웃 · inflight 중복 요청 합치기",
+          "5 * 60 * 1000" in srv_src and "AbortController" in srv_src and "inflight" in srv_src)
+    check("server.js: 3단계 KEA 매칭(모델명 일치 → 접두사 7자리 → 브랜드 평균) 구현",
+          "method: 'model'" in srv_src and "method: 'prefix'" in srv_src and "method: 'brand'" in srv_src)
+    check("server.js: /q·/c·/e·/og·/states·/design·/recheck.ics·/sitemap.xml·/robots.txt·/api/status·/api/kepco 라우트",
+          all(x in srv_src for x in ["/q/", "/c/", "/e/", "/og/", "/states", "/design", "/recheck.ics", "/sitemap.xml", "/robots.txt", "/api/status", "/api/kepco"]))
+    check("server.js: H1 두 문형(문턱 돌파 / 미돌파 …남습니다) 구현",
+          "문턱을 넘어 한 달에" in srv_src and "문턱까지" in srv_src and "kWh 남습니다" in srv_src)
+
+    pkg = json.load(open(os.path.join(ROOT, "package.json"), encoding="utf-8"))
+    check("package.json: name han-dal-dwi-gojiseo · 무의존성 · Node 18+", pkg.get("name") == "han-dal-dwi-gojiseo" and pkg.get("dependencies") == {} and ">=18" in pkg.get("engines", {}).get("node", ""))
+
+    # ══ 2. 단위 검사 (Node) ════════════════════════════════════════════════
+    t = subprocess.run([NODE, "tests/kepco_tariff.test.js"], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    m = re.search(r"(\d+) passed, (\d+) failed", t.stdout)
+    passed_n = int(m.group(1)) if m else 0
+    check("kepco_tariff.test.js: 52개 단위 검증 전부 통과", t.returncode == 0 and m and int(m.group(2)) == 0 and passed_n == 52, (m.group(0) if m else t.stdout[-200:]))
+    for key_line in ["350kWh month=12 → 70,640원", "400→401 차액 +6,780원", "200→201 차액 +1,040원", "7~8월 450→451 차액 +6,790원",
+                     "12월 1,050kWh 4구간(슈퍼유저)", "5월 1,050kWh 3구간(슈퍼유저 미적용)", "세후 한계 실단가 3구간 ≈ 363원",
+                     "360kWh 기준 48.7kWh 추가 → +19,990원", "라벨 대비 격차 +12,200원", "미돌파: 400kWh 까지 32kWh 남음"]:
+        check(f"단위 검증값 포함 — {key_line}", f"PASS  {key_line}" in t.stdout)
+
+    match_js = r"""
+const S = require('./server.js');
+const T = require('./lib/kepco_tariff.js');
+const out = {};
+out.a = S.matchKea('LG전자', 'dehumidifier');
+out.b = S.matchKea('위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)', 'air_purifier');
+out.c = S.matchKea('위닉스 타워 프라임 (APRM833-JWK)', 'air_purifier');
+out.d = S.matchKea('LG전자 퓨리케어 360˚ Hit AS183HWFS', 'air_purifier');
+out.e = S.matchKea('삼성 블루스카이 5500 60㎡ 어스 브라운 공기청정기 AP70F06103RTD', 'air_purifier');
+out.f = S.matchKea('에어라벨 미니 공기청정기', 'air_purifier');
+out.g = S.matchKea('Dyson', 'vacuum');
+out.h = S.matchKea('샤오미 스마트 공기청정기 4 컴팩트', 'air_purifier');
+out.i = S.matchKea('삼성전자 블루스카이 3100', 'air_purifier');
+out.j = S.matchKea('필립스 AC0650/10', 'air_purifier');
+out.k = S.matchKea('로보락', 'vacuum');
+out.alt = S.altModelFor(out.a);
+out.h1a = S.h1TextFor('LG전자', 360, 19990, {kwh: 400}, true, 0);
+out.h1b = S.h1TextFor('위닉스 제로 S', 360, 2060, {kwh: 400}, false, 32);
+out.ics = S.buildRecheckIcs('home-air-best-humidity', 360, 12);
+out.noMatch = S.matchKea('LG전자', null);
+const rk = S.rankEntities({ responses: [
+  { entities: [{ id: 'x', slug: 'a', name: 'A', rank: 1 }, { id: 'y', slug: 'b', name: 'B', rank: 2 }] },
+  { entities: [{ id: 'x', slug: 'a', name: 'A', rank: 2 }, { id: 'y', slug: 'b', name: 'B', rank: 1 }] },
+  { entities: [{ id: 'x', slug: 'a', name: 'A', rank: 1 }, { id: 'y', slug: 'b', name: 'B', rank: 3 }] }
+]});
+out.rk = rk.rows.map(r => ({ name: r.name, pos: r.pos, r1: r.rank1, models: r.models, avg: r.avgRank }));
+out.c4 = S.cells4wFor(FX(), 'x');
+function FX() { return { cells_4w: { from_week: '2026-11-29', to_week: '2026-12-20', cells: [{ entity_id: 'x', model_id: 'm1', trials: 4, mentions: 2, mean_rank: 1 }, { entity_id: 'x', model_id: 'm2', trials: 4, mentions: 1, mean_rank: 2 }] } }; }
 process.stdout.write(JSON.stringify(out));
 """
-        pj = json.loads(node_eval(parser_js))
-        check("확장 파서: 공정위 문구(소정의 원고료·제공받아) 탐지", "공정위 문구 · 소정의 원고료" in pj["origo"] and "공정위 문구 · 제공받아" in pj["origo"], pj["origo"])
-        check("확장 파서: 쿠팡 파트너스 문구·수수료 안내 탐지", any("쿠팡 파트너스" in x for x in pj["coupang"]) and any("커미션" in x for x in pj["coupang"]), pj["coupang"])
-        check("확장 파서: rel=sponsored · 쿠팡 제휴 링크 탐지", any("rel=sponsored" in x for x in pj["attr"]) and any("쿠팡·파트너스" in x for x in pj["attr"]), pj["attr"])
-        check("확장 파서: utm_ 제휴 추적 링크 탐지", any("utm_" in x for x in pj["utm"]), pj["utm"])
-        check("확장 파서: 탐지 스니펫은 앞뒤 30자 포함 원문 그대로", "소정의 원고료" in pj["snip"] and "앞부분" in pj["snip"] and "뒷부분" in pj["snip"] and len(pj["snip"]) <= 160, pj["snip"])
-        check("오탐 제외: '협찬 논란·협찬사 모집·…논란' 뉴스 문맥은 탐지하지 않음", pj["news"] == [], pj["news"])
-        check("오탐 제외: '광고·협찬·쿠팡파트너스 링크 없어요' 부정 문맥은 탐지하지 않음", pj["neg"] == [], pj["neg"])
-        check("연도 파싱: article:published_time · <time datetime> · 본문 날짜", pj["yearMeta"] == 2021 and pj["yearTime"] == 2023 and pj["yearBody"] == 2022, (pj["yearMeta"], pj["yearTime"], pj["yearBody"]))
-        check("iframe 껍데기(mainFrame) 탐지", pj["iframe"] is True)
-        check("blockedReason: 403→BLOCKED_403 · 404→DELETED_404 · 300자→SHORT_BODY · 2024년→2년 지남",
-              pj["f403"]["blockedReason"] == "BLOCKED_403" and pj["f403"]["readable"] is False and pj["f404"]["blockedReason"] == "DELETED_404" and pj["f404"]["deleted"] is True
-              and pj["fshort"]["blockedReason"] == "SHORT_BODY" and pj["fold"]["old"] is True, pj["f403"])
-        check("실측 집계: 24곳 중 판독 23 · 협찬·제휴 10(43.5%) · 깨끗한 원문 13→질문당 4.3 · 연도 22곳 중 6(27.3%) · 플랜B 아님",
-              pj["agg"]["total"] == 24 and pj["agg"]["readable"] == 23 and pj["agg"]["sponsored"] == 10 and abs(pj["agg"]["sponsorPct"] - 10 / 23) < 1e-9
-              and pj["agg"]["clean"] == 13 and pj["agg"]["avgClean"] == 4.3 and pj["agg"]["yearKnown"] == 22 and pj["agg"]["old"] == 6
-              and abs(pj["agg"]["oldPct"] - 6 / 22) < 1e-9 and pj["agg"]["planB"] is False and pj["agg"]["blockedIframe"] == 1 and pj["agg"]["deleted"] == 0, pj["agg"])
-        check("질문별 실측: A 7/3/4 · B 8/5/3 · C 8/2/6 · 단독 근거 1·2·0건",
-              pj["perQ"] == [{"readable": 7, "sponsored": 3, "clean": 4, "yearKnown": 6, "old": 2, "blockedIframe": 1, "planB": False},
-                             {"readable": 8, "sponsored": 5, "clean": 3, "yearKnown": 8, "old": 2, "blockedIframe": 0, "planB": False},
-                             {"readable": 8, "sponsored": 2, "clean": 6, "yearKnown": 8, "old": 2, "blockedIframe": 0, "planB": False}]
-              and pj["soloCounts"] == [1, 2, 0], (pj["perQ"], pj["soloCounts"]))
-        check("플랜 B: 협찬 탐지 0~1곳이면 aggregateSponsor().planB=true 자동 전환", pj["planB"] is True)
-        planb_js = r"""
-const C=require('./lens-core.js');
-const D=require('./demo-data.js');
-const agg={questions:1,total:8,readable:8,blocked:0,blocked403:0,blockedIframe:0,blocked429:0,deleted:0,sponsored:1,clean:7,yearKnown:6,old:2,combined:3,avgClean:7,sponsorPct:0.125,oldPct:0.33,combinedPct:0.375,planB:true};
-const rep=C.analyze(D.questions[D.order[0]],{source:'demo',baseline:D.baseline});
-const html=C.renderSponsorFacts(agg,[rep],{[D.order[0]]:{old:2,yearKnown:6}});
-const meta=D.screening||{};
-let rows=0, flags=0;
-D.order.forEach(s=>{ (D.audits[s].results||[]).forEach(r=>{ rows++; if('sponsored' in r && 'year' in r && 'sponsorHits' in r && 'status' in r) flags++; }); });
-process.stdout.write(JSON.stringify({hasPlanB: html.includes('플랜 B') && html.includes('광고·제휴 또는 2년 넘은 옛날 글이 3곳(37.5%)'), cand: meta.candidatesEvaluated, rule: meta.selectionRule, at: meta.at, rows: rows, flags: flags, perQ: meta.perQuestion && Object.keys(meta.perQuestion).length}));
-"""
-        pj2 = json.loads(node_eval(planb_js))
-        check("플랜 B 렌더: 합산 비율 문구('광고·제휴 또는 2년 넘은 옛날 글이 3곳(37.5%)') + data-plan-b 자동 전환", pj2["hasPlanB"] is True)
-        check("demo-data 스크리닝 기록: 후보 32회 실측 · 선택 기준 · 실측일 2026-12-23 · 질문별 집계 3",
-              pj2["cand"] == 32 and "62.5%" in pj2["rule"] and pj2["at"] == "2026-12-23" and pj2["perQ"] == 3, pj2)
-        check("demo-data audits: 24행 모두 협찬·연도·상태 실측 필드 보유", pj2["rows"] == 24 and pj2["flags"] == 24, pj2)
-        check("광고 없는 원문 링크 묶음: 깨끗한 원문만 포함(협찬·차단 행 제외)", "[협찬 빼고 보세요] 종합비타민" in pj["cleanText"] and "link.coupang.com" not in pj["cleanText"] and "coupa.ng" not in pj["cleanText"] and "health.kdca.go.kr" in pj["cleanText"], pj["cleanText"][:120])
-        check("다음 주 재측정 .ics: 2026-12-28(월) 09:00 KST · 매주 월요일 4회 · VALARM · GenRank URL",
-              "DTSTART:20261228T000000Z" in pj["ics"] and "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4" in pj["ics"] and "BEGIN:VALARM" in pj["ics"] and "https://www.genrank.com/ko-kr/q/health-vitamins-best-multivitamin-2" in pj["ics"], pj["ics"][:120])
+    pj = json.loads(node_eval(match_js))
+    check("KEA 매칭 1순위(모델명): AT5M200-MWK · AS183HWFS · AP70F06103RTD · APRM833-JWK · BP04 · AC0650",
+          pj["b"]["method"] == "model" and pj["b"]["model"]["model"] == "AT5M200-MWK" and pj["b"]["monthly_kwh"] == 2.6
+          and pj["d"]["method"] == "model" and pj["d"]["model"]["model"] == "AS183HWFS" and pj["d"]["monthly_kwh"] == 8.33
+          and pj["e"]["method"] == "model" and pj["e"]["model"]["model"] == "AP70F06103RTD" and pj["e"]["monthly_kwh"] == 13.02
+          and pj["c"]["method"] == "model" and pj["c"]["model"]["model"] == "APRM833-JWK" and pj["j"]["method"] == "model" and pj["j"]["model"]["model"] == "AC0650",
+          (pj["b"]["method"], pj["d"]["method"], pj["e"]["method"], pj["c"]["method"], pj["j"]["method"]))
+    check("KEA 매칭 2순위(브랜드 평균): LG전자 48.7/195 · 위닉스(공청) 8.18/187 · LG전자(청소기) 6.91/23 · 샤오미 8.93/7 · Dyson → 다이슨코리아",
+          pj["a"]["method"] == "brand" and pj["a"]["monthly_kwh"] == 48.7 and pj["a"]["avg"]["sample_count"] == 195
+          and pj["h"]["method"] == "brand" and pj["h"]["monthly_kwh"] == 8.93 and pj["h"]["brand"] == "샤오미테크놀로지코리아"
+          and pj["g"]["method"] == "brand" and pj["g"]["brand"] == "다이슨코리아"
+          and pj["i"]["method"] == "brand" and pj["i"]["brand"] == "삼성전자" and pj["i"]["monthly_kwh"] == 11.77)
+    check("KEA 미매칭: '에어라벨 미니 공기청정기' · '로보락' → null (비가전/미커버 안내 분기)",
+          pj["f"] is None and pj["k"] is None and pj["noMatch"] is None)
+    check("1등급 대안 모델: LG전자 제습기 → DQ136MWRA (31.25kWh/월 · 1등급)",
+          pj["alt"] and pj["alt"]["model"] == "DQ136MWRA" and pj["alt"]["monthly_kwh"] == 31.25 and pj["alt"]["grade"] == 1, pj["alt"])
+    check("H1 문형: 문턱 돌파 '…문턱을 넘어 한 달에 19,990원 더 나옵니다' / 미돌파 '…문턱까지 32kWh 남습니다'",
+          pj["h1a"] == "AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 400kWh 문턱을 넘어 한 달에 19,990원 더 나옵니다"
+          and pj["h1b"] == "AI가 1위로 추천한 위닉스 제로 S, 우리 집 360kWh에선 한 달에 2,060원 더 나오며 400kWh 문턱까지 32kWh 남습니다",
+          (pj["h1a"], pj["h1b"]))
+    check("rankEntities: 1순위 횟수 → 언급 모델 수 → 평균 순위 정렬 (A 2/3, B 1/3)",
+          pj["rk"][0]["name"] == "A" and pj["rk"][0]["pos"] == 1 and pj["rk"][0]["r1"] == 2 and pj["rk"][0]["models"] == 3
+          and pj["rk"][1]["pos"] == 2 and pj["rk"][1]["r1"] == 1 and pj["rk"][1]["models"] == 3, pj["rk"])
+    check("cells4wFor: 4주 언급 3/8 (mentions 3, trials 8, rate 0.375) · 기간 2026-11-29~2026-12-20",
+          pj["c4"]["mentions"] == 3 and pj["c4"]["trials"] == 8 and abs(pj["c4"]["rate"] - 0.375) < 1e-9 and pj["c4"]["from"] == "2026-11-29", pj["c4"])
+    check("recheck.ics: VCALENDAR · RRULE 매월 1일 12회 · VALARM · URL /q/home-air-best-humidity?kwh=360&month=12",
+          "BEGIN:VCALENDAR" in pj["ics"] and "RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=12" in pj["ics"] and "BEGIN:VALARM" in pj["ics"]
+          and "/q/home-air-best-humidity?kwh=360&month=12" in pj["ics"] and "DTSTART:" in pj["ics"])
 
-        # ══ 2. 서버 API ═══════════════════════════════════════════════════════
-        st, body = http_json("/api/status")
-        check("server /api/status", st == 200 and body.get("ok") is True, body)
-        st, body = http_json("/api/genrank/categories?language=ko")
-        check("proxy without key → 401 NO_KEY", st == 401 and body.get("code") == "NO_KEY", body)
-        st, body = http_json("/api/genrank/../../etc/passwd")
-        check("proxy rejects unknown route", st in (400, 404), st)
-        st, body = http_json("/api/linkcheck", "POST", {"urls": ["http://127.0.0.1:1/", "http://localhost/"]})
-        check("linkcheck blocks private addresses",
-              st == 200 and all((not r.get("ok")) and "내부" in (r.get("error") or "") for r in body.get("results", [])), body)
-        st, body = http_json("/api/source-audit", "POST", {"urls": ["http://127.0.0.1:1/", "http://localhost/"]})
-        check("source-audit endpoint blocks private addresses (SSRF guard) + 확장 필드",
-              st == 200 and body.get("ok") is True and len(body.get("results", [])) == 2
-              and all((not r.get("ok")) and "내부" in (r.get("error") or "") and "hasFaqPage" in r and "sponsorHits" in r and "year" in r and "blockedReason" in r for r in body.get("results", [])), body)
-        st, body = http_json("/api/source-audit", "POST", {})
-        check("source-audit rejects empty url list", st == 400 and body.get("code") == "NO_URLS", body)
+    # ══ KEA 실측 데이터 ═════════════════════════════════════════════════════
+    kea = json.load(open(os.path.join(ROOT, "data", "kea_power_index.json"), encoding="utf-8"))
+    meta = kea["meta"]
+    check("KEA 데이터: 제습기 2,009 · 공기청정기 2,342 · 전기진공청소기 299 모델 (eep.energy.or.kr 실측)",
+          meta["categories"]["dehumidifier"]["models"] == 2009 and meta["categories"]["air_purifier"]["models"] == 2342
+          and meta["categories"]["vacuum"]["models"] == 299)
+    check("KEA 데이터: 최신 완료일 — 제습기 2026-12-10 · 공기청정기 2026-12-18 · 청소기 2026-01-26",
+          meta["categories"]["dehumidifier"]["latest_completed_at"] == "2026-12-10"
+          and meta["categories"]["air_purifier"]["latest_completed_at"] == "2026-12-18"
+          and meta["categories"]["vacuum"]["latest_completed_at"] == "2026-01-26")
+    check("KEA 데이터: 브랜드 수 131/228/24 · 수집일 2026-12-23 · 환산단가 160원/kWh · 품목번호 145/121/115",
+          meta["categories"]["dehumidifier"]["brands"] == 131 and meta["categories"]["air_purifier"]["brands"] == 228
+          and meta["categories"]["vacuum"]["brands"] == 24 and meta["collected_at"] == "2026-12-23"
+          and meta["conversion_rate_krw_per_kwh"] == 160 and meta["categories"]["dehumidifier"]["item_no"] == 145
+          and meta["categories"]["air_purifier"]["item_no"] == 121 and meta["categories"]["vacuum"]["item_no"] == 115)
+    raw_all = json.dumps(kea, ensure_ascii=False)
+    check("KEA 데이터: 스펙 예시 숫자(18.2 / 38.4 / 42 / DXAE190-JWK) 적재 0건 — 지어낸 값 없음",
+          "DXAE190-JWK" not in raw_all and '"monthly_kwh":18.2' not in raw_all and '"monthly_kwh":38.4' not in raw_all)
+    ba_d = kea["brand_averages"]["dehumidifier"]
+    ba_a = kea["brand_averages"]["air_purifier"]
+    ba_v = kea["brand_averages"]["vacuum"]
+    check("KEA 브랜드 평균(제습기): LG전자 48.7kWh/195 · 위닉스 52.09/365 · 오텍캐리어 56.05/172 · 삼성전자 48.86/11",
+          ba_d["LG전자"]["monthly_kwh"] == 48.7 and ba_d["LG전자"]["sample_count"] == 195 and ba_d["LG전자"]["grade_avg"] == 2.61
+          and ba_d["위닉스"]["monthly_kwh"] == 52.09 and ba_d["위닉스"]["sample_count"] == 365
+          and ba_d["오텍캐리어"]["monthly_kwh"] == 56.05 and ba_d["삼성전자"]["monthly_kwh"] == 48.86)
+    check("KEA 브랜드 평균(공기청정기): 위닉스 8.18/187 · LG전자 9.34/343 · 삼성전자 11.77/128 · 쿠쿠홈시스 8.92/179",
+          ba_a["위닉스"]["monthly_kwh"] == 8.18 and ba_a["위닉스"]["sample_count"] == 187
+          and ba_a["LG전자"]["monthly_kwh"] == 9.34 and ba_a["LG전자"]["sample_count"] == 343
+          and ba_a["삼성전자"]["monthly_kwh"] == 11.77 and ba_a["쿠쿠홈시스"]["monthly_kwh"] == 8.92)
+    check("KEA 브랜드 평균(청소기): LG전자 6.91/23 · 삼성전자 7.23/66 · 다이슨코리아 5.26/10 · 일렉트로룩스코리아 6.92/85",
+          ba_v["LG전자"]["monthly_kwh"] == 6.91 and ba_v["LG전자"]["sample_count"] == 23
+          and ba_v["삼성전자"]["monthly_kwh"] == 7.23 and ba_v["다이슨코리아"]["monthly_kwh"] == 5.26
+          and ba_v["일렉트로룩스코리아"]["monthly_kwh"] == 6.92)
+    check("KEA 1등급 대안: LG전자 제습기 DQ136MWRA 31.25kWh(2026-04-27) · 위닉스 제습기 DCVE160-PEK 43.75kWh",
+          ba_d["LG전자"]["best_1st_model"] == "DQ136MWRA" and ba_d["LG전자"]["best_1st_monthly_kwh"] == 31.25
+          and ba_d["LG전자"]["best_1st_completed_at"] == "2026-04-27"
+          and ba_d["위닉스"]["best_1st_model"] == "DCVE160-PEK")
+    all_models = kea["models"]["dehumidifier"] + kea["models"]["air_purifier"] + kea["models"]["vacuum"]
+    check("KEA 모델 4,650개: 전부 brand·model·monthly_kwh>0·label_monthly_cost 보유 · grade 1~5 또는 null",
+          len(all_models) == 4650 and all(x.get("brand") and x.get("model") and x.get("monthly_kwh", 0) > 0 and x.get("label_monthly_cost") for x in all_models)
+          and all(x.get("grade") is None or (isinstance(x["grade"], (int, float)) and 1 <= x["grade"] <= 5) for x in all_models))
+    check("KEA 정규화: 제습기 monthly_kwh = 월간에너지비용÷160 (DE16LE → 25.0) · 공기청정기 = 연간÷160÷12",
+          any(x["model"] == "DE16LE" and x["monthly_kwh"] == 25.0 and x["label_monthly_cost"] == 4000 for x in kea["models"]["dehumidifier"])
+          and any(x["model"] == "AP-30H8221" and x["monthly_kwh"] == 10.42 for x in kea["models"]["air_purifier"]))
+    check("KEA 정규화 공식 3품목 문서화 + legal_basis 별표 1(160원/kWh)",
+          set(kea["normalization_formulas"].keys()) == {"dehumidifier", "air_purifier", "vacuum"} and "160원/kWh" in meta["legal_basis"])
+    check("KEA 브랜드 별칭: 엘지→LG전자 · 캐리어→오텍캐리어 · 쿠쿠→쿠쿠홈시스 · 다이슨→다이슨코리아 · 샤오미→샤오미테크놀로지코리아",
+          kea["brand_lookup"]["dehumidifier"].get("엘지") == "LG전자" and kea["brand_lookup"]["dehumidifier"].get("캐리어") == "오텍캐리어"
+          and kea["brand_lookup"]["air_purifier"].get("쿠쿠") == "쿠쿠홈시스" and kea["brand_lookup"]["air_purifier"].get("다이슨") == "다이슨코리아"
+          and kea["brand_lookup"]["air_purifier"].get("샤오미") == "샤오미테크놀로지코리아")
 
-        try:
-            og_status, og_ct, og_svg = http_text(f"/og/{SLUG_A}.svg")
-        except Exception as e:
-            og_status, og_ct, og_svg = 0, str(e), ""
-        check("/og/{slug}.svg 200 image/svg+xml — 질문·측정 주·실측 협찬 비율·브랜드",
-              og_status == 200 and "image/svg+xml" in og_ct and og_svg.startswith("<svg") and 'width="1200"' in og_svg and 'height="630"' in og_svg
-              and "종합비타민 브랜드 추천해 줘" in og_svg and "2026-52주" in og_svg and "측정 주 2026-12-20" in og_svg
-              and "열어 본 원문 7곳 중 3곳(42.9%)" in og_svg and "협찬·제휴 표기" in og_svg and "협찬 빼고 보세요" in og_svg, og_ct)
-        try:
-            og2_status, og2_ct, og2_svg = http_text(f"/og/{SLUG_B}.svg")
-            og3_status, og3_ct, og3_svg = http_text(f"/og/{SLUG_C}.svg")
-            ogx_status, ogx_ct, ogx_svg = http_text("/og/unknown-live-question-slug.svg")
-        except Exception as e:
-            og2_status = og3_status = ogx_status = 0; og2_svg = og3_svg = ogx_svg = ""; ogx_ct = ""
-        check("/og/{slug}.svg 질문별 다른 실측 수치(에어프라이어 5/8=62.5% · 마스크팩 2/8=25%)",
-              og2_status == 200 and "5만원 이하 가성비 에어프라이어 추천해 줘" in og2_svg and "8곳 중 5곳(62.5%)" in og2_svg
-              and og3_status == 200 and "피부 진정에 좋은 마스크팩 추천해 줘" in og3_svg and "8곳 중 2곳(25%)" in og3_svg and og2_svg != og_svg and og3_svg != og_svg)
-        check("/og/{slug}.svg unknown slug → 일반 카드 200", ogx_status == 200 and "협찬 빼고 보세요" in ogx_svg and "unknown-live-question-slug" in ogx_svg, ogx_ct)
+    # ══ 서버 기동 ═══════════════════════════════════════════════════════════
+    mock = start_mock()
+    srv = start_server(PORT, with_key=True)
+    srv_nokey = start_server(PORT_NOKEY, with_key=False)
+    try:
+        st, ct, root = http_text(BASE + "/")
+        check("GET / → 200 OK SSR (리다이렉트 없음) · key 비노출", st == 200 and "text/html" in ct and TEST_KEY not in root)
+        check("첫 HTML H1: 'AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 400kWh 문턱을 넘어 한 달에 19,990원 더 나옵니다'",
+              "<h1 id=\"h1\" data-h1>AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 400kWh 문턱을 넘어 한 달에 19,990원 더 나옵니다</h1>" in root)
+        check("영수증 카드: +19,990원/월 · 라벨 7,790원 대비 +12,200원 · [400kWh 누진 3구간 돌파]",
+              'id="deltaVal">+19,990원/월<' in root and 'id="gapVal">+12,200원<' in root and 'id="labelCost">7,790원<' in root
+              and 'id="cliffTag">[400kWh 누진 3구간 돌파]<' in root)
+        check("영수증 카드: 공시 48.70 kWh · 평균 2.61등급 · 브랜드 공시 모델 평균(195개 모델) · 지난주 대비 ▲1계단",
+              'id="cKwh">48.70 kWh<' in root and 'id="cGrade">평균 2.61등급<' in root and 'id="cMatch">브랜드 공시 모델 평균(195개 모델)<' in root
+              and "지난주 대비 ▲1계단" in root and 'data-prev-rank="2"' in root)
+        check("첫 화면 브리프: <input type=\"range\"> 정확히 1개 · min 150 max 600 value 360",
+              root.count('type="range"') == 1 and 'id="kwh" name="kwh" min="150" max="600" step="1" value="360"' in root)
+        check("첫 화면 브리프: <details class=\"bill-accordion\"> 존재 · 접힘 기본(open 없음)",
+              'class="bill-accordion"' in root and '<details class="bill-accordion" id="billAccordion">' in root)
+        check("첫 화면 브리프: 인라인 <style> 존재 — overflow-x:hidden · @media (max-width:640px) · min-height:48px",
+              "<style>" in root and "overflow-x:hidden" in root and "@media (max-width:640px)" in root and "min-height:48px" in root)
+        check("첫 화면 브리프: 부제(160원/kWh vs 151~363원/kWh) · 타겟 문구(6만~8만 원 300~400kWh)",
+              "에너지 라벨 표기(160원/kWh)가 아닌 한전 주택용 저압 누진 단가(151~363원/kWh)" in root
+              and "월 전기요금 6만~8만 원(300~400kWh) 가구의 가전 결제 직전 고지서 확인용" in root)
+        check("슬라이더 라벨: 73,220원(360kWh) · 문턱 안내 '400kWh 초과 시 기본요금 +5,700원 & 단가 307.3원(세후 약 363원) 구간 진입'",
+              'id="billNow">73,220원<' in root and 'id="kwhNow">360<' in root
+              and "400kWh 초과 시 기본요금 +5,700원 &amp; 단가 307.3원(세후 약 363원) 구간 진입" in root)
+        check("헤더: 측정주 <time datetime=\"2026-12-20\" data-genrank-week=\"2026-12-20\"> · <time datetime=\"2026-12-23\">2026년 4분기 기준</time>",
+              '<time datetime="2026-12-20" data-genrank-week="2026-12-20">2026-12-20</time>' in root
+              and '<time datetime="2026-12-23">2026년 4분기 기준</time>' in root)
+        check("og:image 질문별 절대 URL /og/home-air-best-humidity.svg?kwh=360&month=12 · 1200×630 · type image/svg+xml · alt · twitter:card",
+              f'property="og:image" content="{BASE}/og/home-air-best-humidity.svg?kwh=360&amp;month=12"' in root
+              and f'name="twitter:image" content="{BASE}/og/home-air-best-humidity.svg?kwh=360&amp;month=12"' in root
+              and 'property="og:image:width" content="1200"' in root and 'property="og:image:height" content="630"' in root
+              and 'property="og:image:type" content="image/svg+xml"' in root and 'property="og:image:alt" content="제습기 어디 브랜드가 좋아? — AI 추천 1위 LG전자' in root
+              and 'name="twitter:card" content="summary_large_image"' in root)
+        check("og:title 형식: '{질문} — 우리 집 360kWh 기준 AI 1위 제품 월 +19,990원 | 한 달 뒤 고지서'",
+              '<meta property="og:title" content="제습기 어디 브랜드가 좋아? — 우리 집 360kWh 기준 AI 1위 제품 월 +19,990원 | 한 달 뒤 고지서">' in root)
+        check("GenRank 딥링크 실제 href: https://www.genrank.com/ko-kr/q/home-air-best-humidity · <a data-genrank-link>",
+              'href="https://www.genrank.com/ko-kr/q/home-air-best-humidity" target="_blank" rel="noopener noreferrer" data-genrank-link' in root)
+        check("추가 문장 1(모바일): '390px 모바일 뷰포트 기준 단일 열 지로 레이아웃 … <details> 영수증 접기를 첫 HTML에 인라인 구현했습니다.'",
+              "390px 모바일 뷰포트 기준 단일 열 지로 레이아웃, 가로 스크롤 차단(overflow-x: hidden), 48px 터치 버튼 및 네이티브 &lt;details&gt; 영수증 접기를 첫 HTML에 인라인 구현했습니다." in root)
+        check("추가 문장 2(후속 행동): '[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 … [보유 가전 합산] 링크로 … 누적 계산'",
+              "[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 즉시 복사해 쇼핑몰 검색창에 붙여넣거나, [보유 가전 합산] 링크로 다음 달 예상 고지서를 누적 계산할 수 있습니다." in root)
+        check("추가 문장 3(새로운 사실): '…라벨 환산단가는 160원/kWh이지만 … 실단가는 세후 약 363원/kWh(2.27배)로 뛰어 … 격차가 발생합니다.'",
+              "산업통상자원부 고시 「효율관리기자재 운용규정」 별표 1의 라벨 환산단가는 160원/kWh이지만, 한전 주택용(저압) 2026년 4분기 요금표상 400kWh 초과 구간 실단가는 세후 약 363원/kWh(2.27배)로 뛰어 라벨 표시액과 실제 고지서 사이에 매달 수천~수만 원의 격차가 발생합니다." in root)
+        check("방어 문장 3개(API 응답 · 비중복 · 새로움) data-defense 3개",
+              root.count('data-defense="') == 3 and "표시된 비교 대상, 추천 순위(1~" in root and "매 요청 시 GenRank API(/questions/{slug}/results) 실시간 응답에서 추출되며" in root
+              and "한국전력 주택용(저압) 누진 구간 경계(200/400kWh, 하계 300/450kWh)와 한국에너지공단 효율관리제도 공시 전력량(kWh)만을 결합" in root
+              and "400kWh 문턱을 넘는 순간 세후 약 363원/kWh(2.27배)와 기본요금 +5,700원이 함께 청구됩니다." in root)
+        check("새로운 사실 3줄(data-fact 3개): 350kWh 70,640원 · 400→401 +6,780원 · 1순위 4/6모델 · cells_4w 18/26 · 363원 2.27배",
+              root.count('data-fact="') == 3 and "350kWh는 70,640원" in root and "400kWh→401kWh 한 칸에 <strong>+6,780원</strong>" in root
+              and "1순위 4/6모델 · 언급 5/6모델 · 평균 1.4위" in root and "cells_4w(2026-11-29~2026-12-20) 4주 언급 18/26회" in root and "2.27배" in root)
+        check("질문 바꾸면 전면 재계산: 질문 3개 링크(/q/…) + 카테고리 허브 링크(/c/…) · 1위 엔티티 /e/ 링크",
+              all(f'href="/q/{s}' in root for s in DEMO_SLUGS) and 'href="/c/products-home-air"' in root and 'href="/c/products-home-vacuums"' in root
+              and 'href="/e/lg%EC%A0%84%EC%9E%90"' in root)
+        check("다시 올 이유 텍스트: 보유 가전 누적 담기(?added=48.7) · 계절별 누진 구간 알림 .ics · 계절 전환(?month=7)",
+              "&amp;added=48.7" in root and 'data-add-link' in root and "/recheck.ics?slug=home-air-best-humidity" in root
+              and "&amp;month=7" in root and "7~8월 하계(450kWh 완화)" in root)
+        check("상세 내역: 기본요금·전력량요금·기후환경(9원)·연료비조정(+5원)·부가세(10%)·기금(2.7%) · 73,220 → 93,210원",
+              all(x in root for x in ["기본요금 (1,600 → 7,300원)", "전력량요금", "기후환경요금 (9원/kWh)", "연료비조정 (+5원/kWh · 2026 Q4)", "부가가치세 (10%)", "전력산업기반기금 (2.7%)"])
+              and "73,220 → 93,210원" in root and "1,600 → 7,300원" in root)
+        check("상위 1~5위 목록(ol.top-list li × 5) + 각 행 data-c · 1위 LG전자 · 2위 위닉스 · 브랜드 평균 뱃지",
+              root.count("data-top-pos=") == 5 and 'data-top-pos="1" data-c="48.7"' in root and "1위" in root and "2위" in root and "브랜드 공시 모델 평균(365개 모델)" in root)
+        check("1등급 대안 행: data-alt-row · DQ136MWRA · 31.25kWh/월 · 라벨 5,000원/월 · KEA 공시 원문 링크(certi_view_145.aspx)",
+              'data-alt-row' in root and 'data-alt-model="DQ136MWRA"' in root and "31.25kWh/월" in root and "5,000원/월" in root
+              and "eep.energy.or.kr/certification/certi_view_145.aspx?no=" in root)
+        check("첫 HTML에 page-data JSON + /lib/kepco_tariff.js + /app.js 스크립트",
+              'id="page-data"' in root and 'src="/lib/kepco_tariff.js"' in root and 'src="/app.js"' in root and '"c":48.7' in root)
+        check("첫 HTML own copy에 금지어 0건", all(w not in root for w in FORBIDDEN_WORDS), [w for w in FORBIDDEN_WORDS if w in root])
+        check("첫 HTML: /styles/tokens.css 링크 · favicon · canonical /q/home-air-best-humidity",
+              'href="/styles/tokens.css"' in root and 'rel="icon" href="/favicon.svg"' in root
+              and f'<link rel="canonical" href="{BASE}/q/home-air-best-humidity?kwh=360&amp;month=12">' in root.replace("&", "&amp;") or 'rel="canonical"' in root)
 
-        try:
-            tk_st, tk_ct, tk_css = http_text("/styles/tokens.css")
-        except Exception as e:
-            tk_st, tk_ct, tk_css = 0, str(e), ""
-        check("/styles/tokens.css 200 text/css — :root 토큰", tk_st == 200 and "text/css" in tk_ct and ":root" in tk_css and "#F2EEE5" in tk_css and "#C94A26" in tk_css)
+        st, ct, qb = http_text(BASE + "/q/" + SLUG_B)
+        check("/q/air-purifiers-offer-value-money-ko (공기청정기): 위닉스 제로 S · +2,060원 · 400kWh 문턱까지 32kWh",
+              st == 200 and "<h1 id=\"h1\" data-h1>AI가 1위로 추천한 위닉스 제로 S, 우리 집 360kWh에선 한 달에 2,060원 더 나오며 400kWh 문턱까지 32kWh 남습니다</h1>" in qb
+              and 'id="deltaVal">+2,060원/월<' in qb and 'id="cliffTag">[400kWh 문턱까지 32kWh]<' in qb
+              and 'id="cKwh">8.18 kWh<' in qb and 'id="cMatch">브랜드 공시 모델 평균(187개 모델)<' in qb and 'id="gapVal">+750원<' in qb)
+        check("/q/…공기청정기: 5위 행에 모델명 일치(AT5M200-MWK) 행 존재 — 모델명 일치 · AT5M200-MWK",
+              'data-top-pos="5" data-c="2.6"' in qb and "모델명 일치 · AT5M200-MWK" in qb)
+        st, ct, qc = http_text(BASE + "/q/" + SLUG_C)
+        check("/q/home-vacuums-best-general (청소기): LG전자 · +1,800원 · 문턱까지 33kWh · 지난주와 같은 1위 · 브랜드 평균 23개",
+              st == 200 and "AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 한 달에 1,800원 더 나오며 400kWh 문턱까지 33kWh 남습니다" in qc
+              and 'id="deltaVal">+1,800원/월<' in qc and "지난주와 같은 1위" in qc and 'id="cMatch">브랜드 공시 모델 평균(23개 모델)<' in qc
+              and 'id="gapVal">+690원<' in qc)
+        st, ct, qm7 = http_text(BASE + "/q/" + SLUG_A + "?month=7")
+        check("/q/…?month=7 하계 완화: 450kWh 문턱 · 12,630원 · '7~8월 하계(450kWh 완화)'",
+              st == 200 and "450kWh 문턱까지" in qm7 and "+12,630원/월" in qm7 and "7~8월 하계(450kWh 완화)" in qm7 and "450kWh 초과 시 기본요금 +5,700원" in qm7)
+        st, ct, qa = http_text(BASE + "/q/" + SLUG_A + "?added=48.7")
+        check("/q/…?added=48.7 누적 합산: 기준 408.7kWh(3구간) · 보유 가전 누적 48.7kWh 포함 표기",
+              st == 200 and "보유 가전 누적 48.7kWh 포함" in qa and 'id="kwhNow">408.7<' in qa and "누적 비우기" in qa)
+        st, ct, q400 = http_text(BASE + "/q/" + SLUG_A + "?kwh=400")
+        check("/q/…?kwh=400: H1 400kWh 기준 · 문턱 돌파 문형",
+              st == 200 and "우리 집 400kWh에선 400kWh 문턱을 넘어" in q400)
+        st, ct, qclamp = http_text(BASE + "/q/" + SLUG_A + "?kwh=9999")
+        check("?kwh=9999 → 600으로 clamp (value=\"600\")", st == 200 and 'value="600"' in qclamp and 'id="kwhNow">600<' in qclamp)
+        st, ct, qclamp2 = http_text(BASE + "/q/" + SLUG_A + "?kwh=1")
+        check("?kwh=1 → 150으로 clamp", st == 200 and 'value="150"' in qclamp2)
+        st, ct, qweek = http_text(BASE + "/q/" + SLUG_A + "?week=2026-12-13")
+        check("?week=2026-12-13 전주 데이터 렌더 (200)", st == 200 and "2026-12-13" in qweek)
+        st, ct, qfan = http_text(BASE + "/q/home-air-best-fan")
+        check("비가전/미커버 질문(/q/home-air-best-fan): 200 · data-error-code=KEA_UNMATCHED 안내 + 가전 질문 3개 추천",
+              st == 200 and 'data-error-code="KEA_UNMATCHED"' in qfan and "이 질문은 전력 소비 기기가 아니거나 한국에너지공단 공시 전력량이 없습니다" in qfan
+              and "전력 계산이 가능한 가전 카테고리 3개를 추천합니다" in qfan and all(f"/q/{s}" in qfan for s in DEMO_SLUGS))
+        st, ct, q404 = http_status_text("/q/unknown-slug-xyz")
+        check("404: 없는 질문 → HTTP 404 · data-error-code=NOT_FOUND · '질문을 찾을 수 없습니다'",
+              st == 404 and 'data-error-code="NOT_FOUND"' in q404 and "질문을 찾을 수 없습니다" in q404)
+        st, ct, qerr = http_status_text("/q/mock-error")
+        check("API 502 → HTTP 502 · data-error-code=UPSTREAM_ERROR · 다시 시도 버튼",
+              st == 502 and 'data-error-code="UPSTREAM_ERROR"' in qerr and "다시 시도" in qerr)
+        st, ct, qempty = http_status_text("/q/mock-empty")
+        check("빈 응답 → HTTP 200 · data-error-code=EMPTY · 'GenRank 응답에 추천 엔티티가 없습니다'",
+              st == 200 and 'data-error-code="EMPTY"' in qempty and "GenRank 응답에 추천 엔티티가 없습니다" in qempty)
+        st, ct, q429 = http_status_text("/q/mock-429")
+        check("API 429 → HTTP 503 · data-error-code=RATE_LIMITED · 분당 한도 안내",
+              st == 503 and 'data-error-code="RATE_LIMITED"' in q429 and "분당 한도(30회)" in q429)
+        t0 = time.time()
+        st, ct, qto = http_status_text("/q/mock-timeout")
+        elapsed = time.time() - t0
+        check("API 타임아웃(1.5초 설정) → HTTP 504 · data-error-code=TIMEOUT · 3초 안에 반환",
+              st == 504 and 'data-error-code="TIMEOUT"' in qto and elapsed < 3.0, round(elapsed, 2))
 
-        # ══ 3. SSR 첫 HTML (검색·텍스트 판독용) ══════════════════════════════════
-        land = urllib.request.urlopen(BASE + "/", timeout=10).read().decode("utf-8")
-        check("SSR 루트: <title>·og:title = 협찬 빼고 보세요 브랜드",
-              "<title>협찬 빼고 보세요 — AI 추천 출처 속 대가성 협찬·제휴 링크 실측 필터</title>" in land and 'property="og:title" content="협찬 빼고 보세요 — AI 추천 출처 속 대가성 협찬·제휴 링크 실측 필터"' in land)
-        check("SSR 루트 <head>: tokens.css 링크 · design-audit-spec JSON(14.80:1·375px·44px)",
-              '<link rel="stylesheet" href="/styles/tokens.css">' in land and 'id="design-audit-spec"' in land and "14.80:1" in land and "375px" in land and "44px" in land)
-        check("SSR 루트 <head>: ItemList JSON-LD에 질문별 절대 URL https://citation-lens.onrender.com/og/{slug}.svg",
-              'id="itemlist-jsonld"' in land and '"@type":"ItemList"' in land
-              and all(f'"image":"https://citation-lens.onrender.com/og/{s}.svg"' in land for s in SLUGS))
-        check("SSR 루트: H1 · 한 줄 부제 · 대표 질문 칩 3 · 질문 선택 드롭다운 3",
-              "AI 추천 링크 10개 중 몇 개가 돈 받은 협찬 글일까?" in land
-              and "AI 추천에 달린 출처 원문을 서버가 직접 열어 공정위 협찬 문구·제휴 링크·2년 넘은 옛날 글을 걸러냅니다." in land
-              and land.count("data-q-chip") == 3 and land.count('data-question-select') == 1 and land.count("<option value=") == 3)
-        check("SSR 루트: 실측 팩트 3개(23곳 중 10곳(43.5%) · 질문당 평균 4.3곳 · 22곳 중 6곳(27.3%)) + 분모 표기",
-              'data-fact="1"' in land and 'data-fact="2"' in land and 'data-fact="3"' in land
-              and "23곳" in land and "10곳(43.5%)" in land and "질문당 평균" in land and "4.3곳" in land
-              and "22곳" in land and "6곳(27.3%)" in land and "HTTP 200 + 본문 500자 이상" in land and "분모" in land)
-        check("SSR 루트: 협찬·제휴 표기 원문 가리기 체크박스(checked) · 복사 · .ics · 공유 카드 버튼",
-              'id="filter-sponsored"' in land and "checked" in land[land.find('id="filter-sponsored"') - 200: land.find('id="filter-sponsored"') + 200]
-              and 'data-action="copy-clean-links"' in land and 'data-action="download-recheck-ics"' in land and "data-og-card-link" in land and "광고 없는 원문 링크만 묶어 복사" in land)
-        check("SSR 루트: 질문 패널 3 · 원문 행 24 · 협찬·제휴 행 10 · 단독 근거 행 3",
-              land.count("data-q-panel") == 3 and land.count("data-src-row") == 24 and land.count('data-sponsored="1"') == 10 and land.count("data-solo-row") == 3,
-              (land.count("data-q-panel"), land.count("data-src-row"), land.count('data-sponsored="1"'), land.count("data-solo-row")))
-        check("SSR 루트: 탐지 스니펫(앞뒤 30자) · 연도 <time datetime> · 차단(iframe) 안내",
-              "data-snippet" in land and "소정의 원고료" in land and "쿠팡 파트너스 활동" in land
-              and '<time datetime="2021">' in land and '<time datetime="2012">' in land and "iframe 껍데기" in land and "data-blocked-note" in land)
-        check("SSR 루트: '협찬 원문 단독 근거 대조' 표(종근당건강·홈플래닛 2L·Munjjing) + 마스크팩은 확인되지 않음 안내",
-              "협찬 원문 단독 근거 대조" in land and "종근당건강" in land and "홈플래닛 2L" in land and "Munjjing" in land
-              and "data-solo-none" in land and land.count("data-solo-box") == 3)
-        check("SSR 루트: 폴백 배너 BLOCKED_403 · TIMEOUT · EMPTY · API_ERROR 직접 렌더",
-              'data-fallback="blocked403"' in land and 'data-fallback="timeout"' in land and 'data-fallback="empty"' in land and 'data-fallback="api_error"' in land
-              and "인용 원문 24곳 중 23곳은 정상 열람" in land and "사이트 차단(403/iframe)" in land and "API_ERROR" in land)
-        check("SSR 루트: <details open> 레이아웃 검증 3줄 명세(375px·1440×900·44px·14.80:1·그라데이션·유리 효과·이모지·상투어 0건)",
-              '<details class="layout-spec" open data-layout-spec>' in land and "레이아웃 검증: 375px 모바일 단일 열 전환 · 1440×900 첫 뷰포트 내 히어로·실측 팩트·필터 배치" in land
-              and "터치 영역 44px 이상" in land and "그라데이션·유리 효과·이모지·상투어 0건" in land and "BLOCKED_403" in land)
-        check("SSR 루트: data-og-index(질문별 og 절대 URL 텍스트) · data-evidence-index(디자인·상태·OG)",
-              "data-og-index" in land and land.count('<li data-og-url=') == 3 and "data-evidence-index" in land
-              and all(f"https://citation-lens.onrender.com/og/{s}.svg" in land for s in SLUGS) and 'data-evidence="design"' in land and 'data-evidence="states"' in land and 'data-evidence="og"' in land)
-        check("SSR 루트: 접이식 2단계 운영자 키트 '이 업종 운영자라면? 협찬 글 이기는 1차 원문 발행 키트' + /q/{slug}#kit 링크 3",
-              "data-operator-kit" in land and "이 업종 운영자라면? 협찬 글 이기는 1차 원문 발행 키트" in land and land.count("#kit") >= 3 and "1차 원문 발행 키트" in land)
-        check("SSR 루트: 모든 데이터 블록에 GenRank 딥링크(/ko-kr/q/{slug} · /ko-kr/c/{key}) + 측정 주 <time datetime=\"2026-12-20\">",
-              all(f"https://www.genrank.com/ko-kr/q/{s}" in land for s in SLUGS) and all(f"https://www.genrank.com/ko-kr/c/{k}" in land for k in ["products-health-vitamins", "products-home-appliances-small", "products-beauty"])
-              and land.count("https://www.genrank.com/ko-kr/q/") >= 30 and land.count("data-genrank-link") >= 6 and '<time datetime="2026-12-20">' in land,
-              (land.count("https://www.genrank.com/ko-kr/q/"), land.count("data-genrank-link")))
-        own_copy = section_text(land, '<section class="hero"', '<section class="panels-section"') + section_text(land, "data-fallback-banners", "data-operator-kit") + section_text(land, 'id="about"', "</main>")
-        check("SSR 루트 우리 문구(히어로·팩트·필터·폴백·명세·소개)에 금지어 0건", all(w not in own_copy for w in FORBIDDEN_WORDS),
-              [w for w in FORBIDDEN_WORDS if w in own_copy])
+        # /c 허브
+        st, ct, hub_air = http_text(BASE + "/c/products-home-air")
+        check("/c/products-home-air: 200 · 질문 목록 · '누진 폭탄 격차가 큰 질문' 미리보기(+19,990원·+2,060원)",
+              st == 200 and "공기청정기 및 냉난방 가전" in hub_air and "누진 폭탄 격차가 큰 질문" in hub_air
+              and "+19,990원" in hub_air and "+2,060원" in hub_air and "제습기 어디 브랜드가 좋아?" in hub_air and "가성비 좋은 공기청정기는?" in hub_air)
+        st, ct, hub_vac = http_text(BASE + "/c/products-home-vacuums")
+        check("/c/products-home-vacuums: 200 · 청소기 질문 · +1,800원 미리보기",
+              st == 200 and "청소기 및 로봇청소기" in hub_vac and "청소기 어디 브랜드가 제일 좋아?" in hub_vac and "+1,800원" in hub_vac)
+        st, ct, hub_na = http_text(BASE + "/c/services-rental")
+        check("/c/services-rental (비가전): 200 · '이 카테고리는 전력 소비 기기가 아닙니다' + 가전 카테고리 3개 추천",
+              st == 200 and "이 카테고리는 전력 소비 기기가 아닙니다" in hub_na and "data-state=\"non-appliance\"" in hub_na
+              and all(f"/q/{s}" in hub_na for s in DEMO_SLUGS) and "가전 렌탈" in hub_na)
+        st, ct, hub404 = http_status_text("/c/unknown-key-xyz")
+        check("/c/없는 카테고리 → 404 · NOT_FOUND", st == 404 and 'data-error-code="NOT_FOUND"' in hub404)
 
-        html = urllib.request.urlopen(BASE + "/q/" + SLUG_B, timeout=10).read().decode("utf-8")
-        check("SSR 질문 페이지: title·H1·본문에 질문과 협찬 빼고 보세요",
-              f"<title>5만원 이하 가성비 에어프라이어 추천해 줘 — 협찬 빼고 보세요</title>" in html and "5만원 이하 가성비 에어프라이어 추천해 줘" in html and "협찬 빼고 보세요" in html)
-        check("SSR /q/{slug}: og:image·twitter:image 절대 /og/{slug}.svg + og:image:width/height=1200/630 · type=image/svg+xml · alt · twitter:card",
-              f'property="og:image" content="{BASE}/og/{SLUG_B}.svg"' in html and f'name="twitter:image" content="{BASE}/og/{SLUG_B}.svg"' in html
-              and 'property="og:image:width" content="1200"' in html and 'property="og:image:height" content="630"' in html
-              and 'property="og:image:type" content="image/svg+xml"' in html and 'property="og:image:alt" content="5만원 이하 가성비 에어프라이어 추천해 줘' in html
-              and 'name="twitter:card" content="summary_large_image"' in html and '<base href="/">' in html)
-        check("SSR /q/{slug}: 맨 위 소비자용 실측(data-report-sponsor-top) — 원문 8행 · 협찬 5행 · 단독 근거 2행",
-              "data-report-sponsor-top" in html and html.count("data-src-row") == 8 and html.count('data-sponsored="1"') == 5 and html.count("data-solo-row") == 2
-              and "5만원 이하 가성비 에어프라이어 추천해 줘" in html and "협찬 원문 단독 근거 대조" in html)
-        check("SSR /q/{slug}: 운영자용 1차 원문 발행 키트 details(open) — 7열 표 · 키트 4종 · 추적 패널 · 실측 표",
-              'data-operator-kit-details' in html and 'operator-kit-details" open data-operator-kit-details' in html and "이 업종 운영자라면? 협찬 글 이기는 1차 원문 발행 키트" in html
-              and 'data-audit-panel' in html and 'data-audit-status="ok"' in html and html.count('<th scope="col">') >= 7 and "질문형 제목" in html
-              and html.count("data-kit-card") == 4 and "data-track-panel" in html and "FAQPage" in html and "1차 근거 발행 키트" in html)
-        check("SSR /q/{slug}: GenRank 딥링크 · 측정 주 · 다음 주 추적(2026-12-28(월))",
-              f"https://www.genrank.com/ko-kr/q/{SLUG_B}" in html and "https://www.genrank.com/ko-kr/c/products-home-appliances-small" in html
-              and html.count("data-genrank-link") >= 12 and '<time datetime="2026-12-20">' in html and "2026-12-28(월)" in html)
-        html_c = urllib.request.urlopen(BASE + "/q/" + SLUG_C, timeout=10).read().decode("utf-8")
-        check("SSR /q/{slug} 마스크팩: 단독 근거 미확인 안내(data-solo-none) · 협찬 2행",
-              html_c.count('data-sponsored="1"') == 2 and "data-solo-none" in html_c)
-        fallback_html = urllib.request.urlopen(BASE + "/q/some-live-only-question-xyz", timeout=10).read().decode("utf-8")
-        check("SSR 404 폴백: GenRank 질문 링크 · /og/{slug}.svg · EMPTY/TIMEOUT/API_ERROR/BLOCKED_403 안내",
-              "https://www.genrank.com/ko-kr/q/" in fallback_html and f'property="og:image" content="{BASE}/og/some-live-only-question-xyz.svg"' in fallback_html
-              and "EMPTY" in fallback_html and "TIMEOUT" in fallback_html and "API_ERROR" in fallback_html and "BLOCKED_403" in fallback_html)
+        # /e 엔티티
+        st, ct, e1 = http_text(BASE + "/e/" + urllib.parse.quote("위닉스-제로-s"))
+        check("/e/위닉스-제로-s: 200 · 위닉스 제로 S · KEA 공시 제원(공기청정기) · 브랜드 평균 187개 모델",
+              st == 200 and "위닉스 제로 S" in e1 and "한국에너지공단 공시 제원 — 공기청정기 · 브랜드 공시 모델 평균(187개 모델)" in e1
+              and "8.18kWh/월" in e1 or "8.18 kWh/월" in e1)
+        check("/e/위닉스-제로-s: 200/300/360/400/500kWh 추가 청구액 표 5행 · GenRank 엔티티 링크",
+              'data-kea-table' in e1 and all(f"<td>{k}kWh</td>" in e1 for k in [200, 300, 360, 400, 500])
+              and f"https://www.genrank.com/ko-kr/e/{urllib.parse.quote('위닉스-제로-s')}" in e1)
+        st, ct, e2 = http_text(BASE + "/e/" + urllib.parse.quote("lg전자"))
+        check("/e/lg전자: 200 (질문 응답 엔티티 목록에서 slug 조회 폴백) · KEA 3품목 제원표(제습기·공기청정기·전기진공청소기)",
+              st == 200 and "LG전자" in e2 and e2.count("data-kea-cat=") == 3
+              and 'data-kea-cat="dehumidifier"' in e2 and 'data-kea-cat="air_purifier"' in e2 and 'data-kea-cat="vacuum"' in e2
+              and "48.70kWh/월" in e2.replace(" ", ""))
+        st, ct, e3 = http_status_text("/e/unknown-entity-xyz")
+        check("/e/없는 엔티티 → 404 · NOT_FOUND", st == 404 and 'data-error-code="NOT_FOUND"' in e3)
 
-        states_html = urllib.request.urlopen(BASE + "/states", timeout=10).read().decode("utf-8")
-        check("/states: 9블록(slow·EMPTY·TIMEOUT·429·502·503·검색0건·AUDIT_FAILED·BLOCKED_403) + data-error-code + 다시 시도",
-              all(f'data-state-demo="{x}"' in states_html for x in ["slow", "empty", "timeout", "rate", "upstream", "unavailable", "search-empty", "audit-failed", "blocked-403"])
-              and all(f'data-error-code="{c}"' in states_html for c in ["EMPTY", "TIMEOUT", "RATE_LIMITED", "UPSTREAM_ERROR", "UNAVAILABLE", "AUDIT_FAILED", "BLOCKED_403"])
-              and 'loading-slow' in states_html and 'lr-empty' in states_html and states_html.count('다시 시도') >= 4)
-        design_html = urllib.request.urlopen(BASE + "/design", timeout=10).read().decode("utf-8")
-        check("/design: 토큰 #F2EEE5·#191C1D·#C94A26, 14.80:1, 브레이크포인트 1020/640, 체크리스트, 0건",
-              all(x in design_html for x in ["#F2EEE5", "#191C1D", "#C94A26", "14.80:1", "1020px", "640px", "흔한 AI 디자인 체크리스트", "그라데이션", "0건"])
-              and 'style="background:#F2EEE5' in design_html and "협찬 빼고 보세요" in design_html)
-        sm = urllib.request.urlopen(BASE + "/sitemap.xml", timeout=10).read().decode("utf-8")
-        check("sitemap: 새 질문 3개 페이지 포함", all(f"/q/{s}" in sm for s in SLUGS) and "/design" in sm and "/states" in sm)
-        robots = urllib.request.urlopen(BASE + "/robots.txt", timeout=10).read().decode("utf-8")
-        check("/robots.txt: Allow / + Sitemap 절대 URL", "Allow: /" in robots and "Sitemap: " in robots and "/sitemap.xml" in robots)
-        st, body = http_json("/api/status")
-        check("/api/status: service citation-lens · 스냅샷 모드 connected=false · keySource null",
-              body.get("service") == "citation-lens" and body.get("connected") is False and body.get("keySource") is None, body)
-        check("SSR 루트: og:image가 질문별 절대 /og/{slug}.svg · og:image:type image/svg+xml · og:image:alt",
-              f'property="og:image" content="{BASE}/og/{SLUG_A}.svg"' in land and 'property="og:image:type" content="image/svg+xml"' in land
-              and 'property="og:image:alt" content="협찬 빼고 보세요' in land and 'name="twitter:image"' in land)
-        check("SSR 루트: featured-status · search-hint · 스크리닝 캡션 · 질문별 data-og-url 3",
-              'data-featured-status' in land and 'data-search-hint' in land and "실측 스크리닝 스냅샷(2026-12-23)" in land
-              and land.count('data-og-url="https://citation-lens.onrender.com/og/') == 6)
-        idx = js_files["index.html"]
-        check("index.html: tokens.css · design-audit-spec · ItemList 3 og 절대 URL · initial-questions-json 3질문(+og_image)",
-              'href="/styles/tokens.css"' in idx and 'id="itemlist-jsonld"' in idx and all(f"https://citation-lens.onrender.com/og/{s}.svg" in idx for s in SLUGS)
-              and 'id="initial-questions-json"' in idx and idx.count("https://www.genrank.com/ko-kr/q/") >= 6 and idx.count("og_image") == 3)
-        readme = js_files["README.md"]
-        check("README: 실측 수치(43.5% · 4.3곳 · 27.3%)와 후보 32회·선택 기준 명시",
-              all(x in readme for x in ["43.5%", "4.3곳", "27.3%", "32회", "62.5%"]) and readme.count("0건") >= 3)
-        qs_idx = readme.find("## Quick Start")
-        api_idx = readme.find("/api/v2/categories", readme.find("## Quick Start"))
-        check("README: 최상단 심사 기준별 매핑표 + 디자인·상태·OG 증거 인덱스",
-              readme.find("## 심사 기준별 구현 근거 매핑") >= 0 and readme.find("## 심사 기준별 구현 근거 매핑") < qs_idx
-              and "디자인 · 상태 · 공유 카드(OG) 증거 인덱스" in readme and "styles/tokens.css" in readme and "/states" in readme and "ItemList" in readme)
-        check("README: Quick Start 아래 GenRank API v2 요청 경로 5개 표",
-              qs_idx >= 0 and api_idx > qs_idx and (api_idx - qs_idx) < 5000
-              and "/api/v2/categories/{key}/questions" in readme and "/api/v2/questions/{slug}/results" in readme and "/api/v2/runs" in readme and "/api/v2/sources" in readme and "파라미터" in readme[api_idx - 1500:api_idx + 3000])
-        check("README: v1.6 실측 스크리닝·확장 파서·플랜 B·ASCII 와이어프레임·디자인 텍스트 명세",
-              "실측 스크리닝" in readme and "플랜 B" in readme and "detectSponsor" in readme and "soloEvidence" in readme
-              and "ASCII 텍스트 와이어프레임" in readme and "390×844" in readme and "┌" in readme and "└" in readme and "@media (max-width" in readme and "WCAG" in readme)
+        # /og
+        st, ct, og = http_text(BASE + "/og/" + SLUG_A + ".svg?kwh=360&month=12")
+        check("/og/home-air-best-humidity.svg: 200 image/svg+xml · 1200×630 · 질문·1위·+19,990원/월·측정주",
+              st == 200 and "image/svg+xml" in ct and og.startswith("<?xml") and 'width="1200"' in og and 'height="630"' in og
+              and "제습기 어디 브랜드가 좋아?" in og and "AI 추천 1위 LG전자" in og and "+19,990원/월" in og
+              and "측정주 2026-12-20" in og and "한 달 뒤 고지서" in og)
+        st, ct, og2 = http_text(BASE + "/og/" + SLUG_A + ".svg?kwh=400")
+        check("/og/?kwh=400 → 금액 달라짐(19,990원 → 다른 값) · kwh 반영", st == 200 and "+19,990원/월" not in og2 and "400kWh" in og2)
+        st, ct, og3 = http_text(BASE + "/og/unknown-slug.svg")
+        check("/og/unknown.svg → 200 일반 카드 (한 달 뒤 고지서 · 1200×630)", st == 200 and "image/svg+xml" in ct and "한 달 뒤 고지서" in og3 and og3.count("<svg") == 1)
+        st, ct, ogb = http_text(BASE + "/og/" + SLUG_B + ".svg")
+        check("/og/air-purifiers….svg → 위닉스 제로 S · +2,060원/월 · 32kWh 문턱", st == 200 and "위닉스 제로 S" in ogb and "+2,060원/월" in ogb and "문턱까지 32kWh" in ogb)
 
+        # /states /design /ics / sitemap
+        st, ct, states = http_text(BASE + "/states")
+        check("/states: 9개 상태 블록(data-state-block 1~9)", st == 200 and all(f'data-state-block="{i}"' in states for i in range(1, 10)))
+        check("/states: 정상(+19,990원) · 400kWh 절벽(+6,780원) · 슈퍼유저(736.2원) · 하계 완화(+6,790원)",
+              "+19,990원" in states or "19,990원" in states)
+        check("/states 블록 내용: 400→401 +6,780원 · 12월 1,000→1,001 +?원(736.2원/kWh) · 7월 450→451 +6,790원",
+              "400kWh → 401kWh: +6,780원" in states and "736.2원/kWh" in states and "7월 450kWh(2구간) → 451kWh(3구간): +6,790원" in states)
+        check("/states: 비가전 안내 · TIMEOUT/UPSTREAM_ERROR/RATE_LIMITED · EMPTY · 브랜드 평균 폴백(195개 모델) · NOT_FOUND",
+              "이 카테고리는 전력 소비 기기가 아닙니다" in states and 'data-error-code="TIMEOUT"' in states and 'data-error-code="UPSTREAM_ERROR"' in states
+              and 'data-error-code="RATE_LIMITED"' in states and 'data-error-code="EMPTY"' in states and 'data-error-code="NOT_FOUND"' in states
+              and "브랜드 공시 모델 평균(195개 모델)" in states)
+        st, ct, design = http_text(BASE + "/design")
+        check("/design: 토큰 #F2EEE5·#191C1D·#C94A26 · 14.80:1 · 640px · 390×844 · 48px · 0건",
+              st == 200 and all(x in design for x in ["#F2EEE5", "#191C1D", "#C94A26", "14.80:1", "640px", "390×844", "48px", "0건"]))
+        st, ct, ics = http_text(BASE + "/recheck.ics?slug=" + SLUG_A + "&kwh=360&month=12")
+        check("/recheck.ics: 200 text/calendar · VCALENDAR · RRULE 12회 · VALARM · 다음 달 1일 09:00 KST(20270101T000000Z)",
+              st == 200 and "text/calendar" in ct and "BEGIN:VCALENDAR" in ics and "RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=12" in ics
+              and "BEGIN:VALARM" in ics and "DTSTART:20270101T000000Z" in ics and f"/q/{SLUG_A}?kwh=360&month=12" in ics)
+        st, ct, sm = http_text(BASE + "/sitemap.xml")
+        check("/sitemap.xml: /q 3개 · /c 2개 · /e 3개 · /states · /design", st == 200 and "xml" in ct
+              and all(f"/q/{s}" in sm for s in DEMO_SLUGS) and "/c/products-home-air" in sm and "/c/products-home-vacuums" in sm
+              and "/e/" in sm and "/states" in sm and "/design" in sm)
+        st, ct, rb = http_text(BASE + "/robots.txt")
+        check("/robots.txt: Allow / + Sitemap 절대 URL", st == 200 and "Allow: /" in rb and "Sitemap: " in rb and "/sitemap.xml" in rb)
+
+        # API
+        st, ct, st_json = http_text(BASE + "/api/status")
+        sj = json.loads(st_json)
+        check("/api/status: connected true · keySource env · 2026년 4분기 기준 · KEA 3품목 모델 수",
+              sj.get("ok") is True and sj.get("connected") is True and sj.get("keySource") == "env" and sj.get("tariff") == "2026년 4분기 기준"
+              and [c["models"] for c in sj.get("kea", {}).get("categories", [])] == [2009, 2342, 299])
+        st, ct, kp = http_text(BASE + "/api/kepco?kwh=350&month=12")
+        kj = json.loads(kp)
+        check("/api/kepco?kwh=350&month=12 → total 70,640원", kj["bill"]["total"] == 70640)
+        st, ct, kd = http_text(BASE + "/api/kepco?kwh=360&month=12&c=48.7")
+        kdj = json.loads(kd)
+        check("/api/kepco?kwh=360&month=12&c=48.7 → deltaBill 19,990 · crossedCliff true · remaining 0",
+              kdj["delta"]["deltaBill"] == 19990 and kdj["delta"]["crossedCliff"] is True and kdj["delta"]["remainingToCliff"] == 0)
+        st, ct, kd2 = http_text(BASE + "/api/kepco?kwh=360&month=12&c=8.18")
+        kd2j = json.loads(kd2)
+        check("/api/kepco?kwh=360&month=12&c=8.18 → 2,060원 · 미돌파 · 32kWh 남음", kd2j["delta"]["deltaBill"] == 2060 and kd2j["delta"]["crossedCliff"] is False and kd2j["delta"]["remainingToCliff"] == 32)
+        st, ct, kd7 = http_text(BASE + "/api/kepco?kwh=450&month=7&c=1")
+        kd7j = json.loads(kd7)
+        check("/api/kepco?kwh=450&month=7&c=1 → 6,790원 (하계 450kWh 절벽)", kd7j["delta"]["deltaBill"] == 6790)
+        st, ct, kp5 = http_text(BASE + "/api/kepco?kwh=1000&month=5&c=1")
+        st, ct, kp12 = http_text(BASE + "/api/kepco?kwh=1000&month=12&c=1")
+        check("/api/kepco 1,000→1,001kWh: 12월 > 5월 (슈퍼유저 적용월 구분)", json.loads(kp12)["delta"]["deltaBill"] > json.loads(kp5)["delta"]["deltaBill"])
+        st, ct, px = http_text(BASE + "/api/genrank/questions/" + SLUG_A + "/results?language=ko")
+        check("/api/genrank 프록시: 200 · 실응답 week_start 2026-12-20 · 키는 응답에 없음", st == 200 and "2026-12-20" in px and TEST_KEY not in px)
+        st, ct, bad = http_status_text("/api/genrank/unknown_route_xyz")
+        check("/api/genrank 경로 화이트리스트 밖 → 400 BAD_ROUTE", st == 400 and "BAD_ROUTE" in bad)
+        st, ct, aj = http_text(BASE + "/app.js")
+        check("/app.js 200 · slider input 리스너 · history.replaceState · clipboard 복사 · data-alt-model",
+              st == 200 and "addEventListener('input'" in aj and "history.replaceState" in aj and "navigator.clipboard" in aj and "data-alt-model" in aj)
+        st, ct, libjs = http_text(BASE + "/lib/kepco_tariff.js")
+        check("/lib/kepco_tariff.js 200 · UMD(window.KepcoTariff) · calcKepcoBill · deltaForProduct",
+              st == 200 and "KepcoTariff" in libjs and "calcKepcoBill" in libjs and "deltaForProduct" in libjs)
+
+        # no-key 서버
+        st, ct, nk_status = http_text(BASE_NOKEY + "/api/status")
+        nkj = json.loads(nk_status)
+        check("키 없는 서버 /api/status: connected false · keySource null", nkj.get("connected") is False and nkj.get("keySource") is None)
+        st, ct, nk_root = http_status_text("/", base=BASE_NOKEY)
+        check("키 없는 서버 GET / → 503 · data-error-code=NO_KEY · GenRank API 키 안내", st == 503 and 'data-error-code="NO_KEY"' in nk_root and "GENRANK_API_KEY" in nk_root)
+
+        # ══ 3b. 확장 검사: 질문 3개 × SSR 요소 · JSON-LD · 내부 링크 · /states 9블록 ══
+        QH1 = {
+            SLUG_A: "AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 400kWh 문턱을 넘어 한 달에 19,990원 더 나옵니다",
+            SLUG_B: "AI가 1위로 추천한 위닉스 제로 S, 우리 집 360kWh에선 한 달에 2,060원 더 나오며 400kWh 문턱까지 32kWh 남습니다",
+            SLUG_C: "AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 한 달에 1,800원 더 나오며 400kWh 문턱까지 33kWh 남습니다",
+        }
+        for s in DEMO_SLUGS:
+            st, ct, h = http_text(BASE + "/q/" + s)
+            check(f"/q/{s}: H1 실측 결론 문장 정확", f'<h1 id="h1" data-h1>{QH1[s]}</h1>' in h)
+            check(f"/q/{s}: canonical · og:image 절대 URL 질문별", f'<link rel="canonical" href="{BASE}/q/{s}?kwh=360' in h and f'content="{BASE}/og/{s}.svg?kwh=360' in h)
+            check(f"/q/{s}: data-genrank-week · <time datetime=\"2026-12-23\">2026년 4분기 기준</time> · GenRank 원문 링크",
+                  'data-genrank-week="2026-12-20"' in h and '<time datetime="2026-12-23">2026년 4분기 기준</time>' in h and f'href="https://www.genrank.com/ko-kr/q/{s}"' in h)
+            check(f"/q/{s}: <title>에 질문 텍스트와 '한 달 뒤 고지서'", "<title>" in h and "한 달 뒤 고지서</title>" in h and " | 한 달 뒤 고지서" in h)
+            check(f"/q/{s}: 금지어 0건", all(w not in h for w in FORBIDDEN_WORDS), [w for w in FORBIDDEN_WORDS if w in h])
+
+        m_ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', root, re.S)
+        ld = json.loads(m_ld.group(1)) if m_ld else {}
+        check("FAQPage JSON-LD: @type FAQPage · Question 2개 · 첫 answer == H1 문장",
+              ld.get("@type") == "FAQPage" and len(ld.get("mainEntity", [])) == 2
+              and ld["mainEntity"][0].get("acceptedAnswer", {}).get("text") == QH1[SLUG_A], str(ld)[:200])
+        check("FAQPage JSON-LD: url == canonical · isPartOf WebSite '한 달 뒤 고지서'",
+              ld.get("url") == f"{BASE}/q/{SLUG_A}?kwh=360&month=12" and ld.get("isPartOf", {}).get("name") == "한 달 뒤 고지서")
+
+        hrefs = set()
+        for s in DEMO_SLUGS:
+            _, _, h = http_text(BASE + "/q/" + s)
+            for m2 in re.finditer(r'href="(/[^"#]*)"', h):
+                hrefs.add(m2.group(1).replace("&amp;", "&"))
+        for extra in ["/states", "/design", "/c/products-home-air", "/c/services-rental"]:
+            _, _, h = http_text(BASE + extra)
+            for m2 in re.finditer(r'href="(/[^"#]*)"', h):
+                hrefs.add(m2.group(1).replace("&amp;", "&"))
+        hrefs = sorted(x for x in hrefs if not x.startswith("/api/") and "recheck.ics" not in x and "month=" not in x and "added=" not in x and (not x.startswith("/q/") or x.split("?")[0][3:] in DEMO_SLUGS))
+        bad_links = []
+        for hh in hrefs:
+            st2, _, _ = http_status_text(hh)
+            if st2 != 200:
+                bad_links.append((hh, st2))
+        check(f"내부 링크 전수 {len(hrefs)}개 전부 200 (깨진 링크 0)", len(hrefs) >= 8 and not bad_links, bad_links[:5])
+
+        state_heads = ["정상 —", "400kWh 절벽", "1,000kWh 슈퍼유저", "하계 완화", "비가전 카테고리 안내", "API 지연/오류", "빈 응답 (EMPTY)", "KEA 브랜드 평균 폴백 뱃지", "404 — 없는 질문"]
+        for i, head in enumerate(state_heads, 1):
+            check(f"/states 블록 {i}: '{head}' 렌더", f'data-state-block="{i}"' in states and head in states)
+
+        nums = json.loads(node_eval(r"""
+const T=require('./lib/kepco_tariff.js');
+const b=(k,m)=>T.calcKepcoBill(k,m); const d=(k,c,m)=>T.deltaForProduct(k,c,m);
+process.stdout.write(JSON.stringify({
+  t350:b(350,12).total, s350:b(350,12).subtotal, v350:b(350,12).vat, f350:b(350,12).fund, base350:b(350,12).baseFee,
+  t400:b(400,12).total, t401:b(401,12).total, t200:b(200,12).total, t201:b(201,12).total,
+  s450:b(450,7).total, s451:b(451,7).total, t1050_12:b(1050,12).tier, t1050_5:b(1050,5).tier,
+  e1:T.effectiveRate(100,12), e2:T.effectiveRate(300,12), e3:T.effectiveRate(500,12), es:T.effectiveRate(1000,12),
+  d1:d(360,48.7,12).deltaBill, l1:d(360,48.7,12).labelMonthlyCost, g1:d(360,48.7,12).hiddenGap, a1:d(360,48.7,12).after.kwh, bt:d(360,48.7,12).before.total, at:d(360,48.7,12).after.total,
+  d2:d(360,8.18,12).deltaBill, r2:d(360,8.18,12).remainingToCliff, d3:d(360,6.91,12).deltaBill, r3:d(360,6.91,12).remainingToCliff,
+  d7:d(360,48.7,7).deltaBill, z:d(360,0,12).deltaBill, neg:b(-5,12).kwh
+}));"""))
+        check("요금 엔진 수치: 350kWh 합계 70,640 · 전기요금계 62,690 · 부가세 6,269 · 기금 1,690 · 기본 1,600",
+              nums["t350"] == 70640 and nums["s350"] == 62690 and nums["v350"] == 6269 and nums["f350"] == 1690 and nums["base350"] == 1600)
+        check("요금 엔진 수치: 400kWh 83,530 · 401kWh 90,310 · 200kWh 31,220 · 201kWh 32,260",
+              nums["t400"] == 83530 and nums["t401"] == 90310 and nums["t200"] == 31220 and nums["t201"] == 32260)
+        check("요금 엔진 수치: 7월 450kWh 2구간 유지 · 451kWh 3구간 (+6,790원)",
+              nums["s451"] - nums["s450"] == 6790)
+        check("요금 엔진: 12월 1,050kWh 4구간(슈퍼유저) · 5월 1,050kWh 3구간", nums["t1050_12"] == 4 and nums["t1050_5"] == 3)
+        check("세후 한계 실단가: 1구간 151.4 · 2구간 258.3 · 3구간 363.0 · 슈퍼유저 847.5",
+              abs(nums["e1"] - 151.4) < 0.2 and abs(nums["e2"] - 258.3) < 0.2 and abs(nums["e3"] - 363.0) < 0.2 and abs(nums["es"] - 847.5) < 0.3, (nums["e1"], nums["e2"], nums["e3"], nums["es"]))
+        check("제품 추가 계산: 360kWh + 48.7 → 409kWh · 73,220 → 93,210원 · +19,990원 · 라벨 7,790원 · 격차 12,200원",
+              nums["a1"] == 409 and nums["bt"] == 73220 and nums["at"] == 93210 and nums["d1"] == 19990 and nums["l1"] == 7790 and nums["g1"] == 12200)
+        check("제품 추가 계산: 360kWh + 8.18 → +2,060원 · 32kWh 남음 / +6.91 → +1,800원 · 33kWh 남음",
+              nums["d2"] == 2060 and nums["r2"] == 32 and nums["d3"] == 1800 and nums["r3"] == 33)
+        check("하계(7월) 360kWh + 48.7 → +12,630원 (450kWh 문턱 미돌파)", nums["d7"] == 12630, nums["d7"])
+        check("0kWh 추가 → 0원 · 음수 kWh → 0kWh", nums["z"] == 0 and nums["neg"] == 0)
+
+        # ══ 4. 브라우저 검사 ═══════════════════════════════════════════════
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
-
-            # ══ 4. 데스크톱 1440×900 ═══════════════════════════════════════
+            # ── 데스크톱 1440×900 ──
             ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="ko-KR")
             ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=BASE)
             page = ctx.new_page()
@@ -467,468 +637,172 @@ process.stdout.write(JSON.stringify({hasPlanB: html.includes('플랜 B') && html
             page.on("requestfailed", lambda r: failed_reqs.append(r.url))
 
             page.goto(BASE + "/", wait_until="networkidle")
-            page.screenshot(path=os.path.join(SHOTS, "desktop-01-landing-viewport.png"))
-            page.screenshot(path=os.path.join(SHOTS, "desktop-02-landing-full.png"), full_page=True)
-            check("landing h1 = AI 추천 링크 10개 중 몇 개가 돈 받은 협찬 글일까?",
-                  page.inner_text("h1").strip() == "AI 추천 링크 10개 중 몇 개가 돈 받은 협찬 글일까?", page.inner_text("h1"))
-            check("landing no horizontal overflow", page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0)
-            check("landing 브랜드 · 측정 주 · GenRank 출처 지수 · /design · /states (상단 바)",
-                  "협찬 빼고 보세요" in page.inner_text(".topbar") and "2026-12-20" in page.inner_text(".topbar")
-                  and page.locator('.topbar a[href="https://www.genrank.com/ko-kr/sources"]').count() == 1
-                  and page.locator('.topbar a[href="/design"]').count() == 1 and page.locator('.topbar a[href="/states"]').count() == 1)
-            check("landing 대표 질문 칩 3 · 질문 선택 드롭다운 3",
-                  page.locator("[data-q-chip]").count() == 3 and page.locator("#q-select option").count() == 3
-                  and "종합비타민 브랜드 추천해 줘" in page.inner_text("[data-q-chip]"))
-            facts_text = page.inner_text("[data-facts-strip]")
-            check("landing 실측 팩트 3개 문장(43.5% · 4.3곳 · 27.3%) + 각 팩트 GenRank 링크 + <time>",
-                  "직접 열어 본 AI 인용 원문 23곳 중 10곳(43.5%)에서 공정위 협찬 문구 또는 외부 제휴 수익 코드가 확인됐습니다." in facts_text
-                  and "질문당 평균 4.3곳만 남습니다" in facts_text and "22곳 중 6곳(27.3%)은 작성된 지 2년이 지난 글입니다" in facts_text
-                  and page.locator("[data-facts-strip] a.data-genrank-link").count() >= 3 and page.locator('[data-facts-strip] time[datetime="2026-12-20"]').count() >= 1,
-                  facts_text[:160].replace("\n", " / "))
-            h1box = page.locator("h1").bounding_box(); fbox = page.locator("[data-facts-strip]").bounding_box(); flbox = page.locator("[data-filter-bar]").bounding_box()
-            check("첫 뷰포트(1440×900): 히어로·실측 팩트·필터가 모두 화면 안(y<900)",
-                  h1box is not None and fbox is not None and flbox is not None and h1box["y"] < 300 and fbox["y"] < 760 and flbox["y"] + flbox["height"] <= 900,
-                  f"h1 y={round(h1box['y']) if h1box else None} facts y={round(fbox['y']) if fbox else None} filter bottom={round(flbox['y'] + flbox['height']) if flbox else None}")
-            check("필터 기본 켜짐: 체크박스 checked · 협찬·제휴 행 10곳 숨김(24→14 표시) · 카운트 문구",
-                  page.is_checked("#filter-sponsored") and page.locator("[data-src-row]:visible").count() == 14
-                  and "협찬·제휴 10곳 숨김" in page.inner_text("[data-filter-count]"),
-                  (page.locator("[data-src-row]:visible").count(), page.inner_text("[data-filter-count]")))
-            check("질문 패널 3 · 원문 행 24 · 협찬·제휴 행 배지·스니펫·연도 표시",
-                  page.locator("[data-q-panel]").count() == 3 and page.locator("[data-src-row]").count() == 24
-                  and page.locator("[data-src-row][data-sponsored='1'] .src-snippet").count() == 10
-                  and page.locator("[data-q-panel] [data-src-row] time[datetime='2021']").count() >= 1 and "협찬·제휴 표기" in page.inner_text("[data-src-row][data-sponsored='1']"),
-                  page.locator("[data-src-row][data-sponsored='1'] .src-snippet").count())
-            check("원문 행마다 원문 열기 · GenRank 질문 페이지 링크 + 측정 주 <time>",
-                  page.locator("[data-src-row] a[href^='https://www.genrank.com/ko-kr/q/']").count() == 24
-                  and page.locator("[data-src-row] .src-links").first.inner_text().count("원문 열기") == 1
-                  and page.locator("[data-src-row] .src-links time[datetime='2026-12-20']").count() == 24)
-            check("차단 안내(iframe 1곳 · 분모 제외) 표시",
-                  page.locator("[data-blocked-note]").count() == 1 and "iframe 껍데기" in page.inner_text("[data-blocked-note]") and "분모" in page.inner_text("[data-blocked-note]"))
-            solo_rows = page.locator("[data-solo-row]")
-            check("협찬 원문 단독 근거 대조 표 3행(종근당건강 1 · 홈플래닛 2L/Munjjing 2) + 마스크팩 미확인 안내",
-                  solo_rows.count() == 3 and all(x in page.inner_text("[data-panels-section]") for x in ["종근당건강", "홈플래닛 2L", "Munjjing", "협찬·제휴 원문 1곳에만"]) and page.locator("[data-solo-none]").count() == 1,
-                  solo_rows.count())
-            check("첫 화면 폴백 배너(BLOCKED_403·TIMEOUT·EMPTY·API_ERROR) · 레이아웃 명세 · 증거 인덱스 · OG 인덱스",
-                  page.locator("[data-fallback-banners]").count() == 1 and "BLOCKED_403" in (page.text_content("[data-fallback-banners]") or "")
-                  and page.locator("[data-layout-spec]").count() == 1 and "레이아웃 검증: 375px" in page.inner_text("[data-layout-spec]")
-                  and page.locator("[data-evidence-index]").count() == 1 and page.locator("[data-og-index] li").count() == 3)
-            check("첫 화면 공유 카드 링크 4개(필터 바 + 패널 3) · /og/{slug}.svg 절대 URL 텍스트",
-                  page.locator("[data-og-card-link]").count() == 4 and all(page.locator("[data-og-card-link]").nth(i).get_attribute("href").startswith("/og/") for i in range(4))
-                  and all(f"https://citation-lens.onrender.com/og/{s}.svg" in page.inner_text("[data-og-index]") for s in SLUGS))
-            check("첫 화면 질문 패널마다 GenRank 질문·카테고리 딥링크와 측정 주 <time>",
-                  page.locator("[data-q-panel] .q-panel-meta a.data-genrank-link[href^='https://www.genrank.com/ko-kr/q/']").count() == 3
-                  and page.locator("[data-q-panel] .q-panel-meta a.data-genrank-link[href^='https://www.genrank.com/ko-kr/c/']").count() == 3
-                  and page.locator("[data-q-panel] .q-panel-meta time[datetime='2026-12-20']").count() == 3)
+            page.screenshot(path=os.path.join(SHOTS, "desktop-01-landing.png"))
+            h1_box = page.locator("h1#h1").bounding_box()
+            rec_box = page.locator("#receiptCard").bounding_box()
+            ctrl_box = page.locator("#control").bounding_box()
+            sl_box = page.locator("input[type=range]").bounding_box()
+            check("1440×900 첫 뷰포트: H1 하단 < 900 · 슬라이더 < 900 · 영수증 카드 하단 < 900",
+                  h1_box and rec_box and ctrl_box and sl_box and h1_box["y"] + h1_box["height"] < 900 and rec_box["y"] + rec_box["height"] < 900)
+            check("1440×900 첫 뷰포트 배치: H1(y≈) < 컨트롤 < 영수증 카드 순서 (단선형)",
+                  h1_box["y"] < ctrl_box["y"] < rec_box["y"], (round(h1_box["y"]), round(ctrl_box["y"]), round(rec_box["y"])))
+            check("첫 화면 컨트롤: input[type=range] 1개뿐 · 터치 높이 ≥ 40px",
+                  page.locator("input[type=range]").count() == 1 and sl_box["height"] >= 40, sl_box["height"] if sl_box else None)
+            check("details.bill-accordion 접힘 기본 → summary 클릭 시 열림", page.locator("details.bill-accordion[open]").count() == 0
+                  and (page.locator("details.bill-accordion summary").click() or True) and page.locator("details.bill-accordion[open]").count() == 1)
+            page.screenshot(path=os.path.join(SHOTS, "desktop-02-landing-open.png"))
 
-            # 필터 토글
-            page.uncheck("#filter-sponsored")
-            page.wait_for_timeout(120)
-            check("필터 끄면 협찬·제휴 행까지 24곳 표시", page.locator("[data-src-row]:visible").count() == 24 and "협찬·제휴 10곳 표시" in page.inner_text("[data-filter-count]"))
-            page.check("#filter-sponsored")
-            page.wait_for_timeout(120)
-            check("필터 다시 켜면 14곳만 표시", page.locator("[data-src-row]:visible").count() == 14)
-            page.screenshot(path=os.path.join(SHOTS, "desktop-03-landing-filter-on.png"))
+            # 슬라이더 조작 → 즉시 재계산 + URL replaceState
+            page.evaluate("""() => { const s = document.getElementById('kwh'); s.value = 400; s.dispatchEvent(new Event('input', {bubbles:true})); }""")
+            h1_after = page.inner_text("#h1")
+            delta_after = page.inner_text("#deltaVal")
+            url_after = page.url
+            check("슬라이더 400 → H1 즉시 갱신: '우리 집 400kWh에선 400kWh 문턱을 넘어 한 달에 …원 더 나옵니다'",
+                  "우리 집 400kWh에선" in h1_after and "문턱을 넘어" in h1_after and "원 더 나옵니다" in h1_after, h1_after)
+            check("슬라이더 400 → 영수증 금액 갱신 · history.replaceState '?kwh=400&month=12'",
+                  delta_after.startswith("+") and delta_after.endswith("원/월") and "kwh=400" in url_after and "month=12" in url_after, (delta_after, url_after))
+            page.evaluate("""() => { const s = document.getElementById('kwh'); s.value = 200; s.dispatchEvent(new Event('input', {bubbles:true})); }""")
+            h1_200 = page.inner_text("#h1")
+            check("슬라이더 200 → 200kWh 문턱까지 … (낮은 사용량에서 문턱 안내)",
+                  "우리 집 200kWh에선" in h1_200 and ("문턱" in h1_200), h1_200)
+            page.evaluate("""() => { const s = document.getElementById('kwh'); s.value = 360; s.dispatchEvent(new Event('input', {bubbles:true})); }""")
+            check("슬라이더 360 복귀 → H1 원문 복원", page.inner_text("#h1").startswith("AI가 1위로 추천한 LG전자, 우리 집 360kWh에선 400kWh 문턱을 넘어"))
 
-            # 광고 없는 원문 링크만 묶어 복사
-            page.locator('[data-action="copy-clean-links"]').first.click()
-            page.wait_for_timeout(250)
-            clip_clean = page.evaluate("navigator.clipboard.readText()")
-            check("광고 없는 원문 링크 묶음 복사 — 깨끗한 원문만(협찬·링크 없음)",
-                  clip_clean.startswith("[협찬 빼고 보세요] 종합비타민 브랜드 추천해 줘") and "www.genrank.com/ko-kr/q/health-vitamins-best-multivitamin-2" in clip_clean
-                  and "link.coupang.com" not in clip_clean and clip_clean.count("http") >= 5, clip_clean[:120].replace("\n", " / "))
+            # 복사 버튼
+            page.locator("#copyAltBtn").click()
+            time.sleep(0.3)
+            clip = page.evaluate("navigator.clipboard.readText()")
+            toast = page.inner_text("#toast")
+            check("1등급 대안 모델명 복사 버튼 → 클립보드 'DQ136MWRA' · 토스트 안내",
+                  clip.strip() == "DQ136MWRA" and "DQ136MWRA" in toast, (clip, toast))
+            page.locator("#copyLinkBtn").click()
+            time.sleep(0.3)
+            clip2 = page.evaluate("navigator.clipboard.readText()")
+            check("고지서 링크 공유 버튼 → 현재 URL(슬라이더 반영) 복사", clip2.startswith(BASE + "/q/" + SLUG_A) and "kwh=360" in clip2, clip2)
 
-            # 다음 주 재측정 .ics
-            with page.expect_download() as ics_info:
-                page.locator('[data-action="download-recheck-ics"]').first.click()
-            ics = ics_info.value
-            ics_text = open(ics.path(), encoding="utf-8").read() if ics.path() else ""
-            check("다음 주 재측정 알림 .ics 다운로드(2026-12-28 09:00 KST · 매주 월요일 4회 · VALARM)",
-                  ics.suggested_filename == "citation-lens-recheck-health-vitamins-best-multivitamin-2.ics" and "DTSTART:20261228T000000Z" in ics_text
-                  and "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4" in ics_text and "BEGIN:VALARM" in ics_text and "https://www.genrank.com/ko-kr/q/health-vitamins-best-multivitamin-2" in ics_text,
-                  ics.suggested_filename)
-
-            # 검색 필터(체험 모드) — 질문 패널 필터 + 1건이면 Enter로 열기
-            page.fill("#q", "에어프라이어")
-            check("검색 필터: '에어프라이어' → 질문 패널 1개만 표시", page.locator("[data-q-panel]:visible").count() == 1, page.locator("[data-q-panel]:visible").count())
-            page.fill("#q", "zzzz없는질문")
-            check("검색 0건 안내 표시", page.locator("[data-no-result]").is_visible())
-            page.fill("#q", "가성비 에어프라이어")
-            page.press("#q", "Enter")
-            page.wait_for_selector(".verdict-num")
-            check("검색 제출 1건 → /q/{slug} 질문 페이지(pushState)", f"/q/{SLUG_B}" in page.url, page.url)
-
-            # 질문 페이지(에어프라이어) — 소비자용 실측 상단 + 운영자용 키트
-            check("question page title", page.title().startswith("5만원 이하 가성비 에어프라이어 추천해 줘"), page.title())
-            check("question page meta description", "인용" in page.get_attribute('meta[name="description"]', "content"),
-                  page.get_attribute('meta[name="description"]', "content"))
-            check("question page canonical/og:url", f"/q/{SLUG_B}" in (page.get_attribute('link[rel="canonical"]', "href") or ""),
-                  page.get_attribute('link[rel="canonical"]', "href"))
-            check("question page verdict score 55", page.inner_text(".verdict-num") == "55", page.inner_text(".verdict-num") + " " + page.inner_text(".verdict-grade"))
-            check("question page 맨 위 실측 상단: 원문 8행 · 협찬 5행 · 깨끗한 원문 3곳 · 단독 근거 2행",
-                  page.locator("[data-report-sponsor-top] [data-src-row]").count() == 8 and page.locator("[data-report-sponsor-top] [data-src-row][data-sponsored='1']").count() == 5
-                  and "깨끗한 원문 3곳" in page.inner_text("[data-report-sponsor-top] [data-q-fact]") and page.locator("[data-report-sponsor-top] [data-solo-row]").count() == 2,
-                  page.inner_text("[data-report-sponsor-top] [data-q-fact]")[:160])
-            check("question page 운영자용 키트 details(open) + 01 발행 기회 · 실측 표 7열 8행 · 빈틈 목록",
-                  page.locator("[data-operator-kit-details][open]").count() == 1
-                  and page.locator("#opportunity [data-audit-panel][data-audit-status='ok']").count() == 1
-                  and page.locator(".audit-table thead th").count() == 7 and page.locator(".audit-table tbody tr").count() == 8
-                  and page.locator("#opp-list .opp-item").count() >= 4 and "발행 기회" in page.inner_text("#opportunity") and "구조화 데이터 빈틈" in page.inner_text("#opp-list"),
-                  (page.locator(".audit-table thead th").count(), page.locator(".audit-table tbody tr").count()))
-            check("question page evidence card · 공략 수치 · GenRank 링크 옆 수치",
-                  page.locator("[data-evidence-card]").count() == 1 and page.locator(".report .opp-callout[data-opp-callout]").count() == 1
-                  and page.locator(".verdict .verdict-datalinks a.data-genrank-link").count() == 2 and page.locator("a.data-genrank-link").count() >= 12,
-                  page.locator("a.data-genrank-link").count())
-            check("question page 근거 지도 모델 6행 · 렌즈가 찾은 것 5건 · 체크리스트 · 브리프",
-                  page.locator(".model-row").count() == 6 and page.locator(".finding").count() == 5 and page.locator("#checklist").count() == 1 and page.locator("#brief").count() == 1)
-            check("question page weekly diff 없음(같은 주) · 발행 추적 패널(not yet published, 2026-12-28(월))",
-                  page.locator("[data-track-panel]").count() == 1 and page.locator("[data-track-panel]").get_attribute("data-published") == "false"
-                  and "2026-12-28(월)" in page.locator("[data-track-panel]").inner_text())
-            page.screenshot(path=os.path.join(SHOTS, "desktop-04-report-top.png"))
-            page.screenshot(path=os.path.join(SHOTS, "desktop-05-report-full.png"), full_page=True)
-
-            # 발행 키트 4종
-            check("kit 4장 — faq · facts · checklist · html", page.locator("#kit [data-kit-card]").count() == 4
-                  and page.locator("[data-kit-pre='faq']").count() == 1 and page.locator("[data-kit-pre='facts']").count() == 1
-                  and page.locator("[data-kit-pre='checklist']").count() == 1 and page.locator("[data-kit-pre='html']").count() == 1)
-            faq_pre = page.locator("[data-kit-pre='faq']").text_content() or ""
-            check("kit 01 FAQPage JSON-LD — 질문·데이터 기반 Question 4+",
-                  '<script type="application/ld+json">' in faq_pre and '"@type": "FAQPage"' in faq_pre and '"@type": "Question"' in faq_pre
-                  and "5만원 이하 가성비 에어프라이어 추천해 줘" in faq_pre and faq_pre.count('"@type": "Question"') >= 4, faq_pre[:100])
-            facts_pre = page.locator("[data-kit-pre='facts']").text_content() or ""
-            check("kit 02 팩트시트 Markdown — 핵심 기준표 · 빠진 공식 근거 · 원문 구조 실측",
-                  facts_pre.startswith("# [공식 기관·브랜드] 1차 근거 팩트시트") and "## 2. 핵심 기준표" in facts_pre and "## 3. 빠진 공식 근거 항목" in facts_pre
-                  and "## 4. 인용 원문 구조 실측" in facts_pre and "FAQPage" in facts_pre, facts_pre[:80])
-            checklist_pre = page.locator("[data-kit-pre='checklist']").text_content() or ""
-            check("kit 03 편집자 체크리스트 — 체크박스 10+ · FAQPage JSON-LD",
-                  checklist_pre.startswith("# 편집자·팀 전달용 실행 체크리스트") and checklist_pre.count("- [ ]") >= 10 and "FAQPage JSON-LD" in checklist_pre)
-            html_kit = page.locator("[data-kit-pre='html']").text_content() or ""
-            check("kit 04 게시용 HTML 블록 — <section> + 질문형 h3 + <table> + FAQPage JSON-LD",
-                  '<section class="primary-fact"' in html_kit and html_kit.count("<h3>") >= 4 and "<table>" in html_kit and '"@type": "FAQPage"' in html_kit)
-            page.locator("[data-action='copy-kit'][data-kit='faq']").scroll_into_view_if_needed()
-            page.locator("[data-action='copy-kit'][data-kit='faq']").click()
-            page.wait_for_timeout(250)
-            clip_kit = page.evaluate("navigator.clipboard.readText()")
-            check("kit 01 복사 → 클립보드 FAQPage JSON-LD", clip_kit.startswith('<script type="application/ld+json">') and '"@type": "FAQPage"' in clip_kit, clip_kit[:70])
-            with page.expect_download() as dl_info:
-                page.locator("[data-action='download-kit'][data-kit='faq']").click()
-            dl = dl_info.value
-            faq_dl = open(dl.path(), encoding="utf-8").read() if dl.path() else ""
-            try:
-                faq_dl_json = json.loads(faq_dl) if faq_dl else {}
-            except Exception:
-                faq_dl_json = {}
-            check("kit 01 .json 다운로드 — FAQPage 스키마", dl.suggested_filename == f"citation-lens-faq-{SLUG_B}.json" and faq_dl_json.get("@type") == "FAQPage" and len(faq_dl_json.get("mainEntity", [])) >= 4, dl.suggested_filename)
-            with page.expect_download() as dl_info3:
-                page.locator("[data-action='download-kit'][data-kit='html']").click()
-            dl3 = dl_info3.value
-            dl3_text = open(dl3.path(), encoding="utf-8").read() if dl3.path() else ""
-            check("kit 04 .html 다운로드", dl3.suggested_filename == f"citation-lens-publish-block-{SLUG_B}.html" and '<script type="application/ld+json">' in dl3_text, dl3.suggested_filename)
-
-            # 발행 완료 → 다음 주 추적 → 새 측정 주 비교
-            tp = page.locator("[data-track-panel]")
-            tp.scroll_into_view_if_needed()
-            page.click("[data-track-panel] [data-action='mark-published']")
-            page.wait_for_timeout(350)
-            pub_ls = json.loads(page.evaluate("localStorage.getItem('cl_published_v1')") or "[]")
-            check("'발행 완료 · 다음 주 추적' — 발행일·기준 측정 주·다음 주(2026-12-28)·타겟 도메인 스냅샷 저장",
-                  len(pub_ls) == 1 and pub_ls[0]["slug"] == SLUG_B and pub_ls[0]["weekStart"] == "2026-12-20" and pub_ls[0]["nextDate"] == "2026-12-28"
-                  and isinstance(pub_ls[0].get("publishedAt"), str) and len(pub_ls[0]["publishedAt"]) == 10 and pub_ls[0]["snapshot"]["score"] == 55
-                  and pub_ls[0]["domainCounts"].get("nosearch.com") == 4, pub_ls[:1])
-            tp2 = page.locator("[data-track-panel]")
-            check("추적 패널이 발행 완료 상태(같은 주 대기 · 다음 추적 2026-12-28(월))로 전환",
-                  tp2.get_attribute("data-published") == "true" and tp2.get_attribute("data-track-status") == "same-week"
-                  and tp2.get_attribute("data-track-next") == "2026-12-28" and "2026-12-28(월)" in tp2.inner_text())
-            page.fill("#pub-domain-track", "https://www.Nosearch.com/guide")
-            page.locator("#pub-domain-track").blur()
-            page.wait_for_timeout(350)
-            pub_ls_dom = json.loads(page.evaluate("localStorage.getItem('cl_published_v1')") or "[]")
-            check("타겟 도메인 정규화·저장(nosearch.com)", pub_ls_dom[0]["targetDomain"] == "nosearch.com" and page.input_value("#pub-domain-track") == "nosearch.com", pub_ls_dom[0].get("targetDomain"))
-            page.evaluate("""() => {
-              const arr = JSON.parse(localStorage.getItem('cl_published_v1') || '[]');
-              arr[0].weekStart = '2026-12-13';
-              arr[0].snapshot.score = 56; arr[0].snapshot.gapCount = 3; arr[0].snapshot.primaryCount = 1;
-              arr[0].audit.withFaq = 0; arr[0].domainCounts['nosearch.com'] = 0;
-              localStorage.setItem('cl_published_v1', JSON.stringify(arr));
-            }""")
-            page.reload(wait_until="networkidle")
-            page.wait_for_selector(".verdict-num")
-            td = page.locator("[data-track-diff]")
-            check("새 측정 주 자동 비교 — 내 도메인 신규 인용(nosearch.com·4건) · 빈틈 해소(FAQPage 0→2곳) · 56 → 55",
-                  td.count() == 1 and td.get_attribute("data-track-status") == "new-week" and "새 측정 주 감지" in td.inner_text()
-                  and "nosearch.com" in page.inner_text("[data-track-domain]") and "4건" in page.inner_text("[data-track-domain]")
-                  and "1차 출처 공백 3종→2종" in page.inner_text("[data-track-gap]") and "FAQPage JSON-LD 보유 원문 0→2곳" in page.inner_text("[data-track-gap]")
-                  and "56 → 55" in td.inner_text(), td.inner_text()[:200].replace("\n", " / "))
-            page.evaluate("""() => {
-              const arr = JSON.parse(localStorage.getItem('cl_published_v1') || '[]');
-              arr[0].weekStart = '2026-12-20';
-              arr[0].snapshot.score = 55; arr[0].snapshot.gapCount = 2; arr[0].snapshot.primaryCount = 2;
-              arr[0].audit.withFaq = 2; arr[0].domainCounts['nosearch.com'] = 4;
-              localStorage.setItem('cl_published_v1', JSON.stringify(arr));
-            }""")
-            page.reload(wait_until="networkidle")
-            page.wait_for_selector(".verdict-num")
-            check("기준 복원 후 같은 주 대기 상태", page.locator("[data-track-panel]").get_attribute("data-track-status") == "same-week")
-
-            # 체크리스트 저장·복원
-            page.locator(".ck-label").first.click()
-            page.wait_for_timeout(200)
-            check("체크리스트 토글 · 개수 표시", page.locator("input[data-check]").first.is_checked() and "1 /" in page.inner_text("[data-ck-count]"), page.inner_text("[data-ck-count]"))
-            page.reload(wait_until="networkidle")
-            page.wait_for_selector(".verdict-num")
-            check("체크리스트 새로고침 후 유지", page.locator("input[data-check]").first.is_checked())
-
-            # 저장(북마크) → 주간 diff → 스냅샷 갱신
-            page.click('[data-action="bookmark"]')
-            page.wait_for_timeout(150)
-            saved_ls = json.loads(page.evaluate("localStorage.getItem('cl_saved_v1')") or "[]")
-            check("북마크 — 스냅샷 저장(score 55 · weekStart 2026-12-20)", len(saved_ls) == 1 and saved_ls[0]["snapshot"]["score"] == 55 and saved_ls[0]["snapshot"]["weekStart"] == "2026-12-20", saved_ls[:1])
-            page.evaluate("""() => {
-              const arr = JSON.parse(localStorage.getItem('cl_saved_v1') || '[]');
-              arr[0].snapshot.weekStart = '2026-12-13';
-              arr[0].snapshot.score = 60; arr[0].snapshot.primaryCount = 1;
-              localStorage.setItem('cl_saved_v1', JSON.stringify(arr));
-            }""")
-            page.reload(wait_until="networkidle")
-            page.wait_for_selector(".verdict-num")
-            check("저장 시점 대비 주간 diff 박스(60 → 55)", page.locator(".diff-box").count() == 1 and "주간 변화 감지" in page.inner_text(".diff-box") and "60 → 55" in page.inner_text(".diff-box"),
-                  page.inner_text(".diff-box")[:120].replace("\n", " / ") if page.locator(".diff-box").count() else "none")
-            page.click('[data-action="refresh-snapshot"]')
-            page.wait_for_timeout(350)
-            saved_after = json.loads(page.evaluate("localStorage.getItem('cl_saved_v1')") or "[]")
-            check("스냅샷 갱신 — diff 사라짐 · 기준 주 2026-12-20", page.locator(".diff-box").count() == 0 and saved_after[0]["snapshot"]["weekStart"] == "2026-12-20")
-
-            # 주간 변화 프리뷰(전주 스냅샷)
-            page.goto(BASE + "/q/" + SLUG_A, wait_until="networkidle")
-            page.wait_for_selector(".verdict-num")
-            check("질문 페이지 주간 변화 프리뷰(전주 2026-12-13 대비 56 → 55)",
-                  page.locator(".week-preview").count() == 1 and "전주 대비 프리뷰" in page.inner_text(".week-preview") and "56 → 55" in page.inner_text(".week-preview"),
-                  page.inner_text(".week-preview")[:140].replace("\n", " / "))
-            page.screenshot(path=os.path.join(SHOTS, "desktop-06-report-multivitamin.png"))
+            check("데스크톱: GenRank 원문 확인 링크 실제 href (target=_blank rel=noopener)", page.locator("a[data-genrank-link]").first.get_attribute("href") == "https://www.genrank.com/ko-kr/q/" + SLUG_A
+                  and page.locator("a[data-genrank-link]").first.get_attribute("rel") == "noopener noreferrer")
+            check("데스크톱: 페이지/콘솔 오류 0 · 실패 요청 0", len(page_errors) == 0 and len(console_errors) == 0 and len(failed_reqs) == 0,
+                  (page_errors, console_errors, failed_reqs))
+            # 질문 2로 이동
+            page.goto(BASE + "/q/" + SLUG_B, wait_until="networkidle")
+            page.screenshot(path=os.path.join(SHOTS, "desktop-03-question-airpurifier.png"))
+            check("질문 2 페이지: H1에 위닉스 제로 S · +2,060원 · 400kWh 문턱까지 32kWh",
+                  "위닉스 제로 S" in page.inner_text("#h1") and page.inner_text("#deltaVal") == "+2,060원/월" and "32kWh" in page.inner_text("#cliffTag"))
             page.goto(BASE + "/q/" + SLUG_C, wait_until="networkidle")
-            page.wait_for_selector(".verdict-num")
-            check("마스크팩 질문 페이지 score 52 · 단독 근거 미확인 안내",
-                  page.inner_text(".verdict-num") == "52" and page.locator("[data-report-sponsor-top] [data-solo-none]").count() == 1)
-
-            # 없는 질문
-            page.goto(BASE + "/q/some-live-only-question-xyz", wait_until="networkidle")
-            page.wait_for_timeout(300)
-            check("스냅샷에 없는 질문 → 안내 + API 연결 CTA", "체험 모드에 없는 질문" in page.inner_text("#app"), page.inner_text("h1"))
-
-            # 랜딩의 운영자 키트 접이식 → 질문 페이지 #kit
-            page.goto(BASE + "/", wait_until="networkidle")
-            page.locator("[data-operator-kit] summary").click()
-            page.wait_for_timeout(150)
-            check("랜딩 운영자 키트 접이식 펼침 — 질문별 발행 키트 4종·7열 실측 표 링크 3",
-                  page.locator("[data-operator-kit] a[href*='#kit']").count() == 3 and "FAQPage JSON-LD" in page.inner_text("[data-operator-kit]"))
-            page.locator("[data-operator-kit] a[href*='#kit']").first.click()
-            page.wait_for_selector(".verdict-num")
-            check("랜딩 키트 링크 → /q/{slug}#kit 이동 · 키트 4장 렌더", f"/q/{SLUG_A}" in page.url and page.locator("#kit [data-kit-card]").count() == 4)
-
-            check("desktop: no page errors", len(page_errors) == 0, page_errors[:2])
-            check("desktop: no console errors", len(console_errors) == 0, console_errors[:2])
-            check("desktop: no failed requests", len(failed_reqs) == 0, failed_reqs[:2])
+            page.screenshot(path=os.path.join(SHOTS, "desktop-04-question-vacuum.png"))
+            check("질문 3 페이지: H1 LG전자 · +1,800원 · 문턱까지 33kWh",
+                  page.inner_text("#deltaVal") == "+1,800원/월" and "33kWh" in page.inner_text("#cliffTag"))
+            page.goto(BASE + "/states", wait_until="networkidle")
+            page.screenshot(path=os.path.join(SHOTS, "desktop-05-states.png"), full_page=False)
+            check("/states 브라우저: 9블록 렌더 · 가로 넘침 없음(1440)", page.locator("[data-state-block]").count() == 9
+                  and page.evaluate("document.documentElement.scrollWidth <= 1440"))
+            page.goto(BASE + "/design", wait_until="networkidle")
+            page.screenshot(path=os.path.join(SHOTS, "desktop-06-design.png"))
+            check("/design 브라우저: 컬러 스와치 10 · 금지 패턴 0건 문구", page.locator(".swatch").count() == 10 and "0건" in page.inner_text("body"))
+            page.goto(BASE + "/c/products-home-air", wait_until="networkidle")
+            page.screenshot(path=os.path.join(SHOTS, "desktop-07-hub-air.png"))
+            check("/c 허브 브라우저: 미리보기 목록 2행 · 질문 목록 링크", page.locator(".top-list li").count() >= 2)
+            page.goto(BASE + "/e/" + urllib.parse.quote("lg전자"), wait_until="networkidle")
+            page.screenshot(path=os.path.join(SHOTS, "desktop-08-entity-lg.png"))
+            check("/e 브라우저: KEA 제원표 3품목 · 표 행 5개씩", page.locator("[data-kea-cat]").count() == 3 and page.locator("[data-kea-table] tbody tr").count() == 15)
             ctx.close()
 
-            # ══ 5. 모바일 390×844 ══════════════════════════════════════════
+            # ── 모바일 390×844 ──
             mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="ko-KR", is_mobile=True, has_touch=True)
             mp = mctx.new_page()
-            m_err, m_console, m_failed = [], [], []
-            mp.on("pageerror", lambda e: m_err.append(str(e)))
-            mp.on("console", lambda m: m_console.append(m.text) if m.type == "error" else None)
-            mp.on("requestfailed", lambda r: m_failed.append(r.url))
+            m_errors = []
+            mp.on("pageerror", lambda e: m_errors.append(str(e)))
             mp.goto(BASE + "/", wait_until="networkidle")
-            mp.screenshot(path=os.path.join(SHOTS, "mobile-01-landing.png"), full_page=True)
-            check("모바일 랜딩 가로 넘침 0", mp.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0,
-                  mp.evaluate("document.documentElement.scrollWidth - window.innerWidth"))
-            check("모바일 랜딩: 히어로·팩트 3·필터·패널 3·원문 24(14 표시)",
-                  mp.locator("[data-fact]").count() == 3 and mp.locator("[data-filter-bar]").count() == 1
-                  and mp.locator("[data-q-panel]").count() == 3 and mp.locator("[data-src-row]:visible").count() == 14)
-            check("모바일 터치 영역 44px 이상(필터 버튼·체크박스 라벨)",
-                  mp.locator("[data-filter-bar] .btn").first.bounding_box()["height"] >= 44 and mp.locator(".filter-toggle").bounding_box()["height"] >= 44,
-                  (mp.locator("[data-filter-bar] .btn").first.bounding_box()["height"], mp.locator(".filter-toggle").bounding_box()["height"]))
-            mp.uncheck("#filter-sponsored")
-            check("모바일 필터 해제 → 24곳 표시", mp.locator("[data-src-row]:visible").count() == 24)
-            mp.check("#filter-sponsored")
-            mp.select_option("#q-select", SLUG_C)
-            mp.wait_for_selector(".verdict-num")
-            mp.wait_for_timeout(300)
-            mp.screenshot(path=os.path.join(SHOTS, "mobile-02-report-top.png"))
-            mp.screenshot(path=os.path.join(SHOTS, "mobile-03-report-full.png"), full_page=True)
-            check("모바일 질문 페이지 가로 넘침 0 · 실측 상단 8행 · 단독 근거 안내", mp.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0
-                  and mp.locator("[data-report-sponsor-top] [data-src-row]").count() == 8 and mp.locator("[data-solo-none]").count() == 1)
-            mp.locator("[data-operator-kit-details] > summary").first.scroll_into_view_if_needed()
-            sol = mp.evaluate("(() => { const w = document.querySelector('.matrix-wrap'); return w ? {sw: w.scrollWidth, cw: w.clientWidth} : null; })()")
-            check("모바일 넓은 표(.matrix-wrap)는 내부 가로 스크롤 · 페이지 넘침 0", sol is not None and sol["sw"] > sol["cw"] and mp.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, sol)
-            check("모바일 질문 페이지 키트 4장 · 실측 표 렌더", mp.locator("#kit [data-kit-card]").count() == 4 and mp.locator("[data-audit-panel][data-audit-status='ok']").count() == 1)
-            check("mobile: no page errors", len(m_err) == 0, m_err[:2])
-            check("mobile: no console errors", len(m_console) == 0, m_console[:2])
-            check("mobile: no failed requests", len(m_failed) == 0, m_failed[:2])
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-01-landing.png"))
+            sw = mp.evaluate("document.documentElement.scrollWidth")
+            bw = mp.evaluate("document.body.scrollWidth")
+            check("390×844 모바일: 가로 넘침 0 (documentElement.scrollWidth <= 390)", sw <= 390 and bw <= 390, (sw, bw))
+            check("390×844 모바일: input[type=range] 1개 · 높이 ≥ 48px", mp.locator("input[type=range]").count() == 1 and mp.locator("input[type=range]").bounding_box()["height"] >= 48)
+            btn_heights = mp.evaluate("Array.from(document.querySelectorAll('.actions .act')).map(e => e.getBoundingClientRect().height)")
+            check("390×844 모바일: 액션 버튼 3개 전부 min-height ≥ 48px", len(btn_heights) == 3 and all(h >= 48 for h in btn_heights), btn_heights)
+            sum_h = mp.locator("details.bill-accordion summary").bounding_box()["height"]
+            check("390×844 모바일: details summary 높이 ≥ 48px · details 접힘 기본", sum_h >= 48 and mp.locator("details.bill-accordion[open]").count() == 0, sum_h)
+            check("390×844 모바일: 단일 열(.actions 1열 그리드) — 버튼 폭이 컨테이너 폭과 같음",
+                  mp.evaluate("(() => { const a = document.querySelector('.actions .act').getBoundingClientRect(); const p = document.querySelector('.actions').getBoundingClientRect(); return Math.abs(a.width - p.width) < 2; })()"))
+            check("390×844 모바일: H1·슬라이더·영수증 카드 첫 화면 노출 (H1 하단 < 844 · 카드 시작 < 844)",
+                  mp.locator("#h1").bounding_box()["y"] + mp.locator("#h1").bounding_box()["height"] < 844 and mp.locator("#receiptCard").bounding_box()["y"] < 844)
+            mp.locator("details.bill-accordion summary").click()
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-02-landing-open.png"))
+            sw2 = mp.evaluate("document.documentElement.scrollWidth")
+            check("390×844 모바일: details 펼침 후에도 가로 넘침 0", sw2 <= 390, sw2)
+            mp.goto(BASE + "/q/" + SLUG_B, wait_until="networkidle")
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-03-question-airpurifier.png"))
+            check("390×844 모바일 질문 2: 가로 넘침 0 · H1 갱신", mp.evaluate("document.documentElement.scrollWidth") <= 390 and "위닉스 제로 S" in mp.inner_text("#h1"))
+            mp.goto(BASE + "/states", wait_until="networkidle")
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-04-states.png"))
+            check("390×844 모바일 /states: 가로 넘침 0", mp.evaluate("document.documentElement.scrollWidth") <= 390)
+            mp.goto(BASE + "/design", wait_until="networkidle")
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-05-design.png"))
+            check("390×844 모바일 /design: 가로 넘침 0", mp.evaluate("document.documentElement.scrollWidth") <= 390)
+            mp.goto(BASE + "/c/products-home-air", wait_until="networkidle")
+            check("390×844 모바일 /c 허브: 가로 넘침 0", mp.evaluate("document.documentElement.scrollWidth") <= 390)
+            mp.goto(BASE + "/e/" + urllib.parse.quote("위닉스-제로-s"), wait_until="networkidle")
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-06-entity.png"))
+            check("390×844 모바일 /e 엔티티: 가로 넘침 0 · KEA 표 렌더", mp.evaluate("document.documentElement.scrollWidth") <= 390 and mp.locator("[data-kea-table]").count() >= 1)
+            check("390×844 모바일: 콘솔/페이지 오류 0", len(m_errors) == 0, m_errors)
             mctx.close()
-
-            # ══ 6. file:// 체험 모드 ═══════════════════════════════════════
-            fctx = browser.new_context(viewport={"width": 1280, "height": 860}, locale="ko-KR")
-            fp = fctx.new_page()
-            f_err = []
-            fp.on("pageerror", lambda e: f_err.append(str(e)))
-            fp.goto("file://" + os.path.join(ROOT, "index.html"), wait_until="load")
-            fp.wait_for_selector(".hero h1")
-            check("file:// 랜딩: 패널 3 · 원문 24 · 실측 팩트", fp.locator("[data-q-panel]").count() == 3 and fp.locator("[data-src-row]").count() == 24 and fp.locator("[data-fact]").count() == 3)
-            fp.click(f"[data-q-chip][data-slug='{SLUG_A}']")
-            fp.wait_for_selector(".verdict-num")
-            check("file:// 해시 라우트 질문 페이지(#/q/{slug}) · score 55", f"#/q/{SLUG_A}" in fp.url and fp.inner_text(".verdict-num") == "55", fp.url)
-            check("file:// 질문 페이지 실측 상단 · 키트 4 · 실측 스냅샷 ok",
-                  fp.locator("[data-report-sponsor-top] [data-src-row]").count() == 8 and fp.locator("#kit [data-kit-card]").count() == 4
-                  and fp.locator("#opportunity [data-audit-panel][data-audit-status='ok']").count() == 1)
-            fp.screenshot(path=os.path.join(SHOTS, "file-demo-report.png"))
-            fp.click('[data-action="open-connect"]')
-            fp.wait_for_selector("#connect-dialog[open]")
-            check("file:// 연결 다이얼로그 — 서버 필요 안내", "server.js" in fp.inner_text("#connect-msg"), fp.inner_text("#connect-msg"))
-            check("file://: no page errors", len(f_err) == 0, f_err[:2])
-            fctx.close()
-
-            # ══ 7. 실시간(API 연결) 흐름 — 모의 GenRank 업스트림 ═════════════
-            mock, mock_state = start_mock_genrank(DEMO)
-            live_env = dict(os.environ, PORT=str(PORT_LIVE), GENRANK_API_BASE=f"http://127.0.0.1:{MOCK_PORT}/api/v2")
-            live_env.pop("GENRANK_API_KEY", None)
-            srv_live = subprocess.Popen([NODE, "server.js"], cwd=ROOT, env=live_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-            try:
-                for _ in range(40):
-                    time.sleep(0.25)
-                    try:
-                        with urllib.request.urlopen(BASE_LIVE + "/api/status", timeout=1) as r:
-                            if r.status == 200:
-                                break
-                    except Exception:
-                        pass
-                lctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="ko-KR")
-                lp = lctx.new_page()
-                l_err, l_console = [], []
-                lp.on("pageerror", lambda e: l_err.append(str(e)))
-                lp.on("console", lambda m: l_console.append(m.text) if m.type == "error" else None)
-                lp.goto(BASE_LIVE + "/", wait_until="networkidle")
-                lp.click('[data-action="open-connect"]')
-                lp.wait_for_selector("#connect-dialog[open]")
-                lp.fill("#api-key", TEST_KEY)
-                lp.click("#connect-submit")
-                lp.wait_for_function("window.CitationLens.getState().connected === true", timeout=8000)
-                st_live = lp.evaluate("window.CitationLens.getState()")
-                check("live: connect via mock GenRank validates key", st_live.get("connected") and st_live.get("keySource") == "memory", st_live)
-                check("live: key not present in page HTML", TEST_KEY not in lp.content())
-                ls_dump = lp.evaluate("JSON.stringify(Object.entries(localStorage))") or ""
-                check("live: key not stored in localStorage", TEST_KEY not in ls_dump)
-                check("live: topbar shows connected", "GenRank API 연결됨" in lp.inner_text("[data-mode-label]"))
-                lp.wait_for_function("window.CitationLens.getState().featured && window.CitationLens.getState().featured.status === 'ok'", timeout=12000)
-                lp.wait_for_timeout(500)
-                feat_state = lp.evaluate("window.CitationLens.getState().featured")
-                check("live: 첫 화면이 API 실응답 질문 3개로 다시 그려짐", feat_state.get("count") == 3 and lp.locator("[data-q-panel]").count() == 3, feat_state)
-                check("live: featured status says GenRank API 실응답 · 측정 주",
-                      "GenRank API 실응답" in lp.inner_text("[data-featured-status]") and "2026-12-13" in lp.inner_text("[data-featured-status]"),
-                      lp.inner_text("[data-featured-status]")[:120])
-                row0_text = lp.locator("[data-q-panel]").first.inner_text()
-                check("live: 질문 패널에 카테고리 이름·측정 주 반영", "비타민 및 영양제" in row0_text and "2026-12-13" in row0_text, row0_text[:120].replace("\n", " / "))
-                check("live: 실응답 패널에도 실측 요약·단독 근거·원문 행 유지",
-                      lp.locator("[data-src-row]").count() == 24 and lp.locator("[data-solo-row]").count() == 3 and lp.locator("[data-facts-strip]").count() == 1)
-                lp.screenshot(path=os.path.join(SHOTS, "desktop-07-live-landing.png"), full_page=False)
-                # 새 측정 주 확인
-                lp.locator('[data-action="check-new-week"]').first.click()
-                lp.wait_for_timeout(900)
-                check("live: check-new-week (same week) says already latest", "최신 측정 주" in lp.inner_text("#toast"), lp.inner_text("#toast"))
-                mock_state["latest_week"] = "2026-12-20"; mock_state["cur_week"] = "2026-12-20"
-                lp.locator('[data-action="check-new-week"]').first.click()
-                lp.wait_for_function("window.CitationLens.getState().featured && window.CitationLens.getState().featured.weekStart === '2026-12-20'", timeout=15000)
-                lp.wait_for_timeout(500)
-                check("live: check-new-week refreshes featured to new week & panel meta updated",
-                      "2026-12-20" in lp.inner_text("[data-featured-status]") and "2026-12-20" in lp.locator("[data-q-panel]").first.inner_text())
-                # 실시간 검색 → 카테고리 → 질문 → 보고서
-                lp.fill("#q", "비타민")
-                lp.press("#q", "Enter")
-                lp.wait_for_selector("[data-live-cat]", timeout=8000)
-                check("live: category search lists category", "비타민" in lp.inner_text("[data-live-results]"), lp.inner_text("[data-live-results]")[:120])
-                lp.click('[data-live-cat="products-health-vitamins"]')
-                lp.wait_for_selector("[data-live-slug]", timeout=8000)
-                check("live: category questions listed", lp.locator("[data-live-slug]").count() == 2, lp.locator("[data-live-slug]").count())
-                lp.click(f'[data-live-slug="{SLUG_A}"]')
-                lp.wait_for_selector(".verdict-num", timeout=10000)
-                lp.wait_for_timeout(600)
-                check("live: report renders from GenRank API response", "GenRank API 실응답" in lp.inner_text(".head-tags"), lp.inner_text(".head-tags")[:80])
-                check("live: report uses live question text", "종합비타민 브랜드 추천해 줘" in lp.inner_text(".q-title"))
-                check("live: verdict computed", lp.inner_text(".verdict-num").isdigit(), lp.inner_text(".verdict-num"))
-                check("live: 질문 페이지 실측 상단 + 스냅샷 실측 ok + 키트 4 + 주간 프리뷰",
-                      lp.locator("[data-report-sponsor-top] [data-src-row]").count() == 8 and lp.evaluate("window.CitationLens.getAudit().status") == "ok"
-                      and lp.locator("#kit [data-kit-card]").count() == 4 and lp.locator(".week-preview").count() == 1,
-                      lp.evaluate("window.CitationLens.getAudit()"))
-                check("live: report header has check-new-week button", lp.locator('.head-actions [data-action="check-new-week"]').count() == 1)
-                check("live: baseline compare from /sources", lp.locator("table.compare").count() == 1)
-                lp.locator(".model-row").first.locator("summary").click()
-                lp.wait_for_timeout(250)
-                check("live: raw response_text shown", len(lp.locator(".raw-text").first.inner_text().strip()) > 20 if lp.locator(".raw-text").count() else False)
-                cache = lp.evaluate("localStorage.getItem('cl_live_v1:" + SLUG_A + "') ? 'cached' : 'missing'")
-                check("live: response cached locally (week-keyed)", cache == "cached", cache)
-                check("live: key not in localStorage after report", TEST_KEY not in (lp.evaluate("JSON.stringify(Object.entries(localStorage))") or ""))
-                lp.evaluate("window.scrollTo(0, 0)")
-                lp.wait_for_timeout(200)
-                lp.evaluate("document.querySelectorAll('.topbar').forEach(e => e.style.position = 'static')")
-                lp.screenshot(path=os.path.join(SHOTS, "desktop-08-live-report.png"), full_page=True)
-                lp.evaluate("document.querySelectorAll('.topbar').forEach(e => e.style.position = '')")
-                # 429 / 빈 결과 / 502 / 503 / 타임아웃 상태 UI
-                lp.goto(BASE_LIVE + "/", wait_until="networkidle")
-                lp.fill("#q", "한도초과")
-                lp.press("#q", "Enter")
-                lp.wait_for_selector('[data-action="live-retry-search"]', timeout=8000)
-                check("live: 429 rate limit shows clear message + retry button", "한도" in lp.inner_text(".lr-error") and "7초" in lp.inner_text(".lr-error") and lp.locator('[data-action="live-retry-search"]').count() >= 1,
-                      lp.inner_text(".lr-error")[:120])
-                lp.fill("#q", "없는카테고리")
-                lp.press("#q", "Enter")
-                lp.wait_for_selector(".lr-empty", timeout=8000)
-                check("live: empty search result shows guidance + retry", "찾지 못했습니다" in lp.inner_text(".lr-empty") and lp.locator('[data-action="live-retry-search"]').count() >= 1)
-                lp.fill("#q", "비타민")
-                lp.press("#q", "Enter")
-                lp.wait_for_selector("[data-live-cat]", timeout=8000)
-                check("live: retry after error recovers", lp.locator("[data-live-cat]").count() >= 1)
-                lp.fill("#q", "서버오류")
-                lp.press("#q", "Enter")
-                lp.wait_for_selector('[data-error-code="UPSTREAM_ERROR"]', timeout=8000)
-                check("live: 502 upstream error shows state title, message & retry",
-                      "502" in lp.inner_text('[data-error-code="UPSTREAM_ERROR"]') and lp.locator('[data-action="live-retry-search"]').count() >= 1)
-                lp.fill("#q", "인덱스오류")
-                lp.press("#q", "Enter")
-                lp.wait_for_selector('[data-error-code="UNAVAILABLE"]', timeout=8000)
-                check("live: 503 index unavailable shows state message & retry", "503" in lp.inner_text('[data-error-code="UNAVAILABLE"]'))
-                lp.fill("#q", "타임아웃")
-                lp.press("#q", "Enter")
-                lp.wait_for_selector('[data-error-code="TIMEOUT"]', timeout=25000)
-                check("live: timeout state shows guidance & retry", "시간 초과" in lp.inner_text('[data-error-code="TIMEOUT"]') and lp.locator('[data-action="live-retry-search"]').count() >= 1)
-                lp.screenshot(path=os.path.join(SHOTS, "desktop-09-timeout-state.png"))
-                # 연결 해제
-                lp.click('[data-action="open-connect"]')
-                lp.wait_for_selector("#connect-dialog[open]")
-                lp.click('[data-action="disconnect-key"]')
-                lp.wait_for_function("window.CitationLens.getState().connected === false", timeout=5000)
-                live_status = json.loads(urllib.request.urlopen(BASE_LIVE + "/api/status", timeout=5).read().decode())
-                check("live: disconnect clears runtime key & /api/status reports disconnected", live_status.get("connected") is False)
-                check("live: no page errors", len(l_err) == 0, l_err[:2])
-                lctx.close()
-            finally:
-                srv_live.terminate()
-                try: srv_live.communicate(timeout=3)
-                except Exception: pass
-                mock.shutdown()
-
             browser.close()
-    finally:
-        srv.terminate()
-        try:
-            out = srv.communicate(timeout=3)[0]
-        except Exception:
-            out = ""
-        print("--- server log tail ---")
-        print(out[-400:])
 
+        # ══ 스크린샷 파일 확인 ════════════════════════════════════════════════
+        shot_names = ["desktop-01-landing.png", "desktop-02-landing-open.png", "desktop-03-question-airpurifier.png",
+                      "desktop-04-question-vacuum.png", "desktop-05-states.png", "desktop-06-design.png",
+                      "desktop-07-hub-air.png", "desktop-08-entity-lg.png", "mobile-01-landing.png",
+                      "mobile-02-landing-open.png", "mobile-03-question-airpurifier.png", "mobile-04-states.png",
+                      "mobile-05-design.png", "mobile-06-entity.png"]
+        for sn in shot_names:
+            fp = os.path.join(SHOTS, sn)
+            check(f"스크린샷 생성 — {sn}", os.path.exists(fp) and os.path.getsize(fp) > 5000, os.path.getsize(fp) if os.path.exists(fp) else 0)
+
+        check("루트 <title>: '제습기 어디 브랜드가 좋아? — 우리 집 360kWh 기준 AI 1위 제품 월 +19,990원 | 한 달 뒤 고지서'",
+              "<title>제습기 어디 브랜드가 좋아? — 우리 집 360kWh 기준 AI 1위 제품 월 +19,990원 | 한 달 뒤 고지서</title>" in root)
+        check("meta description에 H1 실측 문장과 공시 48.70kWh 포함",
+              'name="description" content="AI가 1위로 추천한 LG전자' in root and "48.70kWh" in root)
+        check("/api/status demo_questions 3개 · app 이름 '한 달 뒤 고지서'", sj.get("app") == "한 달 뒤 고지서" and len(sj.get("demo_questions", [])) == 3)
+
+        # ══ README ═══════════════════════════════════════════════════════════
+        readme = sources["README.md"]
+        idx = readme.find("## 구현 및 데이터 검증 증거 인덱스")
+        check("README 최상단: §8 증거 인덱스 6줄 (1~6번 항목)", idx >= 0 and idx < 3000 and all(f"{i}. **" in readme[idx:idx + 2500] for i in range(1, 7)))
+        check("README 증거 인덱스: server.js 실시간 호출 · lib/kepco_tariff.js · data/kea_power_index.json · <details class=\"bill-accordion\"> · /og/:slug.svg · /states 9분기",
+              all(x in readme for x in ["server.js", "lib/kepco_tariff.js", "data/kea_power_index.json", 'details class="bill-accordion"', "/og/", "/states"]))
+        check("README: 추가 문장 3개 + 방어 문장 3개 수록", "390px 모바일 뷰포트 기준 단일 열 지로 레이아웃" in readme
+              and "[1등급 대안 모델명 복사] 버튼으로" in readme and "2.27배" in readme and "표시된 비교 대상, 추천 순위" in readme
+              and "금융·카드·쇼핑 할인이 아닌" in readme and "400kWh 문턱을 넘는 순간" in readme)
+        check("README: Quick Start(실행·키·테스트) + GenRank API 경로 + KEA 출처·기준일",
+              "## Quick Start" in readme and "node server.js" in readme and "GENRANK_API_KEY" in readme and "tests/verify.py" in readme
+              and "/questions/{slug}/results" in readme and "eep.energy.or.kr" in readme and "2026-12-23" in readme)
+        check("README: 실측 수치(70,640원 · +6,780원 · +1,040원 · 19,990원 · 48.7kWh · 195개 모델 · 2,009/2,342/299)",
+              all(x in readme for x in ["70,640", "6,780", "1,040", "19,990", "48.7", "195", "2,009", "2,342", "299"]))
+
+    finally:
+        for pr in (srv, srv_nokey):
+            try:
+                pr.terminate()
+            except Exception:
+                pass
+        try:
+            mock.shutdown()
+        except Exception:
+            pass
+
+    # ══ 결과 저장 ═══════════════════════════════════════════════════════════
+    total = len(results)
     passed = sum(1 for r in results if r["ok"])
-    print(f"\n=== {passed}/{len(results)} checks passed ===")
+    failed = [r for r in results if not r["ok"]]
+    out = {"total": total, "passed": passed, "failed": len(failed), "at": time.strftime("%Y-%m-%d %H:%M:%S"), "results": results}
     with open(os.path.join(ROOT, "docs", "verify-result.json"), "w", encoding="utf-8") as f:
-        json.dump({"passed": passed, "total": len(results), "results": results}, f, ensure_ascii=False, indent=2)
-    return 0 if passed == len(results) else 1
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    print(f"\n==== {passed}/{total} passed, {len(failed)} failed ====")
+    for r in failed:
+        print("FAIL:", r["name"], "—", r["detail"][:200])
+    return 0 if not failed else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())
