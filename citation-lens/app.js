@@ -26,6 +26,7 @@
   var LS_CATNAME = 'cl_catname_v1:';
   var LS_PREV = 'cl_prev_v1:'; // 질문+전주(week_start)별 직전 주 스냅샷 캐시(지난 주 수치는 바뀌지 않아 오래 보관)
   var LS_AUDIT = 'cl_audit_v1:'; // 질문별 인용 원문 구조 점검 캐시(JSON-LD·수치 표·canonical)
+  var LS_PUBLISHED = 'cl_published_v1'; // 발행 완료 체크 → 다음 주 월요일 인용 반영 추적 기록(발행일·기준 측정 주·타겟 도메인·기준점)
   var FEATURED_TTL_MS = 12 * 60 * 60 * 1000; // 첫 화면 실응답 질문 캐시 12시간
   var FRESH_RAW_MS = 5 * 60 * 1000; // 방금 불러온 응답은 보고서에서 다시 호출하지 않음(한도 절약)
 
@@ -192,6 +193,95 @@
     storeSet(LS_SAVED, saved.slice(0, 30));
     toast('질문을 저장했습니다 — 이 시점이 내 기준점이 되어 다음 측정 주에 변화를 보여 드립니다');
     renderLandingView();
+  }
+
+  // ── 발행 완료 체크 → 다음 주 월요일 인용 반영 추적 (.ics 리마인더) ─────────
+  function getPublished() {
+    var arr = storeGet(LS_PUBLISHED, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+  function getPublishedFor(slug) {
+    return getPublished().filter(function (p) { return p && p.slug === slug; })[0] || null;
+  }
+  function reportForSlug(slug) {
+    if (state.current && state.current.question && state.current.question.slug === slug) return state.current;
+    return findReportForSlug(slug);
+  }
+  function buildPublishedEntry(slug, report, targetDomain) {
+    var weekStart = report.weekStart || (report.demo ? '2026-12-20' : '');
+    var snap = Core.snapshotOf(report);
+    var audit = auditSummaryForSlug(slug, report);
+    var domainCounts = {};
+    (report.metrics.domainList || []).forEach(function (d) { domainCounts[d.domain] = d.count; });
+    return {
+      slug: slug, text: report.question.text, url: report.question.url, categoryUrl: report.question.categoryUrl || '',
+      publishedAt: Core.kstToday(), weekStart: weekStart,
+      nextDate: Core.nextTrackingISO(weekStart, Core.kstToday()),
+      targetDomain: Core.normalizeDomain(targetDomain || ''),
+      snapshot: snap, domainCounts: domainCounts,
+      audit: audit ? {
+        total: audit.total, ok: audit.ok, withFaq: audit.withFaq, withTable: audit.withTable,
+        withCanonical: audit.withCanonical, withMetaDescription: audit.withMetaDescription,
+        opportunities: (audit.opportunities || []).length, auditedAt: audit.auditedAt || null
+      } : null
+    };
+  }
+  function rerenderCurrent() {
+    if (state.current && getRoute().name === 'report') renderReportHtml(state.current, '');
+    else renderLandingView();
+  }
+  function markPublished(slug, targetDomain) {
+    if (!slug) return;
+    if (getPublishedFor(slug)) { toast('이미 발행 완료로 추적 중입니다'); return; }
+    var r = reportForSlug(slug);
+    if (!r) { toast('질문 정보를 찾지 못했습니다'); return; }
+    var list = getPublished();
+    var entry = buildPublishedEntry(slug, r, targetDomain);
+    list.unshift(entry);
+    storeSet(LS_PUBLISHED, list.slice(0, 30));
+    toast('발행 완료로 기록했습니다 — 다음 주 월요일(' + entry.nextDate + ') 재측정 알림 .ics를 내려받으세요');
+    rerenderCurrent();
+  }
+  function setPublishedDomain(slug, value) {
+    var list = getPublished();
+    var i = list.findIndex(function (p) { return p && p.slug === slug; });
+    if (i < 0) return;
+    var dom = Core.normalizeDomain(value || '');
+    if ((list[i].targetDomain || '') === dom) return;
+    list[i].targetDomain = dom;
+    storeSet(LS_PUBLISHED, list);
+    rerenderCurrent();
+  }
+  function removePublished(slug) {
+    var list = getPublished().filter(function (p) { return p && p.slug !== slug; });
+    storeSet(LS_PUBLISHED, list);
+    toast('발행 추적을 해제했습니다');
+    rerenderCurrent();
+  }
+  function downloadIcs(slug) {
+    var e = getPublishedFor(slug);
+    if (!e) { toast('발행 완료 기록이 없습니다 — 먼저 발행 완료 · 다음 주 추적을 눌러 주세요'); return; }
+    var ics = Core.buildTrackingIcs(e);
+    downloadText(ics.filename, ics.text, 'text/calendar');
+  }
+  function enrichedPublished() {
+    return getPublished().map(function (p) {
+      if (!p || !p.slug) return p;
+      var out = Object.assign({}, p);
+      var rep = reportForSlug(p.slug);
+      if (rep) {
+        var as = auditSummaryForSlug(p.slug, rep);
+        out.track = Core.trackingState(p, rep, as || null);
+      }
+      return out;
+    });
+  }
+  function publishedForReport(report, audit) {
+    var p = getPublishedFor(report.question.slug);
+    if (!p) return null;
+    var out = Object.assign({}, p);
+    out.track = Core.trackingState(p, report, (audit && audit.status === 'ok') ? audit.summary : null);
+    return out;
   }
 
   // ── 저장 스냅샷 · 측정 주 변화(diff) ──────────────────────────────────────
@@ -505,11 +595,16 @@
   function renderLandingView() {
     state.current = null;
     setMeta({ title: DEFAULT_TITLE, desc: DEFAULT_DESC, url: isServer() ? location.origin + '/' : (isHttp() ? location.origin + location.pathname : ''), canonical: isServer() ? location.origin + '/' : (isHttp() ? location.origin + location.pathname : './') });
+    if (isServer()) {
+      var ogHome = location.origin + '/og.png';
+      var oiHome = document.head.querySelector('meta[property="og:image"]'); if (oiHome) oiHome.setAttribute('content', ogHome);
+      var tiHome = document.head.querySelector('meta[name="twitter:image"]'); if (tiHome) tiHome.setAttribute('content', ogHome);
+    }
     var auditSummaries = {};
     if (state.featured && state.featured.items) {
       state.featured.items.forEach(function (r) { var s = auditSummaryForSlug(r.question.slug, r); if (s) auditSummaries[r.question.slug] = s; });
     }
-    app.innerHTML = Core.renderLanding(DEMO, { connected: state.connected, saved: enrichedSaved(), featured: state.featured, auditSummaries: auditSummaries });
+    app.innerHTML = Core.renderLanding(DEMO, { connected: state.connected, saved: enrichedSaved(), published: enrichedPublished(), featured: state.featured, auditSummaries: auditSummaries });
     updateConnUI();
     var input = document.getElementById('q');
     if (input && state.lastSearchQuery) { input.value = state.lastSearchQuery; filterDemoRows(state.lastSearchQuery); }
@@ -839,6 +934,13 @@
     var desc = (m.verdict.line + ' ' + (m.verdict.sub || '')).trim().slice(0, 150) + ' · GenRank.com ' + (report.demo ? (report.weekLabel || '2026-52') + '주' : (report.weekStart || '') + ' 주') + ' 데이터 · 출처: GenRank.com';
     var canonical = isServer() ? location.origin + '/q/' + report.question.slug : (isHttp() ? location.origin + location.pathname + '#/q/' + report.question.slug : './index.html#/q/' + report.question.slug);
     setMeta({ title: title, desc: desc, url: canonical, canonical: canonical });
+    // 질문별 동적 공유 이미지(/og/{slug}.svg)를 og:image·twitter:image에도 같은 절대 URL로 맞춘다
+    if (isServer()) {
+      var ogImg = location.origin + '/og/' + report.question.slug + '.svg';
+      var oi = document.head.querySelector('meta[property="og:image"]'); if (oi) oi.setAttribute('content', ogImg);
+      var ti = document.head.querySelector('meta[name="twitter:image"]'); if (ti) ti.setAttribute('content', ogImg);
+      var oa = document.head.querySelector('meta[property="og:image:alt"]'); if (oa) oa.setAttribute('content', report.question.text + ' — Citation Lens ' + report.metrics.score + '점 공략 기회 수치');
+    }
   }
   function panelHtml(inner, opts) {
     opts = opts || {};
@@ -897,6 +999,15 @@
     var audit = state.audits[state.currentAuditKey] || null;
     $all('[data-audit-panel]').forEach(function (el) { el.outerHTML = Core.renderAuditPanel(report, audit); });
     $all('[data-kit-root]').forEach(function (el) { el.outerHTML = Core.renderPublishingKit(report, audit && audit.status === 'ok' ? audit.summary : null); });
+    // 점검이 끝나면 발행 추적 패널의 빈틈 해소 비교도 최신 점검 결과로 다시 그린다
+    if ($all('[data-track-panel]').length) {
+      var pubEntry = getPublishedFor(report.question.slug);
+      if (pubEntry) {
+        var pe = publishedForReport(report, audit);
+        var asum = (audit && audit.status === 'ok') ? audit.summary : null;
+        $all('[data-track-panel]').forEach(function (el) { el.outerHTML = Core.renderTrackingPanel(report, { published: pe, auditSummary: asum }); });
+      }
+    }
   }
   async function runAudit(report, force) {
     if (!report) return;
@@ -969,6 +1080,8 @@
       diff: diffForReport(report),
       prevSnapshot: report.prevSnapshot || prevSnapshotSync(slug, report.weekStart),
       selfUrl: selfUrl(),
+      published: publishedForReport(report, audit || null),
+      today: Core.kstToday(),
       audit: audit || null
     });
     updateConnUI();
@@ -1223,6 +1336,14 @@
       }
       if (action === 'rerun-audit') { if (state.current) runAudit(state.current, true); return; }
       if (action === 'save-row') { saveFromRow(act.getAttribute('data-slug') || ''); return; }
+      if (action === 'mark-published') {
+        var pslug = act.getAttribute('data-slug') || '';
+        var pinp = document.querySelector('[data-pub-domain-input][data-slug="' + pslug + '"]');
+        markPublished(pslug, pinp ? pinp.value : '');
+        return;
+      }
+      if (action === 'download-ics') { downloadIcs(act.getAttribute('data-slug') || ''); return; }
+      if (action === 'remove-published') { removePublished(act.getAttribute('data-slug') || ''); return; }
       if (action === 'check-new-week') { checkNewWeek(act); return; }
       if (action === 'refresh-snapshot') { refreshSnapshot(); return; }
       if (action === 'retry-featured') { loadFeaturedLive(true); return; }
@@ -1274,6 +1395,10 @@
 
   document.addEventListener('change', function (e) {
     var cb = e.target;
+    if (cb && cb.matches && cb.matches('input[data-pub-domain-input]')) {
+      setPublishedDomain(cb.getAttribute('data-slug') || '', cb.value);
+      return;
+    }
     if (cb && cb.matches && cb.matches('input[data-check]') && state.current) {
       var item = cb.closest('.ck-item');
       if (item) item.classList.toggle('is-done', cb.checked);
@@ -1333,6 +1458,7 @@
     getCurrentReport: function () { return state.current; },
     getAudit: function () { var a = state.current ? state.audits[state.currentAuditKey] : null; return a ? { status: a.status, source: a.source || null, error: a.error || null, summary: a.status === 'ok' ? { total: a.summary.total, ok: a.summary.ok, failed: a.summary.failed, withFaq: a.summary.withFaq, withTable: a.summary.withTable, withCanonical: a.summary.withCanonical, opportunities: a.summary.opportunities.map(function (o) { return o.id; }) } : null } : null; },
     getSaved: function () { return enrichedSaved(); },
+    getPublished: function () { return enrichedPublished(); },
     navigate: navigate
   };
 })();

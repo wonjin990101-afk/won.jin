@@ -176,6 +176,10 @@ def http_json(path, method="GET", data=None):
             body = None
         return e.code, body
 
+def http_text(path):
+    with urllib.request.urlopen(BASE + path, timeout=15) as r:
+        return r.status, r.headers.get("Content-Type", ""), r.read().decode("utf-8", "replace")
+
 def main():
     env = dict(os.environ, PORT=str(PORT))
     env.pop("GENRANK_API_KEY", None)  # 테스트는 키 없는 체험 모드 서버로 검증
@@ -213,6 +217,23 @@ def main():
               and all((not r.get("ok")) and "내부" in (r.get("error") or "") and "hasFaqPage" in r for r in body.get("results", [])), body)
         st, body = http_json("/api/source-audit", "POST", {})
         check("source-audit rejects empty url list", st == 400 and body.get("code") == "NO_URLS", body)
+        try:
+            og_status, og_ct, og_svg = http_text("/og/dental-network-brands-affordable.svg")
+        except Exception as e:
+            og_status, og_ct, og_svg = 0, str(e), ""
+        check("/og/{slug}.svg returns 200 image/svg+xml dynamic card (title·week·score·opportunity)",
+              og_status == 200 and "image/svg+xml" in og_ct and og_svg.startswith("<svg") and 'width="1200"' in og_svg and 'height="630"' in og_svg
+              and "합리적인 가격의 네트워크 치과 브랜드는? — 근거 점검 점수 62" in og_svg and "2026-52주" in og_svg and "측정 주 2026-12-20" in og_svg
+              and "FAQPage JSON-LD 미보유" in og_svg and "공략 가능 빈틈 6개" in og_svg, og_ct)
+        try:
+            og2_status, og2_ct, og2_svg = http_text("/og/e-commerce-platforms-easiest-beginners-launching-first-store-ko.svg")
+            og3_status, og3_ct, og3_svg = http_text("/og/unknown-live-question-slug.svg")
+        except Exception as e:
+            og2_status, og2_ct, og2_svg, og3_status, og3_ct, og3_svg = 0, str(e), "", 0, "", ""
+        check("/og/{slug}.svg renders per-question title & score (different per slug)",
+              og2_status == 200 and "초보자가 온라인 스토어 열기" in og2_svg and "근거 점검 점수 53" in og2_svg and og2_svg != og_svg)
+        check("/og/{slug}.svg falls back to a generic 200 card for non-demo slugs",
+              og3_status == 200 and "image/svg+xml" in og3_ct and "Citation Lens — 1차 근거 발행 스튜디오" in og3_svg and "unknown-live-question-slug" in og3_svg)
 
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
@@ -254,6 +275,20 @@ def main():
             check("landing rows show '저장하고 매주 추적' buttons", page.locator("[data-demo-row] .q-save-btn").count() == 3, page.locator("[data-demo-row] .q-save-btn").count())
             check("landing rows show GenRank question URL text next to data", "genrank.com/ko-kr/q/" in page.inner_text("[data-demo-row] .q-links").replace("\n", " "),
                   page.inner_text("[data-demo-row] .q-links")[:130].replace("\n", " / "))
+            check("landing shows concrete opportunity callout (24곳 중 21곳 87.5% FAQPage JSON-LD 미보유)",
+                  page.locator(".hero .opp-callout[data-opp-callout]").count() == 1
+                  and "24곳 중 21곳(87.5%)" in page.inner_text(".hero .opp-callout") and "FAQPage JSON-LD 미보유" in page.inner_text(".hero .opp-callout")
+                  and "수치 표 미보유" in page.inner_text(".hero .opp-callout") and "즉시 상위권 공략 가능" in page.inner_text(".hero .opp-callout")
+                  and "1차 근거 발행 스튜디오" in page.inner_text(".hero .opp-callout"),
+                  page.inner_text(".hero .opp-callout")[:220].replace("\n", " / "))
+            dl_links = page.locator("[data-demo-row] .q-data-row a.data-genrank-link")
+            check("landing: GenRank question/category links sit next to the question numbers (3 rows × 2)",
+                  dl_links.count() == 6 and "GenRank 질문 원문" in page.inner_text("[data-demo-row] .q-data-row")
+                  and "카테고리 순위" in page.inner_text("[data-demo-row] .q-data-row")
+                  and dl_links.nth(0).get_attribute("href").startswith("https://www.genrank.com/ko-kr/q/"), dl_links.count())
+            check("landing rows have '발행 완료 · 다음 주 추적' buttons",
+                  page.locator("[data-demo-row] .q-pub-btn[data-action='mark-published']").count() == 3,
+                  page.locator("[data-demo-row] .q-pub-btn").count())
 
             # 검색 필터
             page.fill("#q", "치과")
@@ -300,6 +335,93 @@ def main():
                   page.inner_text(".week-preview")[:180].replace("\n", " / "))
             check("report verdict links to next actions", "결과 → 다음 행동" in page.inner_text(".verdict-next") and page.locator(".verdict-next [data-action='copy-action-brief']").count() == 1
                   and "발행 키트 열기" in page.inner_text(".verdict-next"))
+            check("report top shows concrete opportunity callout (8곳 중 7곳 87.5% FAQPage JSON-LD 미보유)",
+                  page.locator(".report .opp-callout[data-opp-callout]").count() == 1
+                  and "8곳 중 7곳(87.5%)" in page.inner_text(".report .opp-callout") and "FAQPage JSON-LD 미보유" in page.inner_text(".report .opp-callout")
+                  and "즉시 상위권 공략 가능" in page.inner_text(".report .opp-callout") and "1차 근거 발행 스튜디오" in page.inner_text(".report .opp-callout"),
+                  page.inner_text(".report .opp-callout")[:220].replace("\n", " / "))
+            check("report: clickable GenRank links sit beside verdict numbers, audit summary, kit & domain sections",
+                  page.locator(".verdict .verdict-datalinks a.data-genrank-link").count() == 2
+                  and page.locator("[data-audit-panel][data-audit-status='ok'] .audit-links a.data-genrank-link").count() == 2
+                  and page.locator("#kit .kit-lead .kit-links a.data-genrank-link").count() == 2
+                  and page.locator("#types .sec-head a.data-genrank-link").count() == 2
+                  and page.locator("#coverage .sec-head a.data-genrank-link").count() == 2
+                  and "GenRank 질문 원문" in page.inner_text(".verdict .verdict-datalinks") and "카테고리 순위" in page.inner_text(".verdict .verdict-datalinks"),
+                  page.locator("a.data-genrank-link").count())
+            # 발행 완료 체크 → 다음 주 월요일 인용 반영 추적 (.ics 리마인더)
+            tp = page.locator("[data-track-panel]")
+            tp.scroll_into_view_if_needed()
+            check("report has '발행 완료 체크 → 다음 주 월요일 인용 반영 추적' panel (not yet published)",
+                  tp.count() == 1 and tp.get_attribute("data-published") == "false"
+                  and "발행 완료 체크 → 다음 주 월요일 인용 반영 추적" in tp.inner_text()
+                  and "2026-12-28(월)" in tp.inner_text() and "2026-12-20" in tp.inner_text()
+                  and tp.locator("[data-action='mark-published']").count() == 1, tp.inner_text()[:160].replace("\n", " / "))
+            page.screenshot(path=os.path.join(SHOTS, "desktop-21-track-before.png"))
+            page.click("[data-track-panel] [data-action='mark-published']")
+            page.wait_for_timeout(350)
+            pub_ls = json.loads(page.evaluate("localStorage.getItem('cl_published_v1')") or "[]")
+            check("'발행 완료 · 다음 주 추적' stores publish date, week_start & baseline snapshot",
+                  len(pub_ls) == 1 and pub_ls[0]["slug"] == "dental-network-brands-affordable"
+                  and pub_ls[0]["weekStart"] == "2026-12-20" and pub_ls[0]["nextDate"] == "2026-12-28"
+                  and isinstance(pub_ls[0].get("publishedAt"), str) and len(pub_ls[0]["publishedAt"]) == 10
+                  and pub_ls[0]["snapshot"]["score"] == 62 and pub_ls[0]["domainCounts"].get("brandatlas.co.kr") == 2
+                  and pub_ls[0]["audit"]["withFaq"] == 1, pub_ls[:1])
+            tp2 = page.locator("[data-track-panel]")
+            check("tracking panel switches to published state (next Monday 2026-12-28 + same-week waiting)",
+                  tp2.get_attribute("data-published") == "true" and tp2.get_attribute("data-track-status") == "same-week"
+                  and tp2.get_attribute("data-track-next") == "2026-12-28"
+                  and "발행 완료" in tp2.inner_text() and "다음 추적 2026-12-28(월)" in tp2.inner_text()
+                  and "내 도메인 신규 인용 여부" in tp2.inner_text() and "빈틈 해소 여부" in tp2.inner_text(),
+                  tp2.inner_text()[:200].replace("\n", " / "))
+            page.fill("#pub-domain-track", "https://www.BrandAtlas.co.kr/guide")
+            page.locator("#pub-domain-track").blur()
+            page.wait_for_timeout(350)
+            pub_ls_dom = json.loads(page.evaluate("localStorage.getItem('cl_published_v1')") or "[]")
+            check("target domain (optional) is normalized & saved", pub_ls_dom[0]["targetDomain"] == "brandatlas.co.kr"
+                  and page.input_value("#pub-domain-track") == "brandatlas.co.kr", pub_ls_dom[0].get("targetDomain"))
+            with page.expect_download() as ics_info:
+                page.click("[data-track-panel] [data-action='download-ics']")
+            ics = ics_info.value
+            ics_path = ics.path()
+            ics_text = open(ics_path, encoding="utf-8").read() if ics_path else ""
+            check("download next-Monday .ics reminder (VEVENT 2026-12-28 09:00 KST, weekly Monday ×4)",
+                  ics.suggested_filename == "citation-lens-next-week-dental-network-brands-affordable.ics"
+                  and "BEGIN:VCALENDAR" in ics_text and "BEGIN:VEVENT" in ics_text
+                  and "DTSTART:20261228T000000Z" in ics_text and "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=4" in ics_text
+                  and "SUMMARY:[Citation Lens] 인용 반영 재측정 — 합리적인 가격의 네트워크 치과 브랜드는?" in ics_text
+                  and "URL:https://www.genrank.com/ko-kr/q/dental-network-brands-affordable" in ics_text
+                  and "BEGIN:VALARM" in ics_text and "brandatlas.co.kr" in ics_text, ics.suggested_filename)
+            page.screenshot(path=os.path.join(SHOTS, "desktop-22-track-published.png"))
+            page.evaluate("""() => {
+              const arr = JSON.parse(localStorage.getItem('cl_published_v1') || '[]');
+              arr[0].weekStart = '2026-12-13';
+              arr[0].snapshot.score = 54; arr[0].snapshot.gapCount = 3; arr[0].snapshot.primaryCount = 1;
+              arr[0].audit.withFaq = 0; arr[0].domainCounts['brandatlas.co.kr'] = 0;
+              localStorage.setItem('cl_published_v1', JSON.stringify(arr));
+            }""")
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector(".verdict-num")
+            td = page.locator("[data-track-diff]")
+            check("next-week revisit: auto-compares new measurement week (my domain newly cited + gaps resolved)",
+                  td.count() == 1 and td.get_attribute("data-track-status") == "new-week"
+                  and "새 측정 주 감지" in td.inner_text() and "2026-12-13" in td.inner_text()
+                  and "신규 인용" in page.inner_text("[data-track-domain]") and "brandatlas.co.kr" in page.inner_text("[data-track-domain]")
+                  and "2건" in page.inner_text("[data-track-domain]")
+                  and "빈틈 해소" in page.inner_text("[data-track-gap]") and "1차 출처 공백 3종→2종" in page.inner_text("[data-track-gap]")
+                  and "FAQPage JSON-LD 보유 원문 0→1곳" in page.inner_text("[data-track-gap]")
+                  and "54 → 62" in td.inner_text(), td.inner_text()[:220].replace("\n", " / "))
+            page.locator("[data-track-panel]").scroll_into_view_if_needed()
+            page.screenshot(path=os.path.join(SHOTS, "desktop-23-track-new-week.png"))
+            page.evaluate("""() => {
+              const arr = JSON.parse(localStorage.getItem('cl_published_v1') || '[]');
+              arr[0].weekStart = '2026-12-20';
+              arr[0].snapshot.score = 62; arr[0].snapshot.gapCount = 2; arr[0].snapshot.primaryCount = 2;
+              arr[0].audit.withFaq = 1; arr[0].domainCounts['brandatlas.co.kr'] = 2;
+              localStorage.setItem('cl_published_v1', JSON.stringify(arr));
+            }""")
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector(".verdict-num")
+            check("tracking returns to same-week waiting state after restoring baseline", page.locator("[data-track-panel]").get_attribute("data-track-status") == "same-week")
             # 02 1차 근거 발행 키트 — FAQPage JSON-LD · 팩트시트 · 편집자 체크리스트
             check("kit section renders 3 publishing kit cards", page.locator("#kit [data-kit-card]").count() == 3
                   and page.locator("[data-kit-pre='faq']").count() == 1 and page.locator("[data-kit-pre='facts']").count() == 1 and page.locator("[data-kit-pre='checklist']").count() == 1,
@@ -496,6 +618,14 @@ def main():
                   and saved_ls2[0]["snapshot"].get("score") == 53 and saved_ls2[0]["snapshot"].get("gapCount") == 3
                   and page.locator(".saved-section .q-row").count() == 2,
                   [s.get("slug") for s in saved_ls2])
+            check("landing shows '발행 완료 · 다음 주 추적' section with .ics button & published row state",
+                  page.locator(".published-section [data-published-row]").count() == 1
+                  and "발행 완료 · 다음 주 월요일 인용 반영 추적" in page.inner_text(".published-section")
+                  and "2026-12-28(월)" in page.inner_text(".published-section")
+                  and page.locator(".published-section [data-action='download-ics']").count() == 1
+                  and page.locator("[data-demo-row] .q-pub-btn.is-on").count() == 1,
+                  page.inner_text(".published-section")[:200].replace("\n", " / "))
+            page.locator(".published-section").screenshot(path=os.path.join(SHOTS, "desktop-24-published-section.png"))
 
             # 콘솔/페이지 오류
             check("desktop: no page errors", len(page_errors) == 0, page_errors)
@@ -515,6 +645,9 @@ def main():
             mp.screenshot(path=os.path.join(SHOTS, "mobile-01-landing.png"), full_page=True)
             check("mobile landing no horizontal overflow", mp.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0,
                   mp.evaluate("document.documentElement.scrollWidth - window.innerWidth"))
+            check("mobile landing shows opportunity callout & tracking buttons",
+                  mp.locator(".opp-callout[data-opp-callout]").count() == 1 and mp.locator("[data-demo-row] .q-pub-btn").count() == 3
+                  and mp.locator("[data-demo-row] .q-data-row a.data-genrank-link").count() == 6)
             mp.tap("a.q-link[data-slug='dental-network-brands-affordable']")
             mp.wait_for_selector(".verdict-num")
             mp.wait_for_timeout(400)
@@ -545,6 +678,12 @@ def main():
             mp.wait_for_timeout(150)
             mp.screenshot(path=os.path.join(SHOTS, "mobile-09-kit.png"))
             check("mobile publishing kit rendered & no horizontal overflow", mp.locator("#kit [data-kit-card]").count() == 3
+                  and mp.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0)
+            mp.locator("#track").scroll_into_view_if_needed()
+            mp.wait_for_timeout(150)
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-10-track.png"))
+            check("mobile tracking panel rendered & no horizontal overflow", mp.locator("[data-track-panel]").count() == 1
+                  and mp.locator("[data-track-panel] [data-action='mark-published']").count() == 1
                   and mp.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0)
             check("mobile: no page errors", len(m_err) == 0, m_err)
             check("mobile: no console errors", len(m_console) == 0, m_console)
@@ -727,7 +866,9 @@ def main():
         html = urllib.request.urlopen(BASE + "/q/dental-network-brands-affordable", timeout=10).read().decode("utf-8")
         check("SSR report: title in first HTML", "<title>합리적인 가격의 네트워크 치과 브랜드는? — Citation Lens</title>" in html)
         check("SSR report: content in first HTML", ("렌즈가 찾은 것" in html) and ("verdict-num" in html) and ("유디치과" in html))
-        check("SSR report: og:image absolute", 'property="og:image" content="' + BASE + '/og.png"' in html)
+        check("SSR report: og:image & twitter:image absolute /og/{slug}.svg",
+              'property="og:image" content="' + BASE + '/og/dental-network-brands-affordable.svg"' in html
+              and 'name="twitter:image" content="' + BASE + '/og/dental-network-brands-affordable.svg"' in html)
         check("SSR report: base href for relative assets", '<base href="/">' in html)
         land = urllib.request.urlopen(BASE + "/", timeout=10).read().decode("utf-8")
         check("SSR landing: sample questions in first HTML", "합리적인 가격의 네트워크 치과 브랜드는?" in land and "초보자가 온라인 스토어" in land)
@@ -738,7 +879,29 @@ def main():
         check("SSR report: audit snapshot, opportunity & publishing kit in first HTML", 'data-audit-panel' in html and 'data-audit-status="ok"' in html and "공략 가능 빈틈" in html
               and 'data-kit-root' in html and "FAQPage" in html and "mainEntity" in html and "1차 근거 발행 키트" in html and "팩트시트" in html and "편집자·팀 전달용 실행 체크리스트" in html and "언론 보도나 보도자료" in html,
               html.count("FAQPage"))
-        check("SSR: 404 fallback report links GenRank question page", "https://www.genrank.com/ko-kr/q/" in urllib.request.urlopen(BASE + "/q/some-live-only-question-xyz", timeout=10).read().decode("utf-8"))
+        check("SSR report: concrete opportunity callout + GenRank links beside numbers + tracking panel in first HTML",
+              'class="opp-callout"' in html and "8곳 중 7곳(87.5%)" in html and "FAQPage JSON-LD 미보유" in html and "즉시 상위권 공략 가능" in html
+              and html.count('class="data-genrank-link"') >= 12 and 'data-track-panel' in html
+              and "발행 완료 체크 → 다음 주 월요일 인용 반영 추적" in html and "2026-12-28(월)" in html, html.count('class="data-genrank-link"'))
+        check("SSR landing: concrete opportunity callout + data links beside numbers in first HTML",
+              'class="opp-callout opp-callout-hero"' in land and "24곳 중 21곳(87.5%)" in land and "즉시 상위권 공략 가능" in land
+              and land.count('class="data-genrank-link"') >= 6 and "GenRank 질문 원문" in land and "발행 완료 · 다음 주 추적" in land,
+              land.count('class="data-genrank-link"'))
+        fallback_html = urllib.request.urlopen(BASE + "/q/some-live-only-question-xyz", timeout=10).read().decode("utf-8")
+        check("SSR: 404 fallback report links GenRank question page & uses /og/{slug}.svg",
+              "https://www.genrank.com/ko-kr/q/" in fallback_html
+              and 'property="og:image" content="' + BASE + '/og/some-live-only-question-xyz.svg"' in fallback_html)
+        readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+        qs_idx = readme.find("## Quick Start")
+        api_idx = readme.find("/api/v2/categories")
+        check("README: GenRank API v2 실제 요청 경로 5개 표가 Quick Start 바로 아래에 있음",
+              qs_idx >= 0 and api_idx > qs_idx and (api_idx - qs_idx) < 5000
+              and "/api/v2/categories/{key}/questions" in readme and "/api/v2/questions/{slug}/results" in readme
+              and "/api/v2/runs" in readme and "/api/v2/sources" in readme
+              and "파라미터" in readme[api_idx - 1500:api_idx + 3000])
+        check("README: 데스크톱(1280px) & 모바일(390×844) ASCII 텍스트 와이어프레임과 CSS 레이아웃 규칙 수록",
+              "ASCII" in readme and "1280" in readme and "390×844" in readme and "┌" in readme and "└" in readme
+              and "와이어프레임" in readme and "@media (max-width" in readme and "#F2EEE5" in readme and "WCAG" in readme)
         idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
         check("index.html embeds initial question data with GenRank links beside each question", 'id="initial-questions-json"' in idx and idx.count("https://www.genrank.com/ko-kr/q/") >= 6)
         src_all = open(os.path.join(ROOT, "app.js"), encoding="utf-8").read() + open(os.path.join(ROOT, "lens-core.js"), encoding="utf-8").read() + open(os.path.join(ROOT, "server.js"), encoding="utf-8").read() + idx

@@ -534,6 +534,101 @@ function demoAuditFor(report, slug) {
   const summary = Core.summarizeAudit(report, a.results, { auditedAt: a.auditedAt || null });
   return { status: 'ok', source: 'snapshot', summary: summary, fetchedAt: null };
 }
+
+// ── 질문별 동적 공유 이미지 GET /og/{slug}.svg (1200×630 · image/svg+xml) ────────
+function wrapSvgText(text, maxChars, maxLines) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!s) return [''];
+  const rawWords = s.split(' ');
+  const words = [];
+  for (let i = 0; i < rawWords.length; i++) {
+    if (rawWords[i] === '·' && i + 1 < rawWords.length) { words.push('· ' + rawWords[++i]); continue; }
+    if (rawWords[i].startsWith('·') && rawWords[i].length === 1) continue;
+    words.push(rawWords[i]);
+  }
+  const lines = []; let cur = '';
+  for (const w of words) {
+    if (!cur) cur = w;
+    else if ((cur + ' ' + w).length <= maxChars) cur += ' ' + w;
+    else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  const out = [];
+  for (const ln of lines) {
+    if (ln.length <= maxChars) { out.push(ln); continue; }
+    for (let i = 0; i < ln.length; i += maxChars) out.push(ln.slice(i, i + maxChars));
+  }
+  if (out.length > maxLines) {
+    const cut = out.slice(0, maxLines);
+    cut[maxLines - 1] = cut[maxLines - 1].slice(0, Math.max(1, maxChars - 1)) + '…';
+    return cut;
+  }
+  return out;
+}
+function ogCardModel(slug) {
+  const raw = DEMO.questions[slug];
+  if (!raw) {
+    return {
+      slug: slug, generic: true,
+      title: 'Citation Lens — 1차 근거 발행 스튜디오',
+      weekLine: 'GenRank.com 공개 데이터 · AI 인용 원문 구조 점검',
+      score: null, grade: '', oppLine: '실시간 원문 HTML 구조 추출 × GenRank 인용 교차 기반 1차 근거 발행 스튜디오', oppCount: 0
+    };
+  }
+  const report = Core.analyze(raw, { source: 'demo', baseline: DEMO.baseline });
+  const m = report.metrics;
+  const aud = demoAuditFor(report, slug);
+  const s = aud && aud.summary ? aud.summary : null;
+  let oppLine, oppCount;
+  if (s && s.total > 0) {
+    const noFaq = s.total - s.withFaq;
+    oppLine = '상위 인용 ' + s.total + '곳 중 ' + noFaq + '곳(' + (Math.round(noFaq / s.total * 1000) / 10) + '%)이 FAQPage JSON-LD 미보유 · 수치 표 미보유 ' + (s.total - s.withTable) + '곳';
+    oppCount = (s.opportunities || []).length;
+  } else {
+    oppLine = m.headline || '1차 근거 발행 스튜디오';
+    oppCount = (m.opportunity || []).length;
+  }
+  return {
+    slug: slug, generic: false,
+    title: report.question.text,
+    weekLine: (report.weekLabel || '2026-52') + '주 · 측정 주 ' + (report.weekStart || '2026-12-20') + (report.methodology ? ' · 방법론 ' + report.methodology : ''),
+    score: m.score, grade: m.grade + ' · ' + m.gradeLabel,
+    oppLine: oppLine, oppCount: oppCount
+  };
+}
+function ogCardSvg(slug) {
+  const d = ogCardModel(slug);
+  const esc = escapeHtml;
+  const SERIF = "'Noto Serif CJK KR', 'Nanum Myeongjo', Georgia, serif";
+  const SANS = "'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+  const MONO = "'Noto Sans Mono CJK KR', 'D2Coding', Consolas, monospace";
+  const tLines = wrapSvgText(d.title, 19, 3);
+  const titleSvg = tLines.map((ln, i) => '<text x="72" y="' + (196 + i * 60) + '" font-family="' + SERIF + '" font-size="54" font-weight="700" fill="#191C1D">' + esc(ln) + '</text>').join('');
+  const weekY = Math.min(196 + tLines.length * 60 + 4, 388);
+  const oLines = wrapSvgText(d.oppLine, 42, 2);
+  const oppSvg = oLines.map((ln, i) => '<text x="96" y="' + (474 + i * 38) + '" font-family="' + SERIF + '" font-size="29" font-weight="700" fill="#191C1D">' + esc(ln) + '</text>').join('');
+  const scoreSvg = d.score != null
+    ? '<rect x="900" y="36" width="228" height="100" fill="#191C1D"/>' +
+      '<text x="1014" y="64" text-anchor="middle" font-family="' + MONO + '" font-size="16" letter-spacing="1" fill="#F2EEE5">근거 점검 점수</text>' +
+      '<text x="1014" y="118" text-anchor="middle" font-family="' + SERIF + '" font-size="50" font-weight="700" fill="#F08A62">' + esc(String(d.score)) + ' <tspan font-size="24" fill="#F2EEE5">' + esc(d.grade.split(' · ')[0] || '') + '</tspan></text>'
+    : '';
+  const aria = esc((d.generic ? d.title : d.title + ' — 근거 점검 점수 ' + d.score + ' · ' + d.weekLine));
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="' + aria + '">' +
+    '<rect width="1200" height="630" fill="#F2EEE5"/>' +
+    '<rect width="1200" height="10" fill="#C94A26"/>' +
+    '<rect x="72" y="44" width="20" height="20" fill="#C94A26"/>' +
+    '<text x="104" y="62" font-family="' + MONO + '" font-size="21" letter-spacing="2" fill="#9C3517">CITATION LENS · 1차 근거 발행 스튜디오</text>' +
+    scoreSvg +
+    titleSvg +
+    '<text x="72" y="' + weekY + '" font-family="' + MONO + '" font-size="23" fill="#6D6759">' + esc(d.weekLine) + '</text>' +
+    '<rect x="72" y="412" width="1056" height="120" fill="#FAF7F1" stroke="#191C1D" stroke-width="2"/>' +
+    '<text x="96" y="445" font-family="' + MONO + '" font-size="18" letter-spacing="1.5" fill="#9C3517">공략 기회 수치 · GenRank.com</text>' +
+    oppSvg +
+    '<text x="1128" y="445" text-anchor="end" font-family="' + MONO + '" font-size="18" fill="#6D6759">' + (d.generic ? 'GenRank.com 공개 데이터' : '공략 가능 빈틈 ' + d.oppCount + '개 · 출처: GenRank.com') + '</text>' +
+    '<line x1="72" y1="552" x2="1128" y2="552" stroke="#CFC6B5" stroke-width="2"/>' +
+    '<text x="72" y="594" font-family="' + MONO + '" font-size="19" fill="#34393B">https://citation-lens.onrender.com/q/' + esc(slug) + '</text>' +
+  '</svg>';
+}
 function renderLandingPage(req) {
   const origin = originOf(req);
   const html = Core.renderLanding(DEMO, { connected: !!getKey(), saved: [] });
@@ -550,7 +645,7 @@ function renderDemoReportPage(req, slug) {
   const desc = (m.verdict.line + ' ' + (m.verdict.sub || '')).trim().slice(0, 150) + ' · GenRank.com ' + (report.weekLabel || '2026-52') + '주 데이터 · 출처: GenRank.com';
   const html = Core.renderReport(report, { connected: !!getKey(), isSaved: false, checked: {}, prevSnapshot: (DEMO.prevSnapshots && DEMO.prevSnapshots[slug]) || null, audit: demoAuditFor(report, slug) });
   return injectPage(getTemplate(), {
-    title: title, desc: desc, url: origin + '/q/' + slug, image: origin + '/og.png', ssrHtml: html, baseHref: true
+    title: title, desc: desc, url: origin + '/q/' + slug, image: origin + '/og/' + slug + '.svg', ssrHtml: html, baseHref: true
   });
 }
 function renderFallbackReportPage(req, slug) {
@@ -561,7 +656,7 @@ function renderFallbackReportPage(req, slug) {
   const ssr = '<main class="report"><nav class="crumbs"><a href="/" data-link>질문 해부</a></nav><section class="panel"><p class="loading-line">GenRank.com 질문을 불러오는 중…</p>' +
     '<p class="muted">질문 슬러그: <code>' + escapeHtml(slug) + '</code> · <a href="' + escapeHtml(genrankUrl) + '" target="_blank" rel="noopener noreferrer">GenRank.com 질문 페이지 ↗ (' + escapeHtml(genrankUrl) + ')</a></p></section></main>';
   return injectPage(getTemplate(), {
-    title: title, desc: desc, url: origin + '/q/' + encodeURIComponent(slug), image: origin + '/og.png', ssrHtml: ssr, baseHref: true
+    title: title, desc: desc, url: origin + '/q/' + encodeURIComponent(slug), image: origin + '/og/' + encodeURIComponent(slug) + '.svg', ssrHtml: ssr, baseHref: true
   });
 }
 function sitemapXml(req) {
@@ -620,6 +715,15 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/linkcheck' && method === 'POST') return handleLinkCheck(req, res);
   if (pathname === '/api/source-audit' && method === 'POST') return handleSourceAudit(req, res);
   if (pathname.indexOf('/api/genrank/') === 0 && (method === 'GET' || method === 'HEAD')) return handleProxy(req, res, urlObj);
+
+  // 질문별 동적 공유 이미지 (검색·소셜 노출용 OG 카드 SVG)
+  const ogm = pathname.match(/^\/og\/([a-z0-9\-]{1,160})\.svg$/i);
+  if (ogm && (method === 'GET' || method === 'HEAD')) {
+    const svg = ogCardSvg(ogm[1].toLowerCase());
+    const buf = Buffer.from(svg, 'utf8');
+    res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=3600' });
+    return res.end(method === 'HEAD' ? undefined : buf);
+  }
 
   // SEO
   if (pathname === '/robots.txt' && method === 'GET') {

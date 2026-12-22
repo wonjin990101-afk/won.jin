@@ -1,8 +1,8 @@
 {
   "name": "citation-lens",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
-  "description": "Citation Lens — 1차 근거 발행 스튜디오: GenRank.com 인용 데이터와 인용 원문 HTTP/HTML 구조 점검(JSON-LD·수치 표·canonical)으로 1차 근거 빈틈을 찾고 FAQPage JSON-LD·팩트시트·편집자 체크리스트 발행 키트를 생성하는 웹 앱",
+  "description": "Citation Lens — 1차 근거 발행 스튜디오: GenRank.com 인용 데이터와 인용 원문 HTTP/HTML 구조 점검(JSON-LD·수치 표·canonical)으로 1차 근거 빈틈을 찾고 FAQPage JSON-LD·팩트시트·편집자 체크리스트 발행 키트를 생성하며, 발행 완료 → 다음 주 월요일(.ics) 인용 반영 추적과 질문별 동적 OG SVG·수치 옆 GenRank 링크·공략 기회 수치를 제공하는 웹 앱",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

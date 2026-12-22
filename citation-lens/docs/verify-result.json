@@ -1,6 +1,6 @@
 {
-  "passed": 132,
-  "total": 132,
+  "passed": 154,
+  "total": 154,
   "results": [
     {
       "name": "server /api/status",
@@ -25,12 +25,27 @@
     {
       "name": "source-audit endpoint blocks private addresses (SSRF guard)",
       "ok": true,
-      "detail": "{'ok': True, 'auditedAt': '2026-12-22T05:11:12.797Z', 'results': [{'url': 'http://127.0.0.1:1/', 'finalUrl': 'http://127.0.0.1:1/', 'status': 0, 'ok': False, 'title': '', 'ms': 0, 'error': '내부 주소는 확인할 수 없습니다', 'jsonLdCount': 0, 'jsonLdTypes': [], 'hasFaqPage': False, 'hasArticle': False, 'hasTable': False, 'tableCount': 0, 'hasCanonical': False, 'canonical': '', 'hasMetaDescription': False, 'metaDescriptionLength': 0, 'hasOgTitle': False, 'h1': '', 'questionHeadings': 0, 'textLength': 0}, {'url'"
+      "detail": "{'ok': True, 'auditedAt': '2026-12-22T05:36:08.623Z', 'results': [{'url': 'http://127.0.0.1:1/', 'finalUrl': 'http://127.0.0.1:1/', 'status': 0, 'ok': False, 'title': '', 'ms': 0, 'error': '내부 주소는 확인할 수 없습니다', 'jsonLdCount': 0, 'jsonLdTypes': [], 'hasFaqPage': False, 'hasArticle': False, 'hasTable': False, 'tableCount': 0, 'hasCanonical': False, 'canonical': '', 'hasMetaDescription': False, 'metaDescriptionLength': 0, 'hasOgTitle': False, 'h1': '', 'questionHeadings': 0, 'textLength': 0}, {'url'"
     },
     {
       "name": "source-audit rejects empty url list",
       "ok": true,
       "detail": "{'ok': False, 'error': '점검할 url이 없습니다.', 'code': 'NO_URLS'}"
+    },
+    {
+      "name": "/og/{slug}.svg returns 200 image/svg+xml dynamic card (title·week·score·opportunity)",
+      "ok": true,
+      "detail": "image/svg+xml; charset=utf-8"
+    },
+    {
+      "name": "/og/{slug}.svg renders per-question title & score (different per slug)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "/og/{slug}.svg falls back to a generic 200 card for non-demo slugs",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "landing h1",
@@ -95,7 +110,22 @@
     {
       "name": "landing rows show GenRank question URL text next to data",
       "ok": true,
-      "detail": "GenRank.com 질문 페이지 / www.genrank.com/ko-kr/q/dental-network-brands-affordable ↗ / 카테고리 순위 ↗ / 발행 키트 바로 열기 → / 저장하고 매주 추적"
+      "detail": "GenRank.com 질문 페이지 / www.genrank.com/ko-kr/q/dental-network-brands-affordable ↗ / 카테고리 순위 ↗ / 발행 키트 바로 열기 → / 저장하고 매주 추적 / 발행 완료 · 다음 주 추적"
+    },
+    {
+      "name": "landing shows concrete opportunity callout (24곳 중 21곳 87.5% FAQPage JSON-LD 미보유)",
+      "ok": true,
+      "detail": "공략 기회 수치 · 실시간 원문 HTML 구조 추출 × GenRank 인용 교차 기반 1차 근거 발행 스튜디오 /  / 상위 인용 원문 24곳 중 21곳(87.5%)이 FAQPage JSON-LD 미보유 · 수치 표 미보유 20곳 — 지금 1차 근거를 발행하면 구조화 데이터 기준 즉시 상위권 공략 가능 /  / 실시간 원문 HTML에서 JSON-LD·<table>·canonical을 직접 추출해 GenRa"
+    },
+    {
+      "name": "landing: GenRank question/category links sit next to the question numbers (3 rows × 2)",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "landing rows have '발행 완료 · 다음 주 추적' buttons",
+      "ok": true,
+      "detail": "3"
     },
     {
       "name": "search filter narrows demo rows",
@@ -169,6 +199,51 @@
     },
     {
       "name": "report verdict links to next actions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "report top shows concrete opportunity callout (8곳 중 7곳 87.5% FAQPage JSON-LD 미보유)",
+      "ok": true,
+      "detail": "공략 기회 수치 · 실시간 원문 HTML 구조 추출 × GenRank 인용 교차 기반 1차 근거 발행 스튜디오 /  / 상위 인용 8곳 중 7곳(87.5%)이 FAQPage JSON-LD 미보유 — 지금 1차 근거를 발행하면 구조화 데이터 기준 즉시 상위권 공략 가능 /  / 열림 7곳 기준 FAQPage JSON-LD 보유 1곳 · 수치 표 보유 2곳 · 1차 출처 공백 2종(언론·참고자료) · 공략 가"
+    },
+    {
+      "name": "report: clickable GenRank links sit beside verdict numbers, audit summary, kit & domain sections",
+      "ok": true,
+      "detail": "16"
+    },
+    {
+      "name": "report has '발행 완료 체크 → 다음 주 월요일 인용 반영 추적' panel (not yet published)",
+      "ok": true,
+      "detail": "재방문 추적 / 발행 완료 체크 → 다음 주 월요일 인용 반영 추적 /  / 공식 페이지에 발행 키트를 게시했다면 아래 버튼을 누르세요. 이번 측정 주(2026-12-20)와 타겟 도메인(선택)이 내 발행 기준점으로 저장되고, 다음 주 월요일 2026-12-28(월)에 GenRank가 새 측정 주"
+    },
+    {
+      "name": "'발행 완료 · 다음 주 추적' stores publish date, week_start & baseline snapshot",
+      "ok": true,
+      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'url': 'https://www.genrank.com/ko-kr/q/dental-network-brands-affordable', 'categoryUrl': 'https://www.genrank.com/ko-kr/c/services-health-dental', 'publishedAt': '2026-12-22', 'weekStart': '2026-12-20', 'nextDate': '2026-12-28', 'targetDomain': '', 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'shared"
+    },
+    {
+      "name": "tracking panel switches to published state (next Monday 2026-12-28 + same-week waiting)",
+      "ok": true,
+      "detail": "발행 완료 · 다음 주 월요일 인용 반영 추적 중 / 발행 완료 2026-12-22 → 다음 추적 2026-12-28(월) /  / 기준 측정 주 2026-12-20 · 지금 측정 주 2026-12-20 /  / 타겟 도메인 (선택) / 다음 주 월요일 알림 .ics 내려받기 / 추적 해제 /  / 다음 측정 주 2026-12-28(월) 알림 대기 중 — 그날 이 화면을 다시 열면 ① 내"
+    },
+    {
+      "name": "target domain (optional) is normalized & saved",
+      "ok": true,
+      "detail": "brandatlas.co.kr"
+    },
+    {
+      "name": "download next-Monday .ics reminder (VEVENT 2026-12-28 09:00 KST, weekly Monday ×4)",
+      "ok": true,
+      "detail": "citation-lens-next-week-dental-network-brands-affordable.ics"
+    },
+    {
+      "name": "next-week revisit: auto-compares new measurement week (my domain newly cited + gaps resolved)",
+      "ok": true,
+      "detail": "새 측정 주 감지 발행한 측정 주 2026-12-13 → 지금 측정 주 2026-12-20. 발행 직후와 비교할게요. /  / 근거 점검 점수 / 54 → 62 / ▲ 8점 / 1차 출처 / 1 → 2 / ▲ 1건 / 1차 출처 공백 / 3 → 2 / ▼ 1종 / FAQPage JSON-LD 보유 원문 / 0 → 1 / ▲ 1곳 / 수치 표 보유 원문 / 2 → 2 / – 0곳 /  / 내 도메인 신규 인용 ✓ brandatlas.co.kr — 이전 0건"
+    },
+    {
+      "name": "tracking returns to same-week waiting state after restoring baseline",
       "ok": true,
       "detail": ""
     },
@@ -275,7 +350,7 @@
     {
       "name": "bookmark stores metric snapshot",
       "ok": true,
-      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797916286293, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'sharedShare': 0.3076923076923077, 'gapCount': 2, 'uncitedModels': 0, 'headline': '1차 출처 공백 2종(언론·참고자료) · 인용 65%가 업"
+      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797917783732, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'sharedShare': 0.3076923076923077, 'gapCount': 2, 'uncitedModels': 0, 'headline': '1차 출처 공백 2종(언론·참고자료) · 인용 65%가 업"
     },
     {
       "name": "copy summary toast",
@@ -343,6 +418,11 @@
       "detail": "['e-commerce-platforms-easiest-beginners-launching-first-store-ko', 'dental-network-brands-affordable']"
     },
     {
+      "name": "landing shows '발행 완료 · 다음 주 추적' section with .ics button & published row state",
+      "ok": true,
+      "detail": "발행 완료 · 다음 주 월요일 인용 반영 추적 /  / 발행 완료로 기록한 질문은 다음 주 월요일 재측정 알림 .ics를 받고, 새 측정 주가 오면 내 도메인 신규 인용 여부와 빈틈 해소 여부를 자동으로 맞대어 보여 줍니다. 이 브라우저에만 저장됩니다. /  / 발행 완료합리적인 가격의 네트워크 치과 브랜드는? / 발행 완료 2026-12-22 · 기준 측정 주 2026-1"
+    },
+    {
       "name": "desktop: no page errors",
       "ok": true,
       "detail": "[]"
@@ -363,6 +443,11 @@
       "detail": "0"
     },
     {
+      "name": "mobile landing shows opportunity callout & tracking buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "mobile report no horizontal overflow",
       "ok": true,
       "detail": "0"
@@ -379,6 +464,11 @@
     },
     {
       "name": "mobile publishing kit rendered & no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile tracking panel rendered & no horizontal overflow",
       "ok": true,
       "detail": ""
     },
@@ -460,7 +550,7 @@
     {
       "name": "live: featured row shows resolved category name & week",
       "ok": true,
-      "detail": "01 / 합리적인 가격의 네트워크 치과 브랜드는? / 치과 · 측정 주 2026-12-13 · 인용 8건 · 출처 7곳 · 근거 점수 48 (C) GenRank API 실응답 / 한 줄 발견 1차 출처 공백 2종(언론·참고자료"
+      "detail": "01 / 합리적인 가격의 네트워크 치과 브랜드는? / 치과 · 측정 주 2026-12-13 · 인용 8건 · 출처 7곳 · 근거 점수 48 (C) GenRank API 실응답 / GenRank 질문 원문 ↗ / 카테고리 순위 ↗ / "
     },
     {
       "name": "live: featured rows show '공략 가능 빈틈' badge & kit link",
@@ -608,7 +698,7 @@
       "detail": ""
     },
     {
-      "name": "SSR report: og:image absolute",
+      "name": "SSR report: og:image & twitter:image absolute /og/{slug}.svg",
       "ok": true,
       "detail": ""
     },
@@ -630,7 +720,7 @@
     {
       "name": "SSR landing: GenRank question URL & links next to each question in first HTML",
       "ok": true,
-      "detail": "15"
+      "detail": "18"
     },
     {
       "name": "SSR report: opportunity section, prescriptions, week preview in first HTML",
@@ -640,10 +730,30 @@
     {
       "name": "SSR report: audit snapshot, opportunity & publishing kit in first HTML",
       "ok": true,
-      "detail": "23"
+      "detail": "25"
     },
     {
-      "name": "SSR: 404 fallback report links GenRank question page",
+      "name": "SSR report: concrete opportunity callout + GenRank links beside numbers + tracking panel in first HTML",
+      "ok": true,
+      "detail": "16"
+    },
+    {
+      "name": "SSR landing: concrete opportunity callout + data links beside numbers in first HTML",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "SSR: 404 fallback report links GenRank question page & uses /og/{slug}.svg",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "README: GenRank API v2 실제 요청 경로 5개 표가 Quick Start 바로 아래에 있음",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "README: 데스크톱(1280px) & 모바일(390×844) ASCII 텍스트 와이어프레임과 CSS 레이아웃 규칙 수록",
       "ok": true,
       "detail": ""
     },
