@@ -2,7 +2,7 @@
 
 **한 줄:** GenRank 주간 판(측정주 2026-12-20) AI 추천 가전 엔티티 × 한국에너지공단 효율등급 공시 4,650모델 × 한국전력 주택용(저압) 2026년 4분기 누진 요금표 — **가전 결제 전, 다음 달 전기요금 고지서가 얼마나 오르는지** 사용량(kWh) 슬라이더 하나로 계산합니다. 같은 화면에서 AI 1위 브랜드 평균·같은 브랜드 최저·품목 최저의 **1년 고지서 차이(A/B/C 맞대결)**와 **교차 발견 3카드**(AI 언급 커버리지·등급 라벨 격차·주간 순위 급변)를 함께 보여 줍니다.
 
-> 배포: https://citation-lens.onrender.com · 소스: https://github.com/wonjin990101-afk/won.jin/tree/citation-lens (고아 브랜치 단일 커밋) · 시연 영상: https://youtu.be/KuDKS0dChlU (2:30 · `docs/demo-video/citation-lens-demo-v10.mp4` · 나레이션 `audio/s1~s8.mp3` · 녹화 `record_demo.py`)
+> 배포: https://citation-lens.onrender.com · 소스(main 사본): https://github.com/wonjin990101-afk/won.jin/tree/main/citation-lens · 제출 스냅샷: `citation-lens` 고아 브랜치 · 시연 영상: https://youtu.be/KuDKS0dChlU (2:30 · `docs/demo-video/citation-lens-demo-v10.mp4` · 나레이션 `audio/s1~s8.mp3` · 녹화 `record_demo.py`)
 
 ## 모바일 실측 화면 (390×844 · Playwright Chromium `deviceScaleFactor: 1`)
 
@@ -22,7 +22,7 @@ export GENRANK_API_KEY=...          # 서버 환경변수에만. HTML·JS·응�
 node server.js                      # http://127.0.0.1:8787/  (첫 HTML = 기본 질문 360kWh 결과, 200 OK SSR)
 node tests/kepco_tariff.test.js     # 한전 요금 엔진 단위 검증 52개
 python3 tests/build_kea_index.py    # KEA 공시 엑셀 재수집 → data/kea_power_index.json
-python3 tests/verify.py             # 로컬 E2E 검사 (모의 GenRank + Playwright + 주간 판 캐시 3경로) 214/214
+python3 tests/verify.py             # 로컬 E2E 검사 (모의 GenRank + Playwright + 주간 판 캐시 3경로) 220/220
 python3 scripts/capture_mobile.py   # (Node playwright 있으면 node scripts/capture_mobile.mjs) → docs/mobile-home.png·docs/mobile-bill.png
 ```
 
