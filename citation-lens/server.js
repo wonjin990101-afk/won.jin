@@ -907,15 +907,15 @@ async function renderOgSvg(slug, kwh, month, added) {
   let model = null;
   try { model = await buildQuestionModel(slug, { kwh, month, added }); } catch (e) { model = null; }
   const W = 1200, H = 630;
-  let titleLines, topName = '', amount = '', metaLine = '', qText = '';
+  let titleLines, topName = '', amount = '', metaLine = '', metaLine2 = '', qText = '';
   if (model && model.ok && model.delta) {
     qText = model.questionText;
     titleLines = wrapSvgText(model.questionText, 26, 2);
     topName = model.top.name;
     amount = '+' + fmtWon(model.delta.deltaBill) + '원/월';
-    metaLine = '우리 집 ' + model.baseKwh + 'kWh 기준 · 공시 ' + fmtNum(model.spec.monthly_kwh, 2) + 'kWh · ' + model.spec.badge +
-      (model.delta.crossedCliff && model.delta.cliff ? ' · ' + model.delta.cliff.kwh + 'kWh 문턱 돌파' : ' · ' + (model.delta.cliff ? model.delta.cliff.kwh + 'kWh 문턱까지 ' + model.delta.remainingToCliff + 'kWh' : '최고 구간')) +
-      ' · 측정주 ' + (model.weekStart || '');
+    metaLine = '우리 집 ' + model.baseKwh + 'kWh 기준 · 공시 ' + fmtNum(model.spec.monthly_kwh, 2) + 'kWh · ' + model.spec.badge;
+    metaLine2 = (model.delta.crossedCliff && model.delta.cliff ? model.delta.cliff.kwh + 'kWh 문턱 돌파' : (model.delta.cliff ? model.delta.cliff.kwh + 'kWh 문턱까지 ' + model.delta.remainingToCliff + 'kWh' : '최고 구간')) +
+      ' · 측정주 ' + (model.weekStart || '') + ' · 2026년 4분기 기준';
   } else {
     titleLines = ['한 달 뒤 고지서'];
     metaLine = 'GenRank AI 추천 가전 × 한전 주택용(저압) 누진 요금 × 한국에너지공단 공시 전력량';
@@ -932,7 +932,8 @@ async function renderOgSvg(slug, kwh, month, added) {
     (model && model.ok
       ? '<text x="70" y="' + (150 + titleLines.length * 54 + 24) + '" font-family="sans-serif" font-size="28" fill="#3B4042">AI 추천 1위 ' + svgEsc(topName) + '</text>' +
         '<text x="70" y="' + (150 + titleLines.length * 54 + 104) + '" font-family="sans-serif" font-size="92" font-weight="700" fill="#9E3618">' + svgEsc(amount) + '</text>' +
-        '<text x="70" y="' + (150 + titleLines.length * 54 + 152) + '" font-family="sans-serif" font-size="24" fill="#3B4042">' + svgEsc(metaLine) + '</text>'
+        '<text x="70" y="' + (150 + titleLines.length * 54 + 152) + '" font-family="sans-serif" font-size="23" fill="#3B4042">' + svgEsc(metaLine) + '</text>' +
+        '<text x="70" y="' + (150 + titleLines.length * 54 + 188) + '" font-family="sans-serif" font-size="23" fill="#3B4042">' + svgEsc(metaLine2) + '</text>'
       : '<text x="70" y="330" font-family="sans-serif" font-size="30" fill="#3B4042">' + svgEsc(metaLine) + '</text>') +
     '<text x="70" y="560" font-family="sans-serif" font-size="22" fill="#565C60">citation-lens.onrender.com · GenRank.com API v2 실시간 · 한국전력공사 주택용(저압) 2026년 4분기</text>' +
     '</svg>';
