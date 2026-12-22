@@ -316,6 +316,37 @@
     source_url: 'https://www.genrank.com/ko-kr/sources'
   };
 
+  // ── 전주(2026-51주, week_start 2026-12-13) 스냅샷 — 주간 변화 프리뷰용 ──────
+  // GenRank API v2 `/questions/{slug}/results?language=ko&week=2026-12-13`
+  // 실응답(방법론 v7.1)을 Citation Lens 분석 엔진으로 계산한 지표 스냅샷입니다.
+  // (체험 모드에서도 저장 전에 전주 대비 변화를 보여 주기 위해 내장)
+  var prevSnapshots = {
+    'dental-network-brands-affordable': {
+      weekStart: '2026-12-13', weekLabel: '2026-51', methodology: 'v7.1',
+      score: 54, grade: 'C', gradeLabel: '근거 엷음',
+      totalCitations: 33, distinctDomains: 25, sharedDomains: 2, primaryCount: 3,
+      primaryShare: 0.0909, consensusShare: 0.08, agreement: 0.0143, agreementPct: 1.4,
+      clusterCount: 3, gapCount: 1, uncitedModels: 1,
+      headline: 'AI 합의도 1/100 (합의 붕괴) · 1차 출처 공백 1종(참고자료) · 인용 61%가 업체·개인 사이트 편중 · 출처 없는 답변 1곳'
+    },
+    'e-commerce-platforms-easiest-beginners-launching-first-store-ko': {
+      weekStart: '2026-12-13', weekLabel: '2026-51', methodology: 'v7.1',
+      score: 49, grade: 'C', gradeLabel: '근거 엷음',
+      totalCitations: 31, distinctDomains: 25, sharedDomains: 1, primaryCount: 0,
+      primaryShare: 0, consensusShare: 0.04, agreement: 0.0083, agreementPct: 0.8,
+      clusterCount: 5, gapCount: 3, uncitedModels: 0,
+      headline: 'AI 합의도 1/100 (합의 붕괴) · 1차 출처 공백 3종(공공·언론·참고자료) · 인용 61%가 업체·개인 사이트 편중'
+    },
+    'promising-altcoins-ko': {
+      weekStart: '2026-12-13', weekLabel: '2026-51', methodology: 'v7.1',
+      score: 56, grade: 'C', gradeLabel: '근거 엷음',
+      totalCitations: 36, distinctDomains: 30, sharedDomains: 4, primaryCount: 2,
+      primaryShare: 0.0556, consensusShare: 0.1333, agreement: 0.0364, agreementPct: 3.6,
+      clusterCount: 3, gapCount: 1, uncitedModels: 0,
+      headline: 'AI 합의도 4/100 (합의 붕괴) · 1차 출처 공백 1종(공공) · 인용 78%가 업체·개인 사이트 편중'
+    }
+  };
+
   return {
     meta: {
       kind: 'demo',
@@ -328,6 +359,7 @@
       note: 'GenRank.com 공개 질문 페이지(2026-52주)에서 읽은 실제 이름·출처 스냅샷입니다. API 키를 연결하면 GenRank.com API v2 실응답으로 분석합니다.'
     },
     baseline: baseline,
+    prevSnapshots: prevSnapshots,
     order: ['dental-network-brands-affordable', 'e-commerce-platforms-easiest-beginners-launching-first-store-ko', 'promising-altcoins-ko'],
     questions: {
       'dental-network-brands-affordable': dental,

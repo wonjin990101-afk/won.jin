@@ -1,6 +1,6 @@
 {
-  "passed": 86,
-  "total": 86,
+  "passed": 112,
+  "total": 112,
   "results": [
     {
       "name": "server /api/status",
@@ -45,7 +45,7 @@
     {
       "name": "landing rows show one-line finding",
       "ok": true,
-      "detail": "한 줄 발견 인용 65%가 업체·개인 사이트 편중 · 1차 출처 2건 · 교차 인용 31%"
+      "detail": "한 줄 발견 AI 합의도 5/100 (합의 붕괴) · 1차 출처 공백 2종(언론·참고자료) · 인용 65%가 업체·개인 사이트 편중"
     },
     {
       "name": "landing rows link directly to GenRank question & category",
@@ -56,6 +56,26 @@
       "name": "landing quick search chips",
       "ok": true,
       "detail": "4"
+    },
+    {
+      "name": "landing rows show AI agreement & primary gap badges",
+      "ok": true,
+      "detail": "6개 AI 합의 구조 합의 집단 3개(4·1·1) · 고립 AI 2곳(Claude, Gemini) · 같은 출처 공유 3/15쌍(20%) · 1차 출처 공백 2종(언론·참고자료)"
+    },
+    {
+      "name": "landing rows show weekly change preview before saving",
+      "ok": true,
+      "detail": "주간 변화 프리뷰 전주(2026-12-13) 대비 근거 점수 54→62 (▲8점) · 1차 출처 3→2 (▼1건) · 교차 인용률 8%→31% (▲23%p) · AI 합의도 1%→5% (▲4%p) · 1차 출처 공백 1→2 (▲1종) — 저장하면 내 기준점으로 추적"
+    },
+    {
+      "name": "landing rows show '저장하고 매주 추적' buttons",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "landing rows show GenRank question URL text next to data",
+      "ok": true,
+      "detail": "GenRank.com 질문 페이지 / www.genrank.com/ko-kr/q/dental-network-brands-affordable ↗ / 카테고리 순위 ↗ / 저장하고 매주 추적"
     },
     {
       "name": "search filter narrows demo rows",
@@ -96,6 +116,36 @@
       "name": "report verdict score",
       "ok": true,
       "detail": "62 C+ · 부분 확인 필요"
+    },
+    {
+      "name": "report gap section with AI consensus & missing primary types",
+      "ok": true,
+      "detail": "6개 AI 합의 진단 /  / AI 합의도 / 5 / /100 / 합의 붕괴 /  / 출처를 인용한 AI 6곳 · 합의 집단 3개 · 고립 AI 2곳(Claude, Gemini) / 같은 출처를 공유한 AI 쌍 3/15쌍(20%) · AI 쌍 평균 자카드 유사도 5.2/100 / 같은 출처를 공유했다고 독립 검증은 아닙니다. 합의도가 낮을수록 같은 답변"
+    },
+    {
+      "name": "report shows next-action prescriptions & quick action bar",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "report shows week-over-week preview before saving",
+      "ok": true,
+      "detail": "전주 대비 프리뷰 저장 전에도 지난 측정 주(2026-12-13)와 지금(2026-12-20)을 비교합니다. 전주 데이터는 방법론 v7.1 기준입니다(이번 주 v7.2). 근거 점수 54→62 (+8점) · 1차 출처 3→2 (−1건) · 교차 인용률 8%→31% (+23%p) · AI 합의도 1%→5% (+4%p) · "
+    },
+    {
+      "name": "report verdict links to next actions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "copy action brief (Markdown) to clipboard",
+      "ok": true,
+      "detail": "# Citation Lens — 실무 액션 브리프 /  / **질문:** 합리적인 가격의 네트워크 치과 브랜드는? / **측정:** Ge"
+    },
+    {
+      "name": "copy action brief (Slack format) to clipboard",
+      "ok": true,
+      "detail": "*Citation Lens — 실무 액션 브리프* / *질문:* 합리적인 가격의 네트워크 치과 브랜드는? / *진단:* AI 합의도 "
     },
     {
       "name": "report findings count",
@@ -150,7 +200,7 @@
     {
       "name": "bookmark stores metric snapshot",
       "ok": true,
-      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797912940224, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'consensusShare': 0.3076923076923077, 'uncitedModels': 0, 'headline': '인용 65%가 업체·개인 사이트 편중 · 1차 출처 2건 · 교차 인용 31%'"
+      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797914606095, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'consensusShare': 0.3076923076923077, 'agreement': 0.05222222222222221, 'agreementPct': 5.2, 'clusterCount': 3, 'ga"
     },
     {
       "name": "copy summary toast",
@@ -213,6 +263,11 @@
       "detail": ""
     },
     {
+      "name": "landing '저장하고 매주 추적' saves baseline snapshot & updates saved list",
+      "ok": true,
+      "detail": "['e-commerce-platforms-easiest-beginners-launching-first-store-ko', 'dental-network-brands-affordable']"
+    },
+    {
       "name": "desktop: no page errors",
       "ok": true,
       "detail": "[]"
@@ -241,6 +296,11 @@
       "name": "mobile matrix scrolls inside wrapper",
       "ok": true,
       "detail": "{'sw': 690, 'cw': 352}"
+    },
+    {
+      "name": "mobile gap section & prescriptions rendered",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "mobile: no page errors",
@@ -310,12 +370,37 @@
     {
       "name": "live: landing status says GenRank API 실응답",
       "ok": true,
-      "detail": "GenRank API 실응답 · 측정 주 2026-12-13 · 3개 질문\n새로고침"
+      "detail": "GenRank API 실응답 · 측정 주 2026-12-13 · 3개 질문\n새 측정 주 확인\n새로고침"
     },
     {
       "name": "live: featured row shows resolved category name & week",
       "ok": true,
-      "detail": "01 / 합리적인 가격의 네트워크 치과 브랜드는? / 치과 · 측정 주 2026-12-13 · 인용 8건 · 출처 7곳 · 근거 점수 48 (C) GenRank API 실응답 / 한 줄 발견 인용 50%가 업체·개인 사이트 편"
+      "detail": "01 / 합리적인 가격의 네트워크 치과 브랜드는? / 치과 · 측정 주 2026-12-13 · 인용 8건 · 출처 7곳 · 근거 점수 48 (C) GenRank API 실응답 / 한 줄 발견 AI 합의도 3/100 (합의 붕괴"
+    },
+    {
+      "name": "live: featured rows show consensus/gap badges",
+      "ok": true,
+      "detail": "6개 AI 합의 구조 합의 집단 4개(2·1·1·1) · 고립 AI 3곳(Claude, Gemini, AI탭) · 같은 출처 공유 1/10쌍(10%) · 1차 출처 공백 2종(언론·참고자료)"
+    },
+    {
+      "name": "live: featured rows show prev-week preview fetched with ?week=",
+      "ok": true,
+      "detail": "주간 변화 프리뷰 전주(2026-12-06) 대비 근거 점수 36→48 (▲12점) · 1차 출처 0→1 (▲1건) · 교차 인용률 17%→14% (▼3%p) · AI 합의도 5%→3% (▼2%p) · 1차 출처 공백 3→2 (▼1종) — 저장하면 내 기준점으로 추적"
+    },
+    {
+      "name": "live: check-new-week (same week) says already latest",
+      "ok": true,
+      "detail": "최신 측정 주입니다 — 2026-12-13 (새 측정 주 없음)"
+    },
+    {
+      "name": "live: check-new-week refreshes featured to new week",
+      "ok": true,
+      "detail": "{'status': 'ok', 'count': 3, 'weekStart': '2026-12-20', 'error': None}"
+    },
+    {
+      "name": "live: after new week, prev-week preview uses old week (2026-12-13)",
+      "ok": true,
+      "detail": "주간 변화 프리뷰 전주(2026-12-13) 대비 근거 점수 48→57 (▲9점) · 1차 출처 1→2 (▲1건) · 교차 인용률 14%→13% (▼1%p) · 1차 출처 공백 2→1 (▼1종) — 저장하면 내 기준점으로 추적"
     },
     {
       "name": "live: category search lists category",
@@ -340,7 +425,17 @@
     {
       "name": "live: verdict computed",
       "ok": true,
-      "detail": "48 C · 근거 엷음"
+      "detail": "57 C+ · 부분 확인 필요"
+    },
+    {
+      "name": "live: report has gap section & week preview",
+      "ok": true,
+      "detail": "전주 대비 프리뷰 저장 전에도 지난 측정 주(2026-12-13)와 지금(2026-12-20)을 비교합니다. 근거 점수 48→57 (+9점) · 1차 출처 1→2 (+1건) · 교차 인용률 14%→13% (−1%p) · 1차 출처 공백 2→1 (−1종) · 인용 8→9"
+    },
+    {
+      "name": "live: report header has check-new-week button",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "live: baseline compare from /sources",
@@ -370,7 +465,7 @@
     {
       "name": "live: 429 rate limit shows clear message + retry button",
       "ok": true,
-      "detail": "이번 분 요청 한도를 넘었습니다. 7초 뒤에 다시 시도해 주세요."
+      "detail": "요청 한도 초과 (429)\n\n이번 분 요청 한도를 넘었습니다. 7초 뒤에 다시 시도해 주세요.\n\n다시 검색"
     },
     {
       "name": "live: empty search result shows guidance + retry",
@@ -381,6 +476,21 @@
       "name": "live: retry after error recovers",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "live: 502 upstream error shows state title, message & retry",
+      "ok": true,
+      "detail": "요청 실패 — GenRank.com 연결 오류 (502) /  / 요청 실패 — GenRank.com API에 연결하지 못했습니다(502). 서버가 잠시 과부하이거나 네트워크가 끊겼을 수 있습니다. 잠시 뒤 다시 시도해 주세요. /  / 다시 검색"
+    },
+    {
+      "name": "live: 503 index unavailable shows state message & retry",
+      "ok": true,
+      "detail": "요청 실패 — 인덱스 응답 없음 (503) /  / 요청 실패 — GenRank 인덱스가 지금 응답하지 않습니다(503). 잠시 뒤 다시 시도해 주세요. /  / 다시 검색"
+    },
+    {
+      "name": "live: timeout state shows guidance & retry",
+      "ok": true,
+      "detail": "응답 시간 초과 /  / 응답 시간 초과 — 응답이 정해진 시간(15초) 안에 오지 않았습니다. Render 무료 서버가 절전에서 깨는 중이면 첫 요청이 최대 50초 걸릴 수 있습니다. 잠시 뒤 다시 시도해 주세요. /  / 다시 검색"
     },
     {
       "name": "live: disconnect clears runtime key",
@@ -424,6 +534,26 @@
     },
     {
       "name": "SSR landing: who-when + one-line finding + GenRank links",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SSR landing: GenRank question URL & links next to each question in first HTML",
+      "ok": true,
+      "detail": "15"
+    },
+    {
+      "name": "SSR report: gap section, prescriptions, week preview in first HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SSR: 404 fallback report links GenRank question page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "index.html embeds initial question data with GenRank links beside each question",
       "ok": true,
       "detail": ""
     },

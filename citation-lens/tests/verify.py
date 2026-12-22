@@ -29,6 +29,7 @@ TEST_KEY = "grk_" + "a" * 64
 
 def start_mock_genrank():
     """GenRank.com API v2 모양의 모의 업스트림(실시간 연결 플로우 검증 전용)."""
+    state = {"latest_week": "2026-12-13", "cur_week": "2026-12-13"}
     models = [
         {"model_id": "chatgpt", "name": "ChatGPT", "provider": "OpenAI", "weight": 0.25, "web_search": True, "collection": "api"},
         {"model_id": "naver-briefing", "name": "네이버 AI 브리핑", "provider": "NAVER", "weight": 0.23, "web_search": True, "collection": "serp"},
@@ -96,8 +97,16 @@ def start_mock_genrank():
                 return self._send(401, {"error": "bad key", "code": "UNAUTHORIZED"})
             path = self.path.split("?")[0]
             raw = urllib.parse.unquote(self.path)
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             if path == "/api/v2/models":
                 return self._send(200, {"meta": {}, "models": models})
+            if path == "/api/v2/runs":
+                latest = state["latest_week"]
+                prev = "2026-12-06" if latest == "2026-12-13" else "2026-12-13"
+                return self._send(200, {"meta": {}, "runs": [
+                    {"id": "run-2", "week_start": latest, "scope": "national", "language": "ko", "trigger_type": "scheduled", "status": "completed", "questions_total": 2938, "questions_completed": 2938},
+                    {"id": "run-1", "week_start": prev, "scope": "national", "language": "ko", "trigger_type": "scheduled", "status": "completed", "questions_total": 2929, "questions_completed": 2929},
+                ]})
             if path == "/api/v2/sources":
                 return self._send(200, sources)
             if path == "/api/v2/categories":
@@ -105,21 +114,44 @@ def start_mock_genrank():
                     return self._send(429, {"error": "rate limit exceeded", "code": "RATE_LIMITED", "retry_after_seconds": 7}, extra={"Retry-After": "7"})
                 if "q=" in raw and "없는카테고리" in raw:
                     return self._send(200, {"meta": {}, "total": 0, "categories": []})
+                if "q=" in raw and "서버오류" in raw:
+                    return self._send(502, {"error": "upstream bad gateway", "code": "UPSTREAM_ERROR"})
+                if "q=" in raw and "인덱스오류" in raw:
+                    return self._send(503, {"error": "index temporarily unavailable", "code": "UNAVAILABLE"}, extra={"Retry-After": "5"})
+                if "q=" in raw and "타임아웃" in raw:
+                    time.sleep(17)  # 클라이언트 15초 타임아웃 → TIMEOUT 상태 UI 검증
+                    return self._send(200, {"meta": {}, "total": 0, "categories": []})
                 return self._send(200, {"meta": {}, "total": 1, "categories": [{"key": "services-health-dental", "name_ko": "치과", "name_en": "Dental", "questions": 5, "brands": 216}]})
             if path == "/api/v2/categories/services-health-dental/questions":
                 return self._send(200, {"meta": {}, "category": {"key": "services-health-dental", "name_ko": "치과", "name_en": "Dental"}, "questions": [{"slug": "dental-network-brands-affordable", "text": "합리적인 가격의 네트워크 치과 브랜드는?", "intent": "choose"}, {"slug": "health-dental-best-general", "text": "치과대학병원 중에 진료 잘하는 곳 어디야?", "intent": "best"}]})
             if path.startswith("/api/v2/questions/") and path.endswith("/results"):
                 slug = path[len("/api/v2/questions/"):-len("/results")]
                 if slug in DEMO_SLUGS:
+                    week = (qs.get("week") or [state["cur_week"]])[0]
                     r = json.loads(json.dumps(qresult))
                     r["question"]["slug"] = slug
                     r["question"]["text"] = DEMO_SLUGS[slug]
+                    r["week_start"] = week
+                    r["meta"]["week_start"] = week
+                    if week == "2026-12-06":
+                        # 전주 데이터: 공공 출처(hira)가 빠져 1차 출처 0건 (방법론 v7.1)
+                        for resp in r["responses"]:
+                            if resp["model_id"] == "chatgpt":
+                                resp["citations"] = [c for c in resp["citations"] if c["domain"] != "hira.or.kr"]
+                        r["methodology_version"] = "v7.1"
+                        r["meta"]["methodology_version"] = "7.1"
+                    elif week == "2026-12-20":
+                        # 새 측정 주: Claude 답변에 언론 보도 인용 추가 → 1차 출처 증가
+                        for resp in r["responses"]:
+                            if resp["model_id"] == "claude":
+                                resp["citations"].append({"url": "https://www.hankyung.com/article/202612200001", "domain": "hankyung.com", "title": "네트워크 치과 시장 분석", "type": "media"})
+                        r["methodology_version"] = "v7.2"
                     return self._send(200, r)
                 return self._send(404, {"error": "not found: " + path, "code": "NOT_FOUND"})
             return self._send(404, {"error": "not found: " + path, "code": "NOT_FOUND"})
     srv = ThreadingHTTPServer(("127.0.0.1", MOCK_PORT), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    return srv
+    return srv, state
 SHOTS = os.path.join(ROOT, "docs", "screenshots")
 os.makedirs(SHOTS, exist_ok=True)
 
@@ -202,6 +234,15 @@ def main():
                   and any(h.startswith("https://www.genrank.com/ko-kr/q/") for h in hrefs)
                   and any("/ko-kr/c/" in h for h in hrefs), hrefs[:4])
             check("landing quick search chips", page.locator("[data-quick-q]").count() >= 3, page.locator("[data-quick-q]").count())
+            check("landing rows show AI agreement & primary gap badges", page.locator("[data-demo-row] .q-gap").count() == 3
+                  and "합의 집단" in page.inner_text("[data-demo-row] .q-gap") and "고립 AI" in page.inner_text("[data-demo-row] .q-gap") and "1차 출처 공백" in page.inner_text("[data-demo-row] .q-gap"),
+                  page.inner_text("[data-demo-row] .q-gap")[:160])
+            check("landing rows show weekly change preview before saving", page.locator("[data-demo-row] .q-week").count() == 3
+                  and "주간 변화 프리뷰" in page.inner_text("[data-demo-row] .q-week") and "54→62" in page.inner_text("[data-demo-row] .q-week"),
+                  page.inner_text("[data-demo-row] .q-week")[:180])
+            check("landing rows show '저장하고 매주 추적' buttons", page.locator("[data-demo-row] .q-save-btn").count() == 3, page.locator("[data-demo-row] .q-save-btn").count())
+            check("landing rows show GenRank question URL text next to data", "genrank.com/ko-kr/q/" in page.inner_text("[data-demo-row] .q-links").replace("\n", " "),
+                  page.inner_text("[data-demo-row] .q-links")[:130].replace("\n", " / "))
 
             # 검색 필터
             page.fill("#q", "치과")
@@ -228,8 +269,32 @@ def main():
             check("report canonical/og:url", "/q/dental-network-brands-affordable" in (page.get_attribute('link[rel="canonical"]', "href") or ""),
                   page.get_attribute('link[rel="canonical"]', "href"))
             check("report verdict score", page.inner_text(".verdict-num") == "62", page.inner_text(".verdict-num") + " " + page.inner_text(".verdict-grade"))
+            check("report gap section with AI consensus & missing primary types", page.locator("#gap").count() == 1
+                  and page.locator("#gap [data-agreement]").inner_text() == "5" and page.locator("#gap [data-gap-count]").inner_text() == "2"
+                  and "합의 붕괴" in page.inner_text("#gap") and "언론" in page.inner_text("#gap") and "참고자료" in page.inner_text("#gap"),
+                  page.inner_text("#gap .gap-grid")[:180].replace("\n", " / "))
+            check("report shows next-action prescriptions & quick action bar", page.locator("#gap .rx-card").count() == 3 and page.locator("#gap .next-actions .na-card").count() == 4,
+                  page.locator("#gap .rx-card").count())
+            check("report shows week-over-week preview before saving", page.locator(".week-preview").count() == 1 and "전주 대비 프리뷰" in page.inner_text(".week-preview")
+                  and "54 → 62" in page.inner_text(".week-preview"),
+                  page.inner_text(".week-preview")[:180].replace("\n", " / "))
+            check("report verdict links to next actions", "결과 → 다음 행동" in page.inner_text(".verdict-next") and page.locator(".verdict-next [data-action='copy-action-brief']").count() == 1)
+            page.click('#gap [data-action="copy-action-brief"]')
+            page.wait_for_timeout(300)
+            clip_ab = page.evaluate("navigator.clipboard.readText()")
+            check("copy action brief (Markdown) to clipboard", clip_ab.startswith("# Citation Lens — 실무 액션 브리프") and "처방 1" in clip_ab and "근거 공백" in clip_ab,
+                  clip_ab[:70].replace("\n", " / "))
+            page.click('#gap [data-action="copy-action-brief-slack"]')
+            page.wait_for_timeout(300)
+            clip_ab2 = page.evaluate("navigator.clipboard.readText()")
+            check("copy action brief (Slack format) to clipboard", clip_ab2.startswith("*Citation Lens — 실무 액션 브리프*") and "• " in clip_ab2,
+                  clip_ab2[:70].replace("\n", " / "))
+            page.evaluate("window.scrollTo(0, 0)")
+            page.wait_for_timeout(300)
             check("report findings count", page.locator(".finding").count() == 5, page.locator(".finding").count())
             check("report model rows", page.locator(".model-row").count() == 6, page.locator(".model-row").count())
+            page.evaluate("const t = document.getElementById('toast'); if (t) t.hidden = true;")
+            page.evaluate("window.scrollTo(0, 0)")
             page.wait_for_timeout(600)  # 랜딩에서 올라오는 부드러운 스크롤이 끝난 뒤 상단 캡처
             page.screenshot(path=os.path.join(SHOTS, "desktop-04-report-top.png"))
             brief_pre = page.locator("[data-brief-pre]").text_content() or ""
@@ -254,13 +319,16 @@ def main():
             first.scroll_into_view_if_needed()
             page.screenshot(path=os.path.join(SHOTS, "desktop-05-map-open.png"))
 
-            # 섹션별 스크린샷
-            for sel, name in [("#findings", "desktop-06-findings.png"), ("#bias", "desktop-07-bias.png"),
+            # 섹션별 스크린샷 (고정 상단바가 섹션을 가리지 않도록 캡처 동안만 static으로, 토스트는 가림)
+            page.evaluate("const t = document.getElementById('toast'); if (t) t.hidden = true;")
+            page.evaluate("document.querySelectorAll('.topbar').forEach(e => e.style.position = 'static')")
+            for sel, name in [("#gap", "desktop-17-gap.png"), ("#findings", "desktop-06-findings.png"), ("#bias", "desktop-07-bias.png"),
                               ("#cross", "desktop-08-cross.png"), ("#checklist", "desktop-09-checklist.png")]:
                 el = page.locator(sel)
                 el.scroll_into_view_if_needed()
                 page.wait_for_timeout(150)
                 el.screenshot(path=os.path.join(SHOTS, name))
+            page.evaluate("document.querySelectorAll('.topbar').forEach(e => e.style.position = '')")
 
             # 체크리스트 저장·복원
             page.locator(".ck-label").first.click()
@@ -354,6 +422,15 @@ def main():
                   saved_after[0]["snapshot"].get("weekStart"))
             page.goto(BASE + "/", wait_until="networkidle")
             check("landing saved diff cleared after refresh", page.locator(".saved-section .q-diff").count() == 0)
+            # 첫 화면 질문 행의 '저장하고 매주 추적' → 내 기준점 스냅샷으로 저장
+            page.locator('[data-action="save-row"][data-slug="e-commerce-platforms-easiest-beginners-launching-first-store-ko"]').click()
+            page.wait_for_timeout(400)
+            saved_ls2 = json.loads(page.evaluate("localStorage.getItem('cl_saved_v1')") or "[]")
+            check("landing '저장하고 매주 추적' saves baseline snapshot & updates saved list",
+                  len(saved_ls2) == 2 and saved_ls2[0]["slug"] == "e-commerce-platforms-easiest-beginners-launching-first-store-ko"
+                  and saved_ls2[0]["snapshot"].get("score") == 53 and saved_ls2[0]["snapshot"].get("gapCount") == 3
+                  and page.locator(".saved-section .q-row").count() == 2,
+                  [s.get("slug") for s in saved_ls2])
 
             # 콘솔/페이지 오류
             check("desktop: no page errors", len(page_errors) == 0, page_errors)
@@ -394,6 +471,10 @@ def main():
             mp.screenshot(path=os.path.join(SHOTS, "mobile-06-bias.png"))
             mp.locator("#checklist").scroll_into_view_if_needed()
             mp.screenshot(path=os.path.join(SHOTS, "mobile-07-checklist.png"))
+            mp.locator("#gap").scroll_into_view_if_needed()
+            mp.wait_for_timeout(150)
+            mp.screenshot(path=os.path.join(SHOTS, "mobile-08-gap.png"))
+            check("mobile gap section & prescriptions rendered", mp.locator("#gap .rx-card").count() == 3 and mp.locator("#gap .next-actions .na-card").count() == 4)
             check("mobile: no page errors", len(m_err) == 0, m_err)
             check("mobile: no console errors", len(m_console) == 0, m_console)
             check("mobile: no failed requests", len(m_failed) == 0, m_failed)
@@ -419,7 +500,7 @@ def main():
             fctx.close()
 
             # ══ 실시간(API 연결) 흐름 — 모의 GenRank 업스트림 ═════════════
-            mock = start_mock_genrank()
+            mock, mock_state = start_mock_genrank()
             live_env = dict(os.environ, PORT=str(PORT_LIVE), GENRANK_API_BASE=f"http://127.0.0.1:{MOCK_PORT}/api/v2")
             live_env.pop("GENRANK_API_KEY", None)
             srv_live = subprocess.Popen([NODE, "server.js"], cwd=ROOT, env=live_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -460,6 +541,24 @@ def main():
                 row0_text = lp.locator("[data-featured-list] li").first.inner_text()
                 check("live: featured row shows resolved category name & week", "치과" in row0_text and "측정 주 2026-12-13" in row0_text, row0_text[:120].replace("\n", " / "))
                 lp.screenshot(path=os.path.join(SHOTS, "desktop-15-live-landing.png"), full_page=False)
+                check("live: featured rows show consensus/gap badges", lp.locator("[data-featured-list] .q-gap").count() == 3 and "합의 집단" in lp.inner_text("[data-featured-list] .q-gap"),
+                      lp.inner_text("[data-featured-list] .q-gap")[:160])
+                check("live: featured rows show prev-week preview fetched with ?week=", lp.locator("[data-featured-list] .q-week").count() == 3
+                      and "전주(2026-12-06)" in lp.inner_text("[data-featured-list] .q-week"),
+                      lp.inner_text("[data-featured-list] .q-week")[:180])
+                # 새 측정 주 확인: 같은 주면 최신 안내, 새 주면 갱신 (/runs?language=ko)
+                lp.locator('[data-action="check-new-week"]').first.click()
+                lp.wait_for_timeout(900)
+                check("live: check-new-week (same week) says already latest", "최신 측정 주" in lp.inner_text("#toast"), lp.inner_text("#toast"))
+                mock_state["latest_week"] = "2026-12-20"; mock_state["cur_week"] = "2026-12-20"
+                lp.locator('[data-action="check-new-week"]').first.click()
+                lp.wait_for_function("window.CitationLens.getState().featured && window.CitationLens.getState().featured.weekStart === '2026-12-20'", timeout=15000)
+                lp.wait_for_timeout(700)
+                st_nw = lp.evaluate("window.CitationLens.getState().featured")
+                check("live: check-new-week refreshes featured to new week", st_nw.get("weekStart") == "2026-12-20" and "2026-12-20" in lp.inner_text("[data-featured-status]"), st_nw)
+                check("live: after new week, prev-week preview uses old week (2026-12-13)", lp.locator("[data-featured-list] .q-week").count() == 3
+                      and "전주(2026-12-13)" in lp.inner_text("[data-featured-list] .q-week"), lp.inner_text("[data-featured-list] .q-week")[:180])
+                lp.screenshot(path=os.path.join(SHOTS, "desktop-18-live-new-week.png"), full_page=False)
                 # 실시간 검색 → 카테고리 → 질문 → 보고서
                 lp.fill("#q", "치과")
                 lp.press("#q", "Enter")
@@ -474,6 +573,10 @@ def main():
                 check("live: report renders from GenRank API response", "GenRank API 실응답" in lp.inner_text(".head-tags"), lp.inner_text(".head-tags"))
                 check("live: report uses live question text", "합리적인 가격의 네트워크 치과 브랜드는?" in lp.inner_text(".q-title"))
                 check("live: verdict computed", lp.inner_text(".verdict-num").isdigit(), lp.inner_text(".verdict-num") + " " + lp.inner_text(".verdict-grade"))
+                check("live: report has gap section & week preview", lp.locator("#gap .rx-card").count() == 3 and lp.locator(".week-preview").count() == 1
+                      and "전주 대비 프리뷰" in lp.inner_text(".week-preview"),
+                      lp.inner_text(".week-preview")[:150].replace("\n", " / ") if lp.locator(".week-preview").count() else "none")
+                check("live: report header has check-new-week button", lp.locator('.head-actions [data-action="check-new-week"]').count() == 1)
                 check("live: baseline compare from /sources", lp.locator("table.compare").count() == 1, lp.locator("table.compare thead").inner_text() if lp.locator("table.compare").count() else "none")
                 lp.locator(".model-row").first.locator("summary").click()
                 lp.wait_for_timeout(250)
@@ -505,6 +608,27 @@ def main():
                 lp.press("#q", "Enter")
                 lp.wait_for_selector("[data-live-cat]", timeout=8000)
                 check("live: retry after error recovers", lp.locator("[data-live-cat]").count() >= 1)
+                # 상태별 오류 UI: 502 / 503 / 시간 초과 — 각각 코드·안내문·재시도 버튼
+                lp.fill("#q", "서버오류")
+                lp.press("#q", "Enter")
+                lp.wait_for_selector('[data-error-code="UPSTREAM_ERROR"]', timeout=8000)
+                check("live: 502 upstream error shows state title, message & retry",
+                      "502" in lp.inner_text('[data-error-code="UPSTREAM_ERROR"]') and "연결하지 못했습니다" in lp.inner_text('[data-error-code="UPSTREAM_ERROR"]')
+                      and lp.locator('[data-action="live-retry-search"]').count() >= 1,
+                      lp.inner_text('[data-error-code="UPSTREAM_ERROR"]')[:150].replace("\n", " / "))
+                lp.fill("#q", "인덱스오류")
+                lp.press("#q", "Enter")
+                lp.wait_for_selector('[data-error-code="UNAVAILABLE"]', timeout=8000)
+                check("live: 503 index unavailable shows state message & retry",
+                      "503" in lp.inner_text('[data-error-code="UNAVAILABLE"]') and lp.locator('[data-action="live-retry-search"]').count() >= 1,
+                      lp.inner_text('[data-error-code="UNAVAILABLE"]')[:140].replace("\n", " / "))
+                lp.fill("#q", "타임아웃")
+                lp.press("#q", "Enter")
+                lp.wait_for_selector('[data-error-code="TIMEOUT"]', timeout=25000)
+                check("live: timeout state shows guidance & retry",
+                      "시간 초과" in lp.inner_text('[data-error-code="TIMEOUT"]') and lp.locator('[data-action="live-retry-search"]').count() >= 1,
+                      lp.inner_text('[data-error-code="TIMEOUT"]')[:150].replace("\n", " / "))
+                lp.screenshot(path=os.path.join(SHOTS, "desktop-19-timeout-state.png"))
                 # 연결 해제
                 lp.click('[data-action="open-connect"]')
                 lp.wait_for_selector("#connect-dialog[open]")
@@ -533,6 +657,11 @@ def main():
         land = urllib.request.urlopen(BASE + "/", timeout=10).read().decode("utf-8")
         check("SSR landing: sample questions in first HTML", "합리적인 가격의 네트워크 치과 브랜드는?" in land and "초보자가 온라인 스토어" in land)
         check("SSR landing: who-when + one-line finding + GenRank links", ("who-when" in land) and ("q-finding" in land) and ("q-links" in land) and ("data-featured-status" in land))
+        check("SSR landing: GenRank question URL & links next to each question in first HTML", land.count("https://www.genrank.com/ko-kr/q/") >= 6 and "data-genrank-url" in land, land.count("https://www.genrank.com/ko-kr/q/"))
+        check("SSR report: gap section, prescriptions, week preview in first HTML", 'id="gap"' in html and "근거 공백" in html and "rx-card" in html and "week-preview" in html and "전주 대비 프리뷰" in html)
+        check("SSR: 404 fallback report links GenRank question page", "https://www.genrank.com/ko-kr/q/" in urllib.request.urlopen(BASE + "/q/some-live-only-question-xyz", timeout=10).read().decode("utf-8"))
+        idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+        check("index.html embeds initial question data with GenRank links beside each question", 'id="initial-questions-json"' in idx and idx.count("https://www.genrank.com/ko-kr/q/") >= 6)
         sm = urllib.request.urlopen(BASE + "/sitemap.xml", timeout=10).read().decode("utf-8")
         check("sitemap lists question pages", "/q/promising-altcoins-ko" in sm and "/q/dental-network-brands-affordable" in sm)
 

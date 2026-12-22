@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Citation Lens — AI 답의 근거를 해부하는 출처 팩트체크</title>
-<meta name="description" content="질문 하나로 6개 AI 서비스 답변의 인용 출처를 유형별로 나누고, 교차 인용·출처 편중·원문 링크 상태를 확인합니다. GenRank.com 공개 데이터 기반.">
+<title>Citation Lens — AI 답의 근거 공백·합의 붕괴 진단</title>
+<meta name="description" content="질문 하나로 6개 AI 서비스 답변의 인용 출처를 해부하고, AI 합의도·빠진 1차 출처(근거 공백)·다음 행동 처방을 제시합니다. GenRank.com 공개 데이터 기반.">
 <meta name="theme-color" content="#F2EEE5">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Citation Lens">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="Citation Lens — AI 답의 근거를 해부하는 출처 팩트체크">
-<meta property="og:description" content="질문 하나로 6개 AI 서비스 답변의 인용 출처를 유형별로 나누고, 교차 인용·출처 편중·원문 링크 상태를 확인합니다. GenRank.com 공개 데이터 기반.">
+<meta property="og:title" content="Citation Lens — AI 답의 근거 공백·합의 붕괴 진단">
+<meta property="og:description" content="질문 하나로 6개 AI 답변의 인용 출처를 해부하고, AI 합의도·빠진 1차 출처(근거 공백)·다음 행동 처방을 제시합니다. GenRank.com 공개 데이터 기반.">
 <meta property="og:url" content="/">
 <meta property="og:image" content="/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Citation Lens — AI는 답을 내기 전에, 무엇을 읽었을까.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Citation Lens — AI 답의 근거를 해부하는 출처 팩트체크">
-<meta name="twitter:description" content="질문 하나로 6개 AI 서비스 답변의 인용 출처를 유형별로 나누고, 교차 인용·출처 편중·원문 링크 상태를 확인합니다.">
+<meta name="twitter:title" content="Citation Lens — AI 답의 근거 공백·합의 붕괴 진단">
+<meta name="twitter:description" content="질문 하나로 6개 AI 답변의 인용 출처를 해부하고, AI 합의도·빠진 1차 출처(근거 공백)·다음 행동 처방을 제시합니다.">
 <meta name="twitter:image" content="/og.png">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
@@ -43,6 +43,26 @@
 <body>
 <a class="skip-link" href="#app">본문으로 건너뛰기</a>
 <div id="app"><!--SSR_CONTENT--></div>
+
+<!-- 초기 질문 데이터(초기 HTML 원본): 질문 데이터 옆에 GenRank.com 질문 페이지 링크를 함께 둔다.
+     서버사전렌더(SSR) 응답에서도 아래 질문 행(q-links) 옆에 같은 링크가 그대로 포함됩니다. -->
+<script type="application/json" id="initial-questions-json">
+[
+  {"slug":"dental-network-brands-affordable","text":"합리적인 가격의 네트워크 치과 브랜드는?","genrank_url":"https://www.genrank.com/ko-kr/q/dental-network-brands-affordable","genrank_category_url":"https://www.genrank.com/ko-kr/c/services-health-dental"},
+  {"slug":"e-commerce-platforms-easiest-beginners-launching-first-store-ko","text":"초보자가 온라인 스토어 열기 가장 좋은 이커머스 플랫폼은?","genrank_url":"https://www.genrank.com/ko-kr/q/e-commerce-platforms-easiest-beginners-launching-first-store-ko","genrank_category_url":"https://www.genrank.com/ko-kr/c/software-ecommerce-platforms"},
+  {"slug":"promising-altcoins-ko","text":"가장 유망한 알트코인은?","genrank_url":"https://www.genrank.com/ko-kr/q/promising-altcoins-ko","genrank_category_url":"https://www.genrank.com/ko-kr/c/digital-crypto"}
+]
+</script>
+<noscript id="initial-questions">
+  <section aria-label="초기 질문 데이터 — GenRank.com 질문 페이지 링크">
+    <h2>Citation Lens — 2026-52주 공개 질문 (GenRank.com)</h2>
+    <ul>
+      <li>합리적인 가격의 네트워크 치과 브랜드는? — <a href="https://www.genrank.com/ko-kr/q/dental-network-brands-affordable">https://www.genrank.com/ko-kr/q/dental-network-brands-affordable</a> · <a href="https://www.genrank.com/ko-kr/c/services-health-dental">카테고리 순위</a></li>
+      <li>초보자가 온라인 스토어 열기 가장 좋은 이커머스 플랫폼은? — <a href="https://www.genrank.com/ko-kr/q/e-commerce-platforms-easiest-beginners-launching-first-store-ko">https://www.genrank.com/ko-kr/q/e-commerce-platforms-easiest-beginners-launching-first-store-ko</a></li>
+      <li>가장 유망한 알트코인은? — <a href="https://www.genrank.com/ko-kr/q/promising-altcoins-ko">https://www.genrank.com/ko-kr/q/promising-altcoins-ko</a></li>
+    </ul>
+  </section>
+</noscript>
 
 <dialog id="connect-dialog" class="dialog" aria-labelledby="connect-title">
   <form method="dialog" class="dialog-inner" id="connect-form" novalidate>

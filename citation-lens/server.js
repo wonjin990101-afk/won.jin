@@ -158,8 +158,10 @@ async function handleProxy(req, res, urlObj) {
   if (!key) return sendJson(res, 401, { error: 'GenRank API 키가 연결되어 있지 않습니다. 상단의 API 연결에서 키를 넣어 주세요.', code: 'NO_KEY' });
   const qs = buildUpstreamQuery(urlObj.searchParams);
   const upstreamPath = rest + (qs ? '?' + qs : '');
+  // '새 측정 주 확인'(/runs)과 강제 갱신 요청(x-citationlens-refresh: 1)은 최신 상태를 바로 보고해야 하므로 5분 캐시를 건너뛴다.
+  const bypassCache = rest === 'runs' || req.headers['x-citationlens-refresh'] === '1';
   const cached = responseCache.get(upstreamPath);
-  if (cached && cached.expires > Date.now()) {
+  if (cached && cached.expires > Date.now() && !bypassCache) {
     res.writeHead(cached.status, Object.assign({}, cached.headers, { 'x-citationlens-cache': 'HIT' }));
     res.end(cached.body);
     return;
@@ -168,6 +170,7 @@ async function handleProxy(req, res, urlObj) {
     const up = await upstreamRequest(UPSTREAM_BASE + '/' + upstreamPath, {
       headers: { Authorization: 'Bearer ' + key }, timeout: 18000
     });
+    if (res.destroyed || res.writableEnded) return; // 클라이언트가 이미 시간 초과로 끊은 경우
     updateLimits(up.headers);
     const bodyStr = up.body.toString('utf8');
     const outHeaders = {
@@ -188,10 +191,14 @@ async function handleProxy(req, res, urlObj) {
     res.writeHead(up.status, outHeaders);
     res.end(bodyStr);
   } catch (err) {
+    if (res.destroyed || res.writableEnded) return;
     if (cached) {
       res.writeHead(cached.status, Object.assign({}, cached.headers, { 'x-citationlens-cache': 'STALE' }));
       res.end(cached.body);
       return;
+    }
+    if (err && err.code === 'TIMEOUT') {
+      return sendJson(res, 504, { error: 'GenRank.com API 응답 시간 초과 (18초). 잠시 뒤 다시 시도해 주세요.', code: 'TIMEOUT' });
     }
     sendJson(res, 502, { error: 'GenRank.com API에 연결하지 못했습니다. (' + (err.code || err.message) + ')', code: 'UPSTREAM_ERROR' });
   }
@@ -417,8 +424,8 @@ function injectPage(html, m) {
   if (m.ssrHtml != null) html = html.replace('<!--SSR_CONTENT-->', m.ssrHtml);
   return html;
 }
-const DEFAULT_TITLE = 'Citation Lens — AI 답의 근거를 해부하는 출처 팩트체크';
-const DEFAULT_DESC = '질문 하나로 6개 AI 서비스 답변의 인용 출처를 유형별로 나누고, 교차 인용·출처 편중·원문 링크 상태를 확인합니다. GenRank.com 공개 데이터 기반.';
+const DEFAULT_TITLE = 'Citation Lens — AI 답의 근거 공백·합의 붕괴 진단';
+const DEFAULT_DESC = '질문 하나로 6개 AI 서비스 답변의 인용 출처를 해부하고, AI 합의도·빠진 1차 출처(근거 공백)·다음 행동 처방을 제시합니다. GenRank.com 공개 데이터 기반.';
 
 function renderLandingPage(req) {
   const origin = originOf(req);
@@ -434,7 +441,7 @@ function renderDemoReportPage(req, slug) {
   const m = report.metrics;
   const title = report.question.text + ' — Citation Lens';
   const desc = (m.verdict.line + ' ' + (m.verdict.sub || '')).trim().slice(0, 150) + ' · GenRank.com ' + (report.weekLabel || '2026-52') + '주 데이터 · 출처: GenRank.com';
-  const html = Core.renderReport(report, { connected: !!getKey(), isSaved: false, checked: {} });
+  const html = Core.renderReport(report, { connected: !!getKey(), isSaved: false, checked: {}, prevSnapshot: (DEMO.prevSnapshots && DEMO.prevSnapshots[slug]) || null });
   return injectPage(getTemplate(), {
     title: title, desc: desc, url: origin + '/q/' + slug, image: origin + '/og.png', ssrHtml: html, baseHref: true
   });
@@ -443,7 +450,9 @@ function renderFallbackReportPage(req, slug) {
   const origin = originOf(req);
   const title = '질문 — Citation Lens';
   const desc = DEFAULT_DESC;
-  const ssr = '<main class="report"><nav class="crumbs"><a href="/" data-link>질문 해부</a></nav><section class="panel"><p class="loading-line">GenRank.com 질문을 불러오는 중…</p></section></main>';
+  const genrankUrl = 'https://www.genrank.com/ko-kr/q/' + slug;
+  const ssr = '<main class="report"><nav class="crumbs"><a href="/" data-link>질문 해부</a></nav><section class="panel"><p class="loading-line">GenRank.com 질문을 불러오는 중…</p>' +
+    '<p class="muted">질문 슬러그: <code>' + escapeHtml(slug) + '</code> · <a href="' + escapeHtml(genrankUrl) + '" target="_blank" rel="noopener noreferrer">GenRank.com 질문 페이지 ↗ (' + escapeHtml(genrankUrl) + ')</a></p></section></main>';
   return injectPage(getTemplate(), {
     title: title, desc: desc, url: origin + '/q/' + encodeURIComponent(slug), image: origin + '/og.png', ssrHtml: ssr, baseHref: true
   });
