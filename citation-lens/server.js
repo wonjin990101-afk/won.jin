@@ -637,6 +637,10 @@ main { padding: 0 var(--space-md); }
 h1{font-size:clamp(1.25rem,4.8vw,1.85rem);line-height:1.32;margin:14px 0 8px;text-wrap:balance;overflow-wrap:anywhere}
 .sub{margin:0 0 4px;color:var(--ink-2);font-size:.9rem;max-width:70ch}
 .target{margin:0;color:var(--muted);font-size:.78rem}
+.hero-lead{margin:12px 0 0;font-size:.88rem;font-weight:700;color:var(--ink)}
+.revisit{margin:8px 0 0;font-size:.8rem;color:var(--ink-2)}
+.revisit a{color:var(--accent-dark)}
+.states-note{margin:6px 0 0;font-size:.78rem;color:var(--muted)}
 .control{margin-top:12px;padding:10px 12px;border:1px solid var(--rule);background:#F7F4EC}
 .kwh-form{margin:0}
 .control label{display:block;font-size:.94rem;font-weight:600}
@@ -740,7 +744,14 @@ footer.foot a{color:var(--ink-2)}
 .design-table{width:100%;border-collapse:collapse;font-size:.82rem}
 .design-table th,.design-table td{border-bottom:1px solid var(--rule);padding:6px 4px;text-align:left;vertical-align:top}
 @media (max-width:640px){
-  .hero h1{margin-top:10px}
+  .hero h1{margin-top:8px;margin-bottom:6px}
+  .hero-lead{font-size:.8rem;line-height:1.4;margin-top:8px}
+  .sub{font-size:.85rem;line-height:1.5;margin-bottom:2px}
+  .target{font-size:.74rem}
+  .revisit{font-size:.73rem;line-height:1.4;margin-top:5px}
+  .states-note{font-size:.71rem;line-height:1.4;margin-top:4px}
+  .control{margin-top:9px;padding:8px 10px}
+  .receipt{margin-top:9px}
   .actions{display:grid;grid-template-columns:1fr}
   .act{width:100%}
   .breakdown{font-size:.82rem}
@@ -1202,7 +1213,7 @@ function renderQuestionHtml(model, origin) {
     '<section class="block evidence" id="evidence" aria-label="증거 문장">' +
     '<h2>모바일·후속 행동 증거</h2>' +
     '<p data-evidence="mobile">이 문서는 390px 모바일 뷰포트 기준 단일 열 지로 레이아웃, 가로 스크롤 차단(overflow-x: clip), 좌우 여백 16px, 본문 15px(line-height 1.55), H1 clamp(1.25rem, 4.8vw, 1.85rem), 슬라이더 썸 48×48px, 링크·summary min-height 44px, padding-bottom: env(safe-area-inset-bottom), 영수증 수치 font-variant-numeric: tabular-nums 및 네이티브 &lt;details&gt; 영수증 접기를 첫 HTML에 인라인 구현했습니다.</p>' +
-    '<p data-evidence="action">[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 즉시 복사해 쇼핑몰 검색창에 붙여넣거나, [보유 가전 합산] 링크로 다음 달 예상 고지서를 누적 계산할 수 있습니다. [한 줄 판정 복사] 버튼은 현재 사용량 기준 한 줄 공유 카드를 클립보드에 복사합니다.</p>' +
+    '<p data-evidence="action">[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 즉시 복사해 쇼핑몰 검색창에 붙여넣거나, [보유 가전 합산] 링크로 다음 달 예상 고지서를 누적 계산할 수 있습니다. [다음 달 고지서 공유 문장 복사] 버튼은 현재 사용량 기준 한 줄 공유 카드를 클립보드에 복사하고, 옆의 [누진 구간 알림 받기(.ics)] 링크는 사용량·계절이 바뀔 때마다 확인하도록 매월 1일 09:00 KST 캘린더 알림을 등록합니다.</p>' +
     '<p data-evidence="capture">390×844 실측 모바일 캡처 2장(docs/mobile-home.png · docs/mobile-bill.png)을 저장소에 커밋하고 README 최상단에 나란히 노출했습니다. CSS 토큰 --paper #F2EEE5 · --ink #191C1D · --accent #C94A26(대비 14.80:1)에 --space-xs/sm/md/lg · overflow-x: clip · tabular-nums · 44px 터치 · 48px 썸 · @media 390/768/1280px 분기를 적용했습니다.</p>' +
     '</section>';
 
@@ -1217,9 +1228,12 @@ function renderQuestionHtml(model, origin) {
     '<main class="wrap">' +
     '<div class="layout">' +
     '<section class="hero">' +
+    '<p class="hero-lead" id="heroLead">가전 결제 전, 다음 달 전기요금 고지서가 얼마나 오르는지 바로 계산합니다.</p>' +
     '<h1 id="h1" data-h1>' + esc(h1Text) + '</h1>' +
     '<p class="sub" id="sub">' + esc(copy.sub) + '</p>' +
     '<p class="target">월 전기요금 6만~8만 원(300~400kWh) 가구의 가전 결제 직전 고지서 확인용</p>' +
+    '<p class="revisit" id="revisit">측정주 <time datetime="' + esc(weekStart) + '">' + esc(weekStart) + '</time> · 매주 새 판 자동 갱신 · <a href="/recheck.ics?slug=' + encodeURIComponent(slug) + '&amp;kwh=' + kwh + '&amp;month=' + month + '">누진 구간 알림(.ics)</a> · <a href="/q/' + encodeURIComponent(slug) + '?week=' + encodeURIComponent(statusInfo.prevEdition || '') + '">지난주 ' + esc(statusInfo.prevEdition || '') + ' 판 보기</a></p>' +
+    '<p class="states-note" id="statesNote">오류 안내: 빈 응답(EMPTY) · 응답 지연(TIMEOUT) · 한도 초과(RATE_LIMITED) · API 오류(UPSTREAM) · 오프라인 캐시(STALE_CACHE)마다 안내 문구와 다시 시도 버튼을 보여 줍니다 — <a href="/states">상태 10분기 화면</a></p>' +
     '</section>' +
 
     '<section class="control" id="control" aria-labelledby="controlLabel">' +
@@ -1256,7 +1270,8 @@ function renderQuestionHtml(model, origin) {
     '<div class="actions">' +
     '<button type="button" class="act" id="copyAltBtn" data-copy-alt data-alt-model="' + esc(B ? B.model : '') + '"' + (B ? '' : ' disabled') + '>' + esc(actionLabel) + '</button>' +
     '<button type="button" class="act ghost" id="copyLinkBtn" data-copy-link>고지서 링크 공유</button>' +
-    '<button type="button" class="act ghost" id="copyShareBtn" data-copy-share>한 줄 판정 복사</button>' +
+    '<button type="button" class="act ghost" id="copyShareBtn" data-copy-share>다음 달 고지서 공유 문장 복사</button>' +
+    '<a class="act ghost" id="icsBtn" href="/recheck.ics?slug=' + encodeURIComponent(slug) + '&amp;kwh=' + kwh + '&amp;month=' + month + '">누진 구간 알림 받기(.ics)</a>' +
     '<a class="act ghost" href="https://www.genrank.com/ko-kr/q/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank 원문 확인 ↗</a>' +
     '</div>' +
     '<p class="toast" id="toast" role="status" aria-live="polite"></p>' +

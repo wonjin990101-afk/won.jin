@@ -1,8 +1,8 @@
 {
- "total": 214,
- "passed": 214,
+ "total": 220,
+ "passed": 220,
  "failed": 0,
- "at": "2026-12-23 08:04:25",
+ "at": "2026-12-23 08:16:43",
  "results": [
   {
    "name": "금지어 0건 — server.js",
@@ -135,7 +135,7 @@
    "detail": ""
   },
   {
-   "name": "README 캡션: 실측치(390×844 · 좌우 여백 16px · 본문 15px · line-height 1.55 · clamp(1.25rem, 4.8vw, 1.85rem) · 썸 48×48px · 44px · overflow-x: clip · safe-area · tabular-nums · 파일 크기 96727/66982 bytes)",
+   "name": "README 캡션: 실측치(390×844 · 좌우 여백 16px · 본문 15px · line-height 1.55 · clamp(1.25rem, 4.8vw, 1.85rem) · 썸 48×48px · 44px · overflow-x: clip · safe-area · tabular-nums · 파일 크기 105236/69297 bytes)",
    "ok": true,
    "detail": ""
   },
@@ -156,6 +156,16 @@
   },
   {
    "name": "README: A/B/C 1년 고지서 맞대결 표(181,080 · 144,120 · 15,480 · 12,360) + 교차 발견 3카드(7/131 · 8/228 · 6/24)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "README 11차 재배치: 제목·요약 → 모바일 캡처 → Quick Start(실행 방법) → API 경로 표 → 오류 분기 표 → 증거 인덱스 순서, Quick Start가 앞쪽(≤4000자)",
+   "ok": true,
+   "detail": "(698, 2115, 3606, 5076, 5962)"
+  },
+  {
+   "name": "README 11차: Quick Start 명령(node server.js · tests/verify.py · capture_mobile) · 환경변수 표(GENRANK_API_KEY · GENRANK_EDITIONS_DIR · GENRANK_RUNS_CHECK_TTL_MS) · 첫 HTML 안내 링크(/states)",
    "ok": true,
    "detail": ""
   },
@@ -317,7 +327,7 @@
   {
    "name": "주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
    "ok": true,
-   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-22T23:04:11.385Z'}, [])"
+   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-22T23:16:30.248Z'}, [])"
   },
   {
    "name": "주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
@@ -448,6 +458,21 @@
    "name": "딥링크 실재 형식(첫 HTML=제습기): /ko-kr/c 2곳 · /ko-kr/q 질문 3 · /ko-kr/e lg전자·위닉스 + target=_blank rel=noopener noreferrer",
    "ok": true,
    "detail": "[]"
+  },
+  {
+   "name": "11차 첫 화면: 평이한 부제 #heroLead '가전 결제 전, 다음 달 전기요금 고지서가 얼마나 오르는지 바로 계산합니다.' + #revisit '측정주 2026-12-20 · 매주 새 판 자동 갱신 · 누진 구간 알림(.ics)' + 지난주 2026-12-13 판 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "11차 첫 HTML 오류 안내 #statesNote: 빈 응답(EMPTY) · 응답 지연(TIMEOUT) · 한도 초과(RATE_LIMITED) · API 오류(UPSTREAM) · 오프라인 캐시(STALE_CACHE) · 다시 시도 버튼 + /states 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "11차 액션 5개: #copyAltBtn · #copyLinkBtn · #copyShareBtn '다음 달 고지서 공유 문장 복사' · #icsBtn '누진 구간 알림 받기(.ics)' · GenRank 원문 확인",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "data-fact 3줄(coverage·grade·live): 131개 브랜드 중 7곳(5.3%)·72곳 0회·대우컴프레셔 18.75kWh / 1등급 712개 8배·5등급 146개(77.2%) / 1위 LG전자는 1순위 4/6·언급 5/6·평균 1.4위·360→409kWh·+19,990원(400kWh 문턱 돌파)·cells_4w 18/26",
@@ -810,7 +835,7 @@
    "detail": ""
   },
   {
-   "name": "내부 링크 전수 14개 전부 200 (깨진 링크 0)",
+   "name": "내부 링크 전수 17개 전부 200 (깨진 링크 0)",
    "ok": true,
    "detail": "[]"
   },
@@ -827,12 +852,12 @@
   {
    "name": "1440×900 첫 뷰포트: H1 하단 < 900 · 슬라이더 < 900 · 영수증 카드 하단 < 900",
    "ok": true,
-   "detail": "({'x': 140, 'y': 102.828125, 'width': 522, 'height': 156.25}, {'x': 690, 'y': 102.828125, 'width': 638, 'height': 255.171875})"
+   "detail": "({'x': 140, 'y': 136.640625, 'width': 522, 'height': 156.25}, {'x': 690, 'y': 102.828125, 'width': 638, 'height': 255.171875})"
   },
   {
    "name": "1440×900 데스크톱 45/55 2열: 히어로(좌) x < 영수증(우) x · 히어로 아래 슬라이더 · 영수증은 첫 뷰포트 상단",
    "ok": true,
-   "detail": "(140, 690, 103, 454, 103)"
+   "detail": "(140, 690, 137, 510, 103)"
   },
   {
    "name": "첫 화면 컨트롤: input[type=range] 1개뿐 · 높이 ≥ 48px",
@@ -885,9 +910,14 @@
    "detail": "http://127.0.0.1:8789/q/home-air-best-humidity?kwh=360&month=12"
   },
   {
-   "name": "한 줄 판정 복사 버튼(data-copy-share) → page-data.shareText 와 같은 확정 카피 복사",
+   "name": "다음 달 고지서 공유 문장 복사 버튼(data-copy-share) → page-data.shareText 와 같은 확정 카피 복사 · 토스트 문구",
    "ok": true,
    "detail": "[한 달 뒤 고지서] 우리 집 360kWh에 AI 1위 LG전자 제습기(평균 48.70kWh)를 더하면 400kWh 누진 문턱을 넘어 월 +19,990원, AI가 한 번도 언급 안 한 최저 전력 모델(뉴페이스 SCF-1A-12L, 18.75kWh)과 1년 181,080원 차이가 납니다."
+  },
+  {
+   "name": "11차 브라우저: heroLead·revisit·statesNote 표시 · icsBtn href recheck.ics · 액션 5개",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "데스크톱: GenRank 질문 링크 실제 href(target=_blank rel=noopener noreferrer) · 첫 data-genrank-link 12개+",
@@ -940,9 +970,9 @@
    "detail": ""
   },
   {
-   "name": "390×844 모바일: 액션 버튼 4개(대안·링크·한 줄 판정·GenRank) 전부 min-height ≥ 44px",
+   "name": "390×844 모바일: 액션 5개(대안·링크·공유 문장·.ics 알림·GenRank) 전부 min-height ≥ 44px",
    "ok": true,
-   "detail": "[48, 48, 48, 48]"
+   "detail": "[48, 48, 48, 48, 48]"
   },
   {
    "name": "390×844 모바일: details summary 높이 ≥ 44px · details 접힘 기본",
@@ -957,7 +987,7 @@
   {
    "name": "390×844 첫 뷰포트: H1 4줄 이내 · 월 추가 청구액(+19,990원/월)과 1년 누적(+239,880원)이 844px 안에 안 잘림",
    "ok": true,
-   "detail": "(204, 656, 708)"
+   "detail": "(246, 765, 816)"
   },
   {
    "name": "390×844 모바일: 좌우 여백 16px · 본문 15px · line-height 1.55 · H1 clamp(1.25rem, 4.8vw, 1.5rem)",
@@ -1002,22 +1032,22 @@
   {
    "name": "스크린샷 생성 — desktop-01-landing.png",
    "ok": true,
-   "detail": "206958"
+   "detail": "223501"
   },
   {
    "name": "스크린샷 생성 — desktop-02-landing-open.png",
    "ok": true,
-   "detail": "192303"
+   "detail": "214846"
   },
   {
    "name": "스크린샷 생성 — desktop-03-question-airpurifier.png",
    "ok": true,
-   "detail": "211713"
+   "detail": "227665"
   },
   {
    "name": "스크린샷 생성 — desktop-04-question-vacuum.png",
    "ok": true,
-   "detail": "218327"
+   "detail": "228138"
   },
   {
    "name": "스크린샷 생성 — desktop-05-states.png",
@@ -1042,32 +1072,32 @@
   {
    "name": "스크린샷 생성 — mobile-01-landing.png",
    "ok": true,
-   "detail": "96727"
+   "detail": "105236"
   },
   {
    "name": "스크린샷 생성 — mobile-02-landing-open.png",
    "ok": true,
-   "detail": "99653"
+   "detail": "86962"
   },
   {
    "name": "스크린샷 생성 — mobile-03-question-airpurifier.png",
    "ok": true,
-   "detail": "95095"
+   "detail": "107722"
   },
   {
    "name": "스크린샷 생성 — mobile-04-states.png",
    "ok": true,
-   "detail": "79856"
+   "detail": "79729"
   },
   {
    "name": "스크린샷 생성 — mobile-05-design.png",
    "ok": true,
-   "detail": "54297"
+   "detail": "54893"
   },
   {
    "name": "스크린샷 생성 — mobile-06-entity.png",
    "ok": true,
-   "detail": "82926"
+   "detail": "82671"
   },
   {
    "name": "/api/status demo_questions 3개 · app 이름 '한 달 뒤 고지서'",

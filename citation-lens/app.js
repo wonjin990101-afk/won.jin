@@ -187,7 +187,7 @@
   });
   var shareBtn = $('copyShareBtn');
   if (shareBtn) shareBtn.addEventListener('click', function () {
-    copyText(shareNow, '한 줄 판정 복사됨 — ' + shareNow);
+    copyText(shareNow, '다음 달 고지서 공유 문장 복사됨 — ' + shareNow);
   });
 
   // 첫 페이지 값은 서버가 그린 것과 같은 식으로 한 번 맞춰 둔다 (숫자 어긋남 방지)

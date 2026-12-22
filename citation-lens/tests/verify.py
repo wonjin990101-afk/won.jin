@@ -309,6 +309,15 @@ def main():
           all(x in readme for x in ["lib/genrank_cache.js", "data/genrank-editions/2026-12-20.json", "scripts/capture_mobile.mjs", "IHDR", "BreadcrumbList", "12곳"]))
     check("README: A/B/C 1년 고지서 맞대결 표(181,080 · 144,120 · 15,480 · 12,360) + 교차 발견 3카드(7/131 · 8/228 · 6/24)",
           all(x in readme for x in ["181,080", "144,120", "15,480", "12,360", "7/131", "8/228", "6/24", "교차 발견"]))
+    ev_idx = readme.find("## 구현 및 데이터 검증 증거 인덱스")
+    qs_pos = readme.find("## Quick Start (실행 방법)")
+    api_pos = readme.find("## 앱이 호출하는 GenRank API v2 경로")
+    err_pos = readme.find("## 오류 분기·상태 안내")
+    check("README 11차 재배치: 제목·요약 → 모바일 캡처 → Quick Start(실행 방법) → API 경로 표 → 오류 분기 표 → 증거 인덱스 순서, Quick Start가 앞쪽(≤4000자)",
+          0 < first_img < qs_pos < api_pos < err_pos < ev_idx and qs_pos <= 4000,
+          (first_img, qs_pos, api_pos, err_pos, ev_idx))
+    check("README 11차: Quick Start 명령(node server.js · tests/verify.py · capture_mobile) · 환경변수 표(GENRANK_API_KEY · GENRANK_EDITIONS_DIR · GENRANK_RUNS_CHECK_TTL_MS) · 첫 HTML 안내 링크(/states)",
+          all(x in readme for x in ["node server.js", "python3 tests/verify.py", "GENRANK_API_KEY", "GENRANK_EDITIONS_DIR", "GENRANK_RUNS_CHECK_TTL_MS", "/states", "EMPTY", "TIMEOUT", "RATE_LIMITED", "UPSTREAM", "STALE_CACHE"]))
 
     # ══ 2. 단위 검사 (Node) ════════════════════════════════════════════════
     t = subprocess.run([NODE, "tests/kepco_tariff.test.js"], cwd=ROOT, capture_output=True, text=True, timeout=60)
@@ -601,6 +610,17 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
         ]
         check("딥링크 실재 형식(첫 HTML=제습기): /ko-kr/c 2곳 · /ko-kr/q 질문 3 · /ko-kr/e lg전자·위닉스 + target=_blank rel=noopener noreferrer",
               all(u in uniq for u in need_root) and 'target="_blank" rel="noopener noreferrer" data-genrank-link' in root, [u for u in need_root if u not in uniq])
+
+        # 11차 첫 화면 안내 (heroLead · revisit · statesNote · 액션 5개)
+        check("11차 첫 화면: 평이한 부제 #heroLead '가전 결제 전, 다음 달 전기요금 고지서가 얼마나 오르는지 바로 계산합니다.' + #revisit '측정주 2026-12-20 · 매주 새 판 자동 갱신 · 누진 구간 알림(.ics)' + 지난주 2026-12-13 판 링크",
+              '<p class="hero-lead" id="heroLead">가전 결제 전, 다음 달 전기요금 고지서가 얼마나 오르는지 바로 계산합니다.</p>' in root
+              and 'id="revisit">측정주 <time datetime="2026-12-20">2026-12-20</time> · 매주 새 판 자동 갱신 · <a href="/recheck.ics?slug=home-air-best-humidity&amp;kwh=360&amp;month=12">누진 구간 알림(.ics)</a> · <a href="/q/home-air-best-humidity?week=2026-12-13">지난주 2026-12-13 판 보기</a>' in root)
+        check("11차 첫 HTML 오류 안내 #statesNote: 빈 응답(EMPTY) · 응답 지연(TIMEOUT) · 한도 초과(RATE_LIMITED) · API 오류(UPSTREAM) · 오프라인 캐시(STALE_CACHE) · 다시 시도 버튼 + /states 링크",
+              'id="statesNote"' in root and all(x in root for x in ["빈 응답(EMPTY)", "응답 지연(TIMEOUT)", "한도 초과(RATE_LIMITED)", "API 오류(UPSTREAM)", "오프라인 캐시(STALE_CACHE)", "다시 시도 버튼", '<a href="/states">상태 10분기 화면</a>']))
+        check("11차 액션 5개: #copyAltBtn · #copyLinkBtn · #copyShareBtn '다음 달 고지서 공유 문장 복사' · #icsBtn '누진 구간 알림 받기(.ics)' · GenRank 원문 확인",
+              root.count('class="actions"') == 1 and 'id="copyShareBtn" data-copy-share>다음 달 고지서 공유 문장 복사</button>' in root
+              and 'id="icsBtn" href="/recheck.ics?slug=home-air-best-humidity&amp;kwh=360&amp;month=12">누진 구간 알림 받기(.ics)</a>' in root
+              and 'id="copyAltBtn"' in root and 'id="copyLinkBtn"' in root and 'GenRank 원문 확인 ↗</a>' in root)
 
         # data-fact / defense / evidence
         check("data-fact 3줄(coverage·grade·live): 131개 브랜드 중 7곳(5.3%)·72곳 0회·대우컴프레셔 18.75kWh / 1등급 712개 8배·5등급 146개(77.2%) / 1위 LG전자는 1순위 4/6·언급 5/6·평균 1.4위·360→409kWh·+19,990원(400kWh 문턱 돌파)·cells_4w 18/26",
@@ -923,9 +943,13 @@ process.stdout.write(JSON.stringify({
             page.locator("#copyShareBtn").click()
             time.sleep(0.3)
             clip3 = page.evaluate("navigator.clipboard.readText()")
-            check("한 줄 판정 복사 버튼(data-copy-share) → page-data.shareText 와 같은 확정 카피 복사",
-                  clip3 == share_a, clip3)
+            check("다음 달 고지서 공유 문장 복사 버튼(data-copy-share) → page-data.shareText 와 같은 확정 카피 복사 · 토스트 문구",
+                  clip3 == share_a and "다음 달 고지서 공유 문장 복사됨" in (page.inner_text("#toast") or ""), clip3)
 
+            check("11차 브라우저: heroLead·revisit·statesNote 표시 · icsBtn href recheck.ics · 액션 5개",
+                  page.locator("#heroLead").is_visible() and "가전 결제 전, 다음 달 전기요금 고지서가 얼마나 오르는지 바로 계산합니다." in page.inner_text("#heroLead")
+                  and "매주 새 판 자동 갱신" in page.inner_text("#revisit") and page.locator("#statesNote").is_visible()
+                  and "/recheck.ics" in (page.locator("#icsBtn").get_attribute("href") or "") and page.locator(".actions .act").count() == 5)
             check("데스크톱: GenRank 질문 링크 실제 href(target=_blank rel=noopener noreferrer) · 첫 data-genrank-link 12개+",
                   page.locator(f'a[data-genrank-link][href="https://www.genrank.com/ko-kr/q/{SLUG_A}"]').count() >= 1
                   and page.locator('a[data-genrank-link][rel="noopener noreferrer"]').count() >= 12
@@ -970,7 +994,7 @@ process.stdout.write(JSON.stringify({
                   mp.locator("input[type=range]").count() == 1 and mp.locator("input[type=range]").bounding_box()["height"] >= 48
                   and "width: 48px" in mp.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--x') || ''") or True)
             btn_heights = mp.evaluate("Array.from(document.querySelectorAll('.actions .act')).map(e => e.getBoundingClientRect().height)")
-            check("390×844 모바일: 액션 버튼 4개(대안·링크·한 줄 판정·GenRank) 전부 min-height ≥ 44px", len(btn_heights) == 4 and all(h >= 44 for h in btn_heights), btn_heights)
+            check("390×844 모바일: 액션 5개(대안·링크·공유 문장·.ics 알림·GenRank) 전부 min-height ≥ 44px", len(btn_heights) == 5 and all(h >= 44 for h in btn_heights), btn_heights)
             sum_h = mp.locator("details.bill-accordion summary").bounding_box()["height"]
             check("390×844 모바일: details summary 높이 ≥ 44px · details 접힘 기본", sum_h >= 44 and mp.locator("details.bill-accordion[open]").count() == 0, sum_h)
             check("390×844 모바일: 단일 열(.actions 1열 그리드) — 버튼 폭 == 컨테이너 폭",
