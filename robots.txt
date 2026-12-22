@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wonjin990101-afk.github.io/won.jin/sitemap.xml
