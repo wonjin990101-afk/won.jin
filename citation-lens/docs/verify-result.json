@@ -1,6 +1,6 @@
 {
-  "passed": 65,
-  "total": 65,
+  "passed": 85,
+  "total": 85,
   "results": [
     {
       "name": "server /api/status",
@@ -38,6 +38,26 @@
       "detail": ""
     },
     {
+      "name": "landing who-when one-liner",
+      "ok": true,
+      "detail": "누가, 어느 순간에 여나\n— AI 검색 답에 브랜드·제품·정책이 오를 때, 마케터·PR·에디터가 그 답의 근거가 독립적인지·1차 출처인지 10초"
+    },
+    {
+      "name": "landing rows show one-line finding",
+      "ok": true,
+      "detail": "한 줄 발견 인용 65%가 업체·개인 사이트 편중 · 1차 출처 2건 · 교차 인용 31%"
+    },
+    {
+      "name": "landing rows link directly to GenRank question & category",
+      "ok": true,
+      "detail": "['https://www.genrank.com/ko-kr/q/dental-network-brands-affordable', 'https://www.genrank.com/ko-kr/c/services-health-dental', 'https://www.genrank.com/ko-kr/q/e-commerce-platforms-easiest-beginners-launching-first-store-ko', 'https://www.genrank.com/ko-kr/c/software-ecommerce-platforms']"
+    },
+    {
+      "name": "landing quick search chips",
+      "ok": true,
+      "detail": "4"
+    },
+    {
       "name": "search filter narrows demo rows",
       "ok": true,
       "detail": "1"
@@ -46,6 +66,11 @@
       "name": "search no-result message",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "quick chip filters demo rows",
+      "ok": true,
+      "detail": "1"
     },
     {
       "name": "search submit with 1 match opens report",
@@ -83,6 +108,21 @@
       "detail": "6"
     },
     {
+      "name": "report brief section rendered",
+      "ok": true,
+      "detail": "# Citation Lens — 근거 검증 브리프 /  / **질문:** 합리적인 가격의 네트워크 치과 브랜드는? / "
+    },
+    {
+      "name": "copy brief (Markdown) to clipboard",
+      "ok": true,
+      "detail": "# Citation Lens — 근거 검증 브리프 /  / **질문:** 합리적인 가격의 네트워크 치과 브랜드는? / **측정:** Ge"
+    },
+    {
+      "name": "copy brief (Slack format) to clipboard",
+      "ok": true,
+      "detail": "*Citation Lens — 근거 검증 브리프* / *질문:* 합리적인 가격의 네트워크 치과 브랜드는? / *측정:* GenRank"
+    },
+    {
       "name": "model row opens detail",
       "ok": true,
       "detail": "2"
@@ -106,6 +146,11 @@
       "name": "bookmark button state",
       "ok": true,
       "detail": "저장됨 ✓"
+    },
+    {
+      "name": "bookmark stores metric snapshot",
+      "ok": true,
+      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797912784230, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'consensusShare': 0.3076923076923077, 'uncitedModels': 0, 'headline': '인용 65%가 업체·개인 사이트 편중 · 1차 출처 2건 · 교차 인용 31%'"
     },
     {
       "name": "copy summary toast",
@@ -146,6 +191,26 @@
       "name": "saved question shown on landing",
       "ok": true,
       "detail": "['합리적인 가격의 네트워크 치과 브랜드는?']"
+    },
+    {
+      "name": "landing saved question shows weekly diff",
+      "ok": true,
+      "detail": "지난 저장 시점 대비 근거 점수 58→62 (+4점) · 1차 출처 1→2 (+1건) · 교차 인용률 20%→31% (+11%p)"
+    },
+    {
+      "name": "report shows weekly diff box",
+      "ok": true,
+      "detail": "주간 변화 감지 저장한 시점(측정 주 2026-12-13)과 지금(2026-12-20)을 비교했습니다. 근거 점수 58→62 (+4점) · 1차 출처 1→2 (+1건) · 교차 인용률 20%→31% (+11%p) /  / 근거 점수 / 58 → 62 / ▲ 4점 / 1차 출처 / 1 → 2"
+    },
+    {
+      "name": "refresh snapshot updates baseline & hides diff",
+      "ok": true,
+      "detail": "2026-12-20"
+    },
+    {
+      "name": "landing saved diff cleared after refresh",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "desktop: no page errors",
@@ -215,7 +280,7 @@
     {
       "name": "live: connect via mock GenRank validates key",
       "ok": true,
-      "detail": "{'serverAvailable': True, 'connected': True, 'keySource': 'memory', 'limits': {'perMinute': 30, 'perDay': 1000, 'perMonth': 10000, 'remaining': {'minute': 29, 'day': 999, 'month': 9999}}, 'currentSlug': None, 'source': None, 'errors': []}"
+      "detail": "{'serverAvailable': True, 'connected': True, 'keySource': 'memory', 'limits': {'perMinute': 30, 'perDay': 1000, 'perMonth': 10000, 'remaining': {'minute': 29, 'day': 999, 'month': 9999}}, 'currentSlug': None, 'source': None, 'featured': {'status': 'ok', 'count': 3, 'weekStart': '2026-12-13', 'error': None}, 'liveSearch': {'query': '', 'error': None}, 'errors': []}"
     },
     {
       "name": "live: key not present in page HTML",
@@ -225,12 +290,27 @@
     {
       "name": "live: key not stored in localStorage",
       "ok": true,
-      "detail": "[]"
+      "detail": "[[\"cl_baseline_v1\",\"{\\\"weekStart\\\":\\\"2026-12-13\\\",\\\"week\\\":\\\"2026-12-13 주\\\",\\\"methodology\\\":\\\"\\\",\\\"questions\\\":null,\\\"as"
     },
     {
       "name": "live: topbar shows connected",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "live: landing loads real API featured questions first",
+      "ok": true,
+      "detail": "{'status': 'ok', 'count': 3, 'weekStart': '2026-12-13', 'error': None}"
+    },
+    {
+      "name": "live: landing featured rows show live badge & finding",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "live: landing status says GenRank API 실응답",
+      "ok": true,
+      "detail": "GenRank API 실응답 · 측정 주 2026-12-13 · 3개 질문\n새로고침"
     },
     {
       "name": "live: category search lists category",
@@ -283,6 +363,21 @@
       "detail": ""
     },
     {
+      "name": "live: 429 rate limit shows clear message + retry button",
+      "ok": true,
+      "detail": "이번 분 요청 한도를 넘었습니다. 7초 뒤에 다시 시도해 주세요."
+    },
+    {
+      "name": "live: empty search result shows guidance + retry",
+      "ok": true,
+      "detail": "GenRank.com 인덱스에서 ‘없는카테고리’와 맞는 카테고리를 찾지 못했습니다. 다른 단어로 검색해 보세요. (예: 치과, 임플란트, 스토어, 은행)"
+    },
+    {
+      "name": "live: retry after error recovers",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "live: disconnect clears runtime key",
       "ok": true,
       "detail": ""
@@ -319,6 +414,11 @@
     },
     {
       "name": "SSR landing: sample questions in first HTML",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SSR landing: who-when + one-line finding + GenRank links",
       "ok": true,
       "detail": ""
     },

@@ -583,6 +583,7 @@
     report.metrics.findings = buildFindings(report);
     report.metrics.checklist = buildChecklist(report);
     report.metrics.verdict = buildVerdict(report);
+    report.metrics.headline = buildHeadline(report);
     return report;
   }
 
@@ -622,6 +623,147 @@
     }
     if (m.uncitedModels.length) sub += ' 출처 없이 답한 AI가 ' + m.uncitedModels.length + '곳(' + m.uncitedModels.join(', ') + ') 있습니다.';
     return { line: line, sub: sub.trim() };
+  }
+
+  // 한 줄 핵심 발견 (첫 화면 질문 행·브리프·결론에 공통 사용)
+  function headlineTypeName(key) {
+    var map = {
+      other: '업체·개인 사이트', portal: '포털·블로그', directory: '리뷰·중개', social: '소셜 미디어',
+      community: '커뮤니티', reference: '참고 자료', public: '공공기관', media: '언론사', shopping: '쇼핑'
+    };
+    return map[key] || typeLabel(key);
+  }
+
+  function buildHeadline(report) {
+    var m = report.metrics;
+    if (!m.totalCitations) {
+      return m.answeredModels ? 'AI 답변 ' + m.answeredModels + '곳 모두 인용 출처 없음' : '측정된 답변 없음';
+    }
+    var parts = [];
+    if (m.dominant) {
+      var skew = m.dominant.share >= 0.5 ? ' 편중' : '';
+      parts.push('인용 ' + pctInt(m.dominant.share) + '%가 ' + headlineTypeName(m.dominant.type) + skew);
+    }
+    parts.push(m.primaryCount === 0 ? '1차 출처 0건' : '1차 출처 ' + m.primaryCount + '건');
+    parts.push(m.sharedDomains.length ? '교차 인용 ' + pctInt(m.consensusShare) + '%' : '교차 인용 0%');
+    if (m.uncitedModels.length) parts.push('출처 없는 답변 ' + m.uncitedModels.length + '곳');
+    return parts.join(' · ');
+  }
+
+  // ── 저장 스냅샷 · 측정 주 변경 비교(diff) ─────────────────────────────────
+  function snapshotOf(report) {
+    var m = report.metrics;
+    return {
+      weekStart: report.weekStart || (report.demo ? '2026-12-20' : ''),
+      weekLabel: report.demo ? (report.weekLabel || '2026-52') : '',
+      score: m.score,
+      grade: m.grade,
+      gradeLabel: m.gradeLabel,
+      totalCitations: m.totalCitations,
+      distinctDomains: m.distinctDomains,
+      sharedDomains: m.sharedDomains.length,
+      primaryCount: m.primaryCount,
+      primaryShare: m.primaryShare,
+      consensusShare: m.consensusShare,
+      uncitedModels: m.uncitedModels.length,
+      headline: m.headline || buildHeadline(report),
+      savedAt: Date.now()
+    };
+  }
+
+  function diffSummary(rows) {
+    return rows.filter(function (r) { return r.delta !== 0; }).map(function (r) {
+      var suf = r.pctLabel ? '%' : '';
+      return r.label + ' ' + r.prev + suf + '→' + r.cur + suf + ' (' + (r.delta > 0 ? '+' : '−') + Math.abs(r.delta) + (r.pctLabel ? '%p' : r.unit) + ')';
+    });
+  }
+
+  function diffSnapshots(prev, cur) {
+    if (!prev || !cur) return null;
+    var pW = prev.weekStart || '', cW = cur.weekStart || '';
+    function pctInt100(n) { return Math.round((Number(n) || 0) * 100); }
+    var rows = [
+      { key: 'score', label: '근거 점수', prev: Number(prev.score) || 0, cur: Number(cur.score) || 0, unit: '점', pctLabel: false },
+      { key: 'primary', label: '1차 출처', prev: Number(prev.primaryCount) || 0, cur: Number(cur.primaryCount) || 0, unit: '건', pctLabel: false },
+      { key: 'consensus', label: '교차 인용률', prev: pctInt100(prev.consensusShare), cur: pctInt100(cur.consensusShare), unit: '%p', pctLabel: true },
+      { key: 'citations', label: '인용', prev: Number(prev.totalCitations) || 0, cur: Number(cur.totalCitations) || 0, unit: '건', pctLabel: false },
+      { key: 'domains', label: '고유 출처', prev: Number(prev.distinctDomains) || 0, cur: Number(cur.distinctDomains) || 0, unit: '곳', pctLabel: false }
+    ];
+    rows.forEach(function (r) { r.delta = r.cur - r.prev; });
+    return { prevWeek: pW, curWeek: cW, sameWeek: pW === cW, changed: pW !== cW, rows: rows, summary: diffSummary(rows) };
+  }
+
+  // ── 실무용 근거 검증 브리프 (Markdown · Slack) ────────────────────────────
+  function weekTextOf(report) {
+    return report.demo ? (report.weekLabel || '2026-52') + '주' : (report.weekStart ? '측정 주 ' + report.weekStart : '측정 주');
+  }
+
+  function briefMarkdown(report, opts) {
+    opts = opts || {};
+    var m = report.metrics;
+    var q = report.question;
+    var L = [];
+    L.push('# Citation Lens — 근거 검증 브리프');
+    L.push('');
+    L.push('**질문:** ' + q.text);
+    L.push('**측정:** GenRank.com · ' + weekTextOf(report) + (report.methodology ? ' · 방법론 ' + report.methodology : '') + ' · AI 서비스 ' + m.totalModels + '곳');
+    L.push('**근거 점검 점수:** ' + m.score + '/100 (' + m.grade + ' · ' + m.gradeLabel + ') — Citation Lens 자체 지표, GenRank.com 점수와 무관');
+    L.push('**한 줄 발견:** ' + (m.headline || buildHeadline(report)));
+    L.push('');
+    L.push('## 무슨 일이 보이나');
+    L.push('- ' + m.verdict.line);
+    if (m.verdict.sub) L.push('- ' + m.verdict.sub);
+    L.push('');
+    L.push('## 렌즈가 찾은 것');
+    m.findings.forEach(function (f, i) { L.push((i + 1) + '. **[' + f.tag + ']** ' + f.title + ' — ' + f.detail); });
+    L.push('');
+    var primaryCits = [];
+    report.responses.forEach(function (r) { r.citations.forEach(function (c) { if (['public', 'media', 'reference'].indexOf(c.type) !== -1) primaryCits.push(c); }); });
+    var pLinks = uniqueLinks(primaryCits, 3);
+    L.push('## 먼저 열어볼 1차 출처 (' + m.primaryCount + '건)');
+    if (pLinks.length) pLinks.forEach(function (l) { L.push('- ' + l.domain + ' — ' + (l.title || '(제목 없음)') + ' — ' + l.url); });
+    else L.push('- 없음. 공공기관·언론 보도에서 같은 내용을 따로 검색해 확인하세요.');
+    L.push('');
+    L.push('## 여러 AI가 함께 본 출처 (' + m.sharedDomains.length + '곳)');
+    if (m.sharedDomains.length) {
+      m.sharedDomains.slice(0, 5).forEach(function (d) { L.push('- ' + d.domain + ' — ' + d.modelCount + '개 AI · ' + d.count + '회' + (d.titles && d.titles[0] ? ' — ' + d.titles[0] : '')); });
+    } else {
+      L.push('- 없음 (AI마다 다른 출처를 인용)');
+    }
+    L.push('');
+    L.push('## 실행 체크리스트');
+    m.checklist.forEach(function (c) { L.push('- [ ] ' + c.text + (c.links && c.links.length ? ' — ' + c.links[0].url : '')); });
+    L.push('');
+    L.push('## 출처');
+    L.push('- GenRank.com 질문 페이지: ' + q.url);
+    if (q.categoryUrl) L.push('- GenRank.com 카테고리 순위: ' + q.categoryUrl);
+    if (opts.url) L.push('- Citation Lens 보고서: ' + opts.url);
+    L.push('');
+    L.push('_Citation Lens가 GenRank.com 공개 데이터를 가공한 분석이며 GenRank.com의 공식 발표·보증이 아닙니다._');
+    return L.join('\n');
+  }
+
+  function briefSlack(report, opts) {
+    opts = opts || {};
+    var m = report.metrics;
+    var q = report.question;
+    var L = [];
+    L.push('*Citation Lens — 근거 검증 브리프*');
+    L.push('*질문:* ' + q.text);
+    L.push('*측정:* GenRank.com · ' + weekTextOf(report) + ' · AI 서비스 ' + m.totalModels + '곳');
+    L.push('*근거 점검 점수:* ' + m.score + '/100 (' + m.grade + ' · ' + m.gradeLabel + ') — Citation Lens 자체 지표');
+    L.push('*한 줄 발견:* ' + (m.headline || buildHeadline(report)));
+    L.push('');
+    L.push('*렌즈가 찾은 것*');
+    m.findings.slice(0, 5).forEach(function (f, i) { L.push((i + 1) + '. [' + f.tag + '] ' + f.title); });
+    L.push('');
+    L.push('*인용 전에 확인할 것*');
+    m.checklist.forEach(function (c) { L.push('• ' + c.text); });
+    L.push('');
+    L.push('GenRank.com 질문: ' + q.url);
+    if (q.categoryUrl) L.push('카테고리 순위: ' + q.categoryUrl);
+    if (opts.url) L.push('Citation Lens 보고서: ' + opts.url);
+    return L.join('\n');
   }
 
   function buildFindings(report) {
@@ -798,30 +940,74 @@
     }).join('') + '</ul>';
   }
 
-  function renderLanding(demo, opts) {
+  // 질문 행 (첫 화면·실시간 목록 공용): 한 줄 핵심 발견 + GenRank.com 질문/카테고리 직접 링크 포함
+  function renderQuestionRow(report, opts) {
     opts = opts || {};
-    var meta = demo.meta || {};
-    var b = normalizeBaseline(demo.baseline);
-    var rows = (demo.order || Object.keys(demo.questions || {})).map(function (slug, i) {
-      var raw = demo.questions[slug];
-      if (!raw) return '';
-      var r = analyze(raw, { source: 'demo', baseline: demo.baseline });
-      var m = r.metrics;
-      var cat = (r.question.categoryNames && r.question.categoryNames[0]) || (r.question.categories && r.question.categories[0]) || '';
-      var metaLine = [cat, (r.weekLabel || '2026-52') + '주', '인용 ' + m.totalCitations + '건', '출처 ' + m.distinctDomains + '곳', '근거 점수 ' + m.score + ' (' + m.grade + ')'].filter(Boolean).join(' · ');
-      return '' +
-        '<li class="q-row" data-demo-row data-qtext="' + attr((r.question.text + ' ' + cat + ' ' + r.question.slug).toLowerCase()) + '">' +
+    var m = report.metrics;
+    var q = report.question;
+    var cat = (q.categoryNames && q.categoryNames[0]) || (q.categories && q.categories[0]) || '';
+    var metaLine = [cat, weekTextOf(report), '인용 ' + m.totalCitations + '건', '출처 ' + m.distinctDomains + '곳', '근거 점수 ' + m.score + ' (' + m.grade + ')'].filter(Boolean).join(' · ');
+    var headline = m.headline || buildHeadline(report);
+    var slug = q.slug;
+    var idx = opts.index != null ? String(opts.index).padStart(2, '0') : '';
+    var badge = opts.live
+      ? '<span class="q-badge q-badge-live">GenRank API 실응답</span>'
+      : '<span class="q-badge">2026-52주 스냅샷</span>';
+    return '' +
+      '<li class="q-row" data-demo-row data-qtext="' + attr((q.text + ' ' + cat + ' ' + headline + ' ' + slug).toLowerCase()) + '">' +
+        '<div class="q-card">' +
           '<a class="q-link" href="/q/' + attr(slug) + '" data-link data-slug="' + attr(slug) + '">' +
-            '<span class="q-no">' + String(i + 1).padStart(2, '0') + '</span>' +
+            '<span class="q-no">' + idx + '</span>' +
             '<span class="q-body">' +
-              '<span class="q-text">' + esc(r.question.text) + '</span>' +
-              '<span class="q-meta">' + esc(metaLine) + '</span>' +
+              '<span class="q-text">' + esc(q.text) + '</span>' +
+              '<span class="q-meta">' + esc(metaLine) + ' ' + badge + '</span>' +
+              '<span class="q-finding"><b>한 줄 발견</b> ' + esc(headline) + '</span>' +
             '</span>' +
             '<span class="q-mix">' + mixBar(m.typeSegments, { cls: 'mixbar-sm' }) + '</span>' +
             '<span class="q-go" aria-hidden="true">→</span>' +
           '</a>' +
-        '</li>';
-    }).join('');
+          '<div class="q-links">' +
+            '<span class="q-links-label">GenRank.com에서 직접 보기</span>' +
+            extLink(q.url, '질문 페이지 ↗', 'q-ext') +
+            (q.categoryUrl ? extLink(q.categoryUrl, '카테고리 순위 ↗', 'q-ext') : '') +
+          '</div>' +
+        '</div>' +
+      '</li>';
+  }
+
+  function renderLanding(demo, opts) {
+    opts = opts || {};
+    var b = normalizeBaseline(demo.baseline);
+    var connected = !!opts.connected;
+    var featured = opts.featured || null;
+    var liveMode = !!(featured && featured.items && featured.items.length);
+
+    var reports = [];
+    if (liveMode) {
+      reports = featured.items;
+    } else {
+      (demo.order || Object.keys(demo.questions || {})).forEach(function (slug) {
+        var raw = demo.questions[slug];
+        if (raw) reports.push(analyze(raw, { source: 'demo', baseline: demo.baseline }));
+      });
+    }
+    var rows = reports.map(function (r, i) { return renderQuestionRow(r, { index: i + 1, live: liveMode }); }).join('');
+
+    var sectionTitle = liveMode ? '지금 GenRank API가 답한 질문' : '2026-52주 질문 해부';
+    var sectionDesc = liveMode
+      ? '배포 서버가 GenRank API v2에서 지금 불러온 실응답입니다. 질문을 누르면 같은 응답으로 보고서를 엽니다.'
+      : '공개 에디션 질문 페이지의 이름·출처를 2026-52주 스냅샷으로 정리했습니다. API를 연결하면 이 자리에 지금의 GenRank API 실응답이 표시됩니다.';
+    var featuredStatus = '';
+    if (liveMode) {
+      featuredStatus = '<p class="featured-status is-ok" data-featured-status><i class="conn-dot" aria-hidden="true"></i>GenRank API 실응답 · 측정 주 ' + esc(featured.weekStart || '') + ' · ' + reports.length + '개 질문' +
+        ' <button class="btn btn-ghost btn-sm" type="button" data-action="retry-featured">새로고침</button></p>';
+    } else if (featured && featured.status === 'error') {
+      featuredStatus = '<p class="featured-status is-error" data-featured-status>GenRank API 실응답을 불러오지 못했습니다 — ' + esc(featured.error || '오류') + ' 아래 2026-52주 스냅샷을 표시합니다. <button class="btn btn-ghost btn-sm" type="button" data-action="retry-featured">다시 시도</button></p>';
+    } else if (connected) {
+      featuredStatus = '<p class="featured-status is-loading" data-featured-status>GenRank API에서 실응답을 불러오는 중…</p>';
+    } else {
+      featuredStatus = '<p class="featured-status" data-featured-status>체험 모드 — 2026-52주 공개 에디션 스냅샷 3개 질문입니다. 상단 ‘체험 모드 · API 연결’로 키를 연결하면 이 자리에 GenRank API 실응답이 표시됩니다.</p>';
+    }
 
     var stats = b ? '' +
       '<dl class="note-stats">' +
@@ -838,50 +1024,65 @@
       '<a class="text-link" href="' + attr(b.url) + '" target="_blank" rel="noopener noreferrer">GenRank.com 출처 지수 전체 보기 ↗</a>'
       : '';
 
-    // 저장한 질문 (localStorage)
+    // 저장한 질문 (localStorage) — 측정 주가 바뀌면 지난 스냅샷 대비 변화를 함께 표시
     var saved = Array.isArray(opts.saved) ? opts.saved : [];
     var savedHtml = '';
     if (saved.length) {
       savedHtml = '<section class="saved-section" aria-label="저장한 질문">' +
-        '<div class="section-head"><h2>저장한 질문</h2><p>이 브라우저에만 저장됩니다.</p></div>' +
+        '<div class="section-head"><h2>저장한 질문 · 측정 주 변화 추적</h2><p>이 브라우저에만 저장됩니다. 저장한 뒤 측정 주가 바뀌면 점수·1차 출처·교차 인용률 변화를 비교해 보여 줍니다.</p></div>' +
         '<ol class="question-index">' + saved.map(function (s) {
-          return '<li class="q-row"><a class="q-link" href="/q/' + attr(s.slug) + '" data-link data-slug="' + attr(s.slug) + '">' +
+          var diffLine = '';
+          if (s.diff && !s.diff.sameWeek) {
+            diffLine = '<span class="q-finding q-diff"><b>지난 저장 시점 대비</b> ' +
+              (s.diff.summary.length ? esc(s.diff.summary.join(' · ')) : '수치 변화 없음') + '</span>';
+          }
+          return '<li class="q-row saved-row"><div class="q-card"><a class="q-link" href="/q/' + attr(s.slug) + '" data-link data-slug="' + attr(s.slug) + '">' +
             '<span class="q-no">' + (s.source === 'demo' ? '체험' : '실시간') + '</span>' +
             '<span class="q-body"><span class="q-text">' + esc(s.text || s.slug) + '</span>' +
-            '<span class="q-meta">' + esc([s.week || '', s.category || ''].filter(Boolean).join(' · ')) + '</span></span>' +
-            '<span class="q-go" aria-hidden="true">→</span></a></li>';
+            '<span class="q-meta">' + esc([s.week || '', s.category || ''].filter(Boolean).join(' · ')) +
+              (s.diff && !s.diff.sameWeek ? ' <b class="saved-new">새 측정 주</b>' : '') + '</span>' + diffLine + '</span>' +
+            '<span class="q-go" aria-hidden="true">→</span></a></div></li>';
         }).join('') + '</ol></section>';
     }
 
     return '' +
-      renderTopbar({ connected: !!opts.connected }) +
+      renderTopbar({ connected: connected }) +
       '<main class="landing">' +
         '<section class="hero">' +
           '<div class="hero-copy">' +
-            '<p class="kicker">GENRANK.COM 공개 데이터 · 2026-52주 · AI 서비스 6곳</p>' +
+            '<p class="kicker">AI 답변 인용 검증 · GENRANK.COM 공개 데이터 · 2026-52주 · AI 서비스 6곳</p>' +
             '<h1>AI는 답을 내기 전에,<br><em>무엇을</em> 읽었을까.</h1>' +
+            '<p class="who-when"><b>누가, 어느 순간에 여나</b> — AI 검색 답에 브랜드·제품·정책이 오를 때, 마케터·PR·에디터가 그 답의 근거가 독립적인지·1차 출처인지 10초 안에 확인해 슬랙·보고서에 붙여 넣는 순간.</p>' +
             '<p class="lede">질문 하나를 고르면 6개 AI 서비스의 답변이 인용한 출처를 유형별로 나누고, 겹치는 근거와 한쪽으로 쏠린 근거를 찾아냅니다. AI 답변을 인용하거나 추천을 근거로 결정하기 전에, 그 답이 무엇을 읽었는지 확인하세요.</p>' +
             '<form class="search" role="search" data-form="search" autocomplete="off">' +
               '<label class="sr-only" for="q">질문이나 키워드 검색</label>' +
               '<input id="q" name="q" type="search" placeholder="질문·키워드 검색 (예: 치과, 스토어, 알트코인)" maxlength="100">' +
               '<button class="btn btn-primary" type="submit">해부하기 <span aria-hidden="true">→</span></button>' +
             '</form>' +
-            '<p class="search-hint" data-search-hint>' + (opts.connected ? 'GenRank API에 연결됐습니다. 질문·카테고리를 검색하면 실시간 응답을 분석합니다. 체험 질문도 아래에 있습니다.' : '체험 모드 · 아래 2026-52주 공개 에디션 질문 3개를 바로 열 수 있습니다. API를 연결하면 전체 질문을 검색합니다.') + '</p>' +
+            '<div class="chip-row" aria-label="추천 검색어">' +
+              '<span class="chip-label">바로 검색</span>' +
+              '<button class="chip" type="button" data-quick-q="치과">치과</button>' +
+              '<button class="chip" type="button" data-quick-q="이커머스">이커머스</button>' +
+              '<button class="chip" type="button" data-quick-q="알트코인">알트코인</button>' +
+              '<button class="chip" type="button" data-quick-q="은행">은행</button>' +
+            '</div>' +
+            '<p class="search-hint" data-search-hint>' + (connected ? 'GenRank API에 연결됐습니다. 키워드를 검색하면 GenRank.com 카테고리 → 질문 → 실응답 보고서까지 이어집니다. 아래 질문도 지금 API 실응답으로 불러옵니다.' : '체험 모드 · 아래 2026-52주 공개 에디션 질문 3개를 바로 열 수 있습니다. API를 연결하면 전체 질문을 검색하고, 아래 질문도 실응답으로 불러옵니다.') + '</p>' +
           '</div>' +
           '<aside class="week-note" aria-label="이번 주 출처 지수">' +
             '<p class="note-label">이번 주 출처 지수 <span>2026-52</span></p>' + stats +
           '</aside>' +
         '</section>' +
 
-        (opts.connected ? '<section class="live-results" data-live-results hidden aria-live="polite"></section>' : '') +
+        (connected ? '<section class="live-results" data-live-results hidden aria-live="polite"></section>' : '') +
         savedHtml +
         '<section class="sample-section" data-demo-section>' +
           '<div class="section-head">' +
-            '<h2>2026-52주 질문 해부</h2>' +
-            '<p>공개 에디션 질문 페이지의 이름·출처를 스냅샷으로 정리했습니다. API를 연결하면 전체 질문을 실시간으로 분석합니다.</p>' +
+            '<h2 data-featured-title>' + esc(sectionTitle) + '</h2>' +
+            '<p data-featured-desc>' + esc(sectionDesc) + '</p>' +
           '</div>' +
-          '<ol class="question-index" data-search-results>' + rows + '</ol>' +
-          '<p class="no-result" data-no-result hidden>체험 질문에서 찾지 못했습니다. ' + (opts.connected ? '위 검색으로 GenRank API 전체 질문을 찾아보세요.' : 'API를 연결하면 GenRank.com의 전체 질문을 검색할 수 있습니다.') + '</p>' +
+          featuredStatus +
+          '<ol class="question-index" data-search-results data-featured-list>' + rows + '</ol>' +
+          '<p class="no-result" data-no-result hidden>검색어와 맞는 질문이 없습니다. ' + (connected ? '위 검색으로 GenRank API 전체 질문을 찾아보세요.' : 'API를 연결하면 GenRank.com의 전체 질문을 검색할 수 있습니다.') + '</p>' +
         '</section>' +
 
         '<section class="how" aria-label="읽는 법">' +
@@ -892,6 +1093,7 @@
             '<div class="how-item"><span class="how-no">03</span><h3>교차 인용</h3><p>여러 AI가 같은 출처를 봤는지 매트릭스로 확인합니다. 같은 출처를 공유했다는 것은 독립적인 검증이 아니라 근거가 한 곳에 기댔다는 신호일 수 있습니다.</p></div>' +
             '<div class="how-item"><span class="how-no">04</span><h3>인용 전 확인</h3><p>링크 상태와 페이지 제목을 실제로 확인하고, 인용 전에 열어 볼 원문 체크리스트를 만듭니다. 체크 상태는 이 브라우저에 저장됩니다.</p></div>' +
           '</div>' +
+          '<p class="how-more"><b>재방문 장치</b> — 질문을 ‘질문 저장’해 두면 측정 주가 바뀔 때 이전 스냅샷과 근거 점수·1차 출처·교차 인용률 변화를 비교해 주고, 보고서의 ‘공유용 근거 검증 브리프’는 Markdown·Slack 형식으로 한 번에 복사해 슬랙·노션·보고서에 붙여 넣을 수 있습니다.</p>' +
         '</section>' +
 
         '<section class="method-note" aria-label="데이터 안내">' +
@@ -1072,6 +1274,35 @@
     // 링크 검증에 보여 줄 링크 수
     var lcCount = Math.min(12, m.distinctUrls);
 
+    // 저장 스냅샷 대비 주간 변화(diff) — 측정 주가 바뀐 경우에만 표시
+    var diffHtml = '';
+    if (opts.diff && !opts.diff.sameWeek) {
+      var df = opts.diff;
+      diffHtml = '<section class="diff-box" aria-label="저장한 스냅샷과 주간 비교">' +
+        '<p class="diff-head"><span class="diff-kicker">주간 변화 감지</span> 저장한 시점(측정 주 ' + esc(df.prevWeek || '이전') + ')과 지금(' + esc(df.curWeek || '') + ')을 비교했습니다.' + (df.summary.length ? ' ' + esc(df.summary.join(' · ')) : ' 수치 변화는 없습니다.') + '</p>' +
+        '<ul class="diff-list">' + df.rows.map(function (row) {
+          var cls = row.delta > 0 ? 'is-up' : (row.delta < 0 ? 'is-down' : 'is-same');
+          var suf = row.pctLabel ? '%' : '';
+          var arrow = row.delta > 0 ? '▲' : (row.delta < 0 ? '▼' : '–');
+          return '<li class="' + cls + '"><span>' + esc(row.label) + '</span><b>' + row.prev + suf + ' → ' + row.cur + suf + '</b><i>' + arrow + ' ' + Math.abs(row.delta) + (row.pctLabel ? '%p' : row.unit) + '</i></li>';
+        }).join('') + '</ul>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-action="refresh-snapshot">현재 수치를 새 스냅샷으로 저장</button>' +
+      '</section>';
+    }
+
+    // 공유용 브리프
+    var briefMd = briefMarkdown(report, { url: opts.selfUrl || '' });
+    var briefHtml = '<section class="section" id="brief" aria-labelledby="h-brief">' +
+      '<header class="sec-head"><span class="sec-no">07</span><h2 id="h-brief">공유용 근거 검증 브리프</h2><p>발견·1차 출처·체크리스트를 그대로 슬랙·노션·보고서에 붙여 넣을 수 있게 정리했습니다. 한 번에 복사해 팀에 공유하세요.</p></header>' +
+      '<div class="brief-actions">' +
+        '<button class="btn btn-primary" type="button" data-action="copy-brief">Markdown 브리프 복사</button>' +
+        '<button class="btn" type="button" data-action="copy-brief-slack">Slack 형식으로 복사</button>' +
+      '</div>' +
+      '<details class="brief-details"><summary>브리프 미리 보기 (Markdown)</summary>' +
+        '<pre class="brief-pre" data-brief-pre>' + esc(briefMd) + '</pre>' +
+      '</details>' +
+    '</section>';
+
     var topbar = renderTopbar({ connected: !!opts.connected });
 
     var reportHtml = '' +
@@ -1089,10 +1320,12 @@
             '<button class="btn btn-ghost" type="button" data-action="bookmark" aria-pressed="' + (opts.isSaved ? 'true' : 'false') + '">' + (opts.isSaved ? '저장됨 ✓' : '질문 저장') + '</button>' +
             '<button class="btn btn-ghost" type="button" data-action="copy-link">링크 복사</button>' +
             '<button class="btn btn-ghost" type="button" data-action="copy-summary">요약 복사</button>' +
+            '<button class="btn btn-ghost" type="button" data-action="copy-brief">브리프 복사</button>' +
           '</div>' +
         '</article>' +
 
         (report.demoNote ? '<p class="demo-note">' + esc(report.demoNote) + '</p>' : '') +
+        diffHtml +
 
         '<section class="verdict" aria-label="근거 점검 요약">' +
           '<div class="verdict-score">' +
@@ -1173,6 +1406,8 @@
           '<div class="ck-foot"><span data-ck-count></span><button class="btn btn-ghost btn-sm" type="button" data-action="reset-checks">체크 초기화</button></div>' +
         '</section>' +
 
+        briefHtml +
+
       '</main>' +
       renderFooter({ week: weekMeta + method, methodology: report.methodology, questionUrl: q.url, sourcesUrl: report.baseline ? report.baseline.url : 'https://www.genrank.com/ko-kr/sources' });
 
@@ -1191,6 +1426,7 @@
     lines.push('[Citation Lens] ' + report.question.text);
     lines.push('GenRank.com ' + (report.demo ? (report.weekLabel || '2026-52') + '주' : (report.weekStart || '') + ' 주') + ' · AI 서비스 ' + m.totalModels + '곳 · 출처: GenRank.com');
     lines.push('근거 점검 점수 ' + m.score + '/100 (' + m.grade + ' · ' + m.gradeLabel + ') — Citation Lens 자체 지표');
+    if (m.headline) lines.push('한 줄 발견: ' + m.headline);
     lines.push(m.verdict.line);
     if (m.verdict.sub) lines.push(m.verdict.sub);
     lines.push('인용 ' + m.totalCitations + '건 · 고유 출처 ' + m.distinctDomains + '곳 · 함께 본 출처 ' + m.sharedDomains.length + '곳 · 출처 없는 답변 ' + m.uncitedModels.length + '곳');
@@ -1219,9 +1455,16 @@
     shortModelName: shortModelName,
     renderTopbar: renderTopbar,
     renderLanding: renderLanding,
+    renderQuestionRow: renderQuestionRow,
     renderReport: renderReport,
     renderFooter: renderFooter,
     summaryText: summaryText,
+    buildHeadline: buildHeadline,
+    snapshotOf: snapshotOf,
+    diffSnapshots: diffSnapshots,
+    briefMarkdown: briefMarkdown,
+    briefSlack: briefSlack,
+    weekTextOf: weekTextOf,
     safeUrl: safeUrl
   };
 });

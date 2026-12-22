@@ -8,6 +8,42 @@
 
 한 줄 소개: **“AI는 답을 내기 전에, 무엇을 읽었을까.”**
 
+## 화면
+
+### 첫 화면 — 누가, 어느 순간에 여는가 + 질문마다 ‘한 줄 발견’과 GenRank.com 직접 링크
+
+> **누가, 어느 순간에 여나** — AI 검색 답에 브랜드·제품·정책이 오를 때, 마케터·PR·에디터가 그 답의 근거가 독립적인지·1차 출처인지 10초 안에 확인해 슬랙·보고서에 붙여 넣는 순간.
+
+![Citation Lens 첫 화면 (체험 모드)](docs/screenshots/desktop-01-landing-viewport.png)
+
+![Citation Lens 첫 화면 전체 — 질문별 한 줄 발견과 GenRank.com 질문·카테고리 순위 링크](docs/screenshots/desktop-02-landing-full.png)
+
+### API 연결 시 첫 화면 — GenRank API 실응답을 먼저 불러옴
+
+배포본처럼 `GENRANK_API_KEY`가 연결된 서버에서는 첫 화면의 질문 3개를 **GenRank API v2 실응답**(`/questions/{slug}/results`)으로 불러와 분석합니다(12시간 브라우저 캐시, 새로고침 버튼). 실패하면 체험 스냅샷으로 폴백하고 이유와 재시도 버튼을 보여 줍니다.
+
+![API 연결 시 첫 화면 — GenRank API 실응답 질문](docs/screenshots/desktop-15-live-landing.png)
+
+### 보고서 — 근거 점검 요약 · 렌즈가 찾은 것 · 주간 변화(diff)
+
+| 보고서 상단 (요약 + 한 줄 발견) | 렌즈가 찾은 것 |
+| --- | --- |
+| ![보고서 상단](docs/screenshots/desktop-04-report-top.png) | ![렌즈가 찾은 것](docs/screenshots/desktop-06-findings.png) |
+
+| 관심 질문 저장 → 측정 주가 바뀌면 이전 스냅샷과 비교(주간 변화) | 모바일 보고서 상단 |
+| --- | --- |
+| ![주간 변화 diff](docs/screenshots/desktop-14-weekly-diff.png) | ![모바일 보고서](docs/screenshots/mobile-02-report-top.png) |
+
+| 근거 지도 (행 펼침) | 출처 성향 | 교차 인용 |
+| --- | --- | --- |
+| ![근거 지도](docs/screenshots/desktop-05-map-open.png) | ![출처 성향](docs/screenshots/desktop-07-bias.png) | ![교차 인용](docs/screenshots/desktop-08-cross.png) |
+
+| 인용 전 체크리스트 | 링크 검증 | 모바일 첫 화면 |
+| --- | --- | --- |
+| ![체크리스트](docs/screenshots/desktop-09-checklist.png) | ![링크 검증](docs/screenshots/desktop-10-linkcheck.png) | ![모바일 첫 화면](docs/screenshots/mobile-01-landing.png) |
+
+> 스크린샷은 `tests/verify.py`(Playwright E2E, 85개 검사)가 실제 화면을 캡처해 `docs/screenshots/`에 갱신합니다. `desktop-15`·`desktop-16`은 모의 GenRank 업스트림으로 검증한 실시간 흐름 화면입니다.
+
 ---
 
 ## 1. 무엇을 하는 서비스인가
@@ -16,18 +52,24 @@ AI에게 “합리적인 가격의 네트워크 치과 브랜드는?”을 물�
 
 | 화면 | 내용 |
 | --- | --- |
+| **첫 화면 질문 행** | 질문마다 **한 줄 핵심 발견**(예: “인용 65%가 업체·개인 사이트 편중 · 1차 출처 2건 · 교차 인용 31%”)과 **GenRank.com 질문 페이지 · 카테고리 순위 직접 링크**를 함께 보여 줍니다. API 연결 시 이 자리에 GenRank API 실응답 질문이 먼저 옵니다. |
 | **렌즈가 찾은 것** | 이 질문에서만 읽히는 5가지 발견 — 출처 편중, 2개 이상 AI가 함께 본 출처의 비율, 1차 출처 유무, 출처 없는 답변, 브랜드명이 제목에 든 인용, GenRank.com 자기 인용 등 |
 | **02 근거 지도** | 6개 AI별로 답변에 나온 이름(순위 순)과 인용 지문(출처 유형 색 블록). 행을 펼치면 인용 목록(원문 링크·유형·제목)과 **답변 원문**(API 연결 시) |
 | **03 출처 성향** | 이 질문의 인용이 9개 유형(공공·언론·참고자료·포털·블로그·커뮤니티·리뷰·중개·쇼핑·소셜·기타)에 어떻게 쏠렸는지, 같은 주 전체 출처 지수와 비교 |
 | **04 교차 인용** | 출처 × AI 매트릭스. “같은 출처를 여러 AI가 봤다 = 독립 검증”이 아니라 **근거가 한 곳에 기댔다는 신호**일 수 있음을 보여 주고, AI 쌍별 자카드 유사도 제공 |
 | **05 링크 검증** | 인용된 링크를 서버가 실제로 열어 현재 HTTP 상태와 페이지 제목을 확인. GenRank에 기록된 제목과 다르면 ‘제목 다름’ 표시 |
 | **06 인용 전 체크리스트** | 이 데이터에서 자동 생성된 확인 항목과 원문 링크. 체크 상태·저장한 질문은 브라우저 localStorage에만 저장 |
+| **07 공유용 근거 검증 브리프** | 발견·1차 출처·체크리스트를 **Markdown / Slack 형식으로 1클릭 복사**(미리 보기 포함). 슬랙·노션·보고서에 그대로 붙여 넣습니다 |
+| **질문 저장 → 주간 변화(diff)** | 질문을 저장하면 그 시점의 스냅샷(점수·1차 출처·교차 인용률·인용·고유 출처)을 브라우저에 함께 보관하고, **측정 주(`week_start`)가 바뀌면** 첫 화면과 보고서가 이전 스냅샷과 비교한 변화(▲▼)를 보여 줍니다. ‘현재 수치를 새 스냅샷으로 저장’으로 기준을 갱신합니다. |
 
 ### 왜 기존 ‘대시보드·순위표·AI 비교’와 다른가
 
 - 순위를 다시 그리거나 차트로 보여 주지 않습니다. **질문 단위 포렌식** — “이 답이 무엇을 인용했고, 그 근거가 독립적인가”를 봅니다.
+- **한 줄 발견이 먼저** — 첫 화면 질문 행마다 “인용 65%가 업체·개인 사이트 편중 · 1차 출처 2건”처럼 결론을 먼저 보여 줍니다(“첫 화면이 설명 위주”라는 지적 반영).
 - “출처 유형 구성 vs 이번 주 전체 출처 지수” 비교는 **이 질문에서만 읽히는 편중**을 드러냅니다. 예: 이커머스 질문은 인용 27건 중 23건(85%)이 업체·개인 블로그/안내 페이지, 1차 출처 0건.
 - **교차 인용 = 근거 독립성 점검**이라는 관점, **원문 링크 실시간 검증**(GenRank 데이터 + 외부 웹 데이터 결합), **인용 전 체크리스트**까지 이어집니다.
+- **재방문 장치** — 저장한 질문의 **측정 주 변경 감지(diff)**와 **실무용 근거 검증 브리프(Markdown/Slack) 1클릭 복사**. 보고서를 한 번 보고 끝나는 ‘출처 감사’가 아니라, 매주 다시 열어 변화를 추적하는 도구입니다.
+- 첫 화면 질문 행에서 **GenRank.com 질문 페이지·카테고리 순위로 바로 이동**할 수 있고, API 연결 시 첫 화면 질문은 **GenRank API 실응답**으로 불러옵니다.
 - GenRank.com 점수·순위가 아닌 **Citation Lens 자체 지표**임을 화면 곳곳과 산식에 명시하고, GenRank.com의 공식 발표·보증이 아님을 푸터에 고지합니다.
 
 ---
@@ -93,8 +135,8 @@ node server.js
 ### 캐시·갱신
 
 - **서버**: 성공한 GET 응답을 5분간 메모리 캐시(같은 요청 반복 시 `X-CitationLens-Cache: HIT`). 업스트림 장애 시 만료된 캐시가 있으면 `STALE`로 응답.
-- **브라우저**: 실시간 질문 결과를 `localStorage`에 `cl_live_v1:{slug}` (측정 주·원응답)로 저장 → 재방문 시 즉시 렌더 후, 연결 상태면 백그라운드로 최신 응답을 다시 받아 갱신(새 주 측정 반영).
-- **한도 보호**: `/questions/results`는 질문 1개당 사용자 하루/월 한도 1건을 씁니다. 질문 1개를 열 때   카테고리 검색(1) + 질문 목록(1) + 결과(1질문) + `/sources`(세션 1회) 정도만 호출합니다. 429 응답의 `Retry-After`를 화면에 안내합니다.
+- **브라우저**: 실시간 질문 결과를 `localStorage`에 `cl_live_v1:{slug}` (측정 주·원응답)로 저장 → 재방문 시 즉시 렌더 후, 방금 불러온 응답(5분 이내)이 아니면 백그라운드로 최신 응답을 다시 받아 갱신(새 주 측정 반영). 첫 화면 실응답 질문은 `cl_featured_v1:{slug}`에 12시간 캐시하고 ‘새로고침’ 버튼으로 강제 갱신합니다.
+- **한도 보호**: `/questions/results`는 질문 1개당 사용자 하루/월 한도 1건을 씁니다. 질문 1개를 열 때 카테고리 검색(1) + 질문 목록(1) + 결과(1질문) + `/sources`(세션 1회) 정도만 호출합니다. 첫 화면 실응답 질문은 하루 최대 3건(12시간 캐시)이고, 방금 받은 응답은 보고서에서 다시 호출하지 않습니다. 429 응답의 `Retry-After`를 화면에 안내하고 재시도 버튼을 제공합니다.
 
 ### API 연결 구조
 
@@ -151,7 +193,7 @@ GenRank.com 점수와 무관한 투명한 자체 지표(0–100)입니다. 보�
 - **키 비공개**: 서버 메모리(또는 환경변수)에만 보관. `/api/status`·화면·localStorage·캐시 어디에도 키를 기록하지 않으며, 로그에도 남기지 않습니다. 화면 연결 해제(`DELETE /api/key`) 즉시 메모리에서 지웁니다.
 - **프록시 화이트리스트**: `/api/genrank/*`는 문서에 있는 GET 경로(`categories*`, `questions/*/results`, `sources`, `models`, `runs`, `methodology`, `regions`, `entities/search|overview`)만 허용하고, 쿼리 파라미터·`language`(ko/en/ja)를 검증합니다.
 - **링크 검증 SSRF 방지**: http/https만, `localhost`·`.local`·`.internal`, 사설/링크로컬 IP(리터럴·DNS 해석 결과 모두), 리다이렉트 대상까지 차단. 최대 12 URL, 동시 4, URL당 5초 타임아웃, 응답 64KB까지만 읽어 `<title>`을 추출합니다.
-- **오류 처리**: 키 없음(401 `NO_KEY`), 잘못된 키(GenRank 401), 한도 초과(429 `RATE_LIMITED`/`QUOTA_EXCEEDED` + `Retry-After`), 인덱스 지연(503), 빈 결과, 네트워크 오류를 화면 문구로 안내. 실시간 질문 결과는 로컬 캐시로 폴백합니다.
+- **오류 처리(안내 + 재시도 버튼)**: 키 없음(401 `NO_KEY`), 잘못된 키(GenRank 401), 한도 초과(429 `RATE_LIMITED`/`QUOTA_EXCEEDED` + `Retry-After` 초 안내), 인덱스 지연(503), 빈 검색 결과(결과 0건 안내 + 같은 단어로 다시 검색), 빈 질문 결과(`EMPTY`), 네트워크 오류(`NETWORK`), 15초 응답 시간 초과(`TIMEOUT`), 절전 서버 지연(로딩 6초 뒤 “Render 무료 서버가 절전에서 깨는 중일 수 있습니다” 안내)을 화면 문구로 안내합니다. 실패한 검색·질문 목록·보고서·첫 화면 실응답·링크 검증에는 각각 **다시 시도 버튼**이 붙고, 실시간 질문 결과는 로컬 캐시로 폴백합니다. `tests/verify.py`가 모의 업스트림으로 429·빈 결과·재시도 회복까지 검증합니다.
 - **링크 검증의 한계**: 외부 사이트가 자동 요청을 거부(403/429)하면 ‘거부’로 표시됩니다. 같은 주 GenRank.com 자체가 Vercel 보안 페이지를 반환하면 ‘거부 429’로 표시될 수 있습니다(정상 동작).
 - **검색 노출**: `/`와 체험 질문 `/q/{slug}`는 서버에서 **SSR HTML**(본문·제목·설명·og:image·canonical·JSON-LD)을 넣어 응답합니다. `robots.txt`·`sitemap.xml` 제공, noindex 없음. 실시간 전용 질문은 클라이언트 렌더(초기 HTML에 로딩 문구) 후 메타를 갱신합니다.
 - **접근성**: 시맨틱 `<details>` 아코디언, 체크박스 라벨, 표 머리글, 스킵 링크, `focus-visible`, `prefers-reduced-motion` 대응.
@@ -171,10 +213,10 @@ monetization/genrank-citation-lens/
 ├── package.json        # start/check 스크립트 (dependencies 없음)
 ├── favicon.svg · og.png
 ├── docs/
-│   ├── screenshots/    # 데스크톱 1440·모바일 390·실시간 모의흐름 검수 스크린샷
+│   ├── screenshots/    # 데스크톱 1440·모바일 390·실시간 흐름·주간 diff 검수 스크린샷 (README에 embed)
 │   └── verify-result.json
 ├── tests/
-│   └── verify.py       # Playwright 로컬 E2E 검수 (65개 체크 + 모의 GenRank 업스트림으로 실시간 흐름 검증)
+│   └── verify.py       # Playwright 로컬 E2E 검수 (85개 체크 + 모의 GenRank 업스트림으로 실시간·429·빈 결과 흐름 검증)
 └── README.md
 ```
 
@@ -185,7 +227,7 @@ node --check server.js && node --check app.js && node --check lens-core.js && no
 python3 tests/verify.py     # Playwright Chromium 필요, docs/screenshots/ 갱신
 ```
 
-`tests/verify.py`는 모의 GenRank 업스트림(`GENRANK_API_BASE` 환경변수)으로 키 연결 → 카테고리 검색 → 질문 목록 → 실시간 보고서(원문·출처·기준선 비교) → 연결 해제까지 검증합니다.
+`tests/verify.py`는 모의 GenRank 업스트림(`GENRANK_API_BASE` 환경변수)으로 키 연결 → 첫 화면 실응답 질문 → 카테고리 검색 → 질문 목록 → 실시간 보고서(원문·출처·기준선 비교) → 429 한도 초과·빈 결과 안내와 재시도 → 연결 해제까지 검증하고, 체험 모드에서는 한 줄 발견·GenRank 링크·브리프 복사·주간 변화(diff)를 검증합니다(85개 검사).
 `GENRANK_API_BASE`는 테스트 전용이며 기본값은 `https://www.genrank.com/api/v2`입니다.
 
 ---

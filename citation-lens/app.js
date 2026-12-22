@@ -22,6 +22,9 @@
   var LS_SAVED = 'cl_saved_v1';
   var LS_LIVE = 'cl_live_v1:';
   var LS_BASELINE = 'cl_baseline_v1';
+  var LS_FEATURED = 'cl_featured_v1:';
+  var FEATURED_TTL_MS = 12 * 60 * 60 * 1000; // 첫 화면 실응답 질문 캐시 12시간
+  var FRESH_RAW_MS = 5 * 60 * 1000; // 방금 불러온 응답은 보고서에서 다시 호출하지 않음(한도 절약)
 
   var state = {
     serverAvailable: false,
@@ -30,6 +33,7 @@
     limits: null,
     current: null,
     baseline: null,
+    featured: null,
     liveSearch: { query: '', categories: null, category: null, questions: null, loading: false, error: null },
     lastSearchQuery: ''
   };
@@ -132,9 +136,11 @@
         slug: slug, text: r.question.text,
         week: r.demo ? (r.weekLabel || '2026-52') + '주' : (r.weekStart || ''),
         category: (r.question.categoryNames && r.question.categoryNames[0]) || '',
-        source: r.demo ? 'demo' : 'live'
+        source: r.demo ? 'demo' : 'live',
+        savedAt: Date.now(),
+        snapshot: Core.snapshotOf(r)
       });
-      toast('질문을 저장했습니다');
+      toast('질문을 저장했습니다 — 측정 주가 바뀌면 변화를 비교해 드립니다');
     }
     storeSet(LS_SAVED, saved.slice(0, 30));
     var btn = document.querySelector('[data-action="bookmark"]');
@@ -143,6 +149,59 @@
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       btn.textContent = on ? '저장됨 ✓' : '질문 저장';
     }
+  }
+
+  // ── 저장 스냅샷 · 측정 주 변화(diff) ──────────────────────────────────────
+  function selfUrl() {
+    if (!state.current) return '';
+    var slug = state.current.question.slug;
+    return isServer() ? location.origin + '/q/' + slug : location.href.split('#')[0] + '#/q/' + slug;
+  }
+  function currentSnapshotForSlug(s) {
+    if (state.current && state.current.question.slug === s.slug) return Core.snapshotOf(state.current);
+    try {
+      if (s.source === 'live') {
+        var lc = getLiveCache(s.slug) || getFeaturedCache(s.slug);
+        if (lc && lc.raw) return Core.snapshotOf(Core.analyze(lc.raw, { source: 'live', baseline: state.baseline || DEMO.baseline }));
+      }
+      if (DEMO.questions[s.slug]) return Core.snapshotOf(Core.analyze(DEMO.questions[s.slug], { source: 'demo', baseline: DEMO.baseline }));
+      var c2 = getLiveCache(s.slug) || getFeaturedCache(s.slug);
+      if (c2 && c2.raw) return Core.snapshotOf(Core.analyze(c2.raw, { source: 'live', baseline: state.baseline || DEMO.baseline }));
+    } catch (e) {}
+    return null;
+  }
+  function enrichedSaved() {
+    return getSaved().map(function (s) {
+      if (!s || !s.slug) return s;
+      var out = Object.assign({}, s);
+      if (s.snapshot) {
+        var cur = currentSnapshotForSlug(s);
+        if (cur) {
+          var d = Core.diffSnapshots(s.snapshot, cur);
+          if (d && !d.sameWeek) out.diff = d;
+        }
+      }
+      return out;
+    });
+  }
+  function diffForReport(report) {
+    var slug = report.question.slug;
+    var entry = getSaved().filter(function (s) { return s && s.slug === slug; })[0];
+    if (!entry || !entry.snapshot) return null;
+    var d = Core.diffSnapshots(entry.snapshot, Core.snapshotOf(report));
+    return (d && !d.sameWeek) ? d : null;
+  }
+  function refreshSnapshot() {
+    var r = state.current;
+    if (!r) return;
+    var saved = getSaved();
+    var i = saved.findIndex(function (s) { return s && s.slug === r.question.slug; });
+    if (i < 0) return;
+    saved[i].snapshot = Core.snapshotOf(r);
+    saved[i].week = r.demo ? (r.weekLabel || '2026-52') + '주' : (r.weekStart || '');
+    storeSet(LS_SAVED, saved);
+    renderReportHtml(r, '');
+    toast('저장한 스냅샷을 이번 측정 주 수치로 갱신했습니다');
   }
   function updateChecklistCount() {
     var el = document.querySelector('[data-ck-count]');
@@ -208,8 +267,22 @@
     state.limits = next;
   }
 
-  async function apiGet(path) {
-    var res = await fetch('/api/genrank/' + path, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+  async function apiGet(path, opts) {
+    opts = opts || {};
+    var ms = opts.timeout || 15000;
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms);
+    var res;
+    try {
+      res = await fetch('/api/genrank/' + path, { headers: { 'Accept': 'application/json' }, cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+      var ne = new Error((e && e.name === 'AbortError') ? '응답 시간 초과' : '네트워크 오류');
+      ne.code = (e && e.name === 'AbortError') ? 'TIMEOUT' : 'NETWORK';
+      throw ne;
+    }
+    if (timer) clearTimeout(timer);
     captureLimits(res);
     var data = null;
     try { data = await res.json(); } catch (e) { data = null; }
@@ -225,9 +298,13 @@
   function errMessage(err) {
     if (!err) return '알 수 없는 오류가 발생했습니다.';
     if (err.code === 'NO_KEY') return 'GenRank API 키가 연결되어 있지 않습니다. 상단의 ‘체험 모드 · API 연결’에서 키를 연결해 주세요.';
-    if (err.code === 'RATE_LIMITED') return '이번 분 요청 한도를 넘었습니다.' + (err.retryAfter ? ' ' + err.retryAfter + '초 뒤에 다시 시도해 주세요.' : ' 잠시 뒤 다시 시도해 주세요.');
-    if (err.code === 'QUOTA_EXCEEDED') return '오늘 또는 이번 달 API 한도를 다 썼습니다.' + (err.retryAfter ? ' ' + Math.ceil(err.retryAfter / 60) + '분 뒤에 다시 시도해 주세요.' : '');
-    if (err.code === 'UNAUTHORIZED') return 'GenRank API 키가 거부되었습니다. 키를 다시 확인해 주세요. (' + err.message + ')';
+    if (err.code === 'RATE_LIMITED' || err.status === 429) return '이번 분 요청 한도를 넘었습니다.' + (err.retryAfter ? ' ' + err.retryAfter + '초 뒤에 다시 시도해 주세요.' : ' 잠시 뒤 다시 시도해 주세요.');
+    if (err.code === 'QUOTA_EXCEEDED') return '오늘 또는 이번 달 API 한도를 다 썼습니다.' + (err.retryAfter ? ' ' + Math.ceil(err.retryAfter / 60) + '분 뒤에 다시 시도해 주세요.' : ' 내일 다시 시도해 주세요.');
+    if (err.code === 'UNAUTHORIZED' || err.status === 401) return 'GenRank API 키가 거부되었습니다. 키를 다시 확인해 주세요. (' + err.message + ')';
+    if (err.code === 'TIMEOUT') return '응답이 정해진 시간 안에 오지 않았습니다. Render 무료 서버가 절전에서 깨어나는 중이면 첫 요청이 최대 50초 걸릴 수 있습니다. 잠시 뒤 다시 시도해 주세요.';
+    if (err.code === 'NETWORK') return '네트워크에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+    if (err.code === 'EMPTY') return 'GenRank API가 빈 결과를 돌려줬습니다. 잠시 뒤 다시 시도해 주세요.';
+    if (err.code === 'UPSTREAM_ERROR' || err.status === 502) return 'GenRank.com API에 연결하지 못했습니다. 서버가 잠시 과부하이거나 네트워크가 끊겼을 수 있습니다. 잠시 뒤 다시 시도해 주세요.';
     if (err.code === 'UNAVAILABLE' || err.code === 'HTTP_503') return 'GenRank 인덱스가 지금 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.';
     if (err.code === 'NOT_FOUND' || err.code === 'HTTP_404') return 'GenRank 인덱스에서 이 질문을 찾지 못했습니다.';
     return err.message || '요청에 실패했습니다.';
@@ -338,13 +415,108 @@
   function renderLandingView() {
     state.current = null;
     setMeta({ title: DEFAULT_TITLE, desc: DEFAULT_DESC, url: isServer() ? location.origin + '/' : (isHttp() ? location.origin + location.pathname : ''), canonical: isServer() ? location.origin + '/' : (isHttp() ? location.origin + location.pathname : './') });
-    app.innerHTML = Core.renderLanding(DEMO, { connected: state.connected, saved: getSaved() });
+    app.innerHTML = Core.renderLanding(DEMO, { connected: state.connected, saved: enrichedSaved(), featured: state.featured });
     updateConnUI();
     var input = document.getElementById('q');
     if (input && state.lastSearchQuery) { input.value = state.lastSearchQuery; filterDemoRows(state.lastSearchQuery); }
+    if (state.connected) {
+      if (!state.featured || (state.featured.status !== 'ok' && state.featured.status !== 'partial')) {
+        loadFeaturedLive(false);
+      } else {
+        applyFeaturedToDom();
+      }
+    }
     if (state.connected && state.liveSearch.query) {
       restoreLiveSearchUI();
     }
+  }
+
+  // ── 첫 화면 실시간(GenRank API) 질문 ─────────────────────────────────────
+  function getFeaturedCache(slug) { return storeGet(LS_FEATURED + slug, null); }
+  function setFeaturedCache(slug, obj) { try { return storeSet(LS_FEATURED + slug, obj); } catch (e) { return false; } }
+
+  async function loadFeaturedLive(force) {
+    if (!state.connected || !isServer()) return;
+    var slugs = DEMO.order.slice(0, 3);
+    var now = Date.now();
+    var map = {};
+    var needFetch = [];
+    slugs.forEach(function (slug) {
+      var c = getFeaturedCache(slug);
+      if (c && c.raw) {
+        try {
+          map[slug] = Core.analyze(c.raw, { source: 'live', baseline: state.baseline || DEMO.baseline });
+          if (force || !c.fetched_at || (now - c.fetched_at) > FEATURED_TTL_MS) needFetch.push(slug);
+          return;
+        } catch (e) { /* 캐시가 깨졌으면 새로 받는다 */ }
+      }
+      needFetch.push(slug);
+    });
+    function collect() {
+      var items = slugs.map(function (s) { return map[s]; }).filter(Boolean);
+      var ws = null;
+      items.forEach(function (r) { if (r.weekStart && !ws) ws = r.weekStart; });
+      return { items: items, weekStart: ws };
+    }
+    if (!needFetch.length) {
+      var c0 = collect();
+      state.featured = { status: 'ok', items: c0.items, error: null, weekStart: c0.weekStart };
+      applyFeaturedToDom();
+      return;
+    }
+    if (!Object.keys(map).length) {
+      state.featured = { status: 'loading', items: null, error: null, weekStart: null };
+      applyFeaturedToDom();
+    }
+    try { await loadLiveBaseline(); } catch (e) {}
+    var errors = 0, lastErr = null;
+    await Promise.all(needFetch.map(function (slug) {
+      return apiGet('questions/' + encodeURIComponent(slug) + '/results?language=ko', { timeout: 20000 }).then(function (raw) {
+        if (!raw || !raw.question) throw Object.assign(new Error('질문 결과가 비어 있습니다.'), { code: 'EMPTY' });
+        setFeaturedCache(slug, { week_start: raw.question.week_start || null, fetched_at: Date.now(), raw: raw });
+        setLiveCache(slug, { week_start: raw.question.week_start || null, fetched_at: Date.now(), raw: raw });
+        map[slug] = Core.analyze(raw, { source: 'live', baseline: state.baseline || DEMO.baseline });
+      }).catch(function (err) { errors++; lastErr = err; });
+    }));
+    var c1 = collect();
+    if (c1.items.length) {
+      state.featured = { status: errors ? 'partial' : 'ok', items: c1.items, error: errors ? errMessage(lastErr) : null, weekStart: c1.weekStart };
+    } else {
+      state.featured = { status: 'error', items: null, error: errMessage(lastErr), weekStart: null };
+    }
+    applyFeaturedToDom();
+    if (errors && c1.items.length && lastErr && lastErr.code === 'RATE_LIMITED') {
+      toast('일부 질문은 한도 초과로 불러오지 못했습니다 (' + (lastErr.retryAfter ? lastErr.retryAfter + '초 뒤 재시도' : '잠시 뒤 재시도') + ')');
+    }
+  }
+
+  function applyFeaturedToDom() {
+    var f = state.featured || {};
+    var list = $('[data-featured-list]');
+    if (!list) return;
+    var titleEl = $('[data-featured-title]');
+    var descEl = $('[data-featured-desc]');
+    var statusEl = $('[data-featured-status]');
+    var live = f.items && f.items.length;
+    if (live) {
+      list.innerHTML = f.items.map(function (r, i) { return Core.renderQuestionRow(r, { index: i + 1, live: true }); }).join('');
+      if (titleEl) titleEl.textContent = '지금 GenRank API가 답한 질문';
+      if (descEl) descEl.textContent = '배포 서버가 GenRank API v2에서 지금 불러온 실응답입니다. 질문을 누르면 같은 응답으로 보고서를 엽니다.';
+      if (statusEl) {
+        statusEl.className = 'featured-status' + (f.status === 'partial' ? ' is-error' : ' is-ok');
+        statusEl.innerHTML = '<i class="conn-dot" aria-hidden="true"></i>GenRank API 실응답 · 측정 주 ' + Core.esc(f.weekStart || '') + ' · ' + f.items.length + '개 질문' +
+          (f.status === 'partial' && f.error ? ' — 일부 질문은 불러오지 못했습니다 (' + Core.esc(f.error) + ')' : '') +
+          ' <button class="btn btn-ghost btn-sm" type="button" data-action="retry-featured">새로고침</button>';
+      }
+    } else if (f.status === 'error') {
+      if (statusEl) {
+        statusEl.className = 'featured-status is-error';
+        statusEl.innerHTML = 'GenRank API 실응답을 불러오지 못했습니다 — ' + Core.esc(f.error || '오류') + ' 아래 2026-52주 스냅샷을 표시합니다. <button class="btn btn-ghost btn-sm" type="button" data-action="retry-featured">다시 시도</button>';
+      }
+    } else if (f.status === 'loading') {
+      if (statusEl) { statusEl.className = 'featured-status is-loading'; statusEl.textContent = 'GenRank API에서 실응답을 불러오는 중…'; }
+    }
+    filterDemoRows(state.lastSearchQuery);
   }
 
   // ── GenRank 실시간 검색 ──────────────────────────────────────────────────
@@ -388,19 +560,30 @@
     state.liveSearch.category = null;
     state.liveSearch.categories = null;
     state.liveSearch.questions = null;
+    state.liveSearch.loading = true;
+    state.liveSearch.error = null;
     liveMsg('<p class="lr-status">GenRank.com에서 ‘' + Core.esc(query) + '’를 찾는 중…</p>');
     try {
       var data = await apiGet('categories?language=ko&q=' + encodeURIComponent(query) + '&limit=12');
       var cats = (data && data.categories) || [];
       if (!cats.length) {
-        liveMsg('<div class="lr-head"><h2>GenRank.com 검색</h2><span class="lr-status">‘' + Core.esc(query) + '’</span></div><p class="lr-empty">GenRank.com 인덱스에서 맞는 카테고리를 찾지 못했습니다. 다른 단어로 검색해 보세요. (예: 치과, 임플란트, 스토어, 은행)</p>');
+        liveMsg('<div class="lr-head"><h2>GenRank.com 검색</h2><span class="lr-status">‘' + Core.esc(query) + '’ · 결과 0건</span></div>' +
+          '<p class="lr-empty">GenRank.com 인덱스에서 ‘' + Core.esc(query) + '’와 맞는 카테고리를 찾지 못했습니다. 다른 단어로 검색해 보세요. (예: 치과, 임플란트, 스토어, 은행)</p>' +
+          '<div class="lr-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="live-retry-search">같은 단어로 다시 검색</button><button class="btn btn-ghost btn-sm" type="button" data-live-clear>검색어 지우기</button></div>');
         return;
       }
       renderLiveCategories(cats, query);
       var sec = $('[data-demo-section]');
       if (sec && window.scrollY < 120) { try { liveBox().scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
     } catch (err) {
-      liveMsg('<div class="lr-head"><h2>GenRank.com 검색</h2></div><p class="lr-error">' + Core.esc(errMessage(err)) + '</p>');
+      var msg = errMessage(err);
+      state.liveSearch.error = msg;
+      liveMsg('<div class="lr-head"><h2>GenRank.com 검색</h2><span class="lr-status">‘' + Core.esc(query) + '’ · 실패</span></div>' +
+        '<p class="lr-error">' + Core.esc(msg) + '</p>' +
+        '<div class="lr-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="live-retry-search">다시 검색</button>' +
+        (state.connected ? '' : '<button class="btn btn-ghost btn-sm" type="button" data-action="open-connect">API 키 연결</button>') + '</div>');
+    } finally {
+      state.liveSearch.loading = false;
     }
   }
   async function loadLiveQuestions(catKey) {
@@ -410,9 +593,17 @@
     liveMsg('<p class="lr-status">‘' + Core.esc(nm) + '’ 질문을 불러오는 중…</p>');
     try {
       var data = await apiGet('categories/' + encodeURIComponent(catKey) + '/questions?language=ko&limit=20');
-      renderLiveQuestions((data && data.questions) || [], nm, catKey);
+      var qs = (data && data.questions) || [];
+      if (!qs.length) {
+        liveMsg('<div class="lr-head"><h2>' + Core.esc(nm) + '</h2><button class="btn btn-ghost btn-sm" type="button" data-live-back>← 카테고리로</button></div>' +
+          '<p class="lr-empty">이 카테고리에는 지금 읽을 수 있는 질문이 없습니다. 다른 카테고리를 골라 보세요.</p>');
+        return;
+      }
+      renderLiveQuestions(qs, nm, catKey);
     } catch (err) {
-      liveMsg('<div class="lr-head"><h2>' + Core.esc(nm) + '</h2><button class="btn btn-ghost btn-sm" type="button" data-live-back>← 카테고리로</button></div><p class="lr-error">' + Core.esc(errMessage(err)) + '</p>');
+      liveMsg('<div class="lr-head"><h2>' + Core.esc(nm) + '</h2><button class="btn btn-ghost btn-sm" type="button" data-live-back>← 카테고리로</button></div>' +
+        '<p class="lr-error">' + Core.esc(errMessage(err)) + '</p>' +
+        '<div class="lr-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="live-retry-cat" data-cat="' + Core.attr(catKey) + '">질문 목록 다시 불러오기</button></div>');
     }
   }
   function restoreLiveSearchUI() {
@@ -464,11 +655,19 @@
     app.innerHTML = Core.renderReport(report, {
       connected: state.connected,
       isSaved: isSavedSlug(slug),
-      checked: getChecksFor(slug)
+      checked: getChecksFor(slug),
+      diff: diffForReport(report),
+      selfUrl: selfUrl()
     });
     updateConnUI();
     updateChecklistCount();
     updateReportMeta(report);
+  }
+  function slowHint(sel) {
+    setTimeout(function () {
+      var el = document.querySelector(sel);
+      if (el) el.hidden = false;
+    }, 6000);
   }
   async function renderLiveReportView(slug, opts) {
     opts = opts || {};
@@ -479,6 +678,8 @@
         var rep0 = Core.analyze(cached.raw, { source: 'live', baseline: base0 });
         renderReportHtml(rep0, '저장된 응답입니다 (측정 주 ' + (cached.week_start || rep0.weekStart || '') + ').');
         if (!state.connected) return;
+        var age = Date.now() - (cached.fetched_at || 0);
+        if (age < FRESH_RAW_MS) return; // 방금 불러온 응답이면 다시 호출하지 않음(한도 절약)
         // 최신 응답 백그라운드 갱신
         fetchLiveReport(slug, { background: true });
         return;
@@ -498,7 +699,9 @@
       );
       return;
     }
-    app.innerHTML = panelHtml('<p class="loading-line">GenRank.com API에서 질문 결과를 불러오는 중…</p><p class="muted">질문 슬러그: <code>' + Core.esc(slug) + '</code></p>', { crumb: slug });
+    app.innerHTML = panelHtml('<p class="loading-line">GenRank.com API에서 질문 결과를 불러오는 중…</p><p class="muted">질문 슬러그: <code>' + Core.esc(slug) + '</code></p>' +
+      '<p class="loading-slow" data-slow-hint hidden>10초 넘게 걸리고 있습니다. Render 무료 서버가 절전에서 깨는 중이면 첫 요청이 최대 50초 걸릴 수 있습니다. 이 화면은 그대로 두면 응답이 오는 대로 보고서를 그립니다.</p>', { crumb: slug });
+    slowHint('[data-slow-hint]');
     await fetchLiveReport(slug, {});
   }
   async function fetchLiveReport(slug, opts) {
@@ -603,7 +806,8 @@
       if (counts.fail) parts.push(counts.fail + '곳 응답 없음');
       container.innerHTML = '<p class="lc-summary">' + list.length + '곳 확인 · ' + parts.join(' · ') + ' — 제목은 지금 페이지의 실제 제목과 GenRank 기록을 비교했습니다.</p><ul class="lc-list">' + rows + '</ul>';
     } catch (err) {
-      container.innerHTML = '<p class="lc-msg is-error">' + Core.esc(err.message || '링크 검증에 실패했습니다.') + '</p>';
+      container.innerHTML = '<p class="lc-msg is-error">' + Core.esc(err.message || '링크 검증에 실패했습니다.') + '</p>' +
+        '<div class="lr-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="linkcheck">다시 시도</button></div>';
     } finally {
       btn.disabled = false; btn.textContent = origText;
     }
@@ -649,6 +853,18 @@
         if (state.current) copyText(Core.summaryText(state.current), '분석 요약을 복사했습니다');
         return;
       }
+      if (action === 'copy-brief') {
+        if (state.current) copyText(Core.briefMarkdown(state.current, { url: selfUrl() }), 'Markdown 브리프를 복사했습니다 — 슬랙·노션·보고서에 붙여 넣으세요');
+        return;
+      }
+      if (action === 'copy-brief-slack') {
+        if (state.current) copyText(Core.briefSlack(state.current, { url: selfUrl() }), 'Slack 형식 브리프를 복사했습니다');
+        return;
+      }
+      if (action === 'refresh-snapshot') { refreshSnapshot(); return; }
+      if (action === 'retry-featured') { loadFeaturedLive(true); return; }
+      if (action === 'live-retry-search') { if (state.liveSearch.query) runLiveSearch(state.liveSearch.query); return; }
+      if (action === 'live-retry-cat') { loadLiveQuestions(act.getAttribute('data-cat') || ''); return; }
       if (action === 'reset-checks') {
         if (state.current) {
           setChecksFor(state.current.question.slug, {});
@@ -667,6 +883,28 @@
     if (backBtn) { var cats = state.liveSearch.categories || []; renderLiveCategories(cats, state.liveSearch.query || ''); return; }
     var qBtn = t.closest('[data-live-slug]');
     if (qBtn) { navigate('/q/' + qBtn.getAttribute('data-live-slug')); return; }
+    var clearBtn = t.closest('[data-live-clear]');
+    if (clearBtn) {
+      state.lastSearchQuery = '';
+      state.liveSearch.query = '';
+      var box = liveBox(); if (box) { box.hidden = true; box.innerHTML = ''; }
+      var qi = document.getElementById('q'); if (qi) { qi.value = ''; qi.focus(); }
+      filterDemoRows('');
+      return;
+    }
+    var chips = t.closest('[data-quick-q]');
+    if (chips) {
+      var qq = chips.getAttribute('data-quick-q') || '';
+      var inp = document.getElementById('q');
+      if (inp) inp.value = qq;
+      state.lastSearchQuery = qq;
+      if (state.connected && qq) { runLiveSearch(qq); return; }
+      var vis = filterDemoRows(qq);
+      if (vis === 0) toast('체험 질문에서 찾지 못했습니다. API를 연결하면 전체 질문을 검색합니다');
+      var sec = $('[data-demo-section]');
+      if (sec) { try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+      return;
+    }
 
     if (dialog && e.target === dialog) { dialog.close(); }
   });
@@ -728,8 +966,9 @@
 
   // 테스트·디버그용 (읽기 전용)
   window.CitationLens = {
-    getState: function () { return { serverAvailable: state.serverAvailable, connected: state.connected, keySource: state.keySource, limits: state.limits, currentSlug: state.current && state.current.question.slug, source: state.current && state.current.source, errors: window.__lensErrors.slice() }; },
+    getState: function () { return { serverAvailable: state.serverAvailable, connected: state.connected, keySource: state.keySource, limits: state.limits, currentSlug: state.current && state.current.question.slug, source: state.current && state.current.source, featured: state.featured ? { status: state.featured.status, count: state.featured.items ? state.featured.items.length : 0, weekStart: state.featured.weekStart || null, error: state.featured.error || null } : null, liveSearch: { query: state.liveSearch.query, error: state.liveSearch.error || null }, errors: window.__lensErrors.slice() }; },
     getCurrentReport: function () { return state.current; },
+    getSaved: function () { return enrichedSaved(); },
     navigate: navigate
   };
 })();
