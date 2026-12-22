@@ -1,0 +1,36 @@
+{
+  "base_url": "https://citation-lens.onrender.com",
+  "video_seconds": 115.56,
+  "gap_seconds": 1.5,
+  "starts": [
+    3.713,
+    16.343,
+    27.593,
+    43.463,
+    57.263,
+    77.333,
+    91.033,
+    103.683
+  ],
+  "narration_seconds": [
+    11.13,
+    9.75,
+    14.37,
+    12.3,
+    18.57,
+    12.2,
+    11.15,
+    9.28
+  ],
+  "captions": [
+    "AI는 답을 내기 전에, 무엇을 읽었을까?",
+    "질문 하나 → 6개 AI 답변의 인용 출처를 해부",
+    "근거 점검 점수 62점 — 렌즈가 찾은 5가지",
+    "02 근거 지도 — AI별 답변과 인용 지문",
+    "03 출처 성향 · 04 교차 인용",
+    "05 링크 검증 · 06 인용 전 체크리스트",
+    "GenRank API 실시간 검색 — ‘치과’",
+    "지금 체험: citation-lens.onrender.com · 출처: GenRank.com"
+  ],
+  "video_path": "/workspace/monetization/genrank-citation-lens/docs/demo-video/raw/page@2e6a0442f57b48c92e6e9636e230a9b2.webm"
+}

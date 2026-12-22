@@ -3,6 +3,8 @@
 > **GenRank.com 개발 트랙 공모전(2027, 1/11 마감) 출품용 MVP**
 > 질문 하나로 6개 AI 서비스 답변의 **인용 출처를 유형별로 해부**하고, **교차 인용·출처 편중·원문 링크 상태**를 확인하는 웹 앱입니다.
 > 데이터 출처: [GenRank.com](https://www.genrank.com/ko-kr) 공개 API v2 · 공개 에디션 2026-52주
+>
+> **공개 배포** <https://citation-lens.onrender.com> · **정적 체험판(GitHub Pages)** <https://wonjin990101-afk.github.io/won.jin/citation-lens/> · **시연 영상(1:56)** <https://youtu.be/T6kw-kn46Tw>
 
 한 줄 소개: **“AI는 답을 내기 전에, 무엇을 읽었을까.”**
 
@@ -190,22 +192,29 @@ python3 tests/verify.py     # Playwright Chromium 필요, docs/screenshots/ 갱�
 
 ## 8. 배포 안내
 
-- **Node 서버 배포(권장)**: Render / Railway / Fly.io / 자체 VPS 등에서 `node server.js` 실행.
-  - 환경변수: `GENRANK_API_KEY=grk_...` (필수 아님 — 없으면 체험 모드로 열리고 화면에서 키 연결 가능), `PORT`(플랫폼이 지정).
-  - HTTPS 종료는 플랫폼 프록시가 처리하며 `X-Forwarded-Proto`/`Host`를 사용해 canonical·og:url을 생성합니다.
-- **정적 호스팅만 쓰는 경우**(GitHub Pages 등): 체험 모드·SSR 없이 `index.html` 해시 라우팅만 동작합니다. API 연결·링크 검증·서버사전렌더가 필요하므로 Node 서버 호스팅을 권장합니다.
+### 실제 배포 (2026-12-22)
+
+| 항목 | 내용 |
+| --- | --- |
+| 공개 배포 | <https://citation-lens.onrender.com> — Render Web Service `citation-lens` (Singapore, 무료 플랜) |
+| 소스 저장소 | <https://github.com/wonjin990101-afk/won.jin/tree/main/citation-lens> (공개) |
+| Render 설정 | Root Directory `citation-lens` · Build `node --check server.js` · Start `node server.js` · 환경변수 `GENRANK_API_KEY`(Render 대시보드에만 저장, 저장소·화면에 없음) |
+| 정적 체험판 | <https://wonjin990101-afk.github.io/won.jin/citation-lens/> — GitHub Pages, 체험 모드(해시 라우팅 `#/q/{slug}`)만 동작 |
+| 시연 영상 | <https://youtu.be/T6kw-kn46Tw> (1:56, 나레이션·한국어 자막 오버레이) |
+
+- **무료 인스턴스 절전**: Render 무료 웹 서비스는 15분 이상 요청이 없으면 잠들어 첫 요청이 50초 이상 걸립니다. 공모전 결과 발표(2027-01-19) 전까지 작업 공간의 5분 간격 상태 점검(`scheduled-actions/🌐-citation-lens-배포-깨어-있기`)이 `/api/status`를 호출해 깨어 있게 유지합니다.
+- **Node 서버 배포(일반)**: Render / Railway / Fly.io / 자체 VPS 등에서 `node server.js` 실행. 환경변수: `GENRANK_API_KEY`(없으면 체험 모드로 열리고 화면에서 키 연결 가능), `PORT`(플랫폼이 지정). HTTPS 종료는 플랫폼 프록시가 처리하며 `X-Forwarded-Proto`/`Host`를 사용해 canonical·og:url을 생성합니다.
+- **정적 호스팅만 쓰는 경우**(GitHub Pages 등): `index.html`이 `*.github.io` 호스트를 감지해 해시 라우팅 체험 모드(`#/q/{slug}`)로 동작합니다. API 연결·링크 검증·서버사전렌더(SSR)는 Node 서버 배포에서만 동작합니다.
 - 공모전 제출: 공개 배포 주소 + GitHub 공개 저장소의 커밋 주소 + 시연 영상(YouTube 등 공개) + 작품 이름·설명. **저장소에 API 키를 올리지 마세요.**
 
 ---
 
-## 9. 다음 단계 — 진원님께
+## 9. 공모전 제출 현황
 
-1. **GenRank 가입·키 발급** (약 5분): [genrank.com/ko-kr/contest](https://www.genrank.com/ko-kr/contest)에서 Google 로그인 → 개발 트랙 참가 등록 + 문자 인증 → [genrank.com/api-key](https://www.genrank.com/api-key)에서 키 발급(`grk_` + 64자, 한 번만 표시). 개발 트랙 등록 시 한도가 분 30 / 하루 1,000 / 한 달 10,000건으로 상향됩니다.
-2. **키 넣고 확인**: 로컬 `node server.js` → 상단 `API 연결`에 키 입력(또는 `GENRANK_API_KEY` 환경변수) → 실시간 검색으로 질문 검색·분석이 되는지 확인. 키는 화면·저장소에 남지 않습니다.
-3. **배포**: 이 폴더를 공개 GitHub 저장소에 올리고 Node 서버로 배포한 뒤, 배포 환경변수 `GENRANK_API_KEY`에 키 등록.
-4. **시연 영상(2~3분 권장)**:
-   - 체험 모드 치과 질문 → 렌즈가 찾은 것(기타 65%·함께 본 출처 31%·GenRank 자기 인용 3회) → 근거 지도 행 펼쳐 인용·원문 확인 → 출처 성향 vs 전체 지수 → 교차 인용 매트릭스 → 링크 검증 실행 → 체크리스트 → API 연결 → 실시간 질문 검색·분석.
-5. **제출 마감 전 재제출 가능**: 예선 1차 점수·심사평(제출 화면)을 보고 개선해 다시 제출.
+- 참가 번호 `0378` · 개발 트랙 · 마감 2027-01-11 (예선 통과 발표 2027-01-05, 최종 발표 2027-01-19).
+- 제출 항목: 작품 이름 / GitHub 커밋 주소 / 배포 주소 / 시연 영상 주소 / 설명(2,000자 이내) / 쓴 AI 도구와 남의 자료.
+- 배포·영상·설명 준비 완료 후 제출하면 AI 심사위원 6명의 **1차 점수와 심사평**이 제출 화면과 작품 페이지에 나옵니다. 마감 전까지 고쳐서 다시 낼 수 있고, 마지막에 낸 작품을 심사합니다.
+- 시연 영상 제작: `docs/demo-video/record_demo.py`가 실제 배포본을 Playwright로 녹화하고 `docs/demo-video/audio/s1~s8.mp3`(AI 음성 합성 나레이션)와 자막 오버레이를 얹습니다.
 
 ---
 
@@ -214,4 +223,5 @@ python3 tests/verify.py     # Playwright Chromium 필요, docs/screenshots/ 갱�
 - **데이터 출처**: GenRank.com ([genrank.com/ko-kr](https://www.genrank.com/ko-kr)) — 공개 질문 페이지 3곳(2026-52주, 2026-12-20 측정, 방법론 v7.2)과 공개 출처 지수 2026-52주. 라이선스 안내에 따라 출처를 표기했으며, GenRank.com의 점수·순위를 재가공한 것이 아니라 인용 목록을 분류·분석한 것입니다.
 - **GenRank.com 비보증 고지**: 이 서비스는 GenRank.com의 공식 발표나 보증이 아니며, 어떤 브랜드·순위도 평가·보증하지 않습니다. AI 추천 순위를 품질·판매 순위처럼 표현하지 않습니다.
 - **제작 도구**: 코드·문구·디자인은 AI 코딩 도구(Claude)와 함께 작성했습니다. 출처 분류 규칙·점수 산식·화면 구성은 이 서비스 목적에 맞게 직접 설계했습니다. 외부 이미지·폰트 파일 없이 시스템 폰트(Noto Serif/Sans CJK KR 등)와 자체 SVG/Pillow 생성 `og.png`만 사용합니다.
+- **시연 영상**: 실제 배포본 화면을 Playwright로 녹화하고, AI 음성 합성 나레이션과 자막 오버레이, 생성형 AI 도구(Claude)로 만든 설명 문구를 사용했습니다. `docs/demo-video/`에 스크립트·음성 파일이 있습니다.
 - **한계**: 질문 단위 표본이 작아 방향성 지표입니다. 인용 유형은 API가 null일 때 추정이며 화면에 ‘추정’으로 표시됩니다. 데모의 일부 출처는 공개 페이지 접힘으로 생략(상단 안내). 링크 검증은 서버 네트워크 환경에 따라 사이트가 요청을 거부할 수 있습니다.
