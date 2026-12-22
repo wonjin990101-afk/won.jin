@@ -577,9 +577,9 @@ function buildQuestionCopy(m) {
   let h1, sub, title, description, ogTitle, ogImageAlt, share;
   if (variant === 'dehumidifier') {
     h1 = '우리 집 ' + baseKwh + 'kWh 기준, AI 1위 ' + brand + ' ' + itemFull + ' 평균(' + fmt2(aKwh) + 'kWh)은 ' + thresholdPhrase + ' 미언급 최저 모델(' + fmt2(cKwh) + 'kWh)과 1년 ' + fmtWon(annualDiffAC) + '원 차이';
-    sub = '공시 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳(' + pct1(cv.mentionPct) + '%)뿐 · ' + brand + ' 평균(+' + fmtWon(dA) + '원/월)과 미언급 최저 ' + cBrand + ' ' + cModel + '(' + C.grade + '등급, ' + C.completed_at + ' 공시, +' + fmtWon(dC) + '원/월) 실측 대결';
+    sub = '공시 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳(' + pct1(cv.mentionPct) + '%)뿐 · ' + brand + ' 평균(+' + fmtWon(dA) + '원/월)과 미언급 최저 ' + cBrand + ' ' + cModel + '(' + C.grade + '등급, ' + C.completed_at + ' 공시, +' + fmtWon(dC) + '원/월) 공시 실측 비교';
     title = '제습기 1년 전기요금 실측 | AI 1위 ' + brand + ' 평균 vs 미언급 최저 모델 연 ' + fmtWon(annualDiffAC) + '원 차이 — 한 달 뒤 고지서';
-    description = h1 + ' · ' + sub;
+    description = '우리 집 ' + baseKwh + 'kWh 기준 AI 1위 ' + brand + ' ' + itemFull + ' 평균(' + fmt2(aKwh) + 'kWh)은 ' + thresholdPhrase + ' 미언급 최저 모델(' + fmt2(cKwh) + 'kWh)과 1년 ' + fmtWon(annualDiffAC) + '원 차이. 공시 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳(' + pct1(cv.mentionPct) + '%)뿐.';
     ogTitle = '우리 집 ' + baseKwh + 'kWh 기준 제습기 고지서: AI 1위 ' + brand + ' 평균 vs 미언급 최저 모델 연 ' + fmtWon(annualDiffAC) + '원 차이';
     ogImageAlt = '제습기 1년 전기요금 실측 — AI 1위 ' + brand + ' 제습기 평균 ' + fmt2(aKwh) + 'kWh vs 미언급 최저 ' + fmt2(cKwh) + 'kWh, 1년 ' + fmtWon(annualDiffAC) + '원 차이 영수증 카드';
     share = '[한 달 뒤 고지서] 우리 집 ' + baseKwh + 'kWh에 AI 1위 ' + brand + ' 제습기(평균 ' + fmt2(aKwh) + 'kWh)를 더하면 ' + shareThreshold + ' 월 +' + fmtWon(dA) + '원, AI가 한 번도 언급 안 한 최저 전력 모델(' + shortBrandName(cBrand) + ' ' + cModel + ', ' + fmt2(cKwh) + 'kWh)과 1년 ' + fmtWon(annualDiffAC) + '원 차이가 납니다.';
@@ -587,7 +587,7 @@ function buildQuestionCopy(m) {
     h1 = '우리 집 ' + baseKwh + 'kWh 기준, AI 추천 1위 ' + brand + '의 최근 1등급 최저 모델(' + fmt2(g1Kwh) + 'kWh)이 자사 평균(' + fmt2(aKwh) + 'kWh)보다 전력을 ' + pct1(pctMore) + '% 더 씀';
     sub = '공시 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳(' + pct1(cv.mentionPct) + '%)뿐 · ' + brand + ' 평균(+' + fmtWon(dA) + '원/월)과 자사 최저 ' + B.model + '(' + fmt2(B.monthly_kwh) + 'kWh, ' + B.completed_at + ', +' + fmtWon(dB) + '원/월)는 연간 ' + fmtWon(annualDiffAB) + '원 격차';
     title = '공기청정기 1년 전기요금 실측 | ' + brand + ' 평균 ' + fmt2(aKwh) + 'kWh vs 최근 1등급 최저 ' + fmt2(g1Kwh) + 'kWh 전력 격차 — 한 달 뒤 고지서';
-    description = h1 + ' · ' + sub;
+    description = '우리 집 ' + baseKwh + 'kWh 기준 AI 추천 1위 ' + brand + '의 최근 1등급 최저 모델(' + fmt2(g1Kwh) + 'kWh)이 자사 평균(' + fmt2(aKwh) + 'kWh)보다 전력을 ' + pct1(pctMore) + '% 더 씀. 공시 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳(' + pct1(cv.mentionPct) + '%)뿐.';
     ogTitle = '우리 집 ' + baseKwh + 'kWh 공기청정기 고지서: AI 1위 ' + brand + ' 평균보다 최근 1등급 최저 모델이 전력 ' + pct1(pctMore) + '% 더 씀';
     ogImageAlt = '공기청정기 1년 전기요금 실측 — 위닉스 평균 ' + fmt2(aKwh) + 'kWh vs 최근 1등급 최저 ' + fmt2(g1Kwh) + 'kWh 전력 ' + pct1(pctMore) + '% 더 씀 영수증 카드';
     share = '[한 달 뒤 고지서] 공기청정기 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳뿐. AI 1위 ' + brand + '조차 최근 1등급 최저 모델(' + fmt2(g1Kwh) + 'kWh)이 자사 평균(' + fmt2(aKwh) + 'kWh)보다 전력을 ' + pct1(pctMore) + '% 더 쓰고, 자사 최저 모델(' + fmt2(B.monthly_kwh) + 'kWh)과는 1년 ' + fmtWon(annualDiffAB) + '원 차이입니다.';
@@ -596,7 +596,7 @@ function buildQuestionCopy(m) {
     sub = '공시 ' + cv.totalBrands + '개 브랜드 중 AI 언급은 ' + cv.mentionedBrands + '곳(' + fmtPctTrim(cv.mentionPct) + '%) · ' + brand + ' 평균(+' + fmtWon(dA) + '원/월)과 ' + String(C.completed_at || '').slice(0, 4) + '년 공시 최저 ' + cModel + '(+' + fmtWon(dC) + '원/월) 실측 비교' +
       (rec ? ' (최근 24개월 최저 ' + shortBrandName(rec.brand) + ' ' + rec.model + ' ' + fmt2(rec.monthly_kwh) + 'kWh, +' + fmtWon(recDelta) + '원/월)' : '');
     title = '진공청소기 1년 전기요금 실측 | AI 1위 ' + brand + ' 평균 vs 공시 최저 모델 연 ' + fmtWon(annualDiffAC) + '원 차이 — 한 달 뒤 고지서';
-    description = h1 + ' · ' + sub;
+    description = '우리 집 ' + baseKwh + 'kWh 기준 AI 1위 ' + brand + ' 청소기 평균(' + fmt2(aKwh) + 'kWh)은 공시 최저 모델(' + cModel + ', ' + fmt2(cKwh) + 'kWh)과 1년 ' + fmtWon(annualDiffAC) + '원 차이 — 공시 ' + gr.modelCount + '개 모델 중 1등급은 ' + gr.grade1Count + '개.';
     ogTitle = '우리 집 ' + baseKwh + 'kWh 청소기 고지서: AI 1위 ' + brand + ' 평균 vs 공시 최저 모델 연 ' + fmtWon(annualDiffAC) + '원 차이';
     ogImageAlt = '진공청소기 1년 전기요금 실측 — AI 1위 ' + brand + ' 평균 ' + fmt2(aKwh) + 'kWh vs 공시 최저 ' + fmt2(cKwh) + 'kWh, 1년 ' + fmtWon(annualDiffAC) + '원 차이 영수증 카드';
     share = '[한 달 뒤 고지서] 공시 청소기 ' + gr.modelCount + '개 모델 중 1등급은 ' + gr.grade1Count + '개! AI 1위 ' + brand + ' 청소기 평균(' + fmt2(aKwh) + 'kWh, +' + fmtWon(dA) + '원/월)과 공시 최저 모델(' + cModel + ', ' + fmt2(cKwh) + 'kWh, +' + fmtWon(dC) + '원/월)은 1년 고지서 ' + fmtWon(annualDiffAC) + '원 차이입니다.';
@@ -707,7 +707,7 @@ section.block h2{font-size:1.08rem;margin:0 0 8px;padding-bottom:4px;border-bott
 .compare-note{margin:6px 0 0;font-size:.76rem;color:var(--muted)}
 .cross-cards{margin-top:22px}
 .cross-cards h2{font-size:1.06rem;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
-.cross-card{border:1px solid var(--ink);border-left:5px solid var(--accent);background:var(--card);padding:10px 11px;margin:0 0 10px}
+.cross-card{border:1px solid var(--ink);border-top:4px solid var(--accent);background:var(--card);padding:10px 11px;margin:0 0 10px}
 .cross-card h3{font-size:.98rem;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}
 .cross-body{margin:0 0 6px;font-size:.88rem}
 .cross-body strong{font-variant-numeric:tabular-nums}
@@ -752,8 +752,9 @@ footer.foot a{color:var(--ink-2)}
   .states-note{font-size:.71rem;line-height:1.4;margin-top:4px}
   .control{margin-top:9px;padding:8px 10px}
   .receipt{margin-top:9px}
-  .actions{display:grid;grid-template-columns:1fr}
-  .act{width:100%}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .actions .act{width:100%;padding:6px 8px;line-height:1.25;text-align:center}
+  .actions .act:nth-child(5){grid-column:1 / -1}
   .breakdown{font-size:.82rem}
 }
 @media (max-width: 390px) { main { padding: 0 var(--space-md); } h1 { font-size: clamp(1.25rem, 4.8vw, 1.5rem); line-height: 1.32; } .receipt-card { padding: 12px; } }
@@ -787,7 +788,7 @@ function pageShell(opts) {
     o.ogImage ? '<meta property="og:image" content="' + esc(o.ogImage) + '">' : '',
     o.ogImage ? '<meta property="og:image:width" content="1200">' : '',
     o.ogImage ? '<meta property="og:image:height" content="630">' : '',
-    o.ogImage ? '<meta property="og:image:type" content="image/svg+xml">' : '',
+    o.ogImage ? '<meta property="og:image:type" content="image/png">' : '',
     o.ogImage ? '<meta property="og:image:alt" content="' + esc(o.ogImageAlt || '한 달 뒤 고지서 — AI 추천 가전의 월 추가 전기요금 영수증') + '">' : '',
     o.ogImage ? '<meta name="twitter:card" content="summary_large_image">' : '',
     o.ogImage ? '<meta name="twitter:image" content="' + esc(o.ogImage) + '">' : '',
@@ -826,7 +827,7 @@ function footerHtml(slug) {
     ? ' · <a class="genrank-link" href="https://www.genrank.com/ko-kr/q/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank 질문 원문 /ko-kr/q/' + esc(slug) + ' ↗</a>'
     : '';
   return '<footer class="foot">' +
-    '<p>출처: GenRank.com API v2 <code>/runs?language=ko&amp;weeks=1</code> · <code>/questions/{slug}/results</code> (주간 판 캐시 data/genrank-editions/) · 한국전력공사 주택용(저압) 전기요금표(2026년 4분기, 연료비조정 +5.0원/kWh) · 한국에너지공단 효율관리제도 공시(eep.energy.or.kr, ' + esc(KEA.meta.collected_at) + ' 수집 — 제습기 ' + KEA.meta.categories.dehumidifier.models + '개 · 공기청정기 ' + KEA.meta.categories.air_purifier.models + '개 · 전기진공청소기 ' + KEA.meta.categories.vacuum.models + '개 모델).' + qlink + '</p>' +
+    '<p>출처: GenRank.com API v2 <code>/runs?language=ko&amp;weeks=1</code> · <code>/questions/{slug}/results</code> (주간 판 캐시 data/genrank-editions/) · 한국전력공사 주택용(저압) 전기요금표(2026년 4분기, 연료비조정 +5.0원/kWh) · 한국에너지공단 효율관리제도 공시(eep.energy.or.kr, ' + esc(KEA.meta.collected_at) + ' 수집 — 제습기 ' + fmtWon(KEA.meta.categories.dehumidifier.models) + '개 · 공기청정기 ' + fmtWon(KEA.meta.categories.air_purifier.models) + '개 · 전기진공청소기 ' + fmtWon(KEA.meta.categories.vacuum.models) + '개 모델).' + qlink + '</p>' +
     '<p>GenRank.com의 공식 발표나 보증이 아니며, 순위나 브랜드를 평가·보증하지 않습니다. · <a href="/states">/states</a> · <a href="/design">/design</a> · <a href="/sitemap.xml">sitemap</a></p>' +
     '</footer>';
 }
@@ -1020,7 +1021,7 @@ function renderQuestionHtml(model, origin) {
   const rankDeltaText = prevPos == null ? '지난주 순위 없음(신규 진입)' : (prevPos > top.pos ? '지난주 대비 ▲' + (prevPos - top.pos) + '계단 (지난주 ' + prevPos + '위 → 이번 주 ' + top.pos + '위)' : prevPos === top.pos ? '지난주와 같은 ' + top.pos + '위' : '지난주 대비 ▼' + (top.pos - prevPos) + '계단 (지난주 ' + prevPos + '위 → 이번 주 ' + top.pos + '위)');
 
   const canonical = origin + '/q/' + encodeURIComponent(slug);
-  const ogImage = origin + '/og/' + encodeURIComponent(slug) + '.svg?kwh=' + kwh + '&month=' + month + (added ? '&added=' + added : '');
+  const ogImage = origin + '/og/' + encodeURIComponent(slug) + '.png?kwh=' + kwh + '&month=' + month + (added ? '&added=' + added : '');
   const title = copy.title;
   const description = copy.description;
   const ogTitle = copy.ogTitle;
@@ -1045,7 +1046,7 @@ function renderQuestionHtml(model, origin) {
   const bd = delta.before, ad = delta.after;
   const breakdown = '<dl class="breakdown" id="breakdown">' +
     '<dt>기본요금 (' + fmtWon(bd.baseFee) + ' → ' + fmtWon(ad.baseFee) + '원)</dt><dd>' + (ad.baseFee - bd.baseFee >= 0 ? '+' : '') + fmtWon(ad.baseFee - bd.baseFee) + '원</dd>' +
-    '<dt>전력량요금 (' + fmtNum(bd.energyFee, 0) + ' → ' + fmtNum(ad.energyFee, 0) + '원)</dt><dd>+' + fmtWon(ad.energyFee - bd.energyFee) + '원</dd>' +
+    '<dt>전력량요금 (' + fmtWon(bd.energyFee) + ' → ' + fmtWon(ad.energyFee) + '원)</dt><dd>+' + fmtWon(ad.energyFee - bd.energyFee) + '원</dd>' +
     '<dt>기후환경요금 (9원/kWh)</dt><dd>+' + fmtWon(ad.climateFee - bd.climateFee) + '원</dd>' +
     '<dt>연료비조정 (+5원/kWh · 2026 Q4)</dt><dd>+' + fmtWon(ad.fuelFee - bd.fuelFee) + '원</dd>' +
     '<dt>전기요금계</dt><dd>' + fmtWon(bd.subtotal) + ' → ' + fmtWon(ad.subtotal) + '원</dd>' +
@@ -1063,6 +1064,17 @@ function renderQuestionHtml(model, origin) {
     (added ? ' <span class="meta">지금 누적 ' + added + 'kWh 포함 · <a href="' + esc(linksBase + '&month=' + month) + '">누적 비우기</a></span>' : '') + '</p>' : '';
   const icsLink = '<p class="acc-links"><strong>계절별 누진 구간 알림:</strong> <a href="' + esc('/recheck.ics?slug=' + encodeURIComponent(slug) + '&kwh=' + kwh + '&month=' + month) + '" data-ics-link>계절별 누진 구간 알림 .ics (매월 1일 09:00 KST)</a></p>';
 
+  const brandAliasGroups = (() => {
+    if (!keaCat) return [];
+    const g = {};
+    for (const t of top5) {
+      const mm = matchKea(t.name, keaCat);
+      if (!mm || mm.method !== 'brand') continue;
+      (g[mm.brand] = g[mm.brand] || []).push({ name: t.name, kwh: mm.monthly_kwh, n: mm.avg && mm.avg.sample_count });
+    }
+    return Object.keys(g).filter((k) => g[k].length > 1).map((k) => ({ brand: k, names: g[k].map((x) => x.name), kwh: g[k][0].kwh, n: g[k][0].n }));
+  })();
+  const aliasNote = brandAliasGroups.map((ag) => '<p class="acc-note" data-alias-note="' + esc(ag.brand) + '">1~5위 동일 브랜드 별칭: ' + esc(ag.names.join(' · ')) + ' (' + ag.names.length + '개)는 같은 회사(' + esc(ag.brand) + ')의 다른 엔티티 이름이라, KEA 공시 ' + ag.n + '개 모델 평균(' + fmt2(ag.kwh) + 'kWh)에 같은 값으로 매칭됩니다.</p>').join('');
   const topList = '<ol class="top-list" aria-label="GenRank 추천 1~5위와 월 추가 청구액">' + top5.map((t) => {
     const dd = t.delta != null ? '+' + fmtWon(t.delta) + '원/월' : '계산 불가';
     const sp = t.spec ? ' · ' + fmtNum(t.spec.monthly_kwh, 2) + 'kWh/월 · ' + esc(t.match.badge) : ' · KEA 미매칭';
@@ -1104,12 +1116,15 @@ function renderQuestionHtml(model, origin) {
       bNote = 'LG전자 1등급 모델 0개 → 브랜드 최저 전력 모델 ' + B.model + '(' + fmt2(B.monthly_kwh) + 'kWh, ' + (B.grade != null ? B.grade + '등급' : '등급 없음') + ')' + (B.completed_at ? ', ' + B.completed_at + ' 공시' : '') + ' — 평균 ' + fmt2(copy.h1Data.aKwh) + 'kWh와 같은 누진 구간이라 절감 0원.';
     }
     if (keaCat === 'dehumidifier') {
-      bNote = '브랜드 전체 최저 DQ100PBS 25.70kWh(2015-04-20 공시, 1등급) → 연 159,480원 절감. 미언급 최저 18.75kWh는 대표 뉴페이스인터내셔널 SCF-1A-12L(1등급, 2025-05-27) 외 대우컴프레셔 SLCB-A03AWCA(2등급, 2026-10-01 공시, 브랜드 14개 모델 평균 18.75kWh) 등.';
+      bNote = '브랜드 전체 최저 DQ100PBS 25.70kWh(2015-04-20 공시, 1등급) → 연 159,480원 절감.';
     }
   }
   let cNote = '';
   if (keaCat === 'vacuum' && copy.rec) {
     cNote = '2016년 공시(4등급) · 최근 24개월 최저 ' + copy.rec.brand + ' ' + copy.rec.model + ' ' + fmt2(copy.rec.monthly_kwh) + 'kWh(' + copy.rec.completed_at + ' 공시, ' + copy.rec.grade + '등급) → +' + fmtWon(copy.recDelta) + '원/월.';
+  }
+  if (keaCat === 'dehumidifier') {
+    cNote = '미언급 최저 18.75kWh는 뉴페이스인터내셔널 SCF-1A-12L(1등급, 2025-05-27) 외 대우컴프레셔 SLCB-A03AWCA(2등급, 2026-10-01 공시, 14개 모델 평균 18.75kWh) 등.';
   }
   if (keaCat === 'air_purifier') {
     cNote = '품목 전체 최저 전력 모델 · 1등급 중간값 ' + fmt2(cross.grade.grade1Median) + 'kWh의 7% 수준.';
@@ -1121,7 +1136,7 @@ function renderQuestionHtml(model, origin) {
     '<div class="compare-grid">' +
     '<article class="compare-col compare-a" data-compare="A">' +
     '<p class="compare-label">A. AI 1위 브랜드 공시 평균</p>' +
-    '<p class="compare-model">' + brandLink + ' · ' + esc(name) + ' 1위</p>' +
+    '<p class="compare-model">' + brandLink + ' · AI 추천 1위</p>' +
     '<p class="compare-spec">공시 월 ' + fmt2(copy.h1Data.aKwh) + 'kWh · ' + esc(aGrade) + ' · ' + esc(aLatest) + ' 최신 · 표본 N=' + aN + ' 모델 · n=1 브랜드</p>' +
     '<p class="compare-won"><strong id="compareAMonth">+' + fmtWon(dA) + '원/월</strong></p>' +
     '<p class="compare-year">연 <span id="compareAAnnual">' + fmtWon(annualA) + '원</span></p>' +
@@ -1209,14 +1224,6 @@ function renderQuestionHtml(model, origin) {
     '<p data-defense="novelty">에너지효율 라벨의 표시 금액은 법정 환산단가(160원/kWh) 기준이지만, 실제 고지서는 기존 사용량에 얹혀 400kWh 문턱을 넘는 순간 세후 약 363원/kWh(2.27배)와 기본요금 +5,700원이 함께 청구됩니다. GenRank 1위 브랜드조차 최근 1등급 최저 모델이 자사 평균보다 전력을 더 쓰는 사례(공기청정기 9.38kWh &gt; 8.18kWh)와 1등급 내 8~32배 전력 격차가 교차 계산에서 나옵니다.</p>' +
     '</section>';
 
-  const evidence =
-    '<section class="block evidence" id="evidence" aria-label="증거 문장">' +
-    '<h2>모바일·후속 행동 증거</h2>' +
-    '<p data-evidence="mobile">이 문서는 390px 모바일 뷰포트 기준 단일 열 지로 레이아웃, 가로 스크롤 차단(overflow-x: clip), 좌우 여백 16px, 본문 15px(line-height 1.55), H1 clamp(1.25rem, 4.8vw, 1.85rem), 슬라이더 썸 48×48px, 링크·summary min-height 44px, padding-bottom: env(safe-area-inset-bottom), 영수증 수치 font-variant-numeric: tabular-nums 및 네이티브 &lt;details&gt; 영수증 접기를 첫 HTML에 인라인 구현했습니다.</p>' +
-    '<p data-evidence="action">[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 즉시 복사해 쇼핑몰 검색창에 붙여넣거나, [보유 가전 합산] 링크로 다음 달 예상 고지서를 누적 계산할 수 있습니다. [다음 달 고지서 공유 문장 복사] 버튼은 현재 사용량 기준 한 줄 공유 카드를 클립보드에 복사하고, 옆의 [누진 구간 알림 받기(.ics)] 링크는 사용량·계절이 바뀔 때마다 확인하도록 매월 1일 09:00 KST 캘린더 알림을 등록합니다.</p>' +
-    '<p data-evidence="capture">390×844 실측 모바일 캡처 2장(docs/mobile-home.png · docs/mobile-bill.png)을 저장소에 커밋하고 README 최상단에 나란히 노출했습니다. CSS 토큰 --paper #F2EEE5 · --ink #191C1D · --accent #C94A26(대비 14.80:1)에 --space-xs/sm/md/lg · overflow-x: clip · tabular-nums · 44px 터치 · 48px 썸 · @media 390/768/1280px 분기를 적용했습니다.</p>' +
-    '</section>';
-
   const moversAllHtml = '<section class="block movers-all" id="moversAll" aria-label="질문별 이번 주 순위 급변">' +
     '<h2>질문별 이번 주 순위 급변 (전주 ' + esc(statusInfo.prevEdition || '') + ' → ' + esc(weekStart) + ')</h2>' +
     '<ul class="top-list">' + model.moversAll.map((row, i) => '<li><span class="tl-pos">' + (i + 1) + '</span><span class="tl-name"><a href="/q/' + esc(row.slug) + '">' + esc(row.short) + '</a></span>' +
@@ -1230,10 +1237,7 @@ function renderQuestionHtml(model, origin) {
     '<section class="hero">' +
     '<p class="hero-lead" id="heroLead">가전 결제 전, 다음 달 전기요금 고지서가 얼마나 오르는지 바로 계산합니다.</p>' +
     '<h1 id="h1" data-h1>' + esc(h1Text) + '</h1>' +
-    '<p class="sub" id="sub">' + esc(copy.sub) + '</p>' +
-    '<p class="target">월 전기요금 6만~8만 원(300~400kWh) 가구의 가전 결제 직전 고지서 확인용</p>' +
-    '<p class="revisit" id="revisit">측정주 <time datetime="' + esc(weekStart) + '">' + esc(weekStart) + '</time> · 매주 새 판 자동 갱신 · <a href="/recheck.ics?slug=' + encodeURIComponent(slug) + '&amp;kwh=' + kwh + '&amp;month=' + month + '">누진 구간 알림(.ics)</a> · <a href="/q/' + encodeURIComponent(slug) + '?week=' + encodeURIComponent(statusInfo.prevEdition || '') + '">지난주 ' + esc(statusInfo.prevEdition || '') + ' 판 보기</a></p>' +
-    '<p class="states-note" id="statesNote">오류 안내: 빈 응답(EMPTY) · 응답 지연(TIMEOUT) · 한도 초과(RATE_LIMITED) · API 오류(UPSTREAM) · 오프라인 캐시(STALE_CACHE)마다 안내 문구와 다시 시도 버튼을 보여 줍니다 — <a href="/states">상태 10분기 화면</a></p>' +
+    '<p class="revisit" id="revisit">측정주 <time datetime="' + esc(weekStart) + '">' + esc(weekStart) + '</time> · 매주 새 판 자동 갱신 · <a href="/recheck.ics?slug=' + encodeURIComponent(slug) + '&amp;kwh=' + kwh + '&amp;month=' + month + '">매월 누진 구간 캘린더 알림</a> · <a href="/q/' + encodeURIComponent(slug) + '?week=' + encodeURIComponent(statusInfo.prevEdition || '') + '">지난주 ' + esc(statusInfo.prevEdition || '') + ' 판 보기</a></p>' +
     '</section>' +
 
     '<section class="control" id="control" aria-labelledby="controlLabel">' +
@@ -1259,11 +1263,14 @@ function renderQuestionHtml(model, origin) {
     '<details class="bill-accordion" id="billAccordion">' +
     '<summary>고지서 상세 내역 · 계절(7~8월 하계) 전환 · 보유 가전 합산 열기</summary>' +
     '<div class="acc-inner">' +
+    '<p class="sub" id="sub">' + esc(copy.sub) + '</p>' +
+    '<p class="target">월 전기요금 6만~8만 원(300~400kWh) 가구의 가전 결제 직전 고지서 확인용</p>' +
     breakdown +
     seasonLinks + addedLink + icsLink +
     '<p class="acc-note">' + keaSource + ' · 측정주 ' + esc(weekStart) + ' · ' + Kepco.TARIFF.quarter + '</p>' +
     altRow +
     topList +
+    aliasNote +
     '</div>' +
     '</details>' +
     '</article>' +
@@ -1282,11 +1289,12 @@ function renderQuestionHtml(model, origin) {
     crossCards +
     '</div>' +
 
-    facts + defense + evidence +
+    facts + defense +
     questionNavHtml(slug, kwh, month) +
     moversAllHtml +
     presetsHtml(slug, copy.share) +
     '<p class="hub-links" style="margin-top:10px"><a href="/e/' + encodeURIComponent(top.slug || '') + '">1위 ' + esc(name) + ' 제원·추이 페이지 →</a>' + (categoryKey ? ' · <a href="/c/' + encodeURIComponent(categoryKey) + '">카테고리 허브</a>' : '') + '</p>' +
+    '<p class="states-note" id="statesNote">오류 안내: 응답이 비어 있거나, 응답이 늦거나, 요청 한도를 넘거나, API 오류가 나거나, 오프라인 캐시로 표시할 때마다 안내 문구와 다시 시도 버튼을 보여 줍니다 — <a href="/states">상태별 안내 10가지 화면</a></p>' +
     footerHtml(slug) +
     '</main>' +
     '<script id="page-data" type="application/json">' + JSON.stringify({
@@ -1647,11 +1655,20 @@ function renderDesignPage(origin) {
     '<tr><th>컨테이너</th><td>.wrap 1열(모바일) → 1024px+ 좌(히어로·슬라이더·교차 카드) 45% / 우(영수증·A/B/C 맞대결) 55% 그리드 → 1280px+ main max-width 1160px 중앙 정렬</td></tr>' +
     '<tr><th>브레이크포인트</th><td>@media (max-width:640px) 단일 열 · @media (max-width: 390px) h1 clamp(1.25rem, 4.8vw, 1.5rem) · @media (min-width: 768px) .compare-grid 3열 · @media (min-width: 1024px) 45/55 그리드 · @media (min-width: 1280px) 1160px</td></tr>' +
     '<tr><th>모바일 390×844</th><td>overflow-x: clip(가로 넘침 0) · input[type=range] 높이 48px · 썸 48×48px · 링크·summary·버튼 min-height 44px(버튼 48px) · footer padding-bottom: env(safe-area-inset-bottom) · details 접힘 기본</td></tr>' +
-    '<tr><th>시각 증거</th><td>docs/mobile-home.png · docs/mobile-bill.png (390×844 실측 캡처, scripts/capture_mobile.mjs · README 최상단 나란히 노출 · tests/verify.py PNG IHDR 390×844 단언)</td></tr>' +
+    '<tr><th>시각 증거</th><td>docs/mobile-home.png · docs/mobile-bill.png (390×844 실측 캡처, scripts/capture_mobile.mjs · README 모바일 실측 화면 섹션 나란히 노출 · tests/verify.py PNG IHDR 390×844 단언)</td></tr>' +
+    '<tr><th>첫 화면 hero</th><td>#heroLead(평이한 한 줄) + H1 + #revisit 3요소만 · .sub·.target은 영수증 <code>&lt;details class="bill-accordion"&gt;</code> 안 · #statesNote는 footer 바로 위 평문 안내(/states 링크) · 증거 문장(#evidence)은 홈에서 제외하고 이 /design 페이지에만 유지</td></tr>' +
+    '<tr><th>교차 카드</th><td>.cross-card 는 1px solid var(--ink) + border-top: 4px solid var(--accent) + ①②③ 번호 표기 — 한쪽에 색 띠를 두른 카드(border-left 5px) 0건</td></tr>' +
+    '<tr><th>OG 이미지</th><td>og:image · twitter:image = <code>/og/{slug}.png</code> (1200×630 PNG · og:image:type image/png · scripts/build_og_png.mjs 사전 렌더) — /og/{slug}.svg 도 유지</td></tr>' +
     '<tr><th>주간 판 상태줄</th><td>GenRank 2026-12-20주 캐시 · 새 주 자동 갱신 활성 · KEA 4,650모델 · data-cache-edition · data-fetched-at</td></tr>' +
     '<tr><th>접근성</th><td>aria-labelledby / aria-valuetext(슬라이더) · role=status(toast) · details/summary 네이티브 접기 · 대비 14.80:1(ink/paper)</td></tr>' +
     '</tbody></table></section>' +
-    '<section class="block"><h2>금지 패턴 확인 결과</h2><p>CSS(inline) 그라데이션 0건 · backdrop-filter 0건 · 이모지 0개(▲▼·①②③은 인쇄 기호) · @font-face 0건 · border-radius 사용 0건(직각 지로 서식).</p></section>' +
+    '<section class="block"><h2>금지 패턴 확인 결과</h2><p>CSS(inline) 그라데이션 0건 · backdrop-filter 0건 · 이모지 0개(▲▼·①②③은 인쇄 기호) · @font-face 0건 · border-radius 사용 0건(직각 지로 서식) · 한쪽 색 띠 카드(border-left 5px) 0건.</p></section>' +
+    '<section class="block evidence" id="evidence" aria-label="증거 문장">' +
+    '<h2>모바일·후속 행동 증거 (홈 화면에서는 제거 · README와 이 /design 페이지에만 유지)</h2>' +
+    '<p data-evidence="mobile">이 문서는 390px 모바일 뷰포트 기준 단일 열 지로 레이아웃, 가로 스크롤 차단(overflow-x: clip), 좌우 여백 16px, 본문 15px(line-height 1.55), H1 clamp(1.25rem, 4.8vw, 1.85rem), 슬라이더 썸 48×48px, 링크·summary min-height 44px, padding-bottom: env(safe-area-inset-bottom), 영수증 수치 font-variant-numeric: tabular-nums 및 네이티브 &lt;details&gt; 영수증 접기를 인라인 구현했습니다.</p>' +
+    '<p data-evidence="action">[1등급 대안 모델명 복사] 버튼으로 에너지공단 1등급 최저 전력 모델코드를 클립보드에 즉시 복사해 쇼핑몰 검색창에 붙여넣거나, [보유 가전 합산] 링크로 다음 달 예상 고지서를 누적 계산할 수 있습니다. [다음 달 고지서 공유 문장 복사] 버튼은 현재 사용량 기준 한 줄 공유 카드를 클립보드에 복사하고, 옆의 [누진 구간 알림 받기(.ics)] 링크는 사용량·계절이 바뀔 때마다 확인하도록 매월 1일 09:00 KST 캘린더 알림을 등록합니다.</p>' +
+    '<p data-evidence="capture">390×844 실측 모바일 캡처 2장(docs/mobile-home.png · docs/mobile-bill.png)을 저장소에 커밋하고 README 모바일 실측 화면 섹션에 나란히 노출했습니다. CSS 토큰 --paper #F2EEE5 · --ink #191C1D · --accent #C94A26(대비 14.80:1)에 --space-xs/sm/md/lg · overflow-x: clip · tabular-nums · 44px 터치 · 48px 썸 · @media 390/768/1280px 분기를 적용했습니다.</p>' +
+    '</section>' +
     footerHtml() + '</main>';
   return pageShell({ title: '/design — 디자인 명세 | 한 달 뒤 고지서', description: '한 달 뒤 고지서 컬러 토큰·대비·타이포·브레이크포인트·390px 모바일 규격 명세', canonical: origin + '/design', page: 'design', body, origin });
 }
@@ -1669,7 +1686,29 @@ function renderSitemap(origin) {
 
 // ── HTTP 서버 ────────────────────────────────────────────────────────────────
 const STATIC_ALLOW = new Set(['/app.js', '/lib/kepco_tariff.js', '/styles/tokens.css', '/favicon.svg']);
-const MIME = { '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml; charset=utf-8', '.json': 'application/json; charset=utf-8' };
+const MIME = { '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png' };
+// ── /og/:slug.png — 사전 렌더 PNG(1200×630, scripts/build_og_png.py) 버킷 스냅 ──
+const OG_PNG_DIR = path.join(ROOT, 'og');
+const OG_PNG_KWH_M12 = [150, 200, 250, 280, 300, 350, 360, 400, 450, 500, 550, 600];
+const OG_PNG_KWH_M7 = [280, 360, 450];
+function ogPngNearestKwh(kwh, buckets) {
+  let best = buckets[0], d = Infinity;
+  for (const v of buckets) { const dd = Math.abs(v - kwh); if (dd < d) { d = dd; best = v; } }
+  return best;
+}
+function ogPngFile(slug, kwh, month) {
+  const safe = /^[a-z0-9\-]+$/i.test(String(slug || '')) ? slug : '_default';
+  const summer = (month === 7 || month === 8);
+  const k = summer ? ogPngNearestKwh(kwh, OG_PNG_KWH_M7) : ogPngNearestKwh(kwh, OG_PNG_KWH_M12);
+  const cands = [];
+  if (!summer && k === 360) cands.push(safe + '.png');
+  cands.push(safe + '-k' + k + '-m' + (summer ? 7 : 12) + '.png');
+  if (summer) cands.push(safe + '-k' + k + '-m12.png');
+  cands.push(safe + '.png');
+  cands.push('_default.png');
+  for (const c of cands) { const fp = path.join(OG_PNG_DIR, c); if (fs.existsSync(fp)) return fp; }
+  return null;
+}
 
 function send(res, status, body, contentType, extra) {
   const buf = Buffer.isBuffer(body) ? body : Buffer.from(String(body), 'utf8');
@@ -1776,6 +1815,12 @@ async function handle(req, res) {
     const slug = pathname.slice(4, -4);
     const svg = await renderOgSvg(slug, clampInt(qs.get('kwh'), 150, 600, 360), Kepco.clampMonth(qs.get('month') || 12), clampInt(qs.get('added'), 0, 3000, 0));
     return send(res, 200, svg, 'image/svg+xml; charset=utf-8', { 'Cache-Control': 'public, max-age=300' });
+  }
+  if (pathname.startsWith('/og/') && pathname.endsWith('.png')) {
+    const slug = pathname.slice(4, -4);
+    const fp = ogPngFile(slug, clampInt(qs.get('kwh'), 150, 600, 360), Kepco.clampMonth(qs.get('month') || 12));
+    if (fp) return send(res, 200, fs.readFileSync(fp), 'image/png', { 'Cache-Control': 'public, max-age=300' });
+    return send(res, 404, 'OG PNG not built (run scripts/build_og_png.py)', 'text/plain; charset=utf-8');
   }
   if (pathname === '/states' || pathname === '/states/') {
     return send(res, 200, await renderStatesPage(origin));
