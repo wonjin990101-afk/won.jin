@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Citation Lens — 시연 영상 화면 녹화 스크립트 (Playwright record_video + 나레이션 타임라인)
+협찬 빼고 보세요 — 시연 영상 화면 녹화 스크립트 (Playwright record_video + 나레이션 타임라인)
 
-- 대상: 공개 배포 https://citation-lens.onrender.com (GENRANK_API_KEY 환경변수 연결 상태)
-- 나레이션: docs/demo-video/audio/s1.mp3 ~ s8.mp3 (speech 명령으로 생성)
+- 대상: 공개 배포 https://citation-lens.onrender.com (GENRANK_API_KEYenv 연결 상태)
+- 나레이션: docs/demo-video/audio/s1.mp3 ~ s8.mp3 (speech 명령 · ko-kr-podcaster-4)
 - 실행: python3 docs/demo-video/record_demo.py
-  결과: docs/demo-video/raw/citation-lens-demo.webm, docs/demo-video/timeline.json
+  결과: docs/demo-video/raw/citation-lens-demo-v16.webm, docs/demo-video/timeline.json
 """
 import json
 import os
 import subprocess
-import sys
 import time
 from pathlib import Path
 
@@ -19,7 +18,9 @@ HERE = Path(__file__).resolve().parent
 RAW = HERE / "raw"
 AUDIO = HERE / "audio"
 BASE = os.environ.get("DEMO_BASE_URL", "https://citation-lens.onrender.com")
-KEY = "dental-network-brands-affordable"
+SLUG_A = "health-vitamins-best-multivitamin-2"
+SLUG_B = "home-appliances-small-transactional-air-fryer"
+SLUG_C = "beauty-masks-best-general-2"
 
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/workspace/.pw-browsers")
 os.environ.setdefault(
@@ -39,13 +40,13 @@ def audio_len(path: Path) -> float:
 
 
 CAPTIONS = [
-    "AI는 답을 내기 전에, 무엇을 읽었을까?",
-    "질문 하나 → 6개 AI 답변의 인용 출처를 해부",
-    "근거 점검 점수 62점 — 렌즈가 찾은 5가지",
-    "02 근거 지도 — AI별 답변과 인용 지문",
-    "03 출처 성향 · 04 교차 인용",
-    "05 링크 검증 · 06 인용 전 체크리스트",
-    "GenRank API 실시간 검색 — ‘치과’",
+    "AI 추천 링크 10개 중 몇 개가 돈 받은 협찬 글일까?",
+    "실측 팩트 — 23곳 중 10곳(43.5%) 협찬·제휴 · 깨끗한 원문 질문당 4.3곳",
+    "협찬·제휴 표기 원문 가리기 + 앞뒤 30자 스니펫",
+    "협찬 원문 단독 근거 대조 — 홈플래닛 2L · Munjjing 18L",
+    "질문 페이지 — 원문 실측 + 운영자 1차 원문 발행 키트",
+    "발행 키트 4종 — FAQPage JSON-LD · 팩트시트 · 체크리스트 · HTML",
+    "GenRank API 실시간 검색 — '비타민'",
     "지금 체험: citation-lens.onrender.com · 출처: GenRank.com",
 ]
 
@@ -69,16 +70,18 @@ def main():
         page = ctx.new_page()
         page.goto(BASE + "/", wait_until="networkidle", timeout=120000)
         page.wait_for_selector("h1", timeout=30000)
-        page.wait_for_timeout(400)
+        try:
+            page.wait_for_selector("[data-featured-status].is-ok", timeout=60000)
+        except Exception:
+            pass
+        page.wait_for_timeout(500)
 
-        # 장면 시작 시각: 페이지가 뜬 뒤 1.2초 뒤 첫 나레이션
         s1 = (time.monotonic() - t_start) + 1.2
         starts = [s1]
         for i in range(1, 8):
             starts.append(starts[-1] + lens[i - 1] + gap)
         total = starts[-1] + lens[-1] + tail
 
-        # 캡션 오버레이 (본문 #app 재렌더와 무관하게 body에 고정)
         page.evaluate(
             """
             () => {
@@ -86,10 +89,10 @@ def main():
               const st = document.createElement('style');
               st.textContent = `
                 #demo-cap {
-                  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
-                  max-width: 1040px; padding: 11px 22px; z-index: 99999; pointer-events: none;
+                  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+                  max-width: 1080px; padding: 10px 22px; z-index: 99999; pointer-events: none;
                   background: rgba(20,17,13,.88); color: #F5F0E4; border-radius: 3px;
-                  font: 600 21px/1.35 'Noto Sans CJK KR', 'Noto Sans KR', system-ui, sans-serif;
+                  font: 600 20px/1.35 'Noto Sans CJK KR', 'Noto Sans KR', system-ui, sans-serif;
                   letter-spacing: -0.01em; text-align: center; opacity: 0;
                   transition: opacity .35s ease; box-shadow: 0 4px 18px rgba(0,0,0,.25);
                 }
@@ -99,7 +102,7 @@ def main():
               document.head.appendChild(st);
               const d = document.createElement('div');
               d.id = 'demo-cap';
-              d.innerHTML = '<b>Citation Lens</b><span id="demo-cap-text"></span>';
+              d.innerHTML = '<b>협찬 빼고 보세요</b><span id="demo-cap-text"></span>';
               document.body.appendChild(d);
             }
             """
@@ -113,123 +116,145 @@ def main():
                 time.sleep(min(remain, 0.25))
 
         def caption(text):
-            page.evaluate(
-                """(t) => {
-                  const d = document.getElementById('demo-cap');
-                  const s = document.getElementById('demo-cap-text');
-                  if (!d || !s) return;
-                  s.textContent = t;
-                  d.classList.add('is-on');
-                }""",
-                text,
-            )
+            try:
+                page.evaluate(
+                    """(t) => {
+                      const d = document.getElementById('demo-cap');
+                      const s = document.getElementById('demo-cap-text');
+                      if (!d || !s) return;
+                      s.textContent = t;
+                      d.classList.add('is-on');
+                    }""",
+                    text,
+                )
+            except Exception:
+                pass
 
-        def scroll_to_css(sel, offset=0, block="start"):
-            page.evaluate(
-                """([sel, offset, block]) => {
-                  const el = document.querySelector(sel);
-                  if (!el) return;
-                  const y = el.getBoundingClientRect().top + window.scrollY - offset;
-                  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-                }""",
-                [sel, offset, block],
-            )
+        def scroll_to_css(sel, offset=0):
+            try:
+                page.evaluate(
+                    """([sel, offset]) => {
+                      const el = document.querySelector(sel);
+                      if (!el) return;
+                      const y = el.getBoundingClientRect().top + window.scrollY - offset;
+                      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                    }""",
+                    [sel, offset],
+                )
+            except Exception:
+                pass
 
         def scroll_by(dy):
-            page.evaluate(
-                "(dy) => window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: 'smooth' })", dy
-            )
+            try:
+                page.evaluate("(dy) => window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: 'smooth' })", dy)
+            except Exception:
+                pass
 
         def run():
-            # ── S1: 랜딩 히어로 ───────────────────────────────────────────
+            # ── S1: 첫 화면 히어로 ────────────────────────────────────────
             wait_until(starts[0])
             caption(CAPTIONS[0])
-            wait_until(starts[0] + 2.6)
-            scroll_by(230)
-            wait_until(starts[0] + 6.4)
+            wait_until(starts[0] + 3.0)
+            scroll_by(200)
+            wait_until(starts[0] + 7.5)
             page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' })")
             wait_until(starts[0] + lens[0])
 
-            # ── S2: 질문 목록 → 첫 질문 열기 ─────────────────────────────
+            # ── S2: 실측 팩트 3개 ────────────────────────────────────────
             wait_until(starts[1])
             caption(CAPTIONS[1])
-            page.wait_for_timeout(350)
-            scroll_to_css("[data-demo-section]", 80)
-            wait_until(starts[1] + 3.4)
-            page.click(f"a.q-link[data-slug='{KEY}']")
-            page.wait_for_selector(".verdict-num", timeout=40000)
+            scroll_to_css("[data-facts-strip]", 70)
+            wait_until(starts[1] + 8.0)
+            scroll_by(120)
             wait_until(starts[1] + lens[1])
 
-            # ── S3: 보고서 상단 → 렌즈가 찾은 것 ────────────────────────
+            # ── S3: 필터 — 협찬·제휴 표기 원문 가리기 ─────────────────────
             wait_until(starts[2])
             caption(CAPTIONS[2])
-            page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' })")
-            wait_until(starts[2] + 4.2)
-            scroll_to_css("#findings", 76)
+            scroll_to_css("[data-filter-bar]", 80)
+            wait_until(starts[2] + 2.0)
+            try:
+                page.uncheck("#filter-sponsored")
+            except Exception:
+                pass
+            wait_until(starts[2] + 4.6)
+            try:
+                page.check("#filter-sponsored")
+            except Exception:
+                pass
+            wait_until(starts[2] + 5.6)
+            scroll_to_css("[data-q-panel]", 90)
             wait_until(starts[2] + lens[2])
 
-            # ── S4: 근거 지도 → 첫 모델 행 펼치기 ───────────────────────
+            # ── S4: 협찬 원문 단독 근거 대조 표 ──────────────────────────
             wait_until(starts[3])
             caption(CAPTIONS[3])
-            scroll_to_css("#map", 76)
-            wait_until(starts[3] + 2.6)
-            page.locator(".model-row").first.locator("summary").click()
-            wait_until(starts[3] + 4.6)
-            scroll_by(300)
+            scroll_to_css(f"[data-q-panel][data-slug='{SLUG_B}'] [data-solo-box]", 120)
+            wait_until(starts[3] + 4.8)
+            scroll_by(160)
             wait_until(starts[3] + lens[3])
 
-            # ── S5: 출처 성향 → 교차 인용 ───────────────────────────────
+            # ── S5: 질문 페이지 — 원문 실측 상단 ─────────────────────────
             wait_until(starts[4])
             caption(CAPTIONS[4])
-            scroll_to_css("#bias", 76)
-            wait_until(starts[4] + 8.4)
-            scroll_to_css("#cross", 76)
+            try:
+                page.click(f"[data-q-chip][data-slug='{SLUG_A}']")
+                page.wait_for_selector(".verdict-num", timeout=40000)
+                page.wait_for_timeout(400)
+            except Exception:
+                pass
+            page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' })")
+            wait_until(starts[4] + 4.0)
+            scroll_to_css("[data-report-sponsor-top]", 70)
             wait_until(starts[4] + lens[4])
 
-            # ── S6: 링크 검증 → 체크리스트 ──────────────────────────────
+            # ── S6: 운영자 1차 원문 발행 키트 4종 ────────────────────────
             wait_until(starts[5])
             caption(CAPTIONS[5])
-            scroll_to_css("#linkcheck", 76)
-            wait_until(starts[5] + 1.0)
-            page.click('[data-action="linkcheck"]')
-            try:
-                page.wait_for_selector(".lc-list, .lc-msg.is-error", timeout=20000)
-            except Exception:
-                pass
-            wait_until(starts[5] + 5.0)
-            scroll_to_css("#checklist", 76)
-            wait_until(starts[5] + 6.6)
-            try:
-                page.locator(".ck-label").first.click()
-            except Exception:
-                pass
+            scroll_to_css("#kit", 70)
+            wait_until(starts[5] + 4.6)
+            scroll_by(330)
             wait_until(starts[5] + lens[5])
 
-            # ── S7: GenRank API 실시간 검색 → 실응답 보고서 ─────────────
+            # ── S7: GenRank API 실시간 검색 — '비타민' ──────────────────
             wait_until(starts[6])
             caption(CAPTIONS[6])
-            page.click("a.brand")
-            page.wait_for_selector("#q", timeout=15000)
-            page.wait_for_timeout(250)
-            page.type("#q", "치과", delay=110)
-            page.press("#q", "Enter")
-            page.wait_for_selector("[data-live-cat]", timeout=30000)
-            page.wait_for_timeout(200)
-            scroll_to_css("[data-live-results]", 84)
-            wait_until(starts[6] + 3.2)
-            page.click('[data-live-cat="services-health-dental"]')
-            page.wait_for_selector("[data-live-slug]", timeout=30000)
-            wait_until(starts[6] + 5.2)
-            page.locator("[data-live-slug]").first.click()
-            page.wait_for_selector(".verdict-num", timeout=40000)
+            try:
+                page.click("a.brand")
+                page.wait_for_selector("#q", timeout=15000)
+                page.wait_for_timeout(250)
+                page.type("#q", "비타민", delay=120)
+                page.press("#q", "Enter")
+                page.wait_for_selector("[data-live-cat]", timeout=30000)
+                page.wait_for_timeout(200)
+                scroll_to_css("[data-live-results]", 84)
+                wait_until(starts[6] + 3.0)
+                page.click('[data-live-cat="products-health-vitamins"]')
+                page.wait_for_selector("[data-live-slug]", timeout=30000)
+                wait_until(starts[6] + 5.2)
+                page.locator("[data-live-slug]").first.click()
+                page.wait_for_selector(".verdict-num", timeout=40000)
+            except Exception:
+                pass
             wait_until(starts[6] + lens[6])
 
-            # ── S8: 엔딩 — 출처 푸터 ────────────────────────────────────
+            # ── S8: 엔딩 — 소개·푸터 ────────────────────────────────────
             wait_until(starts[7])
             caption(CAPTIONS[7])
+            try:
+                page.click("a.brand")
+                page.wait_for_selector("#about", timeout=15000)
+                page.wait_for_timeout(400)
+            except Exception:
+                pass
+            scroll_to_css("#about", 70)
+            wait_until(starts[7] + 3.6)
             page.evaluate("window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })")
             wait_until(starts[7] + lens[7] + 1.2)
-            page.evaluate("document.getElementById('demo-cap').classList.remove('is-on')")
+            try:
+                page.evaluate("document.getElementById('demo-cap').classList.remove('is-on')")
+            except Exception:
+                pass
             wait_until(total)
 
         run()

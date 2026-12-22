@@ -1,36 +1,36 @@
 {
   "base_url": "https://citation-lens.onrender.com",
-  "video_seconds": 115.56,
+  "video_seconds": 106.29,
   "gap_seconds": 1.5,
   "starts": [
-    3.713,
-    16.343,
-    27.593,
-    43.463,
-    57.263,
-    77.333,
-    91.033,
-    103.683
+    9.287,
+    24.107,
+    40.727,
+    50.507,
+    62.487,
+    72.487,
+    83.617,
+    93.537
   ],
   "narration_seconds": [
-    11.13,
-    9.75,
-    14.37,
-    12.3,
-    18.57,
-    12.2,
-    11.15,
-    9.28
+    13.32,
+    15.12,
+    8.28,
+    10.48,
+    8.5,
+    9.63,
+    8.42,
+    10.15
   ],
   "captions": [
-    "AI는 답을 내기 전에, 무엇을 읽었을까?",
-    "질문 하나 → 6개 AI 답변의 인용 출처를 해부",
-    "근거 점검 점수 62점 — 렌즈가 찾은 5가지",
-    "02 근거 지도 — AI별 답변과 인용 지문",
-    "03 출처 성향 · 04 교차 인용",
-    "05 링크 검증 · 06 인용 전 체크리스트",
-    "GenRank API 실시간 검색 — ‘치과’",
+    "AI 추천 링크 10개 중 몇 개가 돈 받은 협찬 글일까?",
+    "실측 팩트 — 23곳 중 10곳(43.5%) 협찬·제휴 · 깨끗한 원문 질문당 4.3곳",
+    "협찬·제휴 표기 원문 가리기 + 앞뒤 30자 스니펫",
+    "협찬 원문 단독 근거 대조 — 홈플래닛 2L · Munjjing 18L",
+    "질문 페이지 — 원문 실측 + 운영자 1차 원문 발행 키트",
+    "발행 키트 4종 — FAQPage JSON-LD · 팩트시트 · 체크리스트 · HTML",
+    "GenRank API 실시간 검색 — '비타민'",
     "지금 체험: citation-lens.onrender.com · 출처: GenRank.com"
   ],
-  "video_path": "/workspace/monetization/genrank-citation-lens/docs/demo-video/raw/page@2e6a0442f57b48c92e6e9636e230a9b2.webm"
+  "video_path": "/workspace/monetization/genrank-citation-lens/docs/demo-video/raw/page@f02837d15b045c7cb9bce7ddf4b8bc62.webm"
 }
