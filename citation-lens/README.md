@@ -153,6 +153,12 @@ python3 tests/verify.py              # 154개 검사 — 데스크톱·모바일
 | --- | --- | --- |
 | ![발행 완료 섹션](docs/screenshots/desktop-24-published-section.png) | ![v1.4 보고서 상단](docs/screenshots/desktop-04-report-top.png) | ![모바일 추적](docs/screenshots/mobile-10-track.png) |
 
+실제 배포본(https://citation-lens.onrender.com, 2026-12-22 14:38 KST, v1.4 main `00b92ac` · Render `dep-dcl0pcfavr4c73e3se6g` live)에서 캡처한 화면입니다.
+
+| 배포본 첫 화면 — 공략 기회 수치 87.5% 콜아웃(실응답 3질문·수치 옆 GenRank 링크·발행 버튼) | 배포본 보고서 상단 — 공략 기회 수치 8곳 중 7곳(87.5%) + 수치 옆 GenRank 링크 | 배포본 발행 완료 → 다음 주 추적 패널(발행됨 · 다음 주 2026-12-28 · .ics 버튼) |
+| --- | --- | --- |
+| ![배포본 첫 화면 v1.4](docs/screenshots/live-2026-12-22-v14-landing.png) | ![배포본 보고서 상단 v1.4](docs/screenshots/live-2026-12-22-v14-report-top.png) | ![배포본 발행 추적](docs/screenshots/live-2026-12-22-v14-track.png) |
+
 실제 배포본에서 `원문 구조 다시 점검`을 실행해 실시간 HTTP 점검으로 갱신된 01 발행 기회 화면과 02 발행 키트 화면입니다(2026-12-22).
 
 | 배포본 01 발행 기회 — 실시간 원문 구조 점검 | 배포본 02 1차 근거 발행 키트 |

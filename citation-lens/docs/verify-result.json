@@ -25,7 +25,7 @@
     {
       "name": "source-audit endpoint blocks private addresses (SSRF guard)",
       "ok": true,
-      "detail": "{'ok': True, 'auditedAt': '2026-12-22T05:36:08.623Z', 'results': [{'url': 'http://127.0.0.1:1/', 'finalUrl': 'http://127.0.0.1:1/', 'status': 0, 'ok': False, 'title': '', 'ms': 0, 'error': '내부 주소는 확인할 수 없습니다', 'jsonLdCount': 0, 'jsonLdTypes': [], 'hasFaqPage': False, 'hasArticle': False, 'hasTable': False, 'tableCount': 0, 'hasCanonical': False, 'canonical': '', 'hasMetaDescription': False, 'metaDescriptionLength': 0, 'hasOgTitle': False, 'h1': '', 'questionHeadings': 0, 'textLength': 0}, {'url'"
+      "detail": "{'ok': True, 'auditedAt': '2026-12-22T05:42:03.517Z', 'results': [{'url': 'http://127.0.0.1:1/', 'finalUrl': 'http://127.0.0.1:1/', 'status': 0, 'ok': False, 'title': '', 'ms': 0, 'error': '내부 주소는 확인할 수 없습니다', 'jsonLdCount': 0, 'jsonLdTypes': [], 'hasFaqPage': False, 'hasArticle': False, 'hasTable': False, 'tableCount': 0, 'hasCanonical': False, 'canonical': '', 'hasMetaDescription': False, 'metaDescriptionLength': 0, 'hasOgTitle': False, 'h1': '', 'questionHeadings': 0, 'textLength': 0}, {'url'"
     },
     {
       "name": "source-audit rejects empty url list",
@@ -350,7 +350,7 @@
     {
       "name": "bookmark stores metric snapshot",
       "ok": true,
-      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797917783732, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'sharedShare': 0.3076923076923077, 'gapCount': 2, 'uncitedModels': 0, 'headline': '1차 출처 공백 2종(언론·참고자료) · 인용 65%가 업"
+      "detail": "[{'slug': 'dental-network-brands-affordable', 'text': '합리적인 가격의 네트워크 치과 브랜드는?', 'week': '2026-52주', 'category': '치과', 'source': 'demo', 'savedAt': 1797918139969, 'snapshot': {'weekStart': '2026-12-20', 'weekLabel': '2026-52', 'score': 62, 'grade': 'C+', 'gradeLabel': '부분 확인 필요', 'totalCitations': 20, 'distinctDomains': 13, 'sharedDomains': 4, 'primaryCount': 2, 'primaryShare': 0.1, 'sharedShare': 0.3076923076923077, 'gapCount': 2, 'uncitedModels': 0, 'headline': '1차 출처 공백 2종(언론·참고자료) · 인용 65%가 업"
     },
     {
       "name": "copy summary toast",
