@@ -1,8 +1,8 @@
 {
  "total": 164,
- "passed": 162,
- "failed": 2,
- "at": "2026-12-23 14:28:13",
+ "passed": 164,
+ "failed": 0,
+ "at": "2026-12-23 14:36:57",
  "results": [
   {
    "name": "기피 어휘 0건 — README.md",
@@ -111,7 +111,7 @@
   },
   {
    "name": "README: 시연 영상 — 구버전 KuDKS0dChlU 0건 · '(v3.0 시연)' 표기 · youtu.be 링크",
-   "ok": false,
+   "ok": true,
    "detail": ""
   },
   {
@@ -142,11 +142,11 @@
   {
    "name": "desc_v13.txt: verify.py N/N 표기 포함",
    "ok": true,
-   "detail": "158"
+   "detail": "164"
   },
   {
    "name": "desc_v13.txt: 구버전 영상 ID 0건 · '(v3.0 시연)' 표기 · '이 기기에 평수 저장' 포함 · localStorage·ttg.pyeong 0건 · ‘비교’ 0건",
-   "ok": false,
+   "ok": true,
    "detail": ""
   },
   {
