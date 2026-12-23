@@ -780,3 +780,136 @@ canvas.meter { height: 34px; }
   text-decoration: underline; text-underline-offset: 2px;
   cursor: pointer;
 }
+
+/* ═══════════════════════════════════════════════
+   전환 퍼널 — 왕초보 SJPT 가이드 PDF (B-1 ~ B-4)
+   · 결과 리포트 상단(B-1) · 제5~7부 모범답안 직후(B-2)
+   · 홈 상단 띠 배너(B-3) · 하단 고정 슬림 바(B-4)
+   ═══════════════════════════════════════════════ */
+.promo-note { font-size: 10px; line-height: 1.4; color: var(--ink-soft); margin-top: 7px; letter-spacing: 0; opacity: 0.9; }
+
+/* B-3. 홈 상단 띠 배너 */
+.promo-strip {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #232a6b 0%, #2f3a94 100%);
+  color: #fdf8ea;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.promo-strip[hidden] { display: none; }
+.promo-strip-link { flex: 1; min-width: 0; display: block; padding: 8px 8px 8px 13px; color: inherit; text-decoration: none; }
+.promo-strip-kicker { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; color: #ffd98a; margin-bottom: 2px; }
+.promo-strip-text { display: block; font-size: 12px; line-height: 1.45; color: #fdf8ea; }
+.promo-strip-text b { color: #ffd98a; }
+.promo-strip-note { display: block; font-size: 9px; line-height: 1.4; color: rgba(253, 248, 234, 0.62); margin-top: 2px; }
+.promo-strip-close {
+  flex: none; width: 40px;
+  background: transparent; border: 0; border-left: 1px solid rgba(253, 248, 234, 0.16);
+  color: rgba(253, 248, 234, 0.78); font-size: 20px; line-height: 1;
+  display: grid; place-items: center;
+}
+
+/* B-1. 모의고사 결과 리포트 최상단 박스 */
+.promo-result {
+  margin: 0 0 16px;
+  padding: 15px 14px 13px;
+  border-radius: 14px;
+  border: 1.5px solid #e0a43a;
+  background: color-mix(in srgb, #f2b33d 15%, var(--paper-2));
+  box-shadow: var(--shadow);
+}
+.promo-result-pill {
+  display: inline-block;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em;
+  color: #fff5e0; background: #b45309;
+  border-radius: 999px; padding: 3px 9px; margin-bottom: 8px;
+}
+.promo-result-lead { font-size: 13.5px; font-weight: 800; line-height: 1.55; letter-spacing: -0.1px; color: var(--ink); }
+.promo-result-lead b { color: #c2410c; }
+.promo-result-body { font-size: 12.5px; line-height: 1.6; color: var(--ink); opacity: 0.88; margin-top: 6px; }
+.promo-result-body b { font-weight: 800; opacity: 1; }
+.promo-cta {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; min-height: 46px; margin-top: 12px; padding: 11px 12px;
+  border-radius: 11px; border: 1px solid #0d7f6c;
+  background: #0d7f6c; color: #f7fffb;
+  font-size: 13.5px; font-weight: 800; letter-spacing: -0.1px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px -6px rgba(13, 127, 108, 0.65);
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+.promo-cta:active { transform: scale(0.98); }
+.promo-result .promo-note,
+.promo-card .promo-note { color: var(--ink-soft); }
+
+/* B-2. 제5·6·7부 모범답안 열람 직후 인라인 카드 */
+.promo-card {
+  margin: 12px 0 2px;
+  padding: 13px 13px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #e0a43a;
+  background: color-mix(in srgb, #f2b33d 13%, var(--paper));
+}
+.promo-card[hidden] { display: none; }
+.promo-card-tag {
+  display: inline-block;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.02em;
+  color: #fff5e0; background: #b45309;
+  border-radius: 999px; padding: 2px 8px; margin-bottom: 6px;
+}
+.promo-card p { font-size: 12.5px; line-height: 1.6; color: var(--ink); }
+.promo-card-link {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 42px; margin-top: 10px; padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--emerald);
+  background: var(--paper);
+  color: var(--emerald);
+  font-size: 12.5px; font-weight: 800;
+  text-decoration: none;
+}
+
+/* B-4. 하단 고정 슬림 바 (탭 화면·결과 화면에서만 노출) */
+.promo-slim {
+  display: none;
+  position: fixed; left: 0; right: 0;
+  bottom: var(--tabh, 62px);
+  z-index: 39;
+  max-width: 560px; margin: 0 auto;
+  align-items: center; gap: 8px;
+  min-height: 40px; padding: 6px 10px 6px 13px;
+  background: #232a6b; color: #fdf8ea;
+  text-decoration: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 -8px 18px -14px rgba(0, 0, 0, 0.65);
+  font-size: 10.8px; line-height: 1.32;
+}
+.promo-slim-main { flex: 1; min-width: 0; }
+.promo-slim-main b { color: #ffd98a; font-weight: 800; }
+.promo-slim-main .nowrap { white-space: nowrap; }
+.promo-slim-cta {
+  flex: none; white-space: nowrap;
+  font-size: 10px; font-weight: 800;
+  color: #232a6b; background: #ffd98a;
+  border-radius: 999px; padding: 4px 8px;
+}
+body[data-screen="home"] .promo-slim,
+body[data-screen="parts"] .promo-slim,
+body[data-screen="notes"] .promo-slim,
+body[data-screen="bank"] .promo-slim,
+body[data-screen="result"] .promo-slim { display: flex; }
+body[data-screen="result"] .promo-slim { bottom: 0; z-index: 41; }
+
+/* 슬림 바가 콘텐츠를 가리지 않도록 여백 보정 */
+body[data-screen="home"] main,
+body[data-screen="parts"] main,
+body[data-screen="notes"] main,
+body[data-screen="bank"] main { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
+body[data-screen="result"] main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+@media (prefers-color-scheme: dark) {
+  .promo-result-lead b { color: #fb923c; }
+}

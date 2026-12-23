@@ -26,6 +26,17 @@
     session: "sjpt_session",
     installed: "sjpt_installed"
   };
+  const SS = {
+    get(k, d) { try { const v = sessionStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  /* ── 전환 퍼널: 왕초보 SJPT 가이드 PDF (promotion-plan.md B-1~B-4) ── */
+  const PROMO = {
+    url: (medium) => "https://www.latpeed.com/products/oASq6?utm_source=pwa&utm_medium=" + medium,
+    stripClosedKey: "sjpt_promo_strip_closed",
+    cardSeenKey: "sjpt_promo_card_seen"
+  };
 
   const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent || "") ||
     (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1);
@@ -250,12 +261,18 @@
 
   /* ── 화면 전환 ── */
   const SCREENS = ["home", "parts", "notes", "bank", "orient", "exam", "result"];
+  function syncTabHeight() {
+    const tb = $(".tabbar");
+    if (tb && tb.offsetHeight) document.documentElement.style.setProperty("--tabh", tb.offsetHeight + "px");
+  }
   function show(name) {
     SCREENS.forEach((s) => { const el = $("#screen-" + s); if (el) el.classList.toggle("active", s === name); });
     const inApp = ["home", "parts", "notes", "bank"].indexOf(name) >= 0;
     const tb = $(".tabbar");
     if (tb) tb.style.display = inApp ? "" : "none";
     $$(".tabbar button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false"));
+    document.body.setAttribute("data-screen", name);
+    syncTabHeight();
     window.scrollTo({ top: 0 });
     if (name !== "exam" && window.__updatePending) { window.__updatePending = false; showUpdateBar(); }
   }
@@ -1234,6 +1251,7 @@
     }
 
     if ($("#exPanels")) $("#exPanels").innerHTML = state.mode === "practice" ? panelsHtml(q, true) : "";
+    if (state.mode === "practice") bindPromoPanels($("#exPanels"));
     if ($("#exFeedback")) $("#exFeedback").innerHTML = "";
 
     saveSession();
@@ -1355,6 +1373,7 @@
       LS.set(KEY.done(q.id), "1");
       if (state.mode === "practice") {
         if ($("#exPanels")) $("#exPanels").innerHTML = panelsHtml(q, false);
+        bindPromoPanels($("#exPanels"));
         if ($("#exFeedback")) $("#exFeedback").innerHTML = feedbackHtml(q);
         if ($("#exStageText")) $("#exStageText").textContent = "답변 완료 — 아래에서 복습하세요";
         if ($("#exProgress")) $("#exProgress").className = "";
@@ -1417,17 +1436,30 @@
     if (box) box.innerHTML = scoreRowHtml();
   }
 
+  /* B-1. 결과 리포트 최상단 박스 */
+  function promoResultHtml() {
+    return `<aside class="promo-result" aria-label="왕초보 SJPT 가이드 PDF 안내">
+        <div><span class="promo-result-pill">1월 23일 시험까지 딱 4주</span></div>
+        <p class="promo-result-lead">오늘 막힌 파트 그대로 시험장에 가시겠습니까? 준비 없이 한 번 더 응시하면 <b>84,000원</b>이 날아갑니다.</p>
+        <p class="promo-result-body">무료 웹에는 없는 <b>전 예문 한글 독음</b> + <b>시간 벌기 표현 60</b> + <b>실수 12 교정표</b> + <b>4주 체크리스트</b>를 A4 30쪽 PDF 한 권으로 끝내세요.</p>
+        <a class="promo-cta" href="${PROMO.url("result_box")}" target="_blank" rel="noopener">왕초보 SJPT 가이드 PDF 바로 받기 · 9,900원 →</a>
+        <div class="promo-note">※ YBM 비공식 자체 제작 학습 자료</div>
+      </aside>`;
+  }
+
   function renderResult() {
     const answered = state.list.filter((id) => (LS.get(KEY.draft(id), "") || "").trim().length > 0).length;
     const recs = state.list.filter((id) => recsFor(id).length).length;
     const spoken = state.list.reduce((a, id) => a + recsFor(id).reduce((b, m) => b + (Number(m.dur) || 0), 0), 0);
     if ($("#resultHead")) {
+      /* B-1 박스는 점수 헤더 바로 아래 — 완료·점수를 먼저 보고, 이탈 직전에 제안한다 */
       $("#resultHead").innerHTML = `
         <div class="report-head">
           <div class="cap">실전 모의고사 완료 · ${state.list.length}문항</div>
           <div class="big">${answered}<span style="font-size:18px;opacity:.5">/${state.list.length}</span></div>
           <div class="cap">답변을 기록한 문항</div>
         </div>
+        ${promoResultHtml()}
         <div id="resultStats">${scoreRowHtml()}</div>
         <div class="sub" style="margin:-4px 0 12px">${recs ? `🎧 ${recs}문항의 내 목소리를 녹음했습니다 · 총 발화 ${fmtDur(spoken)}. 아래 문항별 <b>▶ 내 답변 듣기</b>로 바로 들어 보세요.` : "이번 회차는 저장된 녹음이 없습니다. 마이크 권한을 허용하면 다음 시험부터 문항별로 다시 들을 수 있어요."}
         ${state.list.some((id) => !byId[id].audio) ? " 이번 회차에는 기기 내장 음성(또는 텍스트 대체)으로 출제된 문항이 포함되어 있습니다." : ""}</div>
@@ -1509,14 +1541,48 @@
     return out;
   }
 
+  /* B-2. 제5·6·7부 모범답안 열람 직후 인라인 카드 (세션당 파트별 1회 노출)
+     · 항상 hidden으로 두고, 모범답안 토글이 열릴 때 bindPromoPanels가 한 번만 노출한다. */
+  function promoCardHtml(q) {
+    return `<aside class="promo-card" data-promo-card hidden aria-label="한글 독음 PDF 안내">
+          <span class="promo-card-tag">왕초보 SJPT 가이드 · 9,900원</span>
+          <p>한자·히라가나 뼈대만 보고 바로 입이 안 떨어진다면? PDF 가이드에는 모든 일본어 예문에 한글 독음이 달려 있어 히라가나를 못 읽어도 바로 소리 내어 외울 수 있습니다. 시험장에서 머릿속이 하얘질 때 쓰는 시간 벌기 표현 60선까지 함께 확인하세요.</p>
+          <a class="promo-card-link" href="${PROMO.url("answer_card")}" target="_blank" rel="noopener">한글 독음 페이지 미리보기 →</a>
+          <div class="promo-note">※ YBM 비공식 자체 제작 학습 자료</div>
+        </aside>`;
+  }
+
+  function bindPromoPanels(root) {
+    if (!root) return;
+    $$("details.promo-panel", root).forEach((d) => {
+      if (d.dataset.promoBound) return;
+      d.dataset.promoBound = "1";
+      d.addEventListener("toggle", () => {
+        if (!d.open) return;
+        const card = d.querySelector("[data-promo-card]");
+        if (!card || !card.hidden) return;
+        const part = +d.dataset.promoPart;
+        let seen = [];
+        try { seen = JSON.parse(SS.get(PROMO.cardSeenKey, "[]")); } catch (e) { seen = []; }
+        if (!Array.isArray(seen)) seen = [];
+        if (seen.indexOf(part) >= 0) return;
+        seen.push(part);
+        SS.set(PROMO.cardSeenKey, JSON.stringify(seen));
+        card.hidden = false;
+      });
+    });
+  }
+
   function panelsHtml(q, inPractice) {
     const chunkTicks = (() => { try { return JSON.parse(LS.get(KEY.chunks(q.id), "[]")); } catch (e) { return []; } })();
+    const promoable = state.mode === "practice" && q.part >= 5 && q.part <= 7;
     return `
-      <details class="panel" ${inPractice ? "" : ""}>
+      <details class="panel${promoable ? " promo-panel" : ""}"${promoable ? ` data-promo-part="${q.part}"` : ""}>
         <summary>📝 모범 답안 · 해석</summary>
         <div class="body model">
           <div class="ja">${esc(q.modelAnswerJa)}</div>
           <div class="ko">${esc(q.modelAnswerKo)}</div>
+          ${promoable ? promoCardHtml(q) : ""}
         </div>
       </details>
       <details class="panel">
@@ -1816,6 +1882,12 @@
 
     if (act === "install") { doInstall(); return; }
     if (act === "install-guide") { showInstallGuide(); return; }
+    if (act === "promo-strip-close") {
+      SS.set(PROMO.stripClosedKey, "1");
+      const strip = $("#promoStrip");
+      if (strip) strip.hidden = true;
+      return;
+    }
 
     if (act === "new-exam") { startExam(false); return; }
     if (act === "resume") {
@@ -2203,6 +2275,8 @@
     renderNotes();
     renderBankFilter(0);
     show("home");
+    if (SS.get(PROMO.stripClosedKey) === "1") { const strip = $("#promoStrip"); if (strip) strip.hidden = true; }
+    window.addEventListener("resize", syncTabHeight);
     loadRecMeta();
     renderInstallCard();
     /* 홈 화면 바로가기(?start=exam|parts) */
