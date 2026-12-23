@@ -1,198 +1,257 @@
-/* 한 달 뒤 고지서 — 브라우저 계산 (lib/kepco_tariff.js 와 같은 식) · v2.2 */
+/* 안 덮이는 거실 — 브라우저 판정 계산 (server.js · lib/kea_area_matcher.js 와 같은 식) · v3.0 */
 (function () {
   'use strict';
   var el = document.getElementById('page-data');
-  if (!el || !window.KepcoTariff) return;
+  if (!el) return;
   var D = JSON.parse(el.textContent);
-  var T = window.KepcoTariff;
   var $ = function (id) { return document.getElementById(id); };
-  var slider = $('kwh');
-  var fmt = function (n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); };
-  var fmt2 = function (n) { return Number(n).toFixed(2); };
-  var pct1 = function (n) { return Number(n).toFixed(1); };
-  var shareNow = D.shareText || '';
+  var slider = $('pyeongSlider');
+  var PYEONG_M2 = 3.305785;
+  var FIT_MAX = 1.8;
+  var ROOM = { x: 22, y: 19, w: 96, h: 72 };
 
-  // ── localStorage ttg.added (보유 가전 누적 kWh) — 기본 진입(무파라미터)에서는 SSR 렌더를 절대 덮어쓰지 않음 ──
-  var LS_KEY = 'ttg.added';
-  function readSaved() {
-    try {
-      var v = parseFloat(localStorage.getItem(LS_KEY) || '');
-      return isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : 0;
-    } catch (e) { return 0; }
-  }
-  function writeSaved(v) {
-    try {
-      var n = Number(v) || 0;
-      if (n > 0) localStorage.setItem(LS_KEY, String(Math.round(n * 10) / 10));
-      else localStorage.removeItem(LS_KEY);
-    } catch (e) { /* 저장소 사용 불가 */ }
-  }
-  // URL 에 ?added= 가 있으면 그 값으로 저장, 없으면 저장된 값을 읽기만 한다(렌더용 기본값은 서버 SSR kwh 그대로)
-  var savedAdded = readSaved();
-  if (D.added > 0) { writeSaved(D.added); savedAdded = D.added; }
+  function f1(v) { return (Math.round(Number(v) * 10) / 10).toFixed(1); }
+  function f2(v) { return (Math.round(Number(v) * 100) / 100).toFixed(2); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-  // #heroLead — 서버 SSR(heroLeadText)과 같은 템플릿, 슬라이더 조작 시 kWh·라벨·증가액을 함께 갱신
-  function heroLeadText(item, base, label, deltaBill) {
-    return 'GenRank AI 추천 가전의 한 달 뒤 고지서 — ' + (item || '가전') + ' 결제 버튼 누르기 직전, 지난달 고지서(' + base + 'kWh)로 확인. 라벨 ' + fmt(label) + '원→고지서 +' + fmt(deltaBill) + '원.';
+  function verdictFor(areaM2, pyeong) {
+    var area = Number(areaM2), p = Number(pyeong);
+    var roomArea = p * PYEONG_M2;
+    var ratio = area / roomArea;
+    var state = ratio < 1.0 ? 'under' : (ratio <= FIT_MAX ? 'fit' : 'over');
+    return {
+      ratio: ratio, roomArea: roomArea,
+      state: state, stateKo: state === 'under' ? '안 덮임' : (state === 'fit' ? '적정' : '과잉'),
+      uncoveredM2: state === 'under' ? Math.round((roomArea - area) * 10) / 10 : null,
+      uncoveredPyeong: state === 'under' ? Math.round((p - area / PYEONG_M2) * 10) / 10 : null,
+      surplusM2: state === 'under' ? null : Math.round((area - roomArea) * 10) / 10,
+      surplusPyeong: state === 'under' ? null : Math.round((area / PYEONG_M2 - p) * 10) / 10
+    };
   }
 
-  function cliffNote(before) {
-    if (before.tier === 1) return '*' + before.t1 + 'kWh 초과 시 기본요금 +690원 &amp; 단가 214.6원(세후 약 258원) 구간 진입';
-    if (before.tier === 2) return '*' + before.t2 + 'kWh 초과 시 기본요금 +5,700원 &amp; 단가 307.3원(세후 약 363원) 구간 진입';
-    if (before.tier === 3 && before.isSuperMonth) return '*1,000kWh 초과 시 슈퍼유저 736.2원/kWh(세후 약 847원) 구간 진입';
-    return '*현재 3구간(307.3원/kWh) — 이 계절(3~6·9~11월)은 1,000kWh 초과분에도 슈퍼유저 단가가 붙지 않습니다';
+  function figureText(v) {
+    if (v.state === 'under') return '안 덮이는 바닥 ' + f1(v.uncoveredM2) + '㎡(' + f1(v.uncoveredPyeong) + '평)';
+    if (v.state === 'fit') return '전체 덮임 · 여유 +' + f1(v.surplusM2) + '㎡';
+    return f2(v.ratio) + '배 과잉 (+' + f1(v.surplusM2) + '㎡)';
+  }
+  function rowText(v) {
+    if (v.state === 'under') return '안 덮임 ' + f1(v.uncoveredM2) + '㎡(' + f1(v.uncoveredPyeong) + '평)';
+    if (v.state === 'fit') return '적정 · 여유 +' + f1(v.surplusM2) + '㎡';
+    return f2(v.ratio) + '배 과잉 (+' + f1(v.surplusM2) + '㎡)';
   }
 
-  // 질문별 H1 동적 템플릿 (§3-4) — page-data.h1 값 + 현재 슬라이더 계산값으로 다시 쓴다
-  function buildH1(base, dA, dC) {
-    var H = D.h1 || {};
-    if (H.variant === 'dehumidifier') {
-      var threshold;
-      if (dA.crossedCliff && dA.cliff) threshold = fmt(dA.cliff.kwh) + 'kWh 돌파';
-      else if (dA.cliff) threshold = fmt(dA.cliff.kwh) + 'kWh 문턱까지 ' + dA.remainingToCliff + 'kWh';
-      else threshold = '최고 구간';
-      var diff = dC ? Math.abs(dA.deltaBill - dC.deltaBill) * 12 : 0;
-      return base + 'kWh에 AI 1위 ' + H.brand + ' ' + H.itemKo + '(' + fmt2(H.aKwh) + 'kWh) 더하면 ' + threshold + ' — 1년 ' + fmt(diff) + '원 차이';
+  function suffix() {
+    return D.cross.questionCount + '개 질문 상위 20위 매칭 ' + D.cross.distinctCount + '개 모델 중 1등급은 ' + D.cross.grade1Count + '개';
+  }
+
+  function buildH1(p, v) {
+    var room = f1(v.roomArea);
+    var name = D.judge.displayName;
+    var aiLabel = D.judge.pos === 1 ? 'AI 1위' : 'AI 추천';
+    var area = f1(D.judge.areaM2);
+    if (v.state === 'over') return p + '평(' + room + '㎡) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + '㎡)는 ' + f2(v.ratio) + '배 과잉 — ' + suffix();
+    if (v.state === 'fit') return p + '평(' + room + '㎡) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + '㎡)는 전체 덮임 · 여유 +' + f1(v.surplusM2) + '㎡ — ' + suffix();
+    var next = nextCoverFor(v.roomArea);
+    if (next) {
+      var coverPhrase = D.judge.pos === 1 ? '덮이는 1위는' : '덮이는 최저 순위는';
+      return p + '평(' + room + '㎡) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + '㎡)는 ' + f1(v.uncoveredM2) + '㎡가 안 덮임 — ' + coverPhrase + ' ' + next.pos + "위 '" + next.displayName + "'(" + f1(next.areaM2) + '㎡)';
     }
-    if (H.variant === 'air_purifier') {
-      return '우리 집 ' + base + 'kWh 기준, AI 추천 1위 ' + H.brand + '의 최근 1등급 최저 모델(' + fmt2(H.g1Kwh) + 'kWh)이 자사 평균(' + fmt2(H.aKwh) + 'kWh)보다 전력을 ' + pct1(H.pctMore) + '% 더 씀';
-    }
-    if (H.variant === 'vacuum') {
-      var diff2 = dC ? Math.abs(dA.deltaBill - dC.deltaBill) * 12 : 0;
-      return '우리 집 ' + base + 'kWh 기준, AI 1위 ' + H.brand + ' 청소기 평균(' + fmt2(H.aKwh) + 'kWh)은 공시 최저 모델(' + H.cModel + ', ' + fmt2(H.cKwh) + 'kWh)과 1년 ' + fmt(diff2) + '원 차이 — 공시 ' + H.modelCount + '개 모델 중 1등급은 ' + H.grade1Count + '개';
-    }
-    return $('h1').textContent;
+    var maxRow = D.matched.slice().sort(function (a, b) { return b.areaM2 - a.areaM2; })[0];
+    var gap = Math.round((v.roomArea - maxRow.areaM2) * 10) / 10;
+    return p + '평(' + room + '㎡) 거실엔 AI 추천 매칭 ' + D.matched.length + "개 모델 전부 미달 — 공시 최대 '" + maxRow.displayName + "'(" + f1(maxRow.areaM2) + '㎡)도 ' + f1(gap) + '㎡가 안 덮임';
   }
 
-  // 질문별 한 줄 공유 카드 (§3) — 서버 SSR copy.share 와 같은 식
-  function buildShare(base, dA, dC) {
-    var H = D.h1 || {};
-    if (H.variant === 'dehumidifier') {
-      var ph;
-      if (dA.crossedCliff && dA.cliff) ph = dA.cliff.kwh + 'kWh 누진 문턱을 넘어';
-      else if (dA.cliff) ph = dA.cliff.kwh + 'kWh 문턱까지 ' + dA.remainingToCliff + 'kWh 남은 채';
-      else ph = '최고 구간에서';
-      var diff = dC ? Math.abs(dA.deltaBill - dC.deltaBill) * 12 : 0;
-      return '[한 달 뒤 고지서] 우리 집 ' + base + 'kWh에 AI 1위 ' + H.brand + ' 제습기(평균 ' + fmt2(H.aKwh) + 'kWh)를 더하면 ' + ph + ' 월 +' + fmt(dA.deltaBill) + '원, AI가 한 번도 언급 안 한 최저 전력 모델(' + H.cShortBrand + ' ' + H.cModel + ', ' + fmt2(H.cKwh) + 'kWh)과 1년 ' + fmt(diff) + '원 차이가 납니다.';
+  function nextCoverFor(roomArea) {
+    for (var i = 0; i < D.matched.length; i++) {
+      if (D.matched[i].areaM2 >= roomArea) return D.matched[i];
     }
-    if (H.variant === 'air_purifier') {
-      var dB = D.compare && D.compare.B ? T.deltaForProduct(base, D.compare.B.kwh, D.month).deltaBill : 0;
-      var diffAB = Math.abs(dA.deltaBill - dB) * 12;
-      return '[한 달 뒤 고지서] 공기청정기 ' + H.totalBrands + '개 브랜드 중 AI 언급은 ' + H.mentionedBrands + '곳뿐. AI 1위 ' + H.brand + '조차 최근 1등급 최저 모델(' + fmt2(H.g1Kwh) + 'kWh)이 자사 평균(' + fmt2(H.aKwh) + 'kWh)보다 전력을 ' + pct1(H.pctMore) + '% 더 쓰고, 자사 최저 모델(' + fmt2(D.compare.B.kwh) + 'kWh)과는 1년 ' + fmt(diffAB) + '원 차이입니다.';
-    }
-    if (H.variant === 'vacuum') {
-      var diff3 = dC ? Math.abs(dA.deltaBill - dC.deltaBill) * 12 : 0;
-      return '[한 달 뒤 고지서] 공시 청소기 ' + H.modelCount + '개 모델 중 1등급은 ' + H.grade1Count + '개! AI 1위 ' + H.brand + ' 청소기 평균(' + fmt2(H.aKwh) + 'kWh, +' + fmt(dA.deltaBill) + '원/월)과 공시 최저 모델(' + H.cModel + ', ' + fmt2(H.cKwh) + 'kWh, +' + fmt(dC ? dC.deltaBill : 0) + '원/월)은 1년 고지서 ' + fmt(diff3) + '원 차이입니다.';
-    }
-    return shareNow;
+    return null;
   }
 
-  function breakdownHtml(d) {
-    var bd = d.before, ad = d.after;
-    return '<dt>기본요금 (' + fmt(bd.baseFee) + ' → ' + fmt(ad.baseFee) + '원)</dt><dd>' + (ad.baseFee - bd.baseFee >= 0 ? '+' : '') + fmt(ad.baseFee - bd.baseFee) + '원</dd>' +
-      '<dt>전력량요금 (' + fmt(bd.energyFee) + ' → ' + fmt(ad.energyFee) + '원)</dt><dd>+' + fmt(ad.energyFee - bd.energyFee) + '원</dd>' +
-      '<dt>기후환경요금 (9원/kWh)</dt><dd>+' + fmt(ad.climateFee - bd.climateFee) + '원</dd>' +
-      '<dt>연료비조정 (+5원/kWh · 2026 Q4)</dt><dd>+' + fmt(ad.fuelFee - bd.fuelFee) + '원</dd>' +
-      '<dt>전기요금계</dt><dd>' + fmt(bd.subtotal) + ' → ' + fmt(ad.subtotal) + '원</dd>' +
-      '<dt>부가가치세 (10%)</dt><dd>+' + fmt(ad.vat - bd.vat) + '원</dd>' +
-      '<dt>전력산업기반기금 (2.7%)</dt><dd>+' + fmt(ad.fund - bd.fund) + '원</dd>' +
-      '<dt class="sum">최종 청구액 (' + bd.kwh + ' → ' + ad.kwh + 'kWh)</dt><dd class="sum">' + fmt(bd.total) + ' → ' + fmt(ad.total) + '원</dd>';
+  function fitAltFor(v) {
+    var best = null;
+    for (var i = 0; i < (D.crossDistinct || []).length; i++) {
+      var d = D.crossDistinct[i];
+      if (d.areaM2 >= v.roomArea && d.areaM2 <= v.roomArea * FIT_MAX) { best = d; break; }
+    }
+    return best;
   }
 
-  function savingText(v) {
-    if (v == null) return '';
-    if (v > 0) return '연 ' + fmt(v) + '원 절감';
-    if (v === 0) return '브랜드 내 전 모델 동일 구간(연간 차이 0원)';
-    return '연 ' + fmt(-v) + '원 더 나옴';
+  function nextText(p, v) {
+    if (v.state === 'under') {
+      var next = nextCoverFor(v.roomArea);
+      if (next) return '덮는 다음 순위: ' + next.pos + '위 ' + next.displayName + ' (' + f1(next.areaM2) + '㎡ · ' + f2(next.areaM2 / (p * PYEONG_M2)) + '배)';
+      var maxRow = D.matched.slice().sort(function (a, b) { return b.areaM2 - a.areaM2; })[0];
+      return 'AI 추천 매칭 ' + D.matched.length + '개 모델 전부 미달 — 공시 최대 ' + maxRow.displayName + ' ' + f1(maxRow.areaM2) + '㎡';
+    }
+    if (v.state === 'over') {
+      var a = fitAltFor(v);
+      if (a) return '이 평수에 맞는 공시 모델: ' + a.qLabel + ' 질문 ' + a.pos + '위 ' + a.displayName + ' ' + f1(a.areaM2) + '㎡(' + f2(a.areaM2 / (p * PYEONG_M2)) + '배) — <a href="/q/' + encodeURIComponent(a.qSlug) + '?p=' + p + '">' + a.qLabel + ' 질문 보기</a>';
+      return '이 평수에 맞는 공시 모델이 AI 상위 20위 매칭 ' + D.cross.distinctCount + '개 모델에 없습니다';
+    }
+    return '전체 덮임 — 공시 ' + f1(D.judge.areaM2) + '㎡가 ' + p + '평 ' + f1(v.roomArea) + '㎡를 덮습니다';
+  }
+
+  function geom(v) {
+    if (v.state === 'under') {
+      var s = Math.sqrt(v.ratio);
+      var cw = Math.round(ROOM.w * s * 10) / 10, ch = Math.round(ROOM.h * s * 10) / 10;
+      var x1 = Math.round((ROOM.x + cw) * 10) / 10, x2 = ROOM.x + ROOM.w;
+      return { cover: { x: ROOM.x, y: ROOM.y, w: cw, h: ch }, over: false, hatch: 1,
+        dim: { x1: x1, x2: x2, y: ROOM.y + ROOM.h + 5, tick: 4, labelX: Math.round(((x1 + x2) / 2) * 10) / 10, labelY: ROOM.y + ROOM.h + 14 } };
+    }
+    if (v.state === 'fit') return { cover: { x: ROOM.x, y: ROOM.y, w: ROOM.w, h: ROOM.h }, over: false, hatch: 0, dim: null };
+    var e = Math.min((v.ratio - 1) * 0.35 + 0.18, 0.45);
+    var cw2 = Math.round(ROOM.w * (1 + e) * 10) / 10, ch2 = Math.round(ROOM.h * (1 + e) * 10) / 10;
+    var cx = ROOM.x + ROOM.w / 2, cy = ROOM.y + ROOM.h / 2;
+    return { cover: { x: Math.round((cx - cw2 / 2) * 10) / 10, y: Math.round((cy - ch2 / 2) * 10) / 10, w: cw2, h: ch2 }, over: true, hatch: 0, dim: null };
+  }
+
+  function setText(id, txt) { var e = $(id); if (e) e.textContent = txt; }
+  function setAttr(id, name, val) { var e = $(id); if (e) e.setAttribute(name, val); }
+
+  // ── localStorage ttg.pyeong — URL ?p= 있으면 저장, 무파라미터 기본 진입은 SSR 12평 유지 ──
+  var LS_KEY = 'ttg.pyeong';
+  function readSaved() { try { var v = parseInt(localStorage.getItem(LS_KEY) || '', 10); return isFinite(v) && v >= 5 && v <= 40 ? v : 0; } catch (e) { return 0; } }
+  function writeSaved(v) { try { if (v >= 5 && v <= 40) localStorage.setItem(LS_KEY, String(v)); } catch (e) { /* 사용 불가 */ } }
+  var urlP = null;
+  try { urlP = new URLSearchParams(location.search).get('p'); } catch (e) { urlP = null; }
+  if (urlP != null && isFinite(parseInt(urlP, 10))) { writeSaved(parseInt(urlP, 10)); }
+  var saved = readSaved();
+
+  function updateResumeSlot(p) {
+    var slot = $('resumeSlot');
+    if (!slot) return;
+    var curP = parseInt(slider ? slider.value : D.pyeong, 10);
+    if (saved && saved !== curP) {
+      slot.innerHTML = ' · <a id="resumeLink" href="?p=' + saved + '">저장한 내 평수 ' + saved + '평으로 판정 보기</a>';
+    } else {
+      slot.innerHTML = '';
+    }
+    var ss = $('savedState');
+    if (ss) {
+      if (urlP != null || D.pyeong !== 12 || saved) ss.setAttribute('data-saved', String(saved || curP));
+    }
+  }
+
+  function updateNavLinks(p) {
+    var links = document.querySelectorAll('.qnav a.qnav-link, .presets-line a[href^="/q/"], .v-next a[href^="/q/"]');
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute('href') || '';
+      if (links[i].hasAttribute('data-preset')) continue;
+      if (href.indexOf('/q/') !== 0) continue;
+      var base = href.split('?')[0];
+      links[i].setAttribute('href', base + '?p=' + p);
+    }
+    var rv = $('revisitCmp');
+    if (rv && D.prevWeek) {
+      var prevCover = 0;
+      for (var j = 0; j < (D.prevMatchedAreas || []).length; j++) if (D.prevMatchedAreas[j] >= p * PYEONG_M2) prevCover++;
+      var curCover = 0;
+      for (var k = 0; k < D.matched.length; k++) if (D.matched[k].areaM2 >= p * PYEONG_M2) curCover++;
+      var same = D.topSame ? '유지' : '변동';
+      var top = D.prevTopPos != null ? ' (전주 ' + D.prevTopPos + '위)' : '';
+      rv.innerHTML = '지난주(' + D.prevWeek + ') 대비 ' + p + '평 커버 가능 모델 ' + prevCover + '→' + curCover + '개 · 1위 ' + same + top + ' · <a href="/q/' + encodeURIComponent(D.slug) + '?week=' + encodeURIComponent(D.prevWeek) + '&p=' + p + '">지난주 ' + D.prevWeek + ' 판 보기</a>';
+    }
   }
 
   function render() {
-    var kwh = parseInt(slider.value, 10);
-    if (!isFinite(kwh)) kwh = D.kwh;
-    var base = kwh + (D.added || 0);
-    var dA = T.deltaForProduct(base, D.c, D.month);
-    var dB = D.bKwh != null ? T.deltaForProduct(base, D.bKwh, D.month) : null;
-    var dC = D.cKwh != null ? T.deltaForProduct(base, D.cKwh, D.month) : null;
+    var p = parseInt(slider ? slider.value : D.pyeong, 10);
+    if (!isFinite(p)) p = D.pyeong;
+    var v = verdictFor(D.judge.areaM2, p);
 
-    if ($('heroLead')) $('heroLead').textContent = heroLeadText(D.h1 && D.h1.itemKo, base, dA.labelMonthlyCost, dA.deltaBill);
-    $('h1').textContent = buildH1(base, dA, dC);
-    $('billNow').textContent = fmt(dA.before.total) + '원';
-    $('kwhNow').textContent = String(base);
-    $('deltaVal').textContent = '+' + fmt(dA.deltaBill) + '원/월';
-    if ($('annualDelta')) $('annualDelta').textContent = '+' + fmt(dA.deltaBill * 12) + '원';
-    if ($('billFlow')) $('billFlow').textContent = fmt(dA.before.total) + ' → ' + fmt(dA.after.total) + '원';
-    var tag = $('cliffTag');
-    if (dA.crossedCliff && dA.cliff) {
-      tag.textContent = '[' + dA.cliff.kwh + 'kWh 누진 ' + (dA.tierAfter === 4 ? '슈퍼유저' : dA.tierAfter + '구간') + ' 돌파]';
-      tag.classList.add('is-open');
-    } else if (dA.cliff) {
-      tag.textContent = '[' + dA.cliff.kwh + 'kWh 문턱까지 ' + dA.remainingToCliff + 'kWh]';
-      tag.classList.remove('is-open');
+    setText('pyeongNow', p + '평');
+    setText('roomArea', f1(v.roomArea) + '㎡');
+    setAttr('pyeongSlider', 'aria-valuenow', String(p));
+    setAttr('pyeongSlider', 'aria-valuetext', p + '평 ' + f1(v.roomArea) + '제곱미터');
+
+    var h1 = $('h1'); if (h1) h1.textContent = buildH1(p, v);
+    var vd = $('verdict'); if (vd) vd.setAttribute('data-state', v.state);
+    var fig = $('verdictFigure'); if (fig) { fig.setAttribute('data-state', v.state); fig.textContent = figureText(v); }
+    setText('verdictFormula', '공시 표준사용면적 기준 · 공시 ' + f1(D.judge.areaM2) + '㎡ ÷ ' + p + '평(' + f1(v.roomArea) + '㎡) = ' + f2(v.ratio) + '배');
+    var vn = $('verdictNext'); if (vn) vn.innerHTML = nextText(p, v);
+
+    // SVG 방 바닥 겹침 도면
+    var g = geom(v);
+    setAttr('floorSvg', 'data-state', v.state);
+    setAttr('floorSvg', 'data-ratio', f2(v.ratio));
+    setAttr('coverRect', 'x', String(g.cover.x));
+    setAttr('coverRect', 'y', String(g.cover.y));
+    setAttr('coverRect', 'width', String(g.cover.w));
+    setAttr('coverRect', 'height', String(g.cover.h));
+    if (g.over) setAttr('coverRect', 'stroke-dasharray', '5 3'); else $('coverRect') && $('coverRect').removeAttribute('stroke-dasharray');
+    setAttr('roomHatch', 'opacity', String(g.hatch));
+
+    var texts;
+    if (v.state === 'under') {
+      var next = nextCoverFor(v.roomArea);
+      texts = {
+        kicker: '안 덮이는 바닥', big: f1(v.uncoveredM2) + '㎡ (' + f1(v.uncoveredPyeong) + '평)',
+        big2: next ? '다음 순위 ' + next.pos + '위 ' + f1(next.areaM2) + '㎡' : '매칭 ' + D.matched.length + '개 전부 미달',
+        formula: '공시 ' + f1(D.judge.areaM2) + '㎡ ÷ ' + p + '평 ' + f1(v.roomArea) + '㎡ = ' + f2(v.ratio) + '배', note: '공시 표준사용면적 기준',
+        dimText: f1(v.uncoveredM2) + '㎡'
+      };
+    } else if (v.state === 'fit') {
+      texts = { kicker: '전체 덮임', big: '여유 +' + f1(v.surplusM2) + '㎡', big2: p + '평 ' + f1(v.roomArea) + '㎡를 모두 덮음', formula: '공시 ' + f1(D.judge.areaM2) + '㎡ ÷ ' + p + '평 ' + f1(v.roomArea) + '㎡ = ' + f2(v.ratio) + '배', note: '공시 표준사용면적 기준', dimText: '' };
     } else {
-      tag.textContent = '[최고 구간]';
-      tag.classList.remove('is-open');
+      texts = { kicker: '과잉 스펙', big: f2(v.ratio) + '배 과잉', big2: '+' + f1(v.surplusM2) + '㎡ 초과', formula: '공시 ' + f1(D.judge.areaM2) + '㎡ ÷ ' + p + '평 ' + f1(v.roomArea) + '㎡ = ' + f2(v.ratio) + '배', note: '공시 표준사용면적 기준', dimText: '' };
     }
-    if ($('gapVal')) $('gapVal').textContent = (dA.hiddenGap >= 0 ? '+' : '−') + fmt(Math.abs(dA.hiddenGap)) + '원';
-    if ($('labelCost')) $('labelCost').textContent = fmt(dA.labelMonthlyCost) + '원';
-    if ($('breakdown')) $('breakdown').innerHTML = breakdownHtml(dA);
-    if ($('cliffNote')) $('cliffNote').innerHTML = cliffNote(dA.before);
+    setText('svgKicker', texts.kicker); setText('svgBig', texts.big); setText('svgBig2', texts.big2);
+    setText('svgFormula', texts.formula); setText('svgNote', texts.note);
+    var dg = $('dimGroup');
+    if (g.dim) {
+      if (dg) dg.style.display = '';
+      setAttr('dimLine', 'x1', String(g.dim.x1)); setAttr('dimLine', 'y1', String(g.dim.y)); setAttr('dimLine', 'x2', String(g.dim.x2)); setAttr('dimLine', 'y2', String(g.dim.y));
+      setAttr('dimTick1', 'x1', String(g.dim.x1)); setAttr('dimTick1', 'y1', String(g.dim.y - g.dim.tick)); setAttr('dimTick1', 'x2', String(g.dim.x1)); setAttr('dimTick1', 'y2', String(g.dim.y + g.dim.tick));
+      setAttr('dimTick2', 'x1', String(g.dim.x2)); setAttr('dimTick2', 'y1', String(g.dim.y - g.dim.tick)); setAttr('dimTick2', 'x2', String(g.dim.x2)); setAttr('dimTick2', 'y2', String(g.dim.y + g.dim.tick));
+      setAttr('dimText', 'x', String(g.dim.labelX)); setAttr('dimText', 'y', String(g.dim.labelY));
+      setText('dimText', texts.dimText);
+    } else if (dg) { dg.style.display = 'none'; }
 
-    // A/B/C 1년 고지서 맞대결 갱신
-    if ($('compareAMonth')) $('compareAMonth').textContent = '+' + fmt(dA.deltaBill) + '원/월';
-    if ($('compareAAnnual')) $('compareAAnnual').textContent = fmt(dA.deltaBill * 12) + '원';
-    if (dB) {
-      if ($('compareBMonth')) $('compareBMonth').textContent = '+' + fmt(dB.deltaBill) + '원/월';
-      if ($('compareBAnnual')) $('compareBAnnual').textContent = fmt(dB.deltaBill * 12) + '원';
-      if ($('compareBSave')) $('compareBSave').textContent = savingText((dA.deltaBill - dB.deltaBill) * 12);
+    // 1~5위 실면적 판정표
+    var rows = document.querySelectorAll('#topTable li[data-top-pos]');
+    for (var i = 0; i < rows.length; i++) {
+      var a = rows[i].getAttribute('data-area');
+      var area = parseFloat(a);
+      if (!isFinite(area)) continue;
+      var rv2 = verdictFor(area, p);
+      rows[i].setAttribute('data-state', rv2.state);
+      var vEl = rows[i].querySelector('[data-verdict]');
+      if (vEl) vEl.textContent = rowText(rv2);
     }
-    if (dC) {
-      if ($('compareCMonth')) $('compareCMonth').textContent = '+' + fmt(dC.deltaBill) + '원/월';
-      if ($('compareCAnnual')) $('compareCAnnual').textContent = fmt(dC.deltaBill * 12) + '원';
-      if ($('compareCSave')) $('compareCSave').textContent = savingText((dA.deltaBill - dC.deltaBill) * 12);
+    // 1~20위 매칭 모델 목록
+    var mlist = document.querySelectorAll('#matchedListUl li[data-area]');
+    for (var m = 0; m < mlist.length; m++) {
+      var ma = parseFloat(mlist[m].getAttribute('data-area'));
+      if (!isFinite(ma)) continue;
+      var mv = verdictFor(ma, p);
+      mlist[m].setAttribute('data-state', mv.state);
+      var mvEl = mlist[m].querySelector('[data-verdict]');
+      if (mvEl) { mvEl.setAttribute('data-state', mv.state); mvEl.textContent = rowText(mv); }
     }
 
-    // #revisitBar — 합산 담기 링크·하계 예고(7~8월 vs 12월)·같은 kWh를 슬라이더 값과 동기화
-    var rbAdd = $('addLink');
-    var addTarget = Math.round((base - kwh + D.c) * 10) / 10;
-    var afterAdd = T.calcKepcoBill(base + D.c, D.month).kwh;
-    if ($('addDetail')) $('addDetail').textContent = '+' + fmt2(D.c) + 'kWh → ' + afterAdd + 'kWh';
-    if (rbAdd) rbAdd.setAttribute('href', '/q/' + encodeURIComponent(D.slug) + '?kwh=' + kwh + '&month=' + D.month + '&added=' + addTarget);
-    var rbSummer = $('summerLink');
-    if (rbSummer) {
-      var s7 = T.deltaForProduct(base, D.c, 7);
-      var s12 = T.deltaForProduct(base, D.c, 12);
-      var sDiff = s7.deltaBill - s12.deltaBill;
-      var sameKwh = T.calcKepcoBill(base + D.c, 7).kwh;
-      if ($('summerLead')) $('summerLead').textContent = '7~8월엔 같은 ' + sameKwh + 'kWh도';
-      if ($('summerText')) $('summerText').textContent = '+' + fmt(s7.deltaBill) + '원/월';
-      if ($('summerCmp')) $('summerCmp').textContent = '12월 +' + fmt(s12.deltaBill) + '원 대비 ' + (sDiff < 0 ? '-' : '+') + fmt(Math.abs(sDiff)) + '원';
-      rbSummer.setAttribute('href', '/q/' + encodeURIComponent(D.slug) + '?kwh=' + kwh + '&month=7&added=' + addTarget);
+    // 저장 · URL · 이어보기 링크 — 사용자가 슬라이더를 움직이면 항상 localStorage(ttg.pyeong)에 저장
+    if (slider) { writeSaved(p); saved = p; }
+    var savedState = $('savedState');
+    if (savedState) {
+      if (D.pyeong !== 12 || saved) { savedState.setAttribute('data-saved', String(p)); savedState.textContent = '내 평수 ' + p + '평 저장됨(이 기기)'; }
     }
-    var rbClear = $('clearLink');
-    if (rbClear) rbClear.setAttribute('href', '/q/' + encodeURIComponent(D.slug) + '?kwh=' + kwh + '&month=' + D.month);
-
-    // 한 줄 판정 공유 문구 갱신
-    shareNow = buildShare(base, dA, dC);
-    var st = $('shareText');
-    if (st) { st.setAttribute('data-share', shareNow); st.textContent = shareNow; }
-    var sp = $('sharePreview');
-    if (sp) sp.textContent = shareNow;
-    var sb = $('copyShareBtn');
-    if (sb) sb.setAttribute('data-share-text', shareNow);
-
-    var url = '/q/' + encodeURIComponent(D.slug) + '?kwh=' + kwh + '&month=' + D.month + (D.added ? '&added=' + D.added : '');
-    try { history.replaceState(null, '', url); } catch (e) { /* file:// 등 */ }
-
-    // 상위 1~5위 목록의 월 추가 청구액도 같은 식으로 다시 계산
-    var items = document.querySelectorAll('.top-list li[data-top-pos]');
-    for (var i = 0; i < items.length; i++) {
-      var cEl = items[i].getAttribute('data-c');
-      var c = parseFloat(cEl);
-      if (!isFinite(c)) continue;
-      var dd = T.deltaForProduct(base, c, D.month);
-      var meta = items[i].querySelector('.tl-meta');
-      if (meta) meta.textContent = meta.textContent.replace(/→ *[+−]?[\d,]+원\/월$|→ *계산 불가$/, '→ +' + fmt(dd.deltaBill) + '원/월');
+    var share = $('shareText');
+    if (share) {
+      var shareText = '[안 덮이는 거실] ' + p + '평(' + f1(v.roomArea) + '㎡) 거실 판정: ' + buildH1(p, v) + ' · ' + suffix() + '.';
+      share.textContent = shareText;
+      share.setAttribute('data-share', shareText);
     }
+    updateResumeSlot(p);
+    updateNavLinks(p);
+    try {
+      if (window.history && window.history.replaceState) {
+        var week = null;
+        try { week = new URLSearchParams(location.search).get('week'); } catch (e2) { week = null; }
+        var url = location.pathname + '?p=' + p + (week ? '&week=' + encodeURIComponent(week) : '');
+        window.history.replaceState(null, '', url);
+      }
+    } catch (e) { /* 무시 */ }
   }
 
   if (slider) {
@@ -200,66 +259,21 @@
     slider.addEventListener('change', render);
   }
 
-  function toast(msg) {
-    var t = $('toast');
-    if (!t) return;
-    t.textContent = msg;
-    setTimeout(function () { if (t.textContent === msg) t.textContent = ''; }, 3500);
-  }
-
-  function copyText(text, okMsg) {
-    if (!text) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, function () { fallbackCopy(text, okMsg); });
-    } else fallbackCopy(text, okMsg);
-  }
-  function fallbackCopy(text, okMsg) {
-    var ta = document.createElement('textarea');
-    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast('복사할 수 없습니다: ' + text); }
-    document.body.removeChild(ta);
-  }
-
-  var altBtn = $('copyAltBtn');
-  if (altBtn) altBtn.addEventListener('click', function () {
-    var model = altBtn.getAttribute('data-alt-model') || D.altModel;
-    if (model) copyText(model, '대안 모델명 ' + model + ' 복사됨 — 쇼핑몰 검색창에 붙여넣어 보세요');
-  });
-  var linkBtn = $('copyLinkBtn');
-  if (linkBtn) linkBtn.addEventListener('click', function () {
-    copyText(location.href, '고지서 링크 복사됨: ' + location.href);
-  });
-  var shareBtn = $('copyShareBtn');
-  if (shareBtn) shareBtn.addEventListener('click', function () {
-    copyText(shareNow, '다음 달 고지서 공유 문장 복사됨 — ' + shareNow);
-  });
-
-  // 누적 비우기 — 저장 삭제 후 added 없는 주소으로 이동
-  var clearLink = $('clearLink');
-  if (clearLink) clearLink.addEventListener('click', function () { writeSaved(0); });
-
-  // 이전에 담은 가전 이어서 합산하기(old storage → 링크) — 기본 진입의 렌더 값은 건드리지 않는다
-  (function initResumeAndNav() {
-    var stored = readSaved();
-    var slot = $('resumeSlot');
-    if (slot) {
-      if (!(D.added > 0) && stored > 0) {
-        slot.innerHTML = ' · <a id="resumeLink" href="/q/' + encodeURIComponent(D.slug) + '?kwh=' + D.kwh + '&month=' + D.month + '&added=' + stored + '">이전에 담은 가전(' + stored + 'kWh) 이어서 합산하기</a>';
-      } else {
-        slot.innerHTML = '';
-      }
-    }
-    if (stored > 0) {
-      var navLinks = document.querySelectorAll('.qnav a[href^="/q/"]');
-      for (var i = 0; i < navLinks.length; i++) {
-        var href = navLinks[i].getAttribute('href') || '';
-        if (href.indexOf('added=') !== -1) continue;
-        navLinks[i].setAttribute('href', href + (href.indexOf('?') === -1 ? '?' : '&') + 'added=' + stored);
-      }
+  // 페이지 로드: URL ?p= 있으면 그 값으로(SSR과 동일), 무파라미터 기본 진입은 SSR 12평 그대로 둔다
+  var initialP = urlP != null ? parseInt(urlP, 10) : D.pyeong;
+  if (slider && isFinite(initialP) && parseInt(slider.value, 10) !== initialP) slider.value = String(initialP);
+  if (slider && (urlP != null || D.pyeong !== 12)) render();
+  updateResumeSlot(D.pyeong);
+  // 질문 전환 링크에 저장된 내 평수 붙이기 (기본 진입 12평 링크는 그대로)
+  (function attachSavedP() {
+    if (!saved) return;
+    var links = document.querySelectorAll('.qnav a.qnav-link');
+    for (var i = 0; i < links.length; i++) {
+      var w = links[i].textContent && links[i].getAttribute('aria-current');
+      if (w === 'page') continue;
+      var href = links[i].getAttribute('href') || '';
+      if (href.indexOf('?p=') !== -1) continue;
+      links[i].setAttribute('href', href + '?p=' + saved);
     }
   })();
-
-  // 첫 페이지 값은 서버가 그린 것과 같은 식으로 한 번 맞춰 둔다 (숫자 어긋남 방지)
-  if (slider) render();
 })();

@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 """scripts/build_og_png.py — /og/:slug.png 사전 렌더(1200×630 PNG) 생성기.
 
-로컬 서버(node server.js, 기본 http://127.0.0.1:8787)가 내려 주는 /og/{slug}.svg?kwh=&month=
-(1200×630 동적 영수증 카드)을 Playwright Chromium 으로 1:1 래스터화해 og/ 폴더에 저장합니다.
-서버(server.js)는 /og/{slug}.png 요청을 받으면 이 PNG 를 kwh·month 버킷에 맞춰 돌려줍니다.
+로컬 서버(node server.js, 기본 http://127.0.0.1:8787)가 내려 주는 /og/{slug}.svg?p=
+(1200×630 동적 판정 카드)을 Playwright Chromium 으로 1:1 래스터화해 og/ 폴더에 저장합니다.
+서버(server.js)는 /og/{slug}.png 요청을 받으면 이 PNG 를 평수(p) 버킷에 맞춰 돌려줍니다.
 
 실행: node server.js (별도 터미널) → python3 scripts/build_og_png.py
-파일: og/{slug}.png (기본 360kWh·12월) · og/{slug}-k{kwh}-m{month}.png · og/_default.png
+파일: og/{slug}.png (기본 12평) · og/{slug}-p{pyeong}.png · og/_default.png
 """
 import os
 import sys
@@ -25,18 +25,15 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "og"
 BASE = os.environ.get("OG_BASE_URL", "http://127.0.0.1:8787")
 
-SLUGS = ["home-air-best-humidity", "air-purifiers-offer-value-money-ko", "home-vacuums-best-general"]
-KWH_M12 = [150, 200, 250, 280, 300, 350, 360, 400, 450, 500, 550, 600]
-KWH_M7 = [280, 360, 450]
+SLUGS = ["home-air-best-large-space", "air-purifiers-offer-value-money-ko"]
+PYEONG = [5, 12, 20, 30, 35, 40]
 
 jobs = []  # (out_name, svg_url_path)
 for slug in SLUGS:
-    for k in KWH_M12:
-        name = f"{slug}.png" if k == 360 else f"{slug}-k{k}-m12.png"
-        jobs.append((name, f"/og/{slug}.svg?kwh={k}&month=12"))
-    for k in KWH_M7:
-        jobs.append((f"{slug}-k{k}-m7.png", f"/og/{slug}.svg?kwh={k}&month=7"))
-jobs.append(("_default.png", "/og/unknown-entity-xyz.svg?kwh=360&month=12?generic=1"))
+    for k in PYEONG:
+        name = f"{slug}.png" if k == 12 else f"{slug}-p{k}.png"
+        jobs.append((name, f"/og/{slug}.svg?p={k}"))
+jobs.append(("_default.png", "/og/unknown-entity-xyz.svg?p=12"))
 
 
 def main():

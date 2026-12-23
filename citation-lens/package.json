@@ -1,14 +1,14 @@
 {
-  "name": "han-dal-dwi-gojiseo",
-  "version": "2.0.0",
+  "name": "an-deopineun-geosil",
+  "version": "3.0.0",
   "private": true,
-  "description": "한 달 뒤 고지서 — GenRank 실시간 AI 추천 가전(엔티티·순위·cells_4w) × 한국에너지공단 공시 월간 소비전력(kWh) × 한국전력 주택용(저압) 누진 요금표(2026 Q4)로 내 집 사용량(kWh) 슬라이더 하나로 다음 달 고지서가 얼마 오르는지 계산하는 웹 앱",
+  "description": "안 덮이는 거실 — GenRank AI 추천 공기청정기 실면적 판독기. GenRank API v2 주간 판(엔티티 순위·cells_4w) × 한국에너지공단 공기청정기 공시 표준사용면적(㎡)·효율등급·월간 소비전력으로 우리 집 평수(5~40평) 바닥에 겹쳐 안 덮이는 바닥 ㎡와 과잉 배수를 판정하는 웹 앱",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test:tariff": "node tests/kepco_tariff.test.js",
     "build:data": "python3 tests/build_kea_index.py",
-    "check": "node --check server.js && node --check app.js && node --check lib/kepco_tariff.js"
+    "audit": "node scripts/phone-audit.cjs",
+    "check": "node --check server.js && node --check app.js && node --check lib/kea_area_matcher.js && node --check lib/genrank_cache.js"
   },
   "engines": { "node": ">=18" },
   "dependencies": {}

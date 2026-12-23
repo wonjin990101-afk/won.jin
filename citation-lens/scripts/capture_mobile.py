@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""scripts/capture_mobile.py — scripts/capture_mobile.mjs 의 Python Playwright 위임 실행기 (v2.2).
+"""scripts/capture_mobile.py — v3.0 실측 캡처 5종 (Python Playwright).
 같은 viewport · deviceScaleFactor 1 · 같은 출력 경로 5종:
-  docs/mobile-home.png (390×844 GET /) · docs/mobile-bill.png (390×844 영수증·액션·A/B/C)
-  docs/desktop-1440.png (1440×900 45/55) · docs/mobile-question.png (/q/air-purifiers-offer-value-money-ko)
-  docs/mobile-states.png (/states 오류 안내 블록)
+  docs/mobile-home.png      (390×844 GET / 첫 화면 — H1·슬라이더·판정 카드·SVG·1~5위 판정표)
+  docs/mobile-question.png  (390×844 /q/air-purifiers-offer-value-money-ko — 가성비 12평 안 덮임 + 빗금 도면)
+  docs/mobile-scroll.png    (390×844 교차 발견 3카드 · 1~20위 매칭 모델 목록)
+  docs/desktop-1440.png     (1440×900 46/54 2단)
+  docs/mobile-states.png    (390×844 /states 오류 안내 블록)
 390×844 홈 첫 화면의 요소 하단 y를 getBoundingClientRect() 로 실측해 `[measure] k=v` 로 출력한다.
 실행: 로컬 서버(node server.js, 기본 http://127.0.0.1:8787)를 띄운 뒤 python3 scripts/capture_mobile.py
 """
-import json
 import os
 from pathlib import Path
 
@@ -32,7 +33,6 @@ MEASURE_JS = """() => {
   const h1 = document.getElementById('h1');
   const hero = document.getElementById('heroLead');
   const revis = document.getElementById('revisit');
-  const acts = document.querySelectorAll('.actions .act');
   const out = {
     mastheadBottom: rect(q('.masthead')).bottom,
     heroLeadTop: rect(hero).top,
@@ -45,15 +45,14 @@ MEASURE_JS = """() => {
     revisitBottom: rect(revis).bottom,
     controlTop: rect(q('#control')).top,
     controlBottom: rect(q('#control')).bottom,
-    receiptCardTop: rect(document.getElementById('receiptCard')).top,
-    deltaValBottom: rect(document.getElementById('deltaVal')).bottom,
-    annualDeltaBottom: rect(document.getElementById('annualDelta')).bottom,
-    summaryBottom: rect(q('details.bill-accordion summary')).bottom,
-    receiptCardBottom: rect(document.getElementById('receiptCard')).bottom,
-    revisitBarTop: rect(document.getElementById('revisitBar')).top,
-    revisitBarBottom: rect(document.getElementById('revisitBar')).bottom,
-    actionsTop: rect(q('.actions')).top,
-    actionRow1Bottom: Math.max(rect(acts[0]).bottom, rect(acts[1]).bottom),
+    verdictTop: rect(document.getElementById('verdict')).top,
+    figureBottom: rect(document.getElementById('verdictFigure')).bottom,
+    svgTop: rect(document.getElementById('floorSvg')).top,
+    svgBottom: rect(document.getElementById('floorSvg')).bottom,
+    verdictBottom: rect(document.getElementById('verdict')).bottom,
+    topRow1LinkBottom: rect(q('#topTable li[data-top-pos="1"] a.genrank-link')).bottom,
+    topRow5Bottom: rect(q('#topTable li[data-top-pos="5"]')).bottom,
+    topRow5LinkBottom: rect(q('#topTable li[data-top-pos="5"] a.genrank-link')).bottom,
     scrollWidth: document.documentElement.scrollWidth
   };
   for (const k of Object.keys(out)) out[k] = r(out[k]);
@@ -81,20 +80,20 @@ def main():
         for k, v in m.items():
             print("[measure] %s=%s" % (k, v))
 
-        # 2) 영수증 카드 + 2열 액션 + A/B/C (스크롤 위치)
-        page.goto(BASE + "/q/home-air-best-humidity?kwh=360&month=12", wait_until="networkidle")
+        # 2) 질문 2 (/q/air-purifiers-offer-value-money-ko) 390×844
+        page.goto(BASE + "/q/air-purifiers-offer-value-money-ko", wait_until="networkidle")
+        page.screenshot(path=str(DOCS / "mobile-question.png"))
+
+        # 3) 교차 발견 3카드 · 1~20위 매칭 모델 목록(스크롤 위치)
+        page.goto(BASE + "/", wait_until="networkidle")
         page.evaluate(
             """() => {
-              const el = document.getElementById('receipt');
+              const el = document.getElementById('crossCards');
               window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 8);
             }"""
         )
         page.wait_for_timeout(200)
-        page.screenshot(path=str(DOCS / "mobile-bill.png"))
-
-        # 3) 질문 2 (/q/air-purifiers-offer-value-money-ko) 390×844
-        page.goto(BASE + "/q/air-purifiers-offer-value-money-ko", wait_until="networkidle")
-        page.screenshot(path=str(DOCS / "mobile-question.png"))
+        page.screenshot(path=str(DOCS / "mobile-scroll.png"))
 
         # 4) /states 오류 안내 블록 390×844
         page.goto(BASE + "/states", wait_until="networkidle")
@@ -108,7 +107,7 @@ def main():
         page.screenshot(path=str(DOCS / "mobile-states.png"))
         ctx.close()
 
-        # 5) 데스크톱 1440×900 45/55 2단
+        # 5) 데스크톱 1440×900 46/54 2단
         dctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="ko-KR")
         dpage = dctx.new_page()
         dpage.goto(BASE + "/", wait_until="networkidle")
@@ -116,7 +115,7 @@ def main():
         dctx.close()
         browser.close()
 
-    for name in ("mobile-home.png", "mobile-bill.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png"):
+    for name in ("mobile-home.png", "mobile-question.png", "mobile-scroll.png", "desktop-1440.png", "mobile-states.png"):
         fp = DOCS / name
         print("[capture_mobile.py] wrote docs/%s (%d bytes)" % (name, fp.stat().st_size))
 
