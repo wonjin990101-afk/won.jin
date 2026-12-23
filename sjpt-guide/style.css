@@ -147,6 +147,7 @@ tbody tr.hl td{font-weight:800}
 .kmong ul{margin:0 0 12px;padding-left:19px;font-size:13.2px;color:#3d3759}
 .kmong .k-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .kmong .disabled-btn{background:#d9d3ea;color:#6b638a;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:800;border:0;cursor:default}
+#guide .btn.primary{background:#EA580C;color:#fff}
 
 /* FAQ */
 .faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin-bottom:8px}
