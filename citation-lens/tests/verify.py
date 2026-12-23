@@ -306,7 +306,7 @@ def main():
         check("README: 로컬 절대 경로(/workspace/) 0건 · 루트 / canonical 통합(기본 질문 정규 URL) 한 줄 명시 · 8위 삼성(제조: 두영실업) 표기 · statePanelHtml <button data-retry> 인용",
               "/workspace/" not in readme and "canonical" in readme and "중복 색인 방지" in readme and "삼성(제조: 두영실업)" in readme and '<button type="button" class="act" data-retry>다시 시도</button>' in readme)
         check("README: 시연 영상 — 구버전 KuDKS0dChlU 0건 · '(v3.0 시연)' 표기 · youtu.be 링크",
-              "KuDKS0dChlU" not in readme and "(v3.0 시연)" in readme and "https://youtu.be/9g8xrw3BqPs" in readme)
+              "KuDKS0dChlU" not in readme and "(v3.0 시연)" in readme and "https://youtu.be/stlZPqiawBA" in readme)
 
         # desc_v13.txt
         v_num = "000"
@@ -323,7 +323,7 @@ def main():
               all(v in desc for v in ["안 덮이는 거실", "공시 표준사용면적", "2.53배 과잉", "1등급 0개", "4.85배"]))
         check("desc_v13.txt: verify.py N/N 표기 포함", bool(re.search(r"verify\.py\s+(\d+)/(\d+)", desc)), v_num)
         check("desc_v13.txt: 구버전 영상 ID 0건 · '(v3.0 시연)' 표기 · '이 기기에 평수 저장' 포함 · localStorage·ttg.pyeong 0건 · ‘비교’ 0건",
-              "KuDKS0dChlU" not in desc and "(v3.0 시연)" in desc and "https://youtu.be/9g8xrw3BqPs" in desc and "이 기기에 평수 저장" in desc and "localStorage" not in desc and "ttg.pyeong" not in desc and "비교" not in desc)
+              "KuDKS0dChlU" not in desc and "(v3.0 시연)" in desc and "https://youtu.be/stlZPqiawBA" in desc and "이 기기에 평수 저장" in desc and "localStorage" not in desc and "ttg.pyeong" not in desc and "비교" not in desc)
 
         # PNG IHDR
         for fn, want in (("docs/mobile-home.png", (390, 844)), ("docs/mobile-question.png", (390, 844)), ("docs/mobile-scroll.png", (390, 844)), ("docs/mobile-states.png", (390, 844)), ("docs/desktop-1440.png", (1440, 900))):

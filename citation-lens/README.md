@@ -2,7 +2,7 @@
 
 **한 줄:** GenRank AI 추천 공기청정기의 국가 공시 표준사용면적(m²)을 우리 집 거실 평수에 겹쳐, **안 덮이는 바닥 m²**와 **커버 가능한 다음 순위**를 보여 주는 판독기 — 12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 **2.53배 과잉**, 35평(115.7m²) 거실엔 15.3m²가 안 덮임(덮이는 1위는 3위 'LG AS335NGAC' 120.4m²). 5개 질문 상위 20위 매칭 10개 모델 중 **1등급은 0개**.
 
-> 배포 https://citation-lens.onrender.com · 소스(제출 스냅샷) https://github.com/wonjin990101-afk/won.jin/tree/citation-lens (`citation-lens` 브랜치) · 영상 https://youtu.be/9g8xrw3BqPs (v3.0 시연) — 12평 2.53배 과잉 → 슬라이더 35평 15.3m² 안 덮임 → 가성비 질문 전환 → /states, 30~45초
+> 배포 https://citation-lens.onrender.com · 소스(제출 스냅샷) https://github.com/wonjin990101-afk/won.jin/tree/citation-lens (`citation-lens` 브랜치) · 영상 https://youtu.be/stlZPqiawBA (v3.0 시연) — 12평 2.53배 과잉 → 슬라이더 35평 15.3m² 안 덮임 → 가성비 질문 전환 → /states, 30~45초
 
 > 시각 자료(절대 URL): https://citation-lens.onrender.com/docs/mobile-home.png · https://citation-lens.onrender.com/docs/mobile-question.png · https://citation-lens.onrender.com/docs/mobile-scroll.png · https://citation-lens.onrender.com/docs/desktop-1440.png · https://citation-lens.onrender.com/docs/mobile-states.png · https://citation-lens.onrender.com/design
 

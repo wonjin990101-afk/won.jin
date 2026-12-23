@@ -12,7 +12,7 @@ while lines and not lines[0].startswith("| 실측 항목"):
 audit_tables = "\n".join(lines).strip()
 
 VERIFY_N = os.environ.get("VERIFY_N", "164")
-VIDEO_ID = os.environ.get("VIDEO_ID", "9g8xrw3BqPs")
+VIDEO_ID = os.environ.get("VIDEO_ID", "stlZPqiawBA")
 
 readme = f"""# 안 덮이는 거실 — GenRank.com 개발 트랙 공모전 출품작 (참가번호 0378 · v3.0)
 
