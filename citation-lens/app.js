@@ -1,4 +1,4 @@
-/* 한 달 뒤 고지서 — 브라우저 계산 (lib/kepco_tariff.js 와 같은 식) · v2.1 */
+/* 한 달 뒤 고지서 — 브라우저 계산 (lib/kepco_tariff.js 와 같은 식) · v2.2 */
 (function () {
   'use strict';
   var el = document.getElementById('page-data');
@@ -12,6 +12,30 @@
   var pct1 = function (n) { return Number(n).toFixed(1); };
   var shareNow = D.shareText || '';
 
+  // ── localStorage ttg.added (보유 가전 누적 kWh) — 기본 진입(무파라미터)에서는 SSR 렌더를 절대 덮어쓰지 않음 ──
+  var LS_KEY = 'ttg.added';
+  function readSaved() {
+    try {
+      var v = parseFloat(localStorage.getItem(LS_KEY) || '');
+      return isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : 0;
+    } catch (e) { return 0; }
+  }
+  function writeSaved(v) {
+    try {
+      var n = Number(v) || 0;
+      if (n > 0) localStorage.setItem(LS_KEY, String(Math.round(n * 10) / 10));
+      else localStorage.removeItem(LS_KEY);
+    } catch (e) { /* 저장소 사용 불가 */ }
+  }
+  // URL 에 ?added= 가 있으면 그 값으로 저장, 없으면 저장된 값을 읽기만 한다(렌더용 기본값은 서버 SSR kwh 그대로)
+  var savedAdded = readSaved();
+  if (D.added > 0) { writeSaved(D.added); savedAdded = D.added; }
+
+  // #heroLead — 서버 SSR(heroLeadText)과 같은 템플릿, 슬라이더 조작 시 kWh·라벨·증가액을 함께 갱신
+  function heroLeadText(item, base, label, deltaBill) {
+    return 'GenRank AI 추천 가전의 한 달 뒤 고지서 — ' + (item || '가전') + ' 결제 버튼 누르기 직전, 지난달 고지서(' + base + 'kWh)로 확인. 라벨 ' + fmt(label) + '원→고지서 +' + fmt(deltaBill) + '원.';
+  }
+
   function cliffNote(before) {
     if (before.tier === 1) return '*' + before.t1 + 'kWh 초과 시 기본요금 +690원 &amp; 단가 214.6원(세후 약 258원) 구간 진입';
     if (before.tier === 2) return '*' + before.t2 + 'kWh 초과 시 기본요금 +5,700원 &amp; 단가 307.3원(세후 약 363원) 구간 진입';
@@ -24,11 +48,11 @@
     var H = D.h1 || {};
     if (H.variant === 'dehumidifier') {
       var threshold;
-      if (dA.crossedCliff && dA.cliff) threshold = dA.cliff.kwh + 'kWh 문턱을 넘어';
-      else if (dA.cliff) threshold = dA.cliff.kwh + 'kWh 문턱까지 ' + dA.remainingToCliff + 'kWh 남은 채';
-      else threshold = '최고 구간에서';
+      if (dA.crossedCliff && dA.cliff) threshold = fmt(dA.cliff.kwh) + 'kWh 돌파';
+      else if (dA.cliff) threshold = fmt(dA.cliff.kwh) + 'kWh 문턱까지 ' + dA.remainingToCliff + 'kWh';
+      else threshold = '최고 구간';
       var diff = dC ? Math.abs(dA.deltaBill - dC.deltaBill) * 12 : 0;
-      return '우리 집 ' + base + 'kWh 기준, AI 1위 ' + H.brand + ' ' + H.itemKo + ' 평균(' + fmt2(H.aKwh) + 'kWh)은 ' + threshold + ' 미언급 최저 모델(' + fmt2(H.cKwh) + 'kWh)과 1년 ' + fmt(diff) + '원 차이';
+      return base + 'kWh에 AI 1위 ' + H.brand + ' ' + H.itemKo + '(' + fmt2(H.aKwh) + 'kWh) 더하면 ' + threshold + ' — 1년 ' + fmt(diff) + '원 차이';
     }
     if (H.variant === 'air_purifier') {
       return '우리 집 ' + base + 'kWh 기준, AI 추천 1위 ' + H.brand + '의 최근 1등급 최저 모델(' + fmt2(H.g1Kwh) + 'kWh)이 자사 평균(' + fmt2(H.aKwh) + 'kWh)보다 전력을 ' + pct1(H.pctMore) + '% 더 씀';
@@ -90,6 +114,7 @@
     var dB = D.bKwh != null ? T.deltaForProduct(base, D.bKwh, D.month) : null;
     var dC = D.cKwh != null ? T.deltaForProduct(base, D.cKwh, D.month) : null;
 
+    if ($('heroLead')) $('heroLead').textContent = heroLeadText(D.h1 && D.h1.itemKo, base, dA.labelMonthlyCost, dA.deltaBill);
     $('h1').textContent = buildH1(base, dA, dC);
     $('billNow').textContent = fmt(dA.before.total) + '원';
     $('kwhNow').textContent = String(base);
@@ -125,6 +150,26 @@
       if ($('compareCAnnual')) $('compareCAnnual').textContent = fmt(dC.deltaBill * 12) + '원';
       if ($('compareCSave')) $('compareCSave').textContent = savingText((dA.deltaBill - dC.deltaBill) * 12);
     }
+
+    // #revisitBar — 합산 담기 링크·하계 예고(7~8월 vs 12월)·같은 kWh를 슬라이더 값과 동기화
+    var rbAdd = $('addLink');
+    var addTarget = Math.round((base - kwh + D.c) * 10) / 10;
+    var afterAdd = T.calcKepcoBill(base + D.c, D.month).kwh;
+    if ($('addDetail')) $('addDetail').textContent = '+' + fmt2(D.c) + 'kWh → ' + afterAdd + 'kWh';
+    if (rbAdd) rbAdd.setAttribute('href', '/q/' + encodeURIComponent(D.slug) + '?kwh=' + kwh + '&month=' + D.month + '&added=' + addTarget);
+    var rbSummer = $('summerLink');
+    if (rbSummer) {
+      var s7 = T.deltaForProduct(base, D.c, 7);
+      var s12 = T.deltaForProduct(base, D.c, 12);
+      var sDiff = s7.deltaBill - s12.deltaBill;
+      var sameKwh = T.calcKepcoBill(base + D.c, 7).kwh;
+      if ($('summerLead')) $('summerLead').textContent = '7~8월엔 같은 ' + sameKwh + 'kWh도';
+      if ($('summerText')) $('summerText').textContent = '+' + fmt(s7.deltaBill) + '원/월';
+      if ($('summerCmp')) $('summerCmp').textContent = '12월 +' + fmt(s12.deltaBill) + '원 대비 ' + (sDiff < 0 ? '-' : '+') + fmt(Math.abs(sDiff)) + '원';
+      rbSummer.setAttribute('href', '/q/' + encodeURIComponent(D.slug) + '?kwh=' + kwh + '&month=7&added=' + addTarget);
+    }
+    var rbClear = $('clearLink');
+    if (rbClear) rbClear.setAttribute('href', '/q/' + encodeURIComponent(D.slug) + '?kwh=' + kwh + '&month=' + D.month);
 
     // 한 줄 판정 공유 문구 갱신
     shareNow = buildShare(base, dA, dC);
@@ -189,6 +234,31 @@
   if (shareBtn) shareBtn.addEventListener('click', function () {
     copyText(shareNow, '다음 달 고지서 공유 문장 복사됨 — ' + shareNow);
   });
+
+  // 누적 비우기 — 저장 삭제 후 added 없는 주소으로 이동
+  var clearLink = $('clearLink');
+  if (clearLink) clearLink.addEventListener('click', function () { writeSaved(0); });
+
+  // 이전에 담은 가전 이어서 합산하기(old storage → 링크) — 기본 진입의 렌더 값은 건드리지 않는다
+  (function initResumeAndNav() {
+    var stored = readSaved();
+    var slot = $('resumeSlot');
+    if (slot) {
+      if (!(D.added > 0) && stored > 0) {
+        slot.innerHTML = ' · <a id="resumeLink" href="/q/' + encodeURIComponent(D.slug) + '?kwh=' + D.kwh + '&month=' + D.month + '&added=' + stored + '">이전에 담은 가전(' + stored + 'kWh) 이어서 합산하기</a>';
+      } else {
+        slot.innerHTML = '';
+      }
+    }
+    if (stored > 0) {
+      var navLinks = document.querySelectorAll('.qnav a[href^="/q/"]');
+      for (var i = 0; i < navLinks.length; i++) {
+        var href = navLinks[i].getAttribute('href') || '';
+        if (href.indexOf('added=') !== -1) continue;
+        navLinks[i].setAttribute('href', href + (href.indexOf('?') === -1 ? '?' : '&') + 'added=' + stored);
+      }
+    }
+  })();
 
   // 첫 페이지 값은 서버가 그린 것과 같은 식으로 한 번 맞춰 둔다 (숫자 어긋남 방지)
   if (slider) render();

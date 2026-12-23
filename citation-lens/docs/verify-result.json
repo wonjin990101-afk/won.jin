@@ -1,8 +1,8 @@
 {
- "total": 233,
- "passed": 233,
+ "total": 265,
+ "passed": 265,
  "failed": 0,
- "at": "2026-12-23 08:46:44",
+ "at": "2026-12-23 12:05:36",
  "results": [
   {
    "name": "금지어 0건 — server.js",
@@ -48,6 +48,21 @@
    "name": "PNG IHDR 390×844 — docs/mobile-bill.png",
    "ok": true,
    "detail": "(390, 844)"
+  },
+  {
+   "name": "PNG IHDR 390×844 — docs/mobile-question.png",
+   "ok": true,
+   "detail": "(390, 844)"
+  },
+  {
+   "name": "PNG IHDR 390×844 — docs/mobile-states.png",
+   "ok": true,
+   "detail": "(390, 844)"
+  },
+  {
+   "name": "PNG IHDR 1440×900 — docs/desktop-1440.png",
+   "ok": true,
+   "detail": "(1440, 900)"
   },
   {
    "name": "tokens.css: 종이 #F2EEE5 · 잉크 #191C1D · 주홍 #C94A26 · 14.80:1 · --space-xs/sm/md/lg",
@@ -110,7 +125,32 @@
    "detail": ""
   },
   {
-   "name": "scripts/capture_mobile.mjs: viewport 390×844 · deviceScaleFactor 1 · mobile-home.png · mobile-bill.png",
+   "name": "scripts/capture_mobile.mjs: viewport 390×844/1440×900 · deviceScaleFactor 1 · 5종 캡처 · getBoundingClientRect 실측 출력",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "scripts/capture_mobile.py: 5종 캡처 · getBoundingClientRect 실측 · [measure] 출력",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "금지 패턴 0건(인라인 CSS): gradient · backdrop-filter · box-shadow · border-radius · @font-face · border-left: 5px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "금지 패턴 0건(server.js INLINE_CSS): .revisit-bar · .hero-lead · .acc-og 스타일 존재",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "server.js: heroLeadText · revisitMovers · /docs/*.png STATIC_ALLOW 화이트리스트 · statePanelHtml role=alert data-retry",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "app.js: ttg.added localStorage · heroLeadText · summerText · data-add-link/data-summer-link/data-clear-link 보정",
    "ok": true,
    "detail": ""
   },
@@ -130,39 +170,44 @@
    "detail": ""
   },
   {
-   "name": "README 최상단: 모바일 실측 화면 섹션(증거 인덱스 바로 위)에 mobile-home.png · mobile-bill.png 나란히 width=\"260\"",
-   "ok": true,
-   "detail": "(4456, 4525, 6159)"
-  },
-  {
-   "name": "README 캡션: 실측치(390×844 · 좌우 여백 16px · 본문 15px · line-height 1.55 · clamp(1.25rem, 4.8vw, 1.85rem) · 썸 48×48px · 44px · overflow-x: clip · safe-area · tabular-nums · 파일 크기 95079/78583 bytes)",
+   "name": "README v2.2 제목·한 줄: v2.2 · 서비스 정체성(GenRank AI 추천 가전) → 결제 버튼 누르기 직전 → 라벨 7,790원 vs 고지서 +19,990원 역설",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "README 캡션: 코드와 1:1 클래스/변수명 (.receipt-card · .receipt-num · .cliff-tag · --paper · --ink · --accent)",
+   "name": "README 순서 고정: Quick Start(≤900자 위치) → API 경로 표 → 오류 분기 표 → 시각 자료 → 증거 인덱스 → A/B/C",
+   "ok": true,
+   "detail": "(820, 2426, 4535, 6082, 11240, 15501)"
+  },
+  {
+   "name": "README 배포·소스·영상 1줄 + 시각 자료(절대 URL) 1줄(절대 URL 5장 + /design)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "README: 5분 캐시 문구 삭제 · 주간 판(edition) 캐시·새 주 자동 갱신 흐름(/runs?language=ko&weeks=1 → data/genrank-editions/{week}.json)",
+   "name": "README 시각 자료 섹션: Markdown 절대 URL 이미지 5장 + 파일 크기(100,484 · 80,942 · 195,094 · 108,477 · 62,547) + IHDR",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "README: lib/genrank_cache.js · data/genrank-editions/2026-12-20.json · scripts/capture_mobile.mjs · PNG IHDR 검증 · 딥링크 12곳 · BreadcrumbList 기재",
+   "name": "README ASCII 배치도(390×844): ┌ · #heroLead · #deltaVal · #annualDelta · #revisitBar · y=209.5/562.6/614.5/770.7/828.7 · scrollWidth 390",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "README: A/B/C 1년 고지서 맞대결 표(181,080 · 144,120 · 15,480 · 12,360) + 교차 발견 3카드(7/131 · 8/228 · 6/24)",
+   "name": "README 토큰·타이포 실측표: --paper #F2EEE5 · --ink #191C1D · --accent #C94A26(14.80:1) · --rule #C9C1AE · --card #FBF8F1 · clamp(1.25rem,4.8vw,1.85rem) · 48×48px · 44px · 390/640/768/1024/1280",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "README 11차 재배치: 제목·요약 → Quick Start(≤1200자) → API 경로 표+주간 판 흐름 → 오류 분기 10행 표 → 모바일 캡처 2장 → 증거 인덱스 순서",
+   "name": "README 탈-AI 체크리스트: 그라데이션/이모지/색 띠 카드/유리 상자/카드 격자/웹폰트 0건 + 근거",
    "ok": true,
-   "detail": "(397, 1953, 3441, 4456, 4525, 6159)"
+   "detail": ""
+  },
+  {
+   "name": "README API 섹션: 'GenRank 응답이 바꾸는 값' 5행 표 + 필수 문장 blockquote",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "README 오류 분기·상태 안내 표: 정확히 10행 · 404와 STALE_CACHE 별도 행",
@@ -170,24 +215,64 @@
    "detail": "(10, ['| 9 | 없는 질문 `404` `NOT_FOUND` | 없는 slug | 404 허브 링크 + 가전 질문 3개 |'], ['| 10 | 오프라인 캐시 `STALE_CACHE` | API 오류 + 저장 판 | 마지막 주간 판 + `오프라인 캐시 기준 {edition}` |'])"
   },
   {
-   "name": "README 첫 문장: '슬라이더 하나로 계산합니다' 없음 · AI 추천 1년 고지서 A/B/C 맞대결 + 미언급 브랜드/1등급 격차 교차 발견 프레이밍",
-   "ok": true,
-   "detail": "# 한 달 뒤 고지서 — GenRank.com 개발 트랙 공모전 출품작 (참가번호 0378 · v2.1)\n\n**한 줄:** GenRank AI 추천 가전 × 한국에너지공단 공시 4,650모델 × 한전 2026년 4분기 누진 요금표 — **AI 추천 1년 청구서 vs 같은 브랜드 최저·품목 최저 1년 청구서(A/B/C 맞대결)**와 **미언급 브랜드·1등급 "
-  },
-  {
-   "name": "README: og:image·twitter:image /og/{slug}.png(1200×630 image/png) · meta description 150자 이내 · hero 3요소·증거 인덱스 홈 제외 기재",
+   "name": "README 오류 예시: 실제 안내 문구 4종 + statePanelHtml 마크업(role=\"alert\" · data-retry · 다시 시도) + /states + docs/mobile-states.png 절대 URL",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "README: tests/verify.py 통과 건수 하나로 통일 · 214/183행 등 구버전 표기 없음 · 3자리 쉼표(2,009 · 2,342)",
-   "ok": true,
-   "detail": "['233/233', '300/450', '300/450', '200/400', '44/48', '390/768', '1024/1280', '45/55']"
-  },
-  {
-   "name": "README 11차: Quick Start 명령(node server.js · tests/verify.py · capture_mobile) · 환경변수 표(GENRANK_API_KEY · GENRANK_EDITIONS_DIR · GENRANK_RUNS_CHECK_TTL_MS) · 첫 HTML 안내 링크(/states)",
+   "name": "README 질문별 메타 실측 표 + 코드 인용: 3개 URL · <title>(실측) · description(글자수) · canonical · og:image(1200×630 PNG) · buildQuestionCopy · BreadcrumbList/FAQPage",
    "ok": true,
    "detail": ""
+  },
+  {
+   "name": "README: 5분 캐시 문구 삭제 · 주간 판 흐름 · lib/genrank_cache.js · data/genrank-editions/2026-12-20.json · capture_mobile.mjs · IHDR · 딥링크 12곳+ · BreadcrumbList",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "README: A/B/C 표(181,080 · 144,120 · 15,480 · 12,360) + 교차 발견 3카드(7/131 · 8/228 · 6/24) + v2.2 개선 내역 섹션",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "README: v2.2 첫 화면 카피(heroLead · H1 3줄 · revisit · revisitBar · localStorage ttg.added) 기재 + 이전 문구('바로 계산합니다') 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "README: og:image /og/{slug}.png 1200×630 image/png · description 150자 이내 · #evidence는 /design에만 · /docs/*.png 정적 서빙",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "README: tests/verify.py 통과 건수 하나로 통일(N/N) · 구버전 233 없음 · 3자리 쉼표(2,009 · 2,342)",
+   "ok": true,
+   "detail": "['265/265', '4/6', '5/6', '7/131', '300/450', '45/55', '8/12', '16/28']"
+  },
+  {
+   "name": "README: Quick Start 명령(node server.js · tests/verify.py · capture_mobile 5종) · 환경변수 표(GENRANK_API_KEY · GENRANK_EDITIONS_DIR · GENRANK_RUNS_CHECK_TTL_MS) · /states",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "README·desc에 상대경로 이미지('<img src=\"docs/ · ![..](docs/') 0건",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desc_v12.txt: 1,995자(≤2,000) · §7 초안 원문과 동일(검증 건수 3자리만 갱신)",
+   "ok": true,
+   "detail": "(1995, 1995)"
+  },
+  {
+   "name": "desc_v12.txt: 스크린샷 절대 URL 5개 + /design + 배포/영상/소스 URL",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desc_v12.txt: 금지어 0건 · 'GenRank API 응답 없이는 1위 기기·언급률·주간 변동·A열이 산출되지 않습니다.' 포함 · '다음 주 월요일'/'바로 계산합니다' 없음",
+   "ok": true,
+   "detail": "[]"
   },
   {
    "name": "kepco_tariff.test.js: 52개 단위 검증 전부 통과",
@@ -347,7 +432,7 @@
   {
    "name": "주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
    "ok": true,
-   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-22T23:46:30.341Z'}, [])"
+   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-23T03:05:18.264Z'}, [])"
   },
   {
    "name": "주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
@@ -360,7 +445,32 @@
    "detail": ""
   },
   {
-   "name": "H1(제습기): '우리 집 360kWh 기준, AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언급 최저 모델(18.75kWh)과 1년 181,080원 차이'",
+   "name": "H1(제습기 3줄 압축): '360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.2 #heroLead: 'GenRank AI 추천 가전의 한 달 뒤 고지서 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(360kWh)로 확인. 라벨 7,790원→고지서 +19,990원.'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.2 #revisit: '측정주 2026-12-20 · 이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2 · 새 측정주 나오면 자동 갱신 · 지난주 2026-12-13 판 비교' (매월 누진 구간 캘린더 알림 링크 없음)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.2 #revisitBar: 영수증 카드 바로 아래·<details> 밖 2문단 — 합산 담기(+48.70kWh → 409kWh · ?added=48.7) · 저장됨(localStorage) · 7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원) · 교차 티저 131곳 중 7곳(5.3%)·8배 → #crossCards",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.2 <details> 안 중복 링크 3종 제거: ?month=7 · ?added= · /recheck.ics 링크 0개 (명세 6행·1~5위·각주·1등급 대안만)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.2 #presets 안 og 미리보기 <img src=\"/og/{slug}.png?kwh=360&month=12\" width=\"240\"> · 첫 화면 액션 영역에는 없음",
    "ok": true,
    "detail": ""
   },
@@ -427,7 +537,7 @@
   {
    "name": "FAQPage JSON-LD 유지: Question 2개 · 첫 answer == 새 H1 · url == canonical",
    "ok": true,
-   "detail": "{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': '제습기 어디 브랜드가 좋아?', 'acceptedAnswer': {'@type': 'Answer', 'text': '우리 집 360kWh 기준, AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언급 최저 모델(18.75kWh)과 1년 181,080원 차이'}}, {'@type': 'Question', 'name': '에너지효율 라벨 표기 금액과 실제 전기요금 고지서가 다른 이유는?', 'acceptedAnswer': {'@type': 'Answer', 'text': '라벨의 연간 에너지비용은 법정 환산단가 160원/kWh 기준이지만, 한전 주택용(저압) 누진 요금은 200/400kWh 문턱을 넘으면 세후 약 363원/kWh(3구간)와 기본요금 +5,700원이 함께 붙습니다.'}}], 'url': 'http://127.0.0.1:8789/q/home-air-best-humidity', 'isPartOf': {'@type': 'WebSite', 'name"
+   "detail": "{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': '제습기 어디 브랜드가 좋아?', 'acceptedAnswer': {'@type': 'Answer', 'text': '360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이'}}, {'@type': 'Question', 'name': '에너지효율 라벨 표기 금액과 실제 전기요금 고지서가 다른 이유는?', 'acceptedAnswer': {'@type': 'Answer', 'text': '라벨의 연간 에너지비용은 법정 환산단가 160원/kWh 기준이지만, 한전 주택용(저압) 누진 요금은 200/400kWh 문턱을 넘으면 세후 약 363원/kWh(3구간)와 기본요금 +5,700원이 함께 붙습니다.'}}], 'url': 'http://127.0.0.1:8789/q/home-air-best-humidity', 'isPartOf': {'@type': 'WebSite', 'name': '한 달 뒤 고지서', 'url': 'http://"
   },
   {
    "name": "A/B/C 3열(data-compare A/B/C): A +19,990원/월·연 239,880원 · B DQ136MWRA +7,980원/월·연 95,760원·연 144,120원 절감 · C SCF-1A-12L +4,900원/월·연 58,800원·연 181,080원 절감",
@@ -480,9 +590,9 @@
    "detail": "[]"
   },
   {
-   "name": "11차 hero 3요소만: #heroLead + H1 + #revisit (.sub·.target·#statesNote 없음) · #revisit '매월 누진 구간 캘린더 알림' (.ics 표기 없음) + 지난주 판 립크",
+   "name": "v2.2 hero 3요소만: #heroLead + H1 + #revisit (.sub·.target·#statesNote 없음) · heroLead가 'GenRank AI 추천 가전의 한 달 뒤 고지서'로 시작 · (.ics) 표기 없음",
    "ok": true,
-   "detail": "<p class=\"hero-lead\" id=\"heroLead\">가전 결제 전, 다음 달 전기요금 고지서가 얼마나 오르는지 바로 계산합니다.</p><h1 id=\"h1\" data-h1>우리 집 360kWh 기준, AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언급 최저 모델(18.75kWh)과 1년 181,080원 차이</h1><p class=\"revisit\" id=\"revisit\">측정주 <time datetime=\"2026-12-20\">2026-12-20</time> · 매주 새 판 자동 갱신 · <"
+   "detail": "<p class=\"hero-lead\" id=\"heroLead\">GenRank AI 추천 가전의 한 달 뒤 고지서 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(360kWh)로 확인. 라벨 7,790원→고지서 +19,990원.</p><h1 id=\"h1\" data-h1>360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이</h1><p class=\"revisit\" id=\"revisit\">측정주 <time datetime=\"2026-12-20\">2026-12-20</time>"
   },
   {
    "name": "11차 #statesNote: footer 바로 위 · 개발자 코드명(EMPTY/TIMEOUT/RATE_LIMITED/UPSTREAM/STALE_CACHE) 없음 · 평문 안내 + 다시 시도 버튼 + /states 링크",
@@ -525,7 +635,7 @@
    "detail": ""
   },
   {
-   "name": "data-defense 3개: 주간 판 저장·/runs 새 주 자동 갱신 · 'GenRank 응답 엔티티(responses[].entities[]) × KEA 공시의 교차 통계' · 9.38>8.18 사례",
+   "name": "data-defense 3개: 주간 판 저장·/runs 새 주 자동 갱신 · 'GenRank 응답 엔티티(responses[].entities[]) × KEA 공시의 교차 통계' · 9.38>8.18 사례 · API 응답 없이는 산출되지 않음 문장",
    "ok": true,
    "detail": ""
   },
@@ -685,17 +795,17 @@
    "detail": "[]"
   },
   {
-   "name": "?month=7 하계 완화: H1 450kWh 문턱 · +12,630원/월 · '7~8월 하계(450kWh 완화)'",
+   "name": "?month=7 하계 완화: H1 '더하면 450kWh 문턱까지 41kWh — 1년 92,760원 차이' · #revisitBar '7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원)'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?added=48.7 누적 합산: 기준 408.7kWh · 보유 가전 누적 48.7kWh 포함 표기",
+   "name": "?added=48.7 누적 합산: 기준 408.7kWh · 보유 가전 누적 48.7kWh 포함 표기 · 409kWh(408.7 반올림) · data-saved=48.7 · 누적 비우기(data-clear-link)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?kwh=400: H1 '우리 집 400kWh 기준' · 400kWh 문턱 돌파 · 1년 130,440원 차이",
+   "name": "?kwh=400: H1 '400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이' · heroLead 400kWh 갱신",
    "ok": true,
    "detail": ""
   },
@@ -805,6 +915,11 @@
    "detail": "(200, 'image/png', 1200, 630, 73059)"
   },
   {
+   "name": "/docs/*.png 5종: 200 image/png · IHDR mobile-* 390×844(4장) · desktop-1440 1440×900 · 파일 크기>0",
+   "ok": true,
+   "detail": "[('mobile-home.png', 200, 'image/png', (390, 844), 100484), ('mobile-bill.png', 200, 'image/png', (390, 844), 80942), ('desktop-1440.png', 200, 'image/png', (1440, 900), 195094), ('mobile-question.png', 200, 'image/png', (390, 844), 108477), ('mobile-states.png', 200, 'image/png', (390, 844), 62547)]"
+  },
+  {
    "name": "/og PNG 버킷 스냅: ?kwh=400&month=12 · 질문2 ?kwh=450&month=7 · 모르는 slug → _default.png 모두 200 image/png 1200×630",
    "ok": true,
    "detail": ""
@@ -825,7 +940,17 @@
    "detail": ""
   },
   {
-   "name": "/design: 증거 문장(#evidence) 유지 — data-evidence 3개 + docs/mobile-home.png · 한쪽 색 띠 카드 0건 문구",
+   "name": "/design: 실제 스크린샷 <img src=\"/docs/...png\"> 5장 + ASCII 배치도 <pre> (┌ · #heroLead · #deltaVal · #annualDelta · #revisitBar · y=209.5/562.6/614.5/770.7)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/design: 탈-AI 체크리스트 0건 표 · 실측치 표 · 새 heroLead/H1/revisit/revisitBar 설명 · 증거 문장(#evidence) 유지(data-evidence 3개) · 한쪽 색 띠 카드 0건 문구",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/states: statePanelHtml role=\"alert\" · data-retry · 다시 시도 · data-error-code 10종 유지",
    "ok": true,
    "detail": ""
   },
@@ -917,12 +1042,12 @@
   {
    "name": "1440×900 첫 뷰포트: H1 하단 < 900 · 슬라이더 < 900 · 영수증 카드 하단 < 900",
    "ok": true,
-   "detail": "({'x': 140, 'y': 136.640625, 'width': 522, 'height': 156.25}, {'x': 690, 'y': 102.828125, 'width': 638, 'height': 255.171875})"
+   "detail": "({'x': 140, 'y': 158.453125, 'width': 522, 'height': 117.1875}, {'x': 690, 'y': 102.828125, 'width': 638, 'height': 255.171875})"
   },
   {
    "name": "1440×900 데스크톱 45/55 2열: 히어로(좌) x < 영수증(우) x · 히어로 아래 슬라이더 · 영수증은 첫 뷰포트 상단",
    "ok": true,
-   "detail": "(140, 690, 137, 510, 103)"
+   "detail": "(140, 690, 158, 586, 103)"
   },
   {
    "name": "첫 화면 컨트롤: input[type=range] 1개뿐 · 높이 ≥ 48px",
@@ -940,9 +1065,9 @@
    "detail": ""
   },
   {
-   "name": "슬라이더 400 → H1 갱신: '우리 집 400kWh 기준, ... 400kWh 문턱을 넘어 ... 1년 130,440원 차이'",
+   "name": "슬라이더 400 → H1 갱신: '400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이' · #heroLead 400kWh·+24,160원 동기화",
    "ok": true,
-   "detail": "우리 집 400kWh 기준, AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언급 최저 모델(18.75kWh)과 1년 130,440원 차이"
+   "detail": "('400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이', 'GenRank AI 추천 가전의 한 달 뒤 고지서 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(400kWh)로 확인. 라벨 7,790원→고지서 +24,160원.')"
   },
   {
    "name": "슬라이더 400 → 연 누적 +289,920원 · A/B/C +24,160 / +17,640 / +13,290원/월 · B 절감 78,240원 · C 절감 130,440원",
@@ -955,14 +1080,24 @@
    "detail": ""
   },
   {
-   "name": "슬라이더 200 → '우리 집 200kWh 기준' · 1년 92,760원 차이",
+   "name": "슬라이더 200 → '200kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 200kWh 돌파 — 1년 92,760원 차이' · heroLead 200kWh·+13,400원",
    "ok": true,
-   "detail": "우리 집 200kWh 기준, AI 1위 LG전자 제습기 평균(48.70kWh)은 200kWh 문턱을 넘어 미언급 최저 모델(18.75kWh)과 1년 92,760원 차이"
+   "detail": "200kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 200kWh 돌파 — 1년 92,760원 차이"
   },
   {
-   "name": "슬라이더 360 복귀 → H1 원문 복원 · 연 누적 +239,880원",
+   "name": "슬라이더 360 복귀 → H1 원문 복원 · heroLead 360kWh·+19,990원 복원 · 연 누적 +239,880원",
    "ok": true,
    "detail": ""
+  },
+  {
+   "name": "슬라이더 350kWh: #heroLead·H1·#revisitBar(하계 차액·담기 kWh)가 SSR과 CSR에서 완전 동일",
+   "ok": true,
+   "detail": "(350, 'GenRank AI 추천 가전의 한 달 뒤 고지서 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(350kWh)로 확인. 라벨 7,790원→고지서 +12,630원.', '+12,620원/월', '12월 +12,630원 대비 -10원')"
+  },
+  {
+   "name": "슬라이더 450kWh: #heroLead·H1·#revisitBar(하계 차액·담기 kWh)가 SSR과 CSR에서 완전 동일",
+   "ok": true,
+   "detail": "(450, 'GenRank AI 추천 가전의 한 달 뒤 고지서 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(450kWh)로 확인. 라벨 7,790원→고지서 +17,750원.', '+24,170원/월', '12월 +17,750원 대비 +6,420원')"
   },
   {
    "name": "대안 모델명 복사 버튼 → 클립보드 'DQ136MWRA' · 토스트 안내",
@@ -980,7 +1115,7 @@
    "detail": "[한 달 뒤 고지서] 우리 집 360kWh에 AI 1위 LG전자 제습기(평균 48.70kWh)를 더하면 400kWh 누진 문턱을 넘어 월 +19,990원, AI가 한 번도 언급 안 한 최저 전력 모델(뉴페이스 SCF-1A-12L, 18.75kWh)과 1년 181,080원 차이가 납니다."
   },
   {
-   "name": "11차 브라우저: heroLead·revisit·statesNote 표시 · hero 3요소 · icsBtn href recheck.ics · 액션 5개",
+   "name": "v2.2 브라우저: heroLead·revisit(이번 주 변동)·revisitBar·statesNote 표시 · hero 3요소 · icsBtn href recheck.ics · 액션 5개",
    "ok": true,
    "detail": ""
   },
@@ -1042,7 +1177,7 @@
   {
    "name": "390×844 모바일: details summary 높이 ≥ 44px · details 접힘 기본",
    "ok": true,
-   "detail": "48"
+   "detail": "44"
   },
   {
    "name": "390×844 모바일: .actions 상단 2열 그리드(1fr 1fr) — 1·2 버튼 같은 y·나란히 절반 폭, 5번 버튼 전체 폭",
@@ -1052,7 +1187,7 @@
   {
    "name": "390×844 첫 뷰포트: H1 4줄 이내 · 월 추가 청구액(+19,990원/월)과 1년 누적(+239,880원)이 844px 안에 안 잘림",
    "ok": true,
-   "detail": "(246, 626, 678)"
+   "detail": "(210, 563, 615)"
   },
   {
    "name": "390×844 모바일: 좌우 여백 16px · 본문 15px · line-height 1.55 · H1 clamp(1.25rem, 4.8vw, 1.5rem)",
@@ -1095,34 +1230,59 @@
    "detail": "[]"
   },
   {
+   "name": "v2.2 390×844 첫 뷰포트 실측: H1 하단 y=209.5 · #deltaVal 하단 y=562.6 · #annualDelta 하단 y=614.5 ≤ 740 · #revisitBar 하단 y=770.7 ≤ 820 · 액션 1행 하단 y=828.7 ≤ 844 · scrollWidth 390 · H1 3줄 · heroLead 2줄",
+   "ok": true,
+   "detail": "{'heroLeadLines': 2, 'heroLeadBottom': 122.4, 'h1Lines': 3, 'h1Bottom': 209.5, 'deltaValBottom': 562.6, 'annualDeltaBottom': 614.5, 'revisitBarTop': 707.7, 'revisitBarBottom': 770.7, 'actionRow1Bottom': 828.7, 'scrollWidth': 390}"
+  },
+  {
+   "name": "localStorage ttg.added 복원: 기본 진입(무파라미터)은 서버 SSR 360kWh를 덮어쓰지 않음 · '이전에 담은 가전(48.7kWh) 이어서 합산하기' 링크(?added=48.7)만 노출 · data-saved=0",
+   "ok": true,
+   "detail": "('360', ' · 이전에 담은 가전(48.7kWh) 이어서 합산하기')"
+  },
+  {
+   "name": "'이어서 합산하기' 클릭 → ?added=48.7 진입: #kwhNow 408.7 · 409kWh 표시 · data-saved=48.7 · 저장됨 +48.7kWh · 질문 nav 링크에 &added=48.7 보정 · ttg.added 저장",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "담기 링크 재클릭 → ttg.added 누적 저장(97.4) · #addDetail 146.10kWh 상한 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "누적 비우기(data-clear-link) → 저장 삭제(ttg.added null) · added 없는 주소 · #kwhNow 360 복귀 · 콘솔/페이지 오류 0",
+   "ok": true,
+   "detail": "('http://127.0.0.1:8789/q/home-air-best-humidity?kwh=360&month=12', [])"
+  },
+  {
    "name": "스크린샷 생성 — desktop-01-landing.png",
    "ok": true,
-   "detail": "202615"
+   "detail": "195094"
   },
   {
    "name": "스크린샷 생성 — desktop-02-landing-open.png",
    "ok": true,
-   "detail": "196494"
+   "detail": "173320"
   },
   {
    "name": "스크린샷 생성 — desktop-03-question-airpurifier.png",
    "ok": true,
-   "detail": "204041"
+   "detail": "216605"
   },
   {
    "name": "스크린샷 생성 — desktop-04-question-vacuum.png",
    "ok": true,
-   "detail": "206108"
+   "detail": "215063"
   },
   {
    "name": "스크린샷 생성 — desktop-05-states.png",
    "ok": true,
-   "detail": "114205"
+   "detail": "108745"
   },
   {
    "name": "스크린샷 생성 — desktop-06-design.png",
    "ok": true,
-   "detail": "151096"
+   "detail": "360965"
   },
   {
    "name": "스크린샷 생성 — desktop-07-hub-air.png",
@@ -1137,32 +1297,32 @@
   {
    "name": "스크린샷 생성 — mobile-01-landing.png",
    "ok": true,
-   "detail": "94155"
+   "detail": "100484"
   },
   {
    "name": "스크린샷 생성 — mobile-02-landing-open.png",
    "ok": true,
-   "detail": "104469"
+   "detail": "103528"
   },
   {
    "name": "스크린샷 생성 — mobile-03-question-airpurifier.png",
    "ok": true,
-   "detail": "96722"
+   "detail": "108477"
   },
   {
    "name": "스크린샷 생성 — mobile-04-states.png",
    "ok": true,
-   "detail": "79722"
+   "detail": "79402"
   },
   {
    "name": "스크린샷 생성 — mobile-05-design.png",
    "ok": true,
-   "detail": "54893"
+   "detail": "143491"
   },
   {
    "name": "스크린샷 생성 — mobile-06-entity.png",
    "ok": true,
-   "detail": "82671"
+   "detail": "82670"
   },
   {
    "name": "/api/status demo_questions 3개 · app 이름 '한 달 뒤 고지서'",

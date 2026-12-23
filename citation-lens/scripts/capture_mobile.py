@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""scripts/capture_mobile.py — scripts/capture_mobile.mjs 의 Python Playwright 위임 실행기.
-같은 viewport(390×844) · deviceScaleFactor 1 · 같은 출력 경로(docs/mobile-home.png, docs/mobile-bill.png).
+"""scripts/capture_mobile.py — scripts/capture_mobile.mjs 의 Python Playwright 위임 실행기 (v2.2).
+같은 viewport · deviceScaleFactor 1 · 같은 출력 경로 5종:
+  docs/mobile-home.png (390×844 GET /) · docs/mobile-bill.png (390×844 영수증·액션·A/B/C)
+  docs/desktop-1440.png (1440×900 45/55) · docs/mobile-question.png (/q/air-purifiers-offer-value-money-ko)
+  docs/mobile-states.png (/states 오류 안내 블록)
+390×844 홈 첫 화면의 요소 하단 y를 getBoundingClientRect() 로 실측해 `[measure] k=v` 로 출력한다.
 실행: 로컬 서버(node server.js, 기본 http://127.0.0.1:8787)를 띄운 뒤 python3 scripts/capture_mobile.py
 """
+import json
 import os
 from pathlib import Path
 
@@ -18,6 +23,42 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 BASE = os.environ.get("CAPTURE_BASE_URL", "http://127.0.0.1:8787")
+
+MEASURE_JS = """() => {
+  const rect = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { top: b.top + window.scrollY, bottom: b.bottom + window.scrollY, height: b.height }; };
+  const r = (v) => Math.round(v * 10) / 10;
+  const q = (s) => document.querySelector(s);
+  const lh = (el) => parseFloat(getComputedStyle(el).lineHeight);
+  const h1 = document.getElementById('h1');
+  const hero = document.getElementById('heroLead');
+  const revis = document.getElementById('revisit');
+  const acts = document.querySelectorAll('.actions .act');
+  const out = {
+    mastheadBottom: rect(q('.masthead')).bottom,
+    heroLeadTop: rect(hero).top,
+    heroLeadBottom: rect(hero).bottom,
+    heroLeadLines: Math.round(rect(hero).height / lh(hero)),
+    h1Top: rect(h1).top,
+    h1Bottom: rect(h1).bottom,
+    h1Lines: Math.round(rect(h1).height / lh(h1)),
+    revisitTop: rect(revis).top,
+    revisitBottom: rect(revis).bottom,
+    controlTop: rect(q('#control')).top,
+    controlBottom: rect(q('#control')).bottom,
+    receiptCardTop: rect(document.getElementById('receiptCard')).top,
+    deltaValBottom: rect(document.getElementById('deltaVal')).bottom,
+    annualDeltaBottom: rect(document.getElementById('annualDelta')).bottom,
+    summaryBottom: rect(q('details.bill-accordion summary')).bottom,
+    receiptCardBottom: rect(document.getElementById('receiptCard')).bottom,
+    revisitBarTop: rect(document.getElementById('revisitBar')).top,
+    revisitBarBottom: rect(document.getElementById('revisitBar')).bottom,
+    actionsTop: rect(q('.actions')).top,
+    actionRow1Bottom: Math.max(rect(acts[0]).bottom, rect(acts[1]).bottom),
+    scrollWidth: document.documentElement.scrollWidth
+  };
+  for (const k of Object.keys(out)) out[k] = r(out[k]);
+  return out;
+}"""
 
 
 def main():
@@ -35,22 +76,47 @@ def main():
 
         # 1) 첫 화면 (GET /)
         page.goto(BASE + "/", wait_until="networkidle")
+        m = page.evaluate(MEASURE_JS)
         page.screenshot(path=str(DOCS / "mobile-home.png"))
+        for k, v in m.items():
+            print("[measure] %s=%s" % (k, v))
 
-        # 2) 영수증 카드 + A/B/C 맞대결 (스크롤 위치)
+        # 2) 영수증 카드 + 2열 액션 + A/B/C (스크롤 위치)
         page.goto(BASE + "/q/home-air-best-humidity?kwh=360&month=12", wait_until="networkidle")
         page.evaluate(
             """() => {
               const el = document.getElementById('receipt');
-              const y = el.getBoundingClientRect().top + window.scrollY - 8;
-              window.scrollTo(0, y);
+              window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 8);
             }"""
         )
         page.wait_for_timeout(200)
         page.screenshot(path=str(DOCS / "mobile-bill.png"))
 
+        # 3) 질문 2 (/q/air-purifiers-offer-value-money-ko) 390×844
+        page.goto(BASE + "/q/air-purifiers-offer-value-money-ko", wait_until="networkidle")
+        page.screenshot(path=str(DOCS / "mobile-question.png"))
+
+        # 4) /states 오류 안내 블록 390×844
+        page.goto(BASE + "/states", wait_until="networkidle")
+        page.evaluate(
+            """() => {
+              const el = document.querySelector('[data-state-block="6"]');
+              if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 8);
+            }"""
+        )
+        page.wait_for_timeout(150)
+        page.screenshot(path=str(DOCS / "mobile-states.png"))
+        ctx.close()
+
+        # 5) 데스크톱 1440×900 45/55 2단
+        dctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="ko-KR")
+        dpage = dctx.new_page()
+        dpage.goto(BASE + "/", wait_until="networkidle")
+        dpage.screenshot(path=str(DOCS / "desktop-1440.png"))
+        dctx.close()
         browser.close()
-    for name in ("mobile-home.png", "mobile-bill.png"):
+
+    for name in ("mobile-home.png", "mobile-bill.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png"):
         fp = DOCS / name
         print("[capture_mobile.py] wrote docs/%s (%d bytes)" % (name, fp.stat().st_size))
 
