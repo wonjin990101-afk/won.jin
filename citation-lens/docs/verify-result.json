@@ -1,151 +1,41 @@
 {
- "total": 164,
- "passed": 164,
+ "total": 279,
+ "passed": 279,
  "failed": 0,
- "at": "2026-12-23 14:36:57",
+ "at": "2026-12-24 00:56:19",
  "results": [
   {
-   "name": "기피 어휘 0건 — README.md",
+   "name": "금지어 0건 — server.js",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "기피 어휘 0건 — styles/tokens.css",
+   "name": "금지어 0건 — app.js",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "기피 어휘 0건 — app.js",
+   "name": "금지어 0건 — lib/kepco_tariff.js",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "tokens.css 최상단 규칙 블록: WCAG 실측 대비 14.80:1 · 9.08:1 · 5.86:1 · 4.04:1 · 6.06:1 · 6.60:1 기재",
+   "name": "금지어 0건 — lib/genrank_cache.js",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "tokens.css 최상단 규칙 블록: 타이포(18px/1.28·17px·15px·20px·11px) · 터치(48px·44px) · 브레이크포인트(390·768·1024·1280) · 탈-AI 0건 기재",
+   "name": "금지어 0건 — styles/tokens.css",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "금지 패턴 0건 — 인라인 CSS(gradient·backdrop-filter·box-shadow·border-radius·@font-face·border-left 5px)",
+   "name": "금지어 0건 — README.md",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "금지 패턴 0건 — tokens.css(주석 제외)",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "INLINE_CSS = tokens.css 토큰 값 일치(paper/ink/accent/accent-dark/rule/ok)",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "server.js에 <details 아코디언 없음 · 인라인 SVG 도면 코드 내장(viewBox 0 0 340 110 · pattern id=uncovered · coverRect·roomWalls)",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "금지어(기피 어휘) 0건 — server.js 소스",
-   "ok": true,
-   "detail": "[]"
-  },
-  {
-   "name": "README 순서: 제목·한 줄 → 배포·소스·영상 → Quick Start → API v2 표 → 오류 10행 표 → 모바일 실측 감사 결과 → 시각 자료 → 증거 인덱스",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "README: 배포 URL · 소스(/tree/citation-lens) · 시연 영상 · Quick Start 명령(node server.js·verify.py·phone-audit.cjs) 포함",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "README: API v2 경로 표 5행(/runs · /questions/{slug}/results · /api/genrank/*) · 응답이 바꾸는 값 표",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "README: 오류 10행 표 — KEA 표준사용면적 미공시 모델 안내 포함",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "README: 금지어 0건",
-   "ok": true,
-   "detail": "[]"
-  },
-  {
-   "name": "README 「모바일 실측 감사 결과」 표 = scripts/phone-audit.cjs 실제 출력(docs/phone-audit.txt) 그대로",
-   "ok": true,
-   "detail": "[]"
-  },
-  {
-   "name": "README: 모바일 실측 감사 표에 390×844·360×800 · overflow 0px · 11px · 44×44 · 48px · 첫 뷰포트 PASS 기재",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "README: 시각 자료 절대 URL 5장 + /design 링크",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "README: 증거 인덱스(scripts/phone-audit.cjs · styles/tokens.css · 인라인 SVG · desc_v13.txt) 포함",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "README: 데이터 출처(GenRank API v2 · KEA eep.energy.or.kr 2,342모델 · 2026-12-20 판) 기재",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "README: 로컬 절대 경로(/workspace/) 0건 · 루트 / canonical 통합(기본 질문 정규 URL) 한 줄 명시 · 8위 삼성(제조: 두영실업) 표기 · statePanelHtml <button data-retry> 인용",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "README: 시연 영상 — 구버전 KuDKS0dChlU 0건 · '(v3.0 시연)' 표기 · youtu.be 링크",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "desc_v13.txt: 존재 · len(s.strip()) ≤ 2000",
-   "ok": true,
-   "detail": "1980"
-  },
-  {
-   "name": "desc_v13.txt: GitHub /tree/citation-lens · 배포 URL · 시연 영상 포함",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "desc_v13.txt: 기피 어휘 0건",
-   "ok": true,
-   "detail": "[]"
-  },
-  {
-   "name": "desc_v13.txt: 픽셀 실측 수치(390×844·360×800·overflow 0px·11px·44×44·48px·17px·844px) 포함",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "desc_v13.txt: 핵심 문구 — 안 덮이는 거실 · 공시 표준사용면적 · 2.53배 과잉 · 1등급 0개 · 4.85배",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "desc_v13.txt: verify.py N/N 표기 포함",
-   "ok": true,
-   "detail": "164"
-  },
-  {
-   "name": "desc_v13.txt: 구버전 영상 ID 0건 · '(v3.0 시연)' 표기 · '이 기기에 평수 저장' 포함 · localStorage·ttg.pyeong 0건 · ‘비교’ 0건",
+   "name": "금지어 0건 — scripts/capture_mobile.mjs",
    "ok": true,
    "detail": ""
   },
@@ -155,12 +45,12 @@
    "detail": "(390, 844)"
   },
   {
-   "name": "PNG IHDR 390×844 — docs/mobile-question.png",
+   "name": "PNG IHDR 390×844 — docs/mobile-bill.png",
    "ok": true,
    "detail": "(390, 844)"
   },
   {
-   "name": "PNG IHDR 390×844 — docs/mobile-scroll.png",
+   "name": "PNG IHDR 390×844 — docs/mobile-question.png",
    "ok": true,
    "detail": "(390, 844)"
   },
@@ -175,652 +65,1337 @@
    "detail": "(1440, 900)"
   },
   {
-   "name": "OG PNG 1200×630 — 사전 렌더 13장(2 질문 × 평수 6 + _default)",
-   "ok": true,
-   "detail": "13"
-  },
-  {
-   "name": "주간 판 2026-12-20.json: 질문 2개(current·prev) · 교차 질문 3개(crossQuestions)",
-   "ok": true,
-   "detail": "['home-air-best-large-space', 'air-purifiers-offer-value-money-ko']"
-  },
-  {
-   "name": "주간 판: 거실용 대형 current·prev = 2026-12-20·2026-12-13 응답 6개 모델",
+   "name": "tokens.css: 종이 #F2EEE5 · 잉크 #191C1D · 주홍 #C94A26 · 14.80:1 · --space-xs/sm/md/lg",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "KEA 공기청정기 공시 2,342모델 · 표준사용면적(area_m2) 전 모델 보유 · collected_at 2026-12-23",
+   "name": "tokens.css: overflow-x: clip · tabular-nums · min-height 44px · 썸 48×48px · safe-area-inset-bottom",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "lib/kea_area_matcher: 1평 = 3.305785m² · normCode('AC-28W20FWS')='AC28W20FWS'",
+   "name": "tokens.css: @media 390 · 768 · 1280 실분기",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "거실용 대형 정확 일치 5개: AS305DWWA(2등급·100.4m²·13.54)·AS335NGAC(120.4)·AX100DB900EDD(103.8)·AC-28W20FWS(96.8)·OCI-AP3500(118.7)",
-   "ok": true,
-   "detail": "[['AS305DWWA', 2, 100.4, 13.54], ['AS335NGAC', 2, 120.4, 14.06], ['AX100DB900EDD', 2, 103.8, 11.46], ['AC-28W20FWS', 2, 96.8, 11.98], ['OCI-AP3500', 2, 118.7, 17.71]]"
-  },
-  {
-   "name": "가성비 정확 일치 3개(AT5M200-MWK·AP70F06103RTD·AS183HWFS) + AC0650/10 미일치 + AC3360/11(4등급·57.2m²)·AC-11L10FEW(1등급·37.7m²) 일치",
-   "ok": true,
-   "detail": "[['AT5M200-MWK', 2, 24.8, 2.6], ['AP70F06103RTD', 3, 61, 13.02], ['AS183HWFS', 2, 62.9, 8.33], None, ['AC3360/11', 4, 57.2, 16.67], ['AC-11L10FEW', 1, 37.7, 3.65]]"
-  },
-  {
-   "name": "시리즈명 엔티티 4개는 완전 일치 0건(부분 문자열·추정 금지)",
+   "name": "첫 HTML 인라인 CSS: 그라데이션 0 · backdrop-filter 0 · border-radius 0 · @font-face 0",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "판정 ①: 과잉 100.4m²@12평 ratio 2.53 · surplus 60.7m²",
-   "ok": true,
-   "detail": "{'ratio': 2.5309167615760453, 'ratio2': 2.53, 'state': 'over', 'stateKo': '과잉', 'pyeong': 12, 'roomArea': 39.67, 'roomArea1': 39.7, 'areaM2': 100.4, 'uncoveredM2': None, 'uncoveredPyeong': None, 'surplusM2': 60.7, 'surplusPyeong': 18.4}"
-  },
-  {
-   "name": "판정 ②: 안 덮임 24.8m²@12평 ratio 0.63 · uncovered 14.9m² · 4.5평",
-   "ok": true,
-   "detail": "{'ratio': 0.6251666901104175, 'ratio2': 0.63, 'state': 'under', 'stateKo': '안 덮임', 'pyeong': 12, 'roomArea': 39.67, 'roomArea1': 39.7, 'areaM2': 24.8, 'uncoveredM2': 14.9, 'uncoveredPyeong': 4.5, 'surplusM2': None, 'surplusPyeong': None}"
-  },
-  {
-   "name": "판정 ③: 적정 61.0m²@12평 ratio 1.54 · surplus 21.3m²",
-   "ok": true,
-   "detail": "{'ratio': 1.5377083909973979, 'ratio2': 1.54, 'state': 'fit', 'stateKo': '적정', 'pyeong': 12, 'roomArea': 39.67, 'roomArea1': 39.7, 'areaM2': 61, 'uncoveredM2': None, 'uncoveredPyeong': None, 'surplusM2': 21.3, 'surplusPyeong': 6.5}"
-  },
-  {
-   "name": "경계: 30평 적정(1.01)·31평 안 덮임(2.1m²)·35평 안 덮임(15.3m²)·37평 미달(1.9m²)",
-   "ok": true,
-   "detail": "('fit', 2.1, 15.3, 21.9)"
-  },
-  {
-   "name": "가성비 경계: 7평 적정(+1.7m²)·8평 안 덮임(1.6m²)·19평 안 덮임(38.0m²)·20평 안 덮임(41.3m²)·5평 적정(+8.3m²)",
+   "name": "인라인 CSS: overflow-x: clip · tabular-nums · 44px · 썸 48px · safe-area · details.bill-accordion · @media 640/390/768/1280",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "정확 경계: ratio=1.0 → fit · 1.8 → fit · 1.8001 → over",
-   "ok": true,
-   "detail": "['fit', 'fit', 'over']"
-  },
-  {
-   "name": "KEA 전체 2,342모델 중 1등급 391개(16.7%)",
-   "ok": true,
-   "detail": "{'total': 2342, 'grade1': 391, 'grade1SharePct': 16.7}"
-  },
-  {
-   "name": "교차 통계: 5개 질문 상위 20위 매칭 12건 · 중복 제외 10개 모델 · 1등급 0개 (2등급 7·3등급 2·4등급 1)",
-   "ok": true,
-   "detail": "{'q': 5, 'hits': 12, 'distinct': 10, 'gd': {'1': 0, '2': 7, '3': 2, '4': 1, '5': 0}, 'g1': 0, 'kea': {'total': 2342, 'grade1': 391, 'grade1SharePct': 16.7}, 'sg': {'min': 'AT5M200-MWK', 'max': 'AS335NGAC', 'ratio': 4.85, 'diff': 95.6, 'minA': 24.8, 'maxA': 120.4}, 'ps': {'base': 'AT5M200-MWK', 'areaMin': 2.31, 'areaMax': 2.46, 'powerMin': 5.01, 'powerMax': 6.41, 'models': ['AC3360/11', 'AP70F06103RTD']}, 'g1out': [{'m': 'AC-11L10FEW', 'a': 37.7, 'occ': [['가정용', 26], ['필터 교체', 28]]}], 'weeks': [['home-air-best-large-space', '2026-12-20'], ['air-purifiers-offer-value-money-ko', '2026-12-20'], ['"
-  },
-  {
-   "name": "교차 통계: KEA 전체 2,342개 중 1등급 391개(16.7%) · 5개 질문 측정주 표기(가정용·필터 교체 2026-10-25)",
-   "ok": true,
-   "detail": "[['home-air-best-large-space', '2026-12-20'], ['air-purifiers-offer-value-money-ko', '2026-12-20'], ['air-purifiers-home-use-ko', '2026-10-25'], ['home-air-best-pet', '2026-12-20'], ['home-air-best-maintenance', '2026-10-25']]"
-  },
-  {
-   "name": "교차 통계 ②: 같은 2등급 AT5M200-MWK 24.8m² ↔ AS335NGAC 120.4m² = 4.85배 · 95.6m² 차이",
-   "ok": true,
-   "detail": "{'min': 'AT5M200-MWK', 'max': 'AS335NGAC', 'ratio': 4.85, 'diff': 95.6, 'minA': 24.8, 'maxA': 120.4}"
-  },
-  {
-   "name": "교차 통계 ③: 면적 2.31~2.46배 ↔ 월 전력 5.01~6.41배 (AC3360/11·AP70F06103RTD vs AT5M200-MWK)",
-   "ok": true,
-   "detail": "{'base': 'AT5M200-MWK', 'areaMin': 2.31, 'areaMax': 2.46, 'powerMin': 5.01, 'powerMax': 6.41, 'models': ['AC3360/11', 'AP70F06103RTD']}"
-  },
-  {
-   "name": "교차 통계: 1등급 매칭 모델은 상위 20위 밖 — AC-11L10FEW 37.7m² (가정용 26위 · 필터 교체 28위)",
-   "ok": true,
-   "detail": "[{'m': 'AC-11L10FEW', 'a': 37.7, 'occ': [['가정용', 26], ['필터 교체', 28]]}]"
-  },
-  {
-   "name": "rankEntities: 거실용 1위 AS305DWWA(1순위 3/6·언급 3/6·평균 1.0) · 3위 AS335NGAC · 8위 AX100DB900EDD · 10위 AC-28W20FWS · 17위 OCI-AP3500 · 21행",
-   "ok": true,
-   "detail": "['LG 퓨리케어 360° 플러스 AS305DWWA', 3, 3, 1, 'LG 퓨리케어 오브제컬렉션 AI 360도 알파UP G 필터 AS335NGAC', '삼성 Infinite AI 100㎡ (AX100DB900EDD)', '쿠쿠 W8300 (AC-28W20FWS)', '오쿠 OCI-AP3500', 6, 21]"
-  },
-  {
-   "name": "rankEntities: 가성비 1위 위닉스 제로 S · 5위 AT5M200-MWK · 9위 AP70F06103RTD · 13위 AS183HWFS · 22행 · 전주 1위 삼성전자 블루스카이 3100 · 전주 13위 위닉스 제로 S",
-   "ok": true,
-   "detail": "['위닉스 제로 S', '위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)', '삼성 블루스카이 5500 60㎡ 어스 브라운 공기청정기 AP70F06103RTD', 'LG전자 퓨리케어 360˚ Hit AS183HWFS', 22, '삼성전자 블루스카이 3100', '위닉스 제로 S']"
-  },
-  {
-   "name": "buildH1(12평) = 12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개",
-   "ok": true,
-   "detail": "12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개"
-  },
-  {
-   "name": "주간 판 캐시 ① 첫 수집: 빈 저장 폴더 → /runs?weeks=2 → 질문 2개 current·prev + 교차 3개 latest 7회 → REFRESHED_NEW_WEEK 저장",
-   "ok": true,
-   "detail": "{'ok': True, 'status': 'REFRESHED_NEW_WEEK', 'edition': '2026-12-20', 'prev': '2026-12-13', 'q': ['home-air-best-large-space', 'air-purifiers-offer-value-money-ko'], 'cross': ['air-purifiers-home-use-ko', 'home-air-best-pet', 'home-air-best-maintenance'], 'err': None, 'file': 'data/genrank-editions/2026-12-20.json'}"
-  },
-  {
-   "name": "주간 판 캐시 ② HIT: 저장 판 있음 · 같은 주 → API 재수집 없이 cacheStatus HIT · edition 2026-12-20",
-   "ok": true,
-   "detail": "{'ok': True, 'status': 'HIT', 'edition': '2026-12-20', 'prev': '2026-12-13', 'q': ['home-air-best-large-space', 'air-purifiers-offer-value-money-ko'], 'cross': ['air-purifiers-home-use-ko', 'home-air-best-pet', 'home-air-best-maintenance'], 'err': None, 'file': 'data/genrank-editions/2026-12-20.json'}"
-  },
-  {
-   "name": "주간 판 캐시 ③ 새 주: 2026-12-27 완료 → 7회 수집 → REFRESHED_NEW_WEEK · prevWeek 2026-12-20 · 자동 저장",
-   "ok": true,
-   "detail": "{'ok': True, 'status': 'REFRESHED_NEW_WEEK', 'edition': '2026-12-27', 'prev': '2026-12-20', 'q': ['home-air-best-large-space', 'air-purifiers-offer-value-money-ko'], 'cross': ['air-purifiers-home-use-ko', 'home-air-best-pet', 'home-air-best-maintenance'], 'err': None, 'file': 'data/genrank-editions/2026-12-27.json'}"
-  },
-  {
-   "name": "주간 판 캐시 ④ STALE_CACHE: /runs 오류 시 마지막 저장 판(2026-12-27)으로 렌더 · staleError 코드",
-   "ok": true,
-   "detail": "{'ok': True, 'status': 'STALE_CACHE', 'edition': '2026-12-27', 'prev': '2026-12-20', 'q': ['home-air-best-large-space', 'air-purifiers-offer-value-money-ko'], 'cross': ['air-purifiers-home-use-ko', 'home-air-best-pet', 'home-air-best-maintenance'], 'err': 'UPSTREAM_ERROR', 'file': 'data/genrank-editions/2026-12-27.json'}"
-  },
-  {
-   "name": "GET / → 200 OK SSR · title/description(≤160자)/canonical/og:image PNG",
-   "ok": true,
-   "detail": "96"
-  },
-  {
-   "name": "첫 SSR HTML: 브랜드 '안 덮이는 거실' · 상태줄 'GenRank 2026-12-20주 캐시 · 새 주 자동 갱신 활성 · KEA 공기청정기 2,342모델'",
+   "name": "server.js 최상단 오류 분기 표: NO_KEY·TIMEOUT·UPSTREAM_ERROR·RATE_LIMITED·EMPTY·NOT_FOUND·KEA_UNMATCHED·STALE_CACHE",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "#heroLead 확정 카피 그대로(2.5배 과잉 스펙)",
+   "name": "server.js: 키는 환경변수에서만 읽고 응답·HTML에 출력하지 않음",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "H1(12평) = 12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개",
+   "name": "5분 TTL 잔존 금지: server.js·genrank_cache.js·app.js 에 CACHE_TTL_MS · 300000 · '5 * 60 * 1000' 없음",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "#revisit = '측정주 2026-12-20 · 지난주 2026-12-13 판 대비 변동 · 새 측정주 나오면 자동 갱신' + #revisitCmp '12평 커버 가능 모델 6→5개 · 1위 유지'",
+   "name": "server.js: computeCrossStats · bModelFor · pickLowestModel · EditionCache.ensureEdition 사용",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "첫 화면 조작 1개: #pyeongSlider 5~40평·1평 단위·기본 12평 · 12평 39.7m² 표기 · 1평=3.305785m² 안내",
+   "name": "server.js: /runs 확인(weeks=1·weeks=2) 코드 + RUNS_CHECK_TTL_MS 1시간 + 원자적 저장(tmp→rename) 은 genrank_cache.js 에",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "판정 카드: #verdict data-state=over · #verdictFigure '2.53배 과잉 (+60.7m²)' · #verdictName LG AS305DWWA · #verdictRank 1위·공시 표준사용면적 100.4m²·2등급",
+   "name": "server.js: 3단계 KEA 매칭(모델명 일치 → 접두사 7자리 → 브랜드 평균) · H1 3세트 템플릿",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "판정 문구에 '공시 표준사용면적 기준' 병기 · #verdictNext 소형 대안 '가성비 질문 9위 삼성 AP70F06103RTD 61.0m²(1.54배)'",
+   "name": "server.js: 라우트 /q·/c·/e·/og·/states·/design·/recheck.ics·/sitemap.xml·/robots.txt·/api/status·/api/kepco",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "인라인 SVG 도면: <svg id=\"floorSvg\" viewBox=\"0 0 340 110\"> · pattern#uncovered · coverRect #C94A26 · roomWalls 점선 · 과잉 외곽선 dasharray",
+   "name": "scripts/capture_mobile.mjs: viewport 390×844/1440×900 · deviceScaleFactor 1 · 5종 캡처 · getBoundingClientRect 실측 출력",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "SVG 텍스트: 과잉 스펙 · 2.53배 과잉 · +60.7m² 초과 · 공시 100.4m² ÷ 12평 39.7m² = 2.53배 · 공시 표준사용면적 기준",
+   "name": "scripts/capture_mobile.py: 5종 캡처 · getBoundingClientRect 실측 · [measure] 출력",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "AI 추천 1~5위 실면적 판정표 5행 SSR · <details> 아코디언 0건",
-   "ok": true,
-   "detail": "5"
-  },
-  {
-   "name": "판정표 1행: 1위 AS305DWWA · data-genrank-link https://www.genrank.com/ko-kr/e/... · 공시 100.4m² · 2등급 · 2.53배 과잉 (+60.7m²) · <time datetime=2026-12-20>2026-12-20</time> 바로 옆",
+   "name": "금지 패턴 0건(인라인 CSS): gradient · backdrop-filter · box-shadow · border-radius · @font-face · border-left: 5px",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "판정표 2행(미매칭): 쿠쿠 인스퓨어 헤리티지 · 'KEA 모델코드 미기재(시리즈명 언급)' 뱃지 · 질문 링크 data-genrank-link /ko-kr/q/home-air-best-large-space · <time>",
+   "name": "금지 패턴 0건(server.js INLINE_CSS): .revisit-bar · .hero-lead · .acc-og 스타일 존재",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "판정표 3행: 3위 LG AS335NGAC · 공시 120.4m² · 2등급 · 3.04배 과잉 (+80.7m²) · 엔티티 링크",
+   "name": "server.js: heroLeadText · revisitMovers · /docs/*.png·phone-audit.txt STATIC_ALLOW 화이트리스트 · statePanelHtml role=alert data-retry",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "판정표 4·5행: 미매칭 질문 링크 + 뱃지 + <time> · 5행 'LG 퓨리케어 360° Hit'",
+   "name": "app.js: ttg.added localStorage · heroLeadText · summerText · data-add-link/data-summer-link/data-clear-link 보정",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "판정표 각 행 옆 data-genrank-link(5행 전부) + 측정 주 <time>(행마다) · 첫 HTML data-genrank-link 13곳(판정 카드 1 + 판정표 5 + 질문 nav 2 + 1~20위 매칭 목록 5)",
-   "ok": true,
-   "detail": "13"
-  },
-  {
-   "name": "첫 HTML 교차 카드 3종(SSR): ① 12건·중복 제외 10개 모델·1등급 0개·391개(16.7%)·AC-11L10FEW 37.7m²(가정용 26위·필터 교체 28위)",
+   "name": "data/genrank-editions/2026-12-20.json: edition·prevEdition·fetchedAt·runsCheckedAt 스키마",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "첫 HTML 교차 카드 ② 같은 2등급 4.85배(24.8m² 7.5평 ↔ 120.4m² 36.4평, 95.6m² 차이) · 산식 120.4 ÷ 24.8 = 4.85",
+   "name": "주간 판 파일: 3개 질문 current(2026-12-20)·prev(2026-12-13) 응답 6개 모델씩 저장",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "첫 HTML 교차 카드 ③ 면적 2.31~2.46배 ↔ 월 전력 5.01~6.41배 · 산식 61.0÷24.8·57.2÷24.8·13.02÷2.60·16.67÷2.60",
+   "name": "package.json: name han-dal-dwi-gojiseo · 무의존성 · Node 18+",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "방어 문장: 'AI 추천 1~5위 모델과 순위(그리고 1~20위 매칭 모델 목록·커버 가능 다음 순위·과잉 배수·1등급 0개 집계)는 모두 GenRank API 응답(responses[].entities[]의 모델명·rank)에서 나오며'",
+   "name": "README v2.3 제목·출처 최상단·한 줄: v2.3 · '출처: GenRank.com' 제목 바로 아래 · 정체성(누진세 고지서 판독기) → 결제 직전 → 라벨 7,790원 vs 고지서 +19,990원 · AI 3종 424kWh vs KEA 3종 382kWh 1년 237,000원",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "1~20위 매칭 모델 목록 5개(1위 AS305DWWA · 3위 AS335NGAC · 8위 삼성(제조: 두영실업) AX100DB900EDD · 10위 쿠쿠 AC-28W20FWS · 17위 오쿠 OCI-AP3500) · 각 행 data-genrank-link(엔티티) + <time> · 측정 주 표기",
+   "name": "README 순서 고정: Quick Start(≤900자 위치) → API 경로 표 → 오류 분기 표 → 시각 자료 → 증거 인덱스 → A/B/C",
    "ok": true,
-   "detail": "5"
+   "detail": "(900, 2577, 4686, 6233, 15962, 21001)"
   },
   {
-   "name": "#facts 1번: 2.53배 중복 없음 · 'AS305DWWA가 1순위' · '공시 100.4m² ÷ 12평 39.7m² = 2.53배 과잉 (+60.7m²)' · '최근 4주(2026-11-29~2026-12-20) 언급 12/26회' · #facts 3번 '이 기기에 평수 저장' · localStorage·cells_4w 0건",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "#defense aria-label='서비스 안내'(방어 문장 0건) · #floorSvg coverRect 좌·상단 클램핑(x=\"2\" ≥ 2) · statePanelHtml은 javascript: URL 없이 <button data-retry>",
+   "name": "README 배포·소스·영상 1줄 + 시각 자료(절대 URL) 1줄(절대 URL 5장 + /design)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "첫 HTML #defense·#facts·질문 nav(질문 2개) · #statesNote · footer 출처(KEA eep.energy.or.kr · 2,342모델) · 금지어 0건 · 이모지 0개",
-   "ok": true,
-   "detail": "([], [])"
-  },
-  {
-   "name": "JSON-LD: BreadcrumbList + FAQPage 2문항 · og:title/og:description/twitter:card summary_large_image",
+   "name": "README 시각 자료 섹션: Markdown 절대 URL 이미지 5장 + 파일 크기(106,594 · 89,267 · 213,534 · 113,816 · 62,539) + IHDR",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "홈에 내부 <details> 없음 · 홈에 '교차 발견' 카드 3종 바로 노출(아코디언 접힘 0) · <img 미리보기 없음",
+   "name": "README ASCII 배치도(390×844): ┌ · #heroLead · #verdict · #cliffGaugeSvg · #deltaVal · #annualDelta · #revisitBar · y=179.3/690.5/742.5/819.6/898.6/956.6 · scrollWidth 390",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=35: H1 전환 '35평(115.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 15.3m²가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4m²)'",
+   "name": "README 인라인 SVG 2종 + phone-audit 실측표: #cliffGaugeSvg 0 0 358 64 · #gAiBar · #receiptCompareSvg 0 0 358 98 · rcGapText · 모바일 실측 감사 결과 · 390×844 · 360×800 · 0px · 11px · 116×44 · 48px · PASS",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=35 판정 카드: data-state=under · '안 덮이는 바닥 15.3m²(4.6평)' · roomHatch opacity 1 · dimText 15.3m² · SVG '안 덮이는 바닥' · canonical/og:image ?p=35",
+   "name": "README 토큰·타이포 실측표: --paper #F2EEE5 · --ink #191C1D · --accent #C94A26(14.80:1) · --rule #C9C1AE · --card #FBF8F1 · 18.5px/1.28 · 48×48px · 44px · 390/640/768/1024/1280",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=35 판정표 1행 '안 덮임 15.3m²(4.6평)' · 3행 '적정 · 여유 +4.7m²' · #verdictNext '덮는 다음 순위: 3위 LG AS335NGAC (120.4m² · 1.04배)'",
+   "name": "README 탈-AI 체크리스트: 그라데이션/이모지/색 띠 카드/유리 상자/카드 격자/웹폰트 0건 + 근거",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=30(99.2m²): 적정 '전체 덮임 · 여유 +1.2m²' · H1 '...전체 덮임 · 여유 +1.2m² — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개'",
+   "name": "README API 섹션: 'GenRank 응답이 바꾸는 값' 5행 표 + 필수 문장 blockquote",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=31(102.5m²): 안 덮임 전환 '2.1m²가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4m²)'",
+   "name": "README 오류 분기·상태 안내 표: 정확히 10행 · 404와 STALE_CACHE 별도 행",
+   "ok": true,
+   "detail": "(10, ['| 9 | 없는 질문 `404` `NOT_FOUND` | 없는 slug | 404 허브 링크 + 가전 질문 3개 |'], ['| 10 | 오프라인 캐시 `STALE_CACHE` | API 오류 + 저장 판 | 마지막 주간 판 + `오프라인 캐시 기준 {edition}` |'])"
+  },
+  {
+   "name": "README 오류 예시: 실제 안내 문구 4종 + statePanelHtml 마크업(role=\"alert\" · data-retry · 다시 시도) + /states + docs/mobile-states.png 절대 URL",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=37(122.3m²): 매칭 5개 전부 미달 H1 '...공시 최대 'LG AS335NGAC'(120.4m²)도 1.9m²가 안 덮임'",
+   "name": "README 질문별 메타 실측 표 + 코드 인용: 3개 URL · <title>(실측) · description(글자수) · canonical · og:image(1200×630 PNG) · buildQuestionCopy · BreadcrumbList/FAQPage",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=5(16.5m²): 과잉 6.07배 과잉 (+83.9m²)",
+   "name": "README: 5분 캐시 문구 삭제 · 주간 판 흐름 · lib/genrank_cache.js · data/genrank-editions/2026-12-20.json · capture_mobile.mjs · IHDR · 딥링크 16곳+ · BreadcrumbList",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=999 → 40평 클램프 · ?p=abc → 12평 기본",
+   "name": "README: A/B/C 표(181,080 · 144,120 · 15,480 · 12,360) + 교차 발견 3카드(7/131 · 8/228 · 6/24) + v2.2·v2.3 개선 내역 섹션",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 /q/air-purifiers-offer-value-money-ko: H1 12평 '12평(39.7m²) 거실에 AI 추천 '위닉스 AT5M200-MWK'(공시 24.8m²)는 14.9m²가 안 덮임 — 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0m²)'",
+   "name": "README: v2.3 3종 세트 대조 표(63.79kWh→424kWh +25,420원/월·연 305,040원 vs 22.39kWh→382kWh +5,670원/월·연 68,040원 · 237,000원 · 23,850원/월 · +1,570원/월 · 18,840원) + 판정 밴드 + SVG 설명",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 판정 카드: AI 1위 '위닉스 제로 S' KEA 모델코드 미기재(시리즈명 언급) 명시 → 코드 일치 최상위 5위를 판정 · #verdictName 위닉스 AT5M200-MWK · '안 덮이는 바닥 14.9m²(4.5평)'",
+   "name": "README: v2.3 첫 화면 카피(heroLead · H1 2줄 · revisit · prevBadge · verdict · localStorage ttg.added) 기재 + 이전 문구('바로 계산합니다') 없음",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 판정표 1행 미매칭(위닉스 제로 S · 뱃지 · 질문 링크) · 5행 AT5M200-MWK(2등급·24.8m²·'안 덮임 14.9m²(4.5평)'·GenRank 엔티티 링크)",
+   "name": "README: og:image /og/{slug}.png 1200×630 image/png · description 150자 이내 · #evidence는 /design에만 · /docs/*.png 정적 서빙",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 1~20위 매칭 목록 3개(5위 AT5M200-MWK·9위 AP70F06103RTD·13위 AS183HWFS) · #revisitCmp '12평 커버 가능 모델 5→2개 · 1위 변동 (전주 13위)'",
+   "name": "README: tests/verify.py 통과 건수 하나로 통일(N/N) · 구버전 233 없음 · 3자리 쉼표(2,009 · 2,342)",
+   "ok": true,
+   "detail": "['279/279', '4/6', '5/6', '7/131', '300/450', '45/55', '150/200', '300/450']"
+  },
+  {
+   "name": "README: Quick Start 명령(node server.js · tests/verify.py · capture_mobile 5종) · 환경변수 표(GENRANK_API_KEY · GENRANK_EDITIONS_DIR · GENRANK_RUNS_CHECK_TTL_MS) · /states",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 ?p=7(23.1m²): 적정 '전체 덮임 · 여유 +1.7m²'",
+   "name": "README·desc에 상대경로 이미지('<img src=\"docs/ · ![..](docs/') 0건",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 ?p=8(26.5m²): 안 덮임 1.6m² · 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0m²)",
+   "name": "desc_v14.txt: 1,980자(≤2,000) · 첫 문장 '출처: GenRank.com' · 14차 실물 검증 반영(소스 /tree/citation-lens · 판정 밴드·3종 세트·SVG)",
+   "ok": true,
+   "detail": "1981"
+  },
+  {
+   "name": "desc_v14.txt: 스크린샷 절대 URL 5개 + /design + 배포/영상(AI연구소 a_VUlWEjXuI)/소스 URL",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 ?p=19(62.8m²): 안 덮임 38.0m² · 덮이는 최저 순위는 13위 'LG AS183HWFS'(62.9m²)",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "가성비 ?p=20(66.1m²): 매칭 3개 전부 미달 H1 '...공시 최대 'LG AS183HWFS'(62.9m²)도 3.2m²가 안 덮임' · 5행 안 덮임 41.3m²(12.5평)",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "가성비 ?p=5(16.5m²): 적정 '전체 덮임 · 여유 +8.3m²'",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "지난주 판 ?week=2026-12-13: 200 · 측정주 2026-12-13 · #revisitCmp 없음(전주 대조 없음) · H1 2.53배 과잉 유지",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "주간 판에 없는 질문 /q/air-purifiers-home-use-ko → 실시간 GenRank 호출 폴백 200 · 19위 OCI-AP3500 판정 카드",
-   "ok": true,
-   "detail": "['/api/v2/questions/air-purifiers-home-use-ko/results?language=ko', '/api/v2/questions/air-purifiers-home-use-ko/results?language=ko&week=2026-10-18']"
-  },
-  {
-   "name": "404 없는 질문 → 404 페이지 · state panel NOT_FOUND role=alert · <button data-retry> · 질문 2개 링크",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "429 → 503 RATE_LIMITED state panel role=alert",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "5xx → 502 UPSTREAM_ERROR state panel",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "응답 responses 0 → 200 EMPTY 빈 응답 안내 role=alert",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "타임아웃(1.5초) → 504 TIMEOUT state panel",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "알 수 없는 경로 → 404 error page",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/states: 10개 상태 블록(1~10) · role=alert 5 · data-retry 5",
-   "ok": true,
-   "detail": "(10, 5, 5)"
-  },
-  {
-   "name": "/states 5번 'KEA 표준사용면적 미공시 모델 안내' · 1번 정상 H1 · 2번 판정 3상태(data-state=under/fit/over) · 3번 경계값 · 4번 소형 대안 · 10번 STALE_CACHE",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/design 200: 스크린샷 5장(/docs/*.png) · 컬러 스와치 10 · WCAG 대비 실측 14.80:1·4.04:1·6.06:1 · ASCII 배치도 · 탈-AI 0건 · 실측 감사 요약 · 증거 3",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/design 금지어 0건 · 이모지 0개",
+   "name": "desc_v14.txt: 금지어 0건 · 'GenRank API 응답 없이는 1위 기기·언급률·주간 변동·A열이 산출되지 않습니다.' 포함 · '다음 주 월요일'/'바로 계산합니다' 없음 · 구영상 ID 없음",
    "ok": true,
    "detail": "[]"
   },
   {
-   "name": "/api/status: ok · app '안 덮이는 거실' · service 'citation-lens' · connected true · week 2026-12-20 · cacheStatus HIT",
+   "name": "kepco_tariff.test.js: 52개 단위 검증 전부 통과",
+   "ok": true,
+   "detail": "52 passed, 0 failed"
+  },
+  {
+   "name": "단위 검증값 포함 — 350kWh month=12 → 70,640원",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "/api/status: keaModelCount 2342 · kea.grade1 391 · grade1SharePct 16.7 · demo_questions 2 · pyeong 5~40 기본 12",
-   "ok": true,
-   "detail": "{'min': 5, 'max': 40, 'default': 12, 'm2_per_pyeong': 3.305785}"
-  },
-  {
-   "name": "/api/area(거실용·35평): verdict state under ratio 0.87 roomArea 115.7 uncoveredM2 15.3 nextCover 3위 AS335NGAC 120.4 · top5 5개",
-   "ok": true,
-   "detail": "{'state': 'under', 'stateKo': '안 덮임', 'ratio': 0.87, 'roomArea': 115.7, 'uncoveredM2': 15.3, 'uncoveredPyeong': 4.6, 'surplusM2': None, 'figure': '안 덮이는 바닥 15.3m²(4.6평)'}"
-  },
-  {
-   "name": "/api/area(가성비·12평): verdict under 0.63 uncovered 14.9 → figure '안 덮이는 바닥 14.9m²(4.5평)' · nextCover 9위 AP70F06103RTD 61.0",
-   "ok": true,
-   "detail": "{'state': 'under', 'stateKo': '안 덮임', 'ratio': 0.63, 'roomArea': 39.7, 'uncoveredM2': 14.9, 'uncoveredPyeong': 4.5, 'surplusM2': None, 'figure': '안 덮이는 바닥 14.9m²(4.5평)'}"
-  },
-  {
-   "name": "/api/area p=999 → 40평 클램프",
+   "name": "단위 검증값 포함 — 400→401 차액 +6,780원",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "/og/{slug}.png 200 image/png 1200×630",
-   "ok": true,
-   "detail": "image/png"
-  },
-  {
-   "name": "/og/{slug}.png?p=35 → -p35 버킷 200 image/png",
+   "name": "단위 검증값 포함 — 200→201 차액 +1,040원",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "/og/unknown.png → _default.png 200 image/png",
+   "name": "단위 검증값 포함 — 7~8월 450→451 차액 +6,790원",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "/og/{slug}.svg 200 image/svg+xml 1200×630 · 2.53배 과잉 · 방 바닥 도면 rect",
+   "name": "단위 검증값 포함 — 12월 1,050kWh 4구간(슈퍼유저)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "/robots.txt + /sitemap.xml: 두 질문 /q/ 슬러그 · /states · /design · '/' 포함",
+   "name": "단위 검증값 포함 — 5월 1,050kWh 3구간(슈퍼유저 미적용)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "GET /docs/mobile-home.png 200 image/png",
+   "name": "단위 검증값 포함 — 세후 한계 실단가 3구간 ≈ 363원",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "GET /docs/mobile-question.png 200 image/png",
+   "name": "단위 검증값 포함 — 360kWh 기준 48.7kWh 추가 → +19,990원",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "GET /docs/mobile-scroll.png 200 image/png",
+   "name": "단위 검증값 포함 — 라벨 대비 격차 +12,200원",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "GET /docs/desktop-1440.png 200 image/png",
+   "name": "단위 검증값 포함 — 미돌파: 400kWh 까지 32kWh 남음",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "GET /docs/mobile-states.png 200 image/png",
+   "name": "교차 커버리지(제습기): 언급 7/131(5.3%) · n≥3 미언급 72 · 최저 미언급 브랜드 대우컴프레셔 18.75kWh · 최저 미언급 모델 SCF-1A-12L 18.75 1등급",
+   "ok": true,
+   "detail": "{'m': 7, 't': 131, 'p': 5.3, 'u3': 72, 'luB': '대우컴프레셔', 'luK': 18.75, 'luM': 'SCF-1A-12L', 'luMK': 18.75, 'luMG': 1}"
+  },
+  {
+   "name": "교차 커버리지(공기청정기): 8/228(3.5%) · 103 · 한성시스코 2.6kWh / (청소기) 6/24(25%) · 6 · 이마트 4.52kWh",
+   "ok": true,
+   "detail": "({'m': 8, 't': 228, 'p': 3.5, 'u3': 103, 'luB': '한성시스코', 'luK': 2.6, 'luM': 'Air Cube One', 'luMK': 0.52, 'luMG': 1}, {'m': 6, 't': 24, 'p': 25, 'u3': 6, 'luB': '이마트', 'luK': 4.52, 'luM': 'TW7824KA', 'luMK': 4.17, 'luMG': 4})"
+  },
+  {
+   "name": "등급 격차(제습기): 1등급 712개(35.4%) 18.75~150.00 8배 · 중간값 56.25 · 5등급 189개 중 146개(77.2%) · 4등급 75.8%",
+   "ok": true,
+   "detail": "{'g1': 712, 'g1s': 35.4, 'lo': 18.75, 'hi': 150, 'ratio': 8, 'med': 56.25, 'g5': 189, 'g5b': 146, 'g5bs': 77.2, 'g4': 476, 'g4bs': 75.8, 'bmin': 18.75, 'bmax': 151.56, 'br': 8.08, 'mr': 10, 'rec': 'SCF-1A-12L', 'recK': 18.75, 'recD': '2025-05-27'}"
+  },
+  {
+   "name": "등급 격차(공기청정기): 1등급 391개(16.7%) 0.52~16.67 32배 · 중간값 7.81 · 5등급 168개 중 75개(44.6%)",
+   "ok": true,
+   "detail": "{'g1': 391, 'g1s': 16.7, 'lo': 0.52, 'hi': 16.67, 'ratio': 32.06, 'med': 7.81, 'g5': 168, 'g5b': 75, 'g5bs': 44.6, 'g4': 201, 'g4bs': 34.3, 'bmin': 2.6, 'bmax': 43.93, 'br': 16.9, 'mr': 144.23, 'rec': 'Air Cube One', 'recK': 0.52, 'recD': '2025-12-30'}"
+  },
+  {
+   "name": "등급 격차(청소기): 1등급 0/299 · 브랜드 평균 1.75배(4.27~7.48) · 모델 3.01배(3.12~9.38) · 최근 24개월 최저 VC33M7142LW 5.73",
+   "ok": true,
+   "detail": "{'g1': 0, 'g1s': 0, 'lo': None, 'hi': None, 'ratio': None, 'med': None, 'g5': 125, 'g5b': None, 'g5bs': None, 'g4': 79, 'g4bs': None, 'bmin': 4.27, 'bmax': 7.48, 'br': 1.75, 'mr': 3.01, 'rec': 'VC33M7142LW', 'recK': 5.73, 'recD': '2026-01-26'}"
+  },
+  {
+   "name": "A/B/C(제습기): A LG전자 48.70(N=195) +19,990/월·239,880/년 · B DQ136MWRA 31.25(1등급, 2026-04-27) +7,980·95,760 절감 144,120 · C SCF-1A-12L 18.75(1등급) +4,900·58,800 절감 181,080",
+   "ok": true,
+   "detail": "{'cov': {'m': 7, 't': 131, 'p': 5.3, 'u3': 72, 'luB': '대우컴프레셔', 'luK': 18.75, 'luM': 'SCF-1A-12L', 'luMK': 18.75, 'luMG': 1}, 'gr': {'g1': 712, 'g1s': 35.4, 'lo': 18.75, 'hi': 150, 'ratio': 8, 'med': 56.25, 'g5': 189, 'g5b': 146, 'g5bs': 77.2, 'g4': 476, 'g4bs': 75.8, 'bmin': 18.75, 'bmax': 151.56, 'br': 8.08, 'mr': 10, 'rec': 'SCF-1A-12L', 'recK': 18.75, 'recD': '2025-05-27'}, 'movers': [{'n': 'LG 휘센', 'd': -4, 'p': 5, 'pp': 1, 'k': 19990}, {'n': '신일', 'd': 2, 'p': 9, 'pp': 11, 'k': 20710}, {'n': '위니드', 'd': -2, 'p': 12, 'pp': 10, 'k': None}], 'A': {'kwh': 48.7, 'N': 195, 'd': 19990, 'y': 239"
+  },
+  {
+   "name": "A/B/C(공기청정기): A 위닉스 8.18(N=187) +2,060/월 · B AT5W200-MWK 2.60(2등급, 2023-10-24) +770·절감 15,480 (최근 1등급 최저 ATTG116-OWK 9.38 > 평균 14.7%) · C Air Cube One 0.52 절감 21,600",
+   "ok": true,
+   "detail": "{'cov': {'m': 8, 't': 228, 'p': 3.5, 'u3': 103, 'luB': '한성시스코', 'luK': 2.6, 'luM': 'Air Cube One', 'luMK': 0.52, 'luMG': 1}, 'gr': {'g1': 391, 'g1s': 16.7, 'lo': 0.52, 'hi': 16.67, 'ratio': 32.06, 'med': 7.81, 'g5': 168, 'g5b': 75, 'g5bs': 44.6, 'g4': 201, 'g4bs': 34.3, 'bmin': 2.6, 'bmax': 43.93, 'br': 16.9, 'mr': 144.23, 'rec': 'Air Cube One', 'recK': 0.52, 'recD': '2025-12-30'}, 'movers': [{'n': '삼성 블루스카이 5500', 'd': 20, 'p': 7, 'pp': 27, 'k': 3090}, {'n': '위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)', 'd': 16, 'p': 5, 'pp': 21, 'k': 770}, {'n': '위닉스 제로 S', 'd': 12, 'p': 1, 'pp': 13, 'k': 2060}], 'A':"
+  },
+  {
+   "name": "A/B/C(청소기): A LG전자 6.91(N=23) +1,800/월 · B 브랜드 최저 6.77 동일 구간 절감 0원 · C CJ99 800-100 3.12(4등급, 2016-01-14) +770·절감 12,360",
+   "ok": true,
+   "detail": "{'cov': {'m': 6, 't': 24, 'p': 25, 'u3': 6, 'luB': '이마트', 'luK': 4.52, 'luM': 'TW7824KA', 'luMK': 4.17, 'luMG': 4}, 'gr': {'g1': 0, 'g1s': 0, 'lo': None, 'hi': None, 'ratio': None, 'med': None, 'g5': 125, 'g5b': None, 'g5bs': None, 'g4': 79, 'g4bs': None, 'bmin': 4.27, 'bmax': 7.48, 'br': 1.75, 'mr': 3.01, 'rec': 'VC33M7142LW', 'recK': 5.73, 'recD': '2026-01-26'}, 'movers': [{'n': '로보락', 'd': 6, 'p': 2, 'pp': 8, 'k': None}, {'n': '아이닉', 'd': -5, 'p': 11, 'pp': 6, 'k': None}, {'n': 'Shark', 'd': -4, 'p': 7, 'pp': 3, 'k': None}], 'A': {'kwh': 6.91, 'N': 23, 'd': 1800, 'y': 21600}, 'B': {'model':"
+  },
+  {
+   "name": "이번 주 급변(전주 2026-12-13 → 2026-12-20 · 상위 15위 ∩ 전주 · |Δ| 내림차순 3): 제습기 LG 휘센 ▼4 / 공기청정기 삼성 블루스카이 5500 ▲20 외 2 / 청소기 로보락 ▲6 외 2",
+   "ok": true,
+   "detail": "([{'n': 'LG 휘센', 'd': -4, 'p': 5, 'pp': 1, 'k': 19990}, {'n': '신일', 'd': 2, 'p': 9, 'pp': 11, 'k': 20710}, {'n': '위니드', 'd': -2, 'p': 12, 'pp': 10, 'k': None}], [{'n': '삼성 블루스카이 5500', 'd': 20, 'p': 7, 'pp': 27, 'k': 3090}, {'n': '위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)', 'd': 16, 'p': 5, 'pp': 21, 'k': 770}, {'n': '위닉스 제로 S', 'd': 12, 'p': 1, 'pp': 13, 'k': 2060}], [{'n': '로보락', 'd': 6, 'p': 2, 'pp': 8, 'k': None}, {'n': '아이닉', 'd': -5, 'p': 11, 'pp': 6, 'k': None}, {'n': 'Shark', 'd': -4, 'p': 7, 'pp': 3, 'k': None}])"
+  },
+  {
+   "name": "KEA 매칭 1순위(모델명): AT5M200-MWK 2.6 · AP70F06103RTD 13.02 / 브랜드 평균: LG전자 제습기 48.7/195 · 삼성전자 공청 11.77",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "정적 /app.js 200 application/javascript",
+   "name": "KEA 미매칭: 에어라벨 미니 공기청정기 · 로보락 → null / Dyson → 다이슨코리아",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "정적 /styles/tokens.css 200 text/css",
+   "name": "altModelFor·bModelFor(LG전자 제습기) → DQ136MWRA 31.25kWh 1등급 2026-04-27",
+   "ok": true,
+   "detail": "{'model': 'DQ136MWRA', 'monthly_kwh': 31.25, 'label_monthly_cost': 5000, 'grade': 1, 'completed_at': '2026-04-27', 'no': '90', 'cat': 'dehumidifier', 'kind': '브랜드 1등급 최저'}"
+  },
+  {
+   "name": "rankEntities: 1순위 횟수 → 언급 모델 수 → 평균 순위 정렬 / cells4wFor 4주 3/8",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "정적 /favicon.svg 200 image/svg+xml",
+   "name": "recheck.ics: VCALENDAR · RRULE 매월 1일 12회 · VALARM · URL /q/home-air-best-humidity?kwh=360&month=12",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "정적 /docs/phone-audit.txt 200 text/plain · scripts/phone-audit.cjs 출력과 일치",
+   "name": "KEA 데이터: 제습기 2,009 · 공기청정기 2,342 · 전기진공청소기 299 모델 · 브랜드 131/228/24 · 수집 2026-12-23 · 환산단가 160원/kWh",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "화이트리스트 밖 /docs/*.txt → 404",
+   "name": "KEA 데이터: 최신 완료일 — 제습기 2026-12-10 · 공기청정기 2026-12-18 · 청소기 2026-01-26 · 품목번호 145/121/115",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "NO_KEY 서버: /api/status connected false · cacheStatus NO_KEY · GET / 503 NO_KEY state panel",
+   "name": "KEA 모델 4,650개: 전부 brand·model·monthly_kwh>0·label_monthly_cost 보유 · grade 1~5 또는 null",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "STALE_CACHE: 오프라인 캐시 기준 2026-12-20 렌더 · data-cache-status=STALE_CACHE · 새 주 자동 갱신 활성 문구 유지 · H1 2.53배",
+   "name": "KEA 스펙 예시 숫자(DXAE190-JWK / 18.2 / 38.4) 적재 0건 — 지어낸 값 없음",
    "ok": true,
-   "detail": "(200, ['data-cache-status=\"STALE_CACHE\"'], ['GenRank <time datetime=\"2026-12-20\" data-genrank-week=\"2026-12-20\">2026-12-20</time>주 캐시 · 새 주 자동 갱신 활성 · KEA 공기청정기 2,342모델 · 오프라인 캐시 기준 2026-12-20'])"
+   "detail": ""
   },
   {
-   "name": "390×844: 가로 넘침 0px (scrollWidth 390) · 최소 글꼴 11px · 주요 링크·버튼·입력 ≥44×44px · 슬라이더 높이 48px · main 여백 16px",
+   "name": "KEA 브랜드 평균: LG전자 제습기 48.7/195 · 위닉스 공청 8.18/187 · LG전자 청소기 6.91/23 · 위닉스 공청 최근 1등급 최저 ATTG116-OWK 9.38",
    "ok": true,
-   "detail": "(0, 11, [], 48)"
+   "detail": ""
   },
   {
-   "name": "390×844 첫 뷰포트(844px) 완결: H1·슬라이더·판정 카드·SVG 도면·1~5위 판정표 1행/5행 GenRank 링크 모두 bottom ≤ 844",
+   "name": "주간 판 캐시 새 주 수집: /runs → 6회 순차 수집 → data/genrank-editions/2026-12-20.json 원자적 저장 (REFRESHED_NEW_WEEK)",
    "ok": true,
-   "detail": "{'h1': 182, 'control': 310.7, 'verdict': 545.5, 'svg': 501.3, 'row1Link': 631.7, 'row5': 824, 'row5Link': 824}"
+   "detail": "{'ok': True, 'edition': '2026-12-20', 'prev': '2026-12-13', 'status': 'REFRESHED_NEW_WEEK', 'file': 'data/genrank-editions/2026-12-20.json', 'qs': ['home-air-best-humidity', 'air-purifiers-offer-value-money-ko', 'home-vacuums-best-general'], 'cur': '2026-12-20', 'prevw': '2026-12-13'}"
   },
   {
-   "name": "390×844 실측: H1 17px 4줄 · #heroLead 3줄 · #verdictFigure 19px · 색(#F2EEE5 바탕 · #9E3618 figure · #C94A26 커버 stroke) · #roomWalls #191C1D",
+   "name": "주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
    "ok": true,
-   "detail": "{'overflow': 0, 'scrollWidth': 390, 'minFont': 11, 'minW': 44, 'minH': 44, 'touchBad': [], 'h1': {'top': 97, 'bottom': 182, 'width': 358, 'height': 85}, 'heroLead': {'top': 52.7, 'bottom': 94, 'width': 358, 'height': 41.3}, 'revisit': {'top': 184, 'bottom': 211.5, 'width': 358, 'height': 27.5}, 'control': {'top': 216.5, 'bottom': 310.7, 'width': 358, 'height': 94.2}, 'slider': {'top': 235.7, 'bottom': 283.7, 'width': 336, 'height': 48}, 'verdict': {'top': 315.7, 'bottom': 545.5, 'width': 358, 'height': 229.8}, 'figure': {'top': 380.4, 'bottom': 403.2, 'width': 336, 'height': 22.8}, 'svg': {'to"
+   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-23T15:56:01.439Z'}, [])"
   },
   {
-   "name": "브라우저 콘솔/페이지 오류 0 · 초기 localStorage ttg.pyeong 없음 · #savedState '이 기기에 저장'",
+   "name": "주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
+   "ok": true,
+   "detail": "{'ok': True, 'status': 'STALE_CACHE', 'edition': '2026-12-20', 'hasQ': True}"
+  },
+  {
+   "name": "GET / → 200 OK SSR (리다이렉트 없음) · key 비노출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "H1(제습기 2줄): '360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 #heroLead: 'AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(360kWh)로 확인. 라벨 7,790원→고지서 +19,990원.'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 #revisit: '측정주 2026-12-20 · [직전 판 2026-12-13 대비] 이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2 · 기준 12월 200/400kWh(7~8월 300/450kWh) · 새 측정주 나오면 자동 갱신 · 지난주 2026-12-13 판 비교'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.2 #revisitBar: 영수증 카드 바로 아래·<details> 밖 2문단 — 합산 담기(+48.70kWh → 409kWh · ?added=48.7) · 이 기기에 저장(기본 진입 · localStorage 단어 0건) · 7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원) · 교차 티저 131곳 중 7곳(5.3%)·8배 → #crossCards",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.2 <details> 안 중복 링크 3종 제거: ?month=7 · ?added= · /recheck.ics 링크 0개 (명세 6행·1~5위·각주·1등급 대안만)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.2 #presets 안 og 미리보기 <img src=\"/og/{slug}.png?kwh=360&month=12\" width=\"240\"> · 첫 화면 액션 영역에는 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "서브(제습기): 공시 131개 브랜드 중 AI 언급 7곳(5.3%)뿐 · LG전자 평균(+19,990원/월)과 미언급 최저 뉴페이스인터내셔널 SCF-1A-12L(1등급, 2025-05-27 공시, +4,900원/월) 공시 실측 비교 — 영수증 details 안",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 masthead 상태줄: '출처: GenRank.com' · 2026-12-20주 캐시 · 새 주 자동 갱신 활성 · KEA 4,650모델 · data-cache-edition · data-fetched-at · data-cache-status",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "헤더: 측정주 <time datetime=\"2026-12-20\" data-genrank-week=\"2026-12-20\"> · <time datetime=\"2026-12-23\">2026년 4분기 기준</time>",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "영수증 카드: 월 추가 청구액 +19,990원/월 · 1년 누적 +239,880원 · [400kWh 누진 3구간 돌파] · 73,220 → 93,210원",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "영수증 카드: 공시 48.70 kWh · 평균 2.61등급 · 브랜드 공시 모델 평균(195개 모델) · 지난주 대비 ▲1계단 · data-prev-rank=2",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "첫 화면: <input type=\"range\"> 정확히 1개(150~600, 360) · <details class=\"bill-accordion\"> 접힘 기본",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "첫 HTML 인라인 <style>: overflow-x: clip · @media (max-width: 390px) · @media (min-width: 768px) · @media (min-width: 1280px) · tabular-nums · safe-area",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "슬라이더 라벨: 73,220원(360kWh) · 문턱 안내 '400kWh 초과 시 기본요금 +5,700원 & 단가 307.3원(세후 약 363원) 구간 진입'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "타겟 문구 유지: '월 전기요금 6만~8만 원(300~400kWh) 가구의 가전 결제 직전 고지서 확인용'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 #verdict 판정 밴드(슬라이더 바로 아래·영수증 위): data-verdict=crossed · '판정: 넘음' · 'AI 추천 가전 3종 조합 63.79kWh를 그대로 들이면 424kWh — 400kWh 누진 절벽 돌파(+1단계, 3구간 363원/kWh)' · 'KEA 효율 3종 382kWh · 2구간 유지 · 1년 차이 237,000원'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 인라인 SVG ① #cliffGaugeSvg: viewBox 0 0 358 64 · 150~600 축 · 200 점선/400 절벽 · gBaseBar x=16 w=152.1 · gKeaBar x=168.1 w=16 · gAiBar x=184.1 w=30.4 · 범례 360/KEA 382/AI 424 돌파 · title·desc",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 #combo 3종 세트 대조: AI 추천 3종 세트 63.79kWh→424kWh +25,420원/월·연 305,040원 [400kWh 누진 3구간 돌파] vs KEA 효율 3종 세트 22.39kWh→382kWh +5,670원/월·연 68,040원 [2구간 유지 · 400까지 18kWh] · 차이 237,000원 · 따로 산 합 23,850원/월 대비 +1,570원/월 전이 할증(연 18,840원)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 #combo KEA 행 정확성: 뉴페이스인터내셔널 SCF-1A-12L 18.75kWh · 헬스앤바이오 서울지점 Air Cube One 0.52kWh (GenRank 0회 언급) · 일렉트로룩스코리아 CJ99 800-100 3.12kWh + /e/일렉트로룩스 링크(AI 언급) — 없는 엔티티 링크 0건",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 인라인 SVG ② #receiptCompareSvg: viewBox 0 0 358 98 · rcAiBar width 204 · rcKeaBar width 45.5 · rcAiText/rcKeaText/rcGapText '차이 237,000원' · rcTitle '1년 고지서 막대 비교 (360kWh · 12월)'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 첫 화면 개별 행 data-genrank-link 직노출: #topName 1위 제품명 링크(LG전자) + 조합 AI 3행(LG전자·위닉스 제로 S·LG전자) + 일렉트로룩스",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 page-data: t1 200 · t2 400 · combo.aiKwh 63.79 · combo.keaKwh 22.39 · items 3",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "제목·canonical·og:title·og:image:alt·twitter:title(제습기)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "og:image 절대 URL /og/home-air-best-humidity.png?kwh=360&month=12 · 1200×630 · image/png · og:image:type image/png · twitter:card",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "BreadcrumbList JSON-LD: 2단계(한 달 뒤 고지서 → 질문) · item 절대 URL",
+   "ok": true,
+   "detail": "{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '한 달 뒤 고지서', 'item': 'http://127.0.0.1:8789/'}, {'@type': 'ListItem', 'position': 2, 'name': '제습기 어디 브랜드가 좋아?', 'item': 'http://127.0.0.1:8789/q/home-air-best-humidity'}]}"
+  },
+  {
+   "name": "FAQPage JSON-LD 유지: Question 2개 · 첫 answer == 새 H1 · url == canonical",
+   "ok": true,
+   "detail": "{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': '제습기 어디 브랜드가 좋아?', 'acceptedAnswer': {'@type': 'Answer', 'text': '360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이'}}, {'@type': 'Question', 'name': '에너지효율 라벨 표기 금액과 실제 전기요금 고지서가 다른 이유는?', 'acceptedAnswer': {'@type': 'Answer', 'text': '라벨의 연간 에너지비용은 법정 환산단가 160원/kWh 기준이지만, 한전 주택용(저압) 누진 요금은 200/400kWh 문턱을 넘으면 세후 약 363원/kWh(3구간)와 기본요금 +5,700원이 함께 붙습니다.'}}], 'url': 'http://127.0.0.1:8789/q/home-air-best-humidity', 'isPartOf': {'@type': 'WebSite', 'name': '한 달 뒤 고지서', 'url': 'http://"
+  },
+  {
+   "name": "A/B/C 3열(data-compare A/B/C): A +19,990원/월·연 239,880원 · B DQ136MWRA +7,980원/월·연 95,760원·연 144,120원 절감 · C SCF-1A-12L +4,900원/월·연 58,800원·연 181,080원 절감",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A/B/C 표본·공시 연도·등급 병기: A '표본 N=195 모델 · n=1 브랜드' · B '1등급 · 2026-04-27 공시'·'표본 N=1 모델' · C '1등급 · 2025-05-27 공시' · 라벨 'B. 같은 브랜드 최근 24개월 1등급 최저'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A/B/C 각주: 브랜드 전체 최저 DQ100PBS 25.70kWh(2015-04-20) 연 159,480원 절감 · 대우컴프레셔 SLCB-A03AWCA(2등급, 2026-10-01 공시, 14개 모델 평균 18.75kWh)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "맞대결 헤딩: 'AI 1위 평균 그대로 vs 같은 브랜드 1등급 최저 vs 품목 최저 — 1년 고지서'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "교차 카드 3종(data-cross-fact coverage/grade/movers) SSR 렌더",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "교차 카드 ①: 언급 7/131(5.3%) · n≥3 미언급 72개 브랜드 · 최저 대우컴프레셔 18.75kWh(14개 모델) · N=2,009 모델 · 131 브랜드 · 기준일 2026-12-20 · 산식",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "교차 카드 ②: 1등급 712개 18.75~150.00kWh 8배 · 5등급 189개 중 146개(77.2%)가 1등급 중간값 56.25kWh보다 저전력 · 4등급 75.8%",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "교차 카드 ③: 이번 주 순위 급변(전주 2026-12-13 → 2026-12-20) × 고지서 — LG 휘센 ▼4 (1위→5위) 공시 48.70kWh → +19,990원/월 · 신일 ▲2 · 위니드 ▼2",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "GenRank 딥링크 12곳+ 첫 HTML 부착: data-genrank-link 25개 · 고유 URL 14개 (≥12)",
+   "ok": true,
+   "detail": "(25, 14)"
+  },
+  {
+   "name": "딥링크 실재 형식(첫 HTML=제습기): /ko-kr/c 2곳 · /ko-kr/q 질문 3 · /ko-kr/e lg전자·위닉스 + target=_blank rel=noopener noreferrer",
    "ok": true,
    "detail": "[]"
   },
   {
-   "name": "슬라이더 35평: H1 전환 · #verdictFigure '안 덮이는 바닥 15.3m²(4.6평)' · #verdict data-state=under",
+   "name": "v2.3 hero 3요소만: #heroLead + H1 + #revisit (.sub·.target·#statesNote 없음) · heroLead가 'AI 추천이 숨긴 누진세 고지서 판독기'로 시작 · (.ics) 표기 없음",
+   "ok": true,
+   "detail": "<p class=\"hero-lead\" id=\"heroLead\">AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(360kWh)로 확인. 라벨 7,790원→고지서 +19,990원.</p><h1 id=\"h1\" data-h1>360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이</h1><p class=\"revisit\" id=\"revisit\">측정주 <time datetime=\"2026-12-20\">2026-12-20</time> · <sp"
+  },
+  {
+   "name": "11차 #statesNote: footer 바로 위 · 개발자 코드명(EMPTY/TIMEOUT/RATE_LIMITED/UPSTREAM/STALE_CACHE) 없음 · 평문 안내 + 다시 시도 버튼 + /states 링크",
+   "ok": true,
+   "detail": "오류 안내: 응답이 비어 있거나, 응답이 늦거나, 요청 한도를 넘거나, API 오류가 나거나, 오프라인 캐시로 표시할 때마다 안내 문구와 다시 시도 버튼을 보여 줍니다 — <a href=\"/states\">상태별 안내 10가지 화면</a>"
+  },
+  {
+   "name": "11차 홈에서 #evidence 제거: id=\"evidence\"·data-evidence 0개 · 홈 본문에 'docs/mobile-home.png' 자기변호 문구 없음",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "슬라이더 35평 SVG 즉시 재계산: #floorSvg data-state=under · #roomHatch opacity 1 · #coverRect width 89.4 · 외곽선 dasharray 해제 · #dimGroup 표시 · #dimText 15.3m² · #svgBig '15.3m² (4.6평)'",
+   "name": "디자인 금지 패턴 교정: .cross-card border-left 5px 제거 · border-top:4px solid var(--accent) · ① ② ③ 번호 표기",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "슬라이더 35평 판정표·다음 순위·전주 대조 갱신: 1행 '안 덮임 15.3m²(4.6평)' · 3행 '적정 · 여유 +4.7m²' · #verdictNext '덮는 다음 순위: 3위 LG AS335NGAC (120.4m² · 1.04배)' · #revisitCmp '35평 커버 가능 모델 1→2개'",
+   "name": "천 단위 쉼표: breakdown '전력량요금 (58,336 → 69,686원)' · footer '제습기 2,009개 · 공기청정기 2,342개' (쉼표 없는 표기 0)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "슬라이더 35평 저장: localStorage ttg.pyeong='35' · URL ?p=35 · #savedState '내 평수 35평 저장됨(이 기기)'",
+   "name": "A열 중복 문구 교정: 'LG전자 ↗ · AI 추천 1위' · B 각주에서 C 중복 문구 제거(SLCB-A03AWCA는 C 각주 1회만) · '공시 실측 비교'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "슬라이더 12평 복귀: H1 기본 · '2.53배 과잉 (+60.7m²)' · data-state=over · coverRect dasharray '5 3' · #roomHatch opacity 0 · #dimGroup display none",
+   "name": "상위 1~5위 동일 브랜드 별칭 각주: 'LG전자 · 엘지 · LG 휘센 (3개)는 같은 회사(LG전자)의 다른 엔티티 이름 · KEA 공시 195개 모델 평균(48.70kWh)'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "슬라이더 30평: '전체 덮임 · 여유 +1.2m²' · data-state=fit · SVG '전체 덮임' · 1행 '적정 · 여유 +1.2m²'",
+   "name": "11차 액션 5개: #copyAltBtn · #copyLinkBtn · #copyShareBtn '다음 달 고지서 공유 문장 복사' · #icsBtn '누진 구간 알림 받기(.ics)' · GenRank 원문 확인",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "무파라미터 기본 진입: SSR 12평 유지(덮어쓰기 금지) · '저장한 내 평수 35평으로 판정 보기' 링크(?p=35) 노출 · 질문 전환 링크에 ?p=35",
+   "name": "data-fact 3줄(coverage·grade·live): 131개 브랜드 중 7곳(5.3%)·72곳 0회·대우컴프레셔 18.75kWh / 1등급 712개 8배·5등급 146개(77.2%) / 1위 LG전자는 1순위 4/6·언급 5/6·평균 1.4위·360→409kWh·+19,990원(400kWh 문턱 돌파)·cells_4w 18/26",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "이어보기 클릭 → /?p=35: #pyeongNow 35평 · H1 35평 전환 · #verdict data-state=under · localStorage 35",
+   "name": "data-defense 3개: 주간 판 저장·/runs 새 주 자동 갱신 · 'GenRank 응답 엔티티(responses[].entities[]) × KEA 공시의 교차 통계' · 9.38>8.18 사례 · API 응답 없이는 산출되지 않음 문장",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "질문 전환(가성비) 시 내 평수 35평 유지: URL ?p=35 · #pyeongNow 35평 · H1 '35평(115.7m²) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 'LG AS183HWFS'(62.9m²)도 52.8m²가 안 덮임'",
-   "ok": true,
-   "detail": "35평(115.7m²) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 'LG AS183HWFS'(62.9m²)도 52.8m²가 안 덮임"
-  },
-  {
-   "name": "가성비 12평: H1 확정 카피 · '안 덮이는 바닥 14.9m²(4.5평)' · SVG data-state=under · hatch 1 · dimGroup 표시 · #dimText 14.9m² · #svgBig '14.9m² (4.5평)' · #svgBig2 '다음 순위 9위 61.0m²'",
+   "name": "홈 data-evidence 0개 (증거 문장은 README와 /design 페지지에만 유지)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 12평 판정표: 1행 미매칭 유지 · 5행 '안 덮임 14.9m²(4.5평)' · 콘솔 오류 0",
+   "name": "page-data JSON: h1.variant dehumidifier · compare A/B/C · shareText · cacheEdition 2026-12-20 · fetchedAt",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "한 줄 공유 카드 == 확정 카피(제습기) · data-copy-share 버튼 · #shareText data-share",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "첫 HTML: /styles/tokens.css · favicon · page-data · /lib/kepco_tariff.js · /app.js · 질문 nav 3개 · 프리셋 details(280/360/450)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "첫 HTML에 금지어 0건",
    "ok": true,
    "detail": "[]"
   },
   {
-   "name": "360×800: 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · H1·판정 카드 첫 화면 안",
+   "name": "공기청정기 H1: '우리 집 360kWh 기준, AI 추천 1위 위닉스의 최근 1등급 최저 모델(9.38kWh)이 자사 평균(8.18kWh)보다 전력을 14.7% 더 씀'",
    "ok": true,
-   "detail": "{'overflow': 0, 'minFont': 11, 'bad': [], 'h1Bottom': 196.3, 'verdictBottom': 559.8}"
+   "detail": ""
   },
   {
-   "name": "1440×900: .layout 2열 그리드(46/54) · 1~5위 판정표가 판정 카드 오른쪽 · 가로 넘침 0 · 본문 16px · H1 24px",
+   "name": "공기청정기 서브: 공시 228개 브랜드 중 AI 언급은 8곳(3.5%)뿐 · 위닉스 평균(+2,060원/월)과 자사 최저 AT5W200-MWK(2.60kWh, 2023-10-24, +770원/월)는 연간 15,480원 격차",
    "ok": true,
-   "detail": "{'display': 'grid', 'cols': 2, 'tableLeft': 703, 'verdictRight': 675, 'tableTop': 58, 'verdictTop': 320, 'overflow': 0, 'bodyFont': 16, 'h1Font': 24}"
+   "detail": ""
   },
   {
-   "name": "/design 브라우저: 스와치 10 · 스크린샷 5(img naturalWidth>0) · 증거 3 · 금지어 0",
+   "name": "공기청정기 제목·og·캐논·트위터 고유 + 영수증 +2,060원/월 · 연 +24,720원 · [400kWh 문턱까지 32kWh]",
    "ok": true,
-   "detail": "10"
+   "detail": ""
   },
   {
-   "name": "검증 스크린샷 생성 — desktop-01-landing.png",
+   "name": "공기청정기 A/B/C: B AT5W200-MWK 2.60kWh(2등급, 2023-10-24) +770원/월 · 연 15,480원 절감 + 대체 문구(ATTG116-OWK 9.38 · 14.7%) · C Air Cube One 0.52 +260원/월 · 연 21,600원 절감",
    "ok": true,
-   "detail": "270592"
+   "detail": ""
   },
   {
-   "name": "검증 스크린샷 생성 — desktop-02-states.png",
+   "name": "공기청정기 교차 카드: ① 228곳 중 8곳(3.5%)·103개·한성시스코 2.6kWh ② 1등급 391개 0.52~16.67kWh 32배·5등급 75/168(44.6%)·7.81·위닉스 14.7% ③ 급변 삼성 블루스카이 5500 ▲20(+3,090원/월)·AT5M200-MWK ▲16(+770원/월)·위닉스 제로 S ▲12(+2,060원/월)",
    "ok": true,
-   "detail": "163685"
+   "detail": ""
   },
   {
-   "name": "검증 스크린샷 생성 — desktop-03-design.png",
+   "name": "공기청정기 한 줄 공유 카드 == 확정 카피",
    "ok": true,
-   "detail": "437490"
+   "detail": ""
   },
   {
-   "name": "검증 스크린샷 생성 — desktop-04-question-value.png",
+   "name": "청소기 H1: '우리 집 360kWh 기준, AI 1위 LG전자 청소기 평균(6.91kWh)은 공시 최저 모델(CJ99 800-100, 3.12kWh)과 1년 12,360원 차이 — 공시 299개 모델 중 1등급은 0개'",
    "ok": true,
-   "detail": "274813"
+   "detail": ""
   },
   {
-   "name": "검증 스크린샷 생성 — mobile-01-home.png",
+   "name": "청소기 서브: 공시 24개 브랜드 중 AI 언급은 6곳(25%) · LG전자 평균(+1,800원/월)과 2016년 공시 최저 CJ99 800-100(+770원/월) 실측 비교 (최근 24개월 최저 삼성 VC33M7142LW 5.73kWh, +1,550원/월)",
    "ok": true,
-   "detail": "119322"
+   "detail": ""
   },
   {
-   "name": "검증 스크린샷 생성 — mobile-02-question-value.png",
+   "name": "청소기 제목·og·캐논 고유 + 영수증 +1,800원/월 · 연 +21,600원 · [400kWh 문턱까지 33kWh] · 지난주와 같은 1위",
    "ok": true,
-   "detail": "121809"
+   "detail": ""
   },
   {
-   "name": "검증 스크린샷 생성 — mobile-03-states.png",
+   "name": "청소기 A/B/C: B '브랜드 내 전 모델 동일 구간(연간 차이 0원)' · 같은 브랜드 최저 6.77kWh · C CJ99 800-100 4등급 2016-01-14 공시 +770원/월 · 연 12,360원 절감 · 각주 VC33M7142LW 5.73 +1,550원/월",
    "ok": true,
-   "detail": "58466"
+   "detail": ""
   },
   {
-   "name": "/api/status demo_questions 2개 · app 이름 '안 덮이는 거실' · service 'citation-lens'",
+   "name": "청소기 교차 카드: ① 24곳 중 6곳(25%)·6개·이마트 4.52kWh ② 1등급 0개 · 브랜드 평균 4.27~7.48kWh 1.75배 · 모델 3.12~9.38kWh 3.01배 ③ 로보락 ▲6 (8위→2위) KEA 미매칭",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "청소기 한 줄 공유 카드 == 확정 카피",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "딥링크(공기청정기): /ko-kr/e/위닉스-제로-s · /ko-kr/e/삼성전자-블루스카이-3100 · /ko-kr/e/위닉스 · data-genrank-link 12개+",
+   "ok": true,
+   "detail": "['https://www.genrank.com/ko-kr/c/products-home-air', 'https://www.genrank.com/ko-kr/c/products-home-vacuums', 'https://www.genrank.com/ko-kr/e/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EB%B8%94%EB%A3%A8%EC%8A%A4%EC%B9%B4%EC%9D%B4-3100', 'https://www.genrank.com/ko-kr/e/%EC%82%BC%EC%84%B1-%EB%B8%94%EB%A3%A8%EC%8A%A4%EC%B9%B4%EC%9D%B4-5500', 'https://www.genrank.com/ko-kr/e/%EC%83%A4%EC%98%A4%EB%AF%B8-%EC%8A%A4%EB%A7%88%ED%8A%B8-%EA%B3%B5%EA%B8%B0%EC%B2%AD%EC%A0%95%EA%B8%B0-4-%EC%BB%B4%ED%8C%A9%ED%8A%B8', 'https://www.genrank.com/ko-kr/e/%EC%97%90%EC%96%B4%EB%9D%BC%EB%B2%A8-%EB%AF%B8%EB%8B%88-%EA%B"
+  },
+  {
+   "name": "딥링크(청소기): /ko-kr/e/lg전자 · /ko-kr/c/products-home-vacuums · data-genrank-link 12개+",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "질문 3개 페이지 title 전부 서로 다름 + 비어 있지 않음",
+   "ok": true,
+   "detail": "['제습기 1년 전기요금 실측 | AI 1위 LG전자 평균 vs 미언급 최저 모델 연 181,080원 차이 — ', '공기청정기 1년 전기요금 실측 | 위닉스 평균 8.18kWh vs 최근 1등급 최저 9.38kWh 전력 격차', '진공청소기 1년 전기요금 실측 | AI 1위 LG전자 평균 vs 공시 최저 모델 연 12,360원 차이 — ']"
+  },
+  {
+   "name": "질문 3개 페이지 desc 전부 서로 다름 + 비어 있지 않음",
+   "ok": true,
+   "detail": "['우리 집 360kWh 기준 AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언', '우리 집 360kWh 기준 AI 추천 1위 위닉스의 최근 1등급 최저 모델(9.38kWh)이 자사 평균(8.', '우리 집 360kWh 기준 AI 1위 LG전자 청소기 평균(6.91kWh)은 공시 최저 모델(CJ99 800']"
+  },
+  {
+   "name": "질문 3개 페이지 canonical 전부 서로 다름 + 비어 있지 않음",
+   "ok": true,
+   "detail": "['http://127.0.0.1:8789/q/home-air-best-humidity', 'http://127.0.0.1:8789/q/air-purifiers-offer-value-money-ko', 'http://127.0.0.1:8789/q/home-vacuums-best-general']"
+  },
+  {
+   "name": "질문 3개 페이지 ogtitle 전부 서로 다름 + 비어 있지 않음",
+   "ok": true,
+   "detail": "['우리 집 360kWh 기준 제습기 고지서: AI 1위 LG전자 평균 vs 미언급 최저 모델 연 181,080', '우리 집 360kWh 공기청정기 고지서: AI 1위 위닉스 평균보다 최근 1등급 최저 모델이 전력 14.7%', '우리 집 360kWh 청소기 고지서: AI 1위 LG전자 평균 vs 공시 최저 모델 연 12,360원 차이']"
+  },
+  {
+   "name": "질문 3개 페이지 ogalt 전부 서로 다름 + 비어 있지 않음",
+   "ok": true,
+   "detail": "['제습기 1년 전기요금 실측 — AI 1위 LG전자 제습기 평균 48.70kWh vs 미언급 최저 18.75k', '공기청정기 1년 전기요금 실측 — 위닉스 평균 8.18kWh vs 최근 1등급 최저 9.38kWh 전력 14', '진공청소기 1년 전기요금 실측 — AI 1위 LG전자 평균 6.91kWh vs 공시 최저 3.12kWh, 1']"
+  },
+  {
+   "name": "질문 3개 페이지 twtitle 전부 서로 다름 + 비어 있지 않음",
+   "ok": true,
+   "detail": "['우리 집 360kWh 기준 제습기 고지서: AI 1위 LG전자 평균 vs 미언급 최저 모델 연 181,080', '우리 집 360kWh 공기청정기 고지서: AI 1위 위닉스 평균보다 최근 1등급 최저 모델이 전력 14.7%', '우리 집 360kWh 청소기 고지서: AI 1위 LG전자 평균 vs 공시 최저 모델 연 12,360원 차이']"
+  },
+  {
+   "name": "질문 3개 페이지 twdesc 전부 서로 다름 + 비어 있지 않음",
+   "ok": true,
+   "detail": "['우리 집 360kWh 기준 AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언', '우리 집 360kWh 기준 AI 추천 1위 위닉스의 최근 1등급 최저 모델(9.38kWh)이 자사 평균(8.', '우리 집 360kWh 기준 AI 1위 LG전자 청소기 평균(6.91kWh)은 공시 최저 모델(CJ99 800']"
+  },
+  {
+   "name": "질문 3개 페이지 bc 전부 서로 다름 + 비어 있지 않음",
+   "ok": true,
+   "detail": "['[{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"한 달 뒤 고지서\", \"', '[{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"한 달 뒤 고지서\", \"', '[{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"한 달 뒤 고지서\", \"']"
+  },
+  {
+   "name": "meta description 150자 이내(잘리지 않음) × 3 질문 페이지",
+   "ok": true,
+   "detail": "{'home-air-best-humidity': 126, 'air-purifiers-offer-value-money-ko': 115, 'home-vacuums-best-general': 113}"
+  },
+  {
+   "name": "/q/home-air-best-humidity: 금지어 0건",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "/q/air-purifiers-offer-value-money-ko: 금지어 0건",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "/q/home-vacuums-best-general: 금지어 0건",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "?month=7 하계 완화: H1 '더하면 450kWh 문턱까지 41kWh — 1년 92,760원 차이' · #revisitBar '7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원)'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "?added=48.7 누적 합산: 기준 408.7kWh · 보유 가전 누적 48.7kWh 포함 표기 · 409kWh(408.7 반올림) · data-saved=48.7 · 누적 비우기(data-clear-link)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "?kwh=400: H1 '400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이' · heroLead 400kWh 갱신",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "?kwh=9999 → 600 clamp · ?kwh=1 → 150 clamp",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "?week=2026-12-13 전주 판 렌더 (200, 2026-12-13 표기)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "비가전/미커버 질문(/q/home-air-best-fan): 200 · KEA_UNMATCHED 안내 + 가전 질문 3개 추천",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "404: 없는 질문 → 404 · NOT_FOUND",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "API 502 → 502 · UPSTREAM_ERROR · 다시 시도",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "빈 응답 → 200 · EMPTY",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "API 429 → 503 · RATE_LIMITED · 분당 한도 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "API 타임아웃(1.5초) → 504 · TIMEOUT · 3초 안에 반환",
+   "ok": true,
+   "detail": "1.5"
+  },
+  {
+   "name": "/c/products-home-air: 200 · 카테고리 /ko-kr/c 딥링크 · 질문 배지 /ko-kr/q · 미리보기(+19,990원·+2,060원)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/c/products-home-vacuums: 200 · 청소기 질문 · +1,800원 미리보기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/c/services-rental (비가전): 200 · 비가전 안내 + 가전 질문 3개 추천",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/c/없는 카테고리 → 404 NOT_FOUND",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/e/위닉스-제로-s: 200 · KEA 제원표 5행 · GenRank 엔티티 링크 · 교차 통계 라인",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/e/lg전자: 200 · KEA 3품목 제원표 · 공시 연도 병기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/e/없는 엔티티 → 404 NOT_FOUND",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/og/제습기.svg: 200 image/svg+xml · 1200×630 · '1년 181,080원 차이' · +19,990원/월 · 측정주 2026-12-20 · 2줄 이내(… 없음)",
+   "ok": true,
+   "detail": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"630\" viewBox=\"0 0 1200 630\" role=\"img\" aria-label=\"제습기 어디 브랜드가 좋아?\"><rect width=\"1200\" height=\"630\" "
+  },
+  {
+   "name": "/og/공청.svg → 위닉스 평균 8.18kWh vs 최근 1등급 최저 9.38kWh · 전력 14.7% 더 씀 · +2,060원/월",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/og/청소기.svg → 공시 최저 3.12kWh · 1년 12,360원 차이 · +1,800원/월",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/og/?kwh=400 → 금액 달라짐(130,440원 차이) · kwh 반영",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/og/unknown.svg → 200 일반 카드",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/og/home-air-best-humidity.png: 200 image/png · PNG 시그니처 · 1200×630",
+   "ok": true,
+   "detail": "(200, 'image/png', 1200, 630, 73059)"
+  },
+  {
+   "name": "/docs/*.png 5종: 200 image/png · IHDR mobile-* 390×844(4장) · desktop-1440 1440×900 · 파일 크기>0",
+   "ok": true,
+   "detail": "[('mobile-home.png', 200, 'image/png', (390, 844), 106594), ('mobile-bill.png', 200, 'image/png', (390, 844), 89267), ('desktop-1440.png', 200, 'image/png', (1440, 900), 213534), ('mobile-question.png', 200, 'image/png', (390, 844), 113816), ('mobile-states.png', 200, 'image/png', (390, 844), 62539)]"
+  },
+  {
+   "name": "/docs/phone-audit.txt: 200 text/plain · docs/phone-audit.txt 와 완전 동일 · 모바일 실측 감사 결과 · 390×844·360×800·0px·11px·116×44·48px·819.6·PASS",
+   "ok": true,
+   "detail": "(200, 'text/plain; charset=utf-8', 2959)"
+  },
+  {
+   "name": "실물 실측 재현: docs/phone-audit.txt 좌표가 verify 390×844 단언값과 일치 (H1 179.3 · verdict 520.6 · cliffGaugeSvg 513.6 · deltaVal 690.5 · annualDelta 742.5 · summary 819.6 · revisitBar 835.6/898.6 · act 956.6)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/og PNG 버킷 스냅: ?kwh=400&month=12 · 질문2 ?kwh=450&month=7 · 모르는 slug → _default.png 모두 200 image/png 1200×630",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/states: 10개 상태 블록(data-state-block 1~10) · STALE_CACHE · 새 H1 · 교차 카드 수치",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/states 블록: 400→401 +6,780원 · 736.2원/kWh · 7월 450→451 +6,790원 · 비가전 · TIMEOUT/UPSTREAM_ERROR/RATE_LIMITED · EMPTY · 브랜드 평균(195개) · NOT_FOUND",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/design: 토큰 #F2EEE5·#191C1D·#C94A26 · 14.80:1 · 390×844 · 768px · 1280px · 44px · 48px · tabular-nums · overflow-x: clip · safe-area · 0건",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/design: 실제 스크린샷 <img src=\"/docs/...png\"> 5장 + ASCII 배치도 <pre> (┌ · #heroLead · #verdict · #cliffGaugeSvg · #deltaVal · #annualDelta · #revisitBar · #combo · y=179.3/690.5/742.5/819.6/898.6/956.6)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/design: 탈-AI 체크리스트 0건 표 · 실측치 표 · 새 heroLead/H1/revisit/revisitBar·판정 밴드·3종 세트·SVG 2종 설명 · 증거 문장(#evidence) 유지(data-evidence 3개) · 한쪽 색 띠 카드 0건 문구",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/states: statePanelHtml role=\"alert\" · data-retry · 다시 시도 · data-error-code 10종 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/recheck.ics: 200 text/calendar · RRULE 12회 · VALARM · DTSTART",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/sitemap.xml: /q 3 · /c 2 · /e 3 · /states · /design",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/robots.txt: Allow / + Sitemap",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/api/status: connected true · keySource env · cacheEdition 2026-12-20 · fetchedAt · cacheFile data/genrank-editions/2026-12-20.json · cacheStatus HIT",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/api/status: keaModelCount 4650 · cacheTtlMs null · editionStore true · KEA 3품목 2009/2342/299 · tariff",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "HIT 서버는 /runs·질문 결과 API를 다시 호출하지 않음(주간 판 저장값 렌더): mock call_log 에 runs 호출 0건",
+   "ok": true,
+   "detail": "['/api/v2/questions/home-air-best-fan/results?language=ko', '/api/v2/questions/home-air-best-fan/results?language=ko&week=2026-12-13', '/api/v2/questions/unknown-slug-xyz/results?language=ko', '/api/v2/questions/mock-error/results?language=ko', '/api/v2/questions/mock-empty/results?language=ko']"
+  },
+  {
+   "name": "/api/kepco?kwh=350&month=12 → total 70,640원",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/api/kepco?kwh=360&month=12&c=48.7 → deltaBill 19,990 · crossedCliff true",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/api/genrank 프록시: 200 · week_start 2026-12-20 · 키 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/api/genrank 화이트리스트 밖 → 400 BAD_ROUTE",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/app.js 200 · buildH1·buildShare·slider input·replaceState·clipboard·data-copy-share",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/lib/kepco_tariff.js 200 · UMD · calcKepcoBill · deltaForProduct",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "키 없는 서버 /api/status: connected false · keySource null",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "키 없는 서버 GET / → 503 · NO_KEY 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "내부 링크 전수 18개 전부 200 (깨진 링크 0)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "요금 엔진: 350kWh 70,640 · 400/401 83,530/90,310 · 7월 450→451 +6,790 · 12월 4구간/5월 3구간 · 3구간 실단가 363.0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "제품 추가: 360+48.7 → 409kWh 73,220→93,210 +19,990 라벨 7,790 격차 12,200 · +8.18 → +2,060 32kWh · +6.91 → +1,800 33kWh · 7월 +12,630",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1440×900 첫 뷰포트: H1 하단 < 900 · 슬라이더 < 900 · 영수증 카드 하단 < 900",
+   "ok": true,
+   "detail": "({'x': 140, 'y': 148.21875, 'width': 522, 'height': 117.1875}, {'x': 690, 'y': 92.59375, 'width': 638, 'height': 255.171875})"
+  },
+  {
+   "name": "1440×900 데스크톱 45/55 2열: 히어로(좌) x < 영수증(우) x · 히어로 아래 슬라이더 · 영수증은 첫 뷰포트 상단",
+   "ok": true,
+   "detail": "(140, 690, 148, 575, 93)"
+  },
+  {
+   "name": "첫 화면 컨트롤: input[type=range] 1개뿐 · 높이 ≥ 48px",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "details.bill-accordion 접힘 기본 → summary 클릭 시 열림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1440×900: A/B/C compare-grid 3열 (세 열 x 좌표가 서로 다르고 y가 같음)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "슬라이더 400 → H1 갱신: '400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이' · #heroLead 400kWh·+24,160원 동기화",
+   "ok": true,
+   "detail": "('400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이', 'AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(400kWh)로 확인. 라벨 7,790원→고지서 +24,160원.')"
+  },
+  {
+   "name": "슬라이더 400 → 연 누적 +289,920원 · A/B/C +24,160 / +17,640 / +13,290원/월 · B 절감 78,240원 · C 절감 130,440원",
+   "ok": true,
+   "detail": "('+289,920원', '+17,640원/월', '+13,290원/월')"
+  },
+  {
+   "name": "슬라이더 400 → history.replaceState '?kwh=400&month=12' · 한 줄 공유 문구 갱신",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "슬라이더 200 → '200kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 200kWh 돌파 — 1년 92,760원 차이' · heroLead 200kWh·+13,400원",
+   "ok": true,
+   "detail": "200kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 200kWh 돌파 — 1년 92,760원 차이"
+  },
+  {
+   "name": "슬라이더 360 복귀 → H1 원문 복원 · heroLead 360kWh·+19,990원 복원 · 연 누적 +239,880원",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.3 슬라이더 336kWh → [판정: 안 넘음] 전환(336+63.79=399.79→400kWh) · data-verdict=safe · SVG data-crossed=0 · 문구 '400kWh 절벽선에 딱 걸림(돌파 직전)'",
+   "ok": true,
+   "detail": "('safe', 'AI 추천 가전 3종 조합 63.79kWh를 더해도 400kWh — 400kWh 절벽선에 딱 걸림(돌파 직전)', '[절벽까지 0kWh]')"
+  },
+  {
+   "name": "v2.3 슬라이더 337kWh → [판정: 넘음] (337+63.79=400.79→401kWh 3구간 돌파) · data-verdict=crossed · SVG data-crossed=1 · comboAtag 돌파",
+   "ok": true,
+   "detail": "('crossed', 'AI 추천 가전 3종 조합 63.79kWh를 그대로 들이면 401kWh — 400kWh 누진 절벽 돌파(+1단계, 3구간 363원/kWh)')"
+  },
+  {
+   "name": "v2.3 슬라이더 360 복귀 → 판정·SVG·combo·SVG ② 원복 (#comboAdelta +25,420원/월 · #comboKdelta +5,670원/월 · #comboGapAnnual 237,000원 · #rcGapText 차이 237,000원)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "슬라이더 350kWh: #heroLead·H1·#revisitBar(하계 차액·담기 kWh)·#verdict·#combo가 SSR과 CSR에서 완전 동일",
+   "ok": true,
+   "detail": "(350, 'AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(350kWh)로 확인. 라벨 7,790원→고지서 +12,630원.', '+12,620원/월', '12월 +12,630원 대비 -10원')"
+  },
+  {
+   "name": "슬라이더 450kWh: #heroLead·H1·#revisitBar(하계 차액·담기 kWh)·#verdict·#combo가 SSR과 CSR에서 완전 동일",
+   "ok": true,
+   "detail": "(450, 'AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(450kWh)로 확인. 라벨 7,790원→고지서 +17,750원.', '+24,170원/월', '12월 +17,750원 대비 +6,420원')"
+  },
+  {
+   "name": "대안 모델명 복사 버튼 → 클립보드 'DQ136MWRA' · 토스트 안내",
+   "ok": true,
+   "detail": "('DQ136MWRA', '대안 모델명 DQ136MWRA 복사됨 — 쇼핑몰 검색창에 붙여넣어 보세요')"
+  },
+  {
+   "name": "고지서 링크 공유 버튼 → 현재 URL(슬라이더 반영) 복사",
+   "ok": true,
+   "detail": "http://127.0.0.1:8789/q/home-air-best-humidity?kwh=360&month=12"
+  },
+  {
+   "name": "다음 달 고지서 공유 문장 복사 버튼(data-copy-share) → page-data.shareText 와 같은 확정 카피 복사 · 토스트 문구",
+   "ok": true,
+   "detail": "[한 달 뒤 고지서] 우리 집 360kWh에 AI 1위 LG전자 제습기(평균 48.70kWh)를 더하면 400kWh 누진 문턱을 넘어 월 +19,990원, AI가 한 번도 언급 안 한 최저 전력 모델(뉴페이스 SCF-1A-12L, 18.75kWh)과 1년 181,080원 차이가 납니다."
+  },
+  {
+   "name": "v2.3 브라우저: heroLead·revisit(직전 판 배지·이번 주 변동·기준)·revisitBar·statesNote 표시 · hero 3요소 · icsBtn href recheck.ics · 액션 5개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "데스크톱: GenRank 질문 링크 실제 href(target=_blank rel=noopener noreferrer) · 첫 data-genrank-link 12개+",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "데스크톱: 페이지/콘솔 오류 0 · 실패 요청 0",
+   "ok": true,
+   "detail": "([], [], [])"
+  },
+  {
+   "name": "질문 2 페이지 브라우저: H1 14.7% · +2,060원/월 · 32kWh · 대안 버튼 '자사 최저 전력 모델명 복사'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "질문 3 페이지 브라우저: +1,800원/월 · 33kWh · '브랜드 내 전 모델 동일 구간' · 1등급 0개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/states 브라우저: 10블록 · 가로 넘침 없음(1440)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/design 브라우저: 컬러 스와치 10 · 금지 패턴 0건 문구",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/c 허브 브라우저: 미리보기 목록 2행+ · 질문 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/e 브라우저: KEA 제원표 3품목 · 표 행 15개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390×844 모바일: 가로 넘침 0 (scrollWidth <= 390)",
+   "ok": true,
+   "detail": "(390, 390)"
+  },
+  {
+   "name": "390×844 모바일: input[type=range] 1개 · 높이 ≥ 48px · 썸 48×48px CSS",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390×844 모바일: 액션 5개(대안·링크·공유 문장·.ics 알림·GenRank) 전부 min-height ≥ 44px",
+   "ok": true,
+   "detail": "[48, 48, 48.40625, 48.40625, 48]"
+  },
+  {
+   "name": "390×844 모바일: details summary 높이 ≥ 44px · details 접힘 기본",
+   "ok": true,
+   "detail": "44"
+  },
+  {
+   "name": "390×844 모바일: .actions 상단 2열 그리드(1fr 1fr) — 1·2 버튼 같은 y·나란히 절반 폭, 5번 버튼 전체 폭",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390×844 첫 뷰포트: H1 4줄 이내 · 월 추가 청구액(+19,990원/월)과 1년 누적(+239,880원)이 844px 안에 안 잘림",
+   "ok": true,
+   "detail": "(179, 691, 742)"
+  },
+  {
+   "name": "390×844 모바일: 좌우 여백 16px · 본문 15px · line-height 1.55 · H1 1.15625rem(18.5px)/1.28",
+   "ok": true,
+   "detail": "('18.5px', '23.25px')"
+  },
+  {
+   "name": "390×844 모바일: details 펼침 후에도 가로 넘침 0",
+   "ok": true,
+   "detail": "390"
+  },
+  {
+   "name": "390×844 모바일 질문 2: 가로 넘침 0 · H1 갱신(14.7%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390×844 모바일 /states: 가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390×844 모바일 /design: 가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390×844 모바일 /c 허브: 가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390×844 모바일 /e 엔티티: 가로 넘침 0 · KEA 표 렌더",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "390×844 모바일: 콘솔/페이지 오류 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v2.3 390×844 첫 뷰포트 실측: H1 하단 y=179.3(2줄) · #verdict 하단 y=520.6 · SVG ① 하단 y=513.6 · #deltaVal y=690.5 · #annualDelta y=742.5 · 영수증 summary 하단 y=819.6 ≤ 844 · scrollWidth 390 · heroLead 2줄",
+   "ok": true,
+   "detail": "{'heroLeadLines': 2, 'heroLeadBottom': 123.9, 'h1Lines': 2, 'h1Bottom': 179.3, 'deltaValBottom': 690.5, 'annualDeltaBottom': 742.5, 'summaryBottom': 819.6, 'verdictBottom': 520.6, 'cliffGaugeSvgBottom': 513.6, 'revisitBarTop': 835.6, 'revisitBarBottom': 898.6, 'actionRow1Bottom': 956.6, 'scrollWidth': 390}"
+  },
+  {
+   "name": "localStorage ttg.added 복원: 기본 진입(무파라미터)은 서버 SSR 360kWh를 덮어쓰지 않음 · '이전에 담은 가전(48.7kWh) 이어서 합산하기' 링크(?added=48.7)만 노출 · data-saved=0",
+   "ok": true,
+   "detail": "('360', ' · 이전에 담은 가전(48.7kWh) 이어서 합산하기')"
+  },
+  {
+   "name": "'이어서 합산하기' 클릭 → ?added=48.7 진입: #kwhNow 408.7 · 409kWh 표시 · data-saved=48.7 · 저장됨 +48.7kWh · 질문 nav 링크에 &added=48.7 보정 · ttg.added 저장",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "담기 링크 재클릭 → ttg.added 누적 저장(97.4) · #addDetail 146.10kWh 상한 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "누적 비우기(data-clear-link) → 저장 삭제(ttg.added null) · added 없는 주소 · #kwhNow 360 복귀 · 콘솔/페이지 오류 0",
+   "ok": true,
+   "detail": "('http://127.0.0.1:8789/q/home-air-best-humidity?kwh=360&month=12', [])"
+  },
+  {
+   "name": "스크린샷 생성 — desktop-01-landing.png",
+   "ok": true,
+   "detail": "213534"
+  },
+  {
+   "name": "스크린샷 생성 — desktop-02-landing-open.png",
+   "ok": true,
+   "detail": "180340"
+  },
+  {
+   "name": "스크린샷 생성 — desktop-03-question-airpurifier.png",
+   "ok": true,
+   "detail": "230579"
+  },
+  {
+   "name": "스크린샷 생성 — desktop-04-question-vacuum.png",
+   "ok": true,
+   "detail": "232182"
+  },
+  {
+   "name": "스크린샷 생성 — desktop-05-states.png",
+   "ok": true,
+   "detail": "109479"
+  },
+  {
+   "name": "스크린샷 생성 — desktop-06-design.png",
+   "ok": true,
+   "detail": "388964"
+  },
+  {
+   "name": "스크린샷 생성 — desktop-07-hub-air.png",
+   "ok": true,
+   "detail": "197901"
+  },
+  {
+   "name": "스크린샷 생성 — desktop-08-entity-lg.png",
+   "ok": true,
+   "detail": "128020"
+  },
+  {
+   "name": "스크린샷 생성 — mobile-01-landing.png",
+   "ok": true,
+   "detail": "106594"
+  },
+  {
+   "name": "스크린샷 생성 — mobile-02-landing-open.png",
+   "ok": true,
+   "detail": "110156"
+  },
+  {
+   "name": "스크린샷 생성 — mobile-03-question-airpurifier.png",
+   "ok": true,
+   "detail": "113816"
+  },
+  {
+   "name": "스크린샷 생성 — mobile-04-states.png",
+   "ok": true,
+   "detail": "79940"
+  },
+  {
+   "name": "스크린샷 생성 — mobile-05-design.png",
+   "ok": true,
+   "detail": "152903"
+  },
+  {
+   "name": "스크린샷 생성 — mobile-06-entity.png",
+   "ok": true,
+   "detail": "82419"
+  },
+  {
+   "name": "/api/status demo_questions 3개 · app 이름 '한 달 뒤 고지서'",
    "ok": true,
    "detail": ""
   }

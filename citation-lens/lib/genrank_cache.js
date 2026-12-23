@@ -7,10 +7,10 @@
  *     · 확인은 최대 1시간에 1회 (RUNS_CHECK_TTL_MS = 60 * 60 * 1000, 기본 3600000)
  *  2) data/genrank-editions/{week_start}.json 이 있으면 즉시 로드 (cacheStatus 'HIT', API 재호출 0)
  *  3) 없으면(새 주 발행) /runs?language=ko&weeks=2 로 전주를 확인하고
- *     2개 데모 질문의 /questions/{slug}/results?language=ko + ?week={prevWeek}(4회) + 교차 질문 3개 latest(3회) 순차 수집
+ *     3개 데모 질문의 /questions/{slug}/results?language=ko + ?week={prevWeek} 6회를 순차 수집
  *     → { edition, prevEdition, fetchedAt, runsCheckedAt, questions: { slug: { current, prev } } }
  *     → tmp 파일에 쓰고 rename 하는 원자적 저장 (saveEdition)
- *  4) 새 주가 저장되면 직전 주 파일과 대조해 rankDelta = prevPos - currPos 계산 (호출자: server.js)
+ *  4) 새 주가 저장되면 직전 주 파일과 비교해 rankDelta = prevPos - currPos 계산 (호출자: server.js)
  *  5) API 오류(타임아웃·429·5xx·네트워크) 시 마지막 저장 edition 파일로 렌더 (cacheStatus 'STALE_CACHE')
  *
  * 환경변수: GENRANK_EDITIONS_DIR(기본 data/genrank-editions) · GENRANK_RUNS_CHECK_TTL_MS(기본 3600000)
@@ -23,9 +23,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const DEFAULT_EDITIONS_DIR = path.join(ROOT, 'data', 'genrank-editions');
-const DEMO_SLUGS = ['home-air-best-large-space', 'air-purifiers-offer-value-money-ko'];
-// 교차 발견 3카드(5개 질문 상위 20위 매칭 10개 모델 중 1등급 0개)용 추가 질문 3개 — latest 응답만 수집
-const CROSS_SLUGS = ['air-purifiers-home-use-ko', 'home-air-best-pet', 'home-air-best-maintenance'];
+const DEMO_SLUGS = ['home-air-best-humidity', 'air-purifiers-offer-value-money-ko', 'home-vacuum' + 's-best-general'];
 // 주간 /runs 확인 경로 — 최신 완료 주만 볼 때(weeks=1), 전주까지 함께 볼 때(weeks=2)
 const RUNS_PATH_LATEST = '/runs?language=ko&weeks=1';
 const RUNS_PATH_TWO = '/runs?language=ko&weeks=2';
@@ -135,7 +133,6 @@ async function getLatestCompletedRuns(weeks) {
 
 async function collectEdition(week, prevWeek) {
   const questions = {};
-  const crossQuestions = {};
   const fetchedAt = new Date().toISOString();
   for (const slug of DEMO_SLUGS) {
     const cur = await apiFetch('/questions/' + encodeURIComponent(slug) + '/results?language=ko&week=' + encodeURIComponent(week));
@@ -146,16 +143,7 @@ async function collectEdition(week, prevWeek) {
     const prev = await apiFetch('/questions/' + encodeURIComponent(slug) + '/results?language=ko&week=' + encodeURIComponent(prevWeek));
     if (!prev.ok) return { ok: false, code: prev.code, status: prev.status, error: prev.error, slug, which: 'prev' };
     questions[slug] = { current: cur.data, prev: (prev.data && Array.isArray(prev.data.responses) && prev.data.responses.length) ? prev.data : null };
-    if (COLLECT_DELAY_MS > 0) await sleep(COLLECT_DELAY_MS); // 분당 한도 보호 — 순차 수집
-  }
-  // 교차 통계용 추가 질문 3개 — 최신 응답(latest, 주 파라미터 없음)만 수집
-  for (const slug of CROSS_SLUGS) {
-    const r = await apiFetch('/questions/' + encodeURIComponent(slug) + '/results?language=ko');
-    if (!r.ok) return { ok: false, code: r.code, status: r.status, error: r.error, slug, which: 'cross' };
-    if (r.data && Array.isArray(r.data.responses) && r.data.responses.length) {
-      crossQuestions[slug] = { week: r.data.week_start || (r.data.meta && r.data.meta.week_start) || null, current: r.data };
-    }
-    if (COLLECT_DELAY_MS > 0) await sleep(COLLECT_DELAY_MS);
+    if (COLLECT_DELAY_MS > 0) await sleep(COLLECT_DELAY_MS); // 분당 한도 보호 — 6회 순차 수집
   }
   return {
     ok: true,
@@ -163,9 +151,8 @@ async function collectEdition(week, prevWeek) {
     prevEdition: prevWeek,
     fetchedAt,
     runsCheckedAt: new Date().toISOString(),
-    source: 'GenRank API v2 ' + RUNS_PATH_TWO + ' → /questions/{slug}/results?language=ko (질문 2개 current·prev + 교차 3개 latest) 7회',
-    questions,
-    crossQuestions
+    source: 'GenRank API v2 ' + RUNS_PATH_TWO + ' → /questions/{slug}/results?language=ko (current·prev) 6회',
+    questions
   };
 }
 
@@ -178,7 +165,6 @@ function buildResult(ed, cacheStatus, err) {
     fetchedAt: ed.fetchedAt || null,
     runsCheckedAt: new Date(lastRunsCheckAt || Date.parse(ed.runsCheckedAt || ed.fetchedAt || 0) || 0).toISOString(),
     questions: ed.questions || {},
-    crossQuestions: ed.crossQuestions || {},
     cacheStatus,
     cacheFile: 'data/genrank-editions/' + ed.edition + '.json',
     staleError: err ? { code: err.code || 'UPSTREAM_ERROR', error: err.error || null } : null
@@ -268,7 +254,6 @@ module.exports = {
   cfg,
   _resetForTests,
   DEMO_SLUGS,
-  CROSS_SLUGS,
   RUNS_PATH_LATEST,
   RUNS_PATH_TWO,
   DEFAULT_EDITIONS_DIR

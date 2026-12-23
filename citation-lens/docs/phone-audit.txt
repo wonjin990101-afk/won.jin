@@ -3,42 +3,45 @@
 | 실측 항목 | 390×844 | 360×800 |
 | --- | --- | --- |
 | 가로 넘침 scrollWidth − clientWidth | 0px (scrollWidth 390) | 0px (scrollWidth 360) |
-| 최소 글꼴 (보이는 텍스트 요소) | 11px (a) | 11px (a) |
-| 최소 터치 타깃 (주요 링크·버튼·입력, n=24) | 44×44 (worst a[44×44]) | 44×44 (worst a[44×44]) |
-| 슬라이더 #pyeongSlider 높이 | 48px (썸 48×48px CSS) | 48px |
-| #heroLead 하단 y (줄수) | 94 (3줄) | 108.3 (3줄) |
-| H1 하단 y (줄수) | 182 (4줄) | 196.3 (4줄) |
-| #revisit 하단 y | 211.5 | 225.8 |
-| #control(슬라이더) 하단 y | 310.7 (top 216.5) | 325 |
-| 판정 카드 #verdict 하단 y | 545.5 (top 315.7) | 559.8 |
-| #verdictFigure 하단 y | 403.2 | 417.5 |
-| 인라인 SVG #floorSvg 하단 y | 501.3 (top 404.2) | 515.6 |
-| 1~5위 판정표 1행 GenRank 링크 하단 y | 631.7 | 646 |
-| 1~5위 판정표 5행 하단 y | 824 | 838.3 |
-| 1~5위 판정표 5행 GenRank 링크 하단 y | 824 | 838.3 |
-| 첫 뷰포트 844px 완결 | H1·슬라이더·판정 카드·SVG·GenRank 링크 모두 ≤844: PASS | — |
+| 최소 글꼴 (보이는 텍스트 요소 · SVG <text> 포함) | 11px (text) | 11px (text) |
+| 최소 터치 타깃 (주요 링크·버튼·입력, n=18) | 116×44 (worst a[116×44]) | 116×44 (worst a[116×44]) |
+| 슬라이더 #kwh 높이 | 48px (썸 48×48px CSS) | 48px |
+| #heroLead 하단 y (줄수) | 123.9 (2줄) | 141.2 (3줄) |
+| H1 하단 y (줄수) | 179.3 (2줄) | 220.2 (3줄) |
+| #revisit 하단 y (줄수) | 232.9 (3줄) | 273.8 (3줄) |
+| #control(슬라이더) 하단 y | 379.6 (top 241.9) | 440.1 |
+| 판정 밴드 #verdict 하단 y | 520.6 (top 385.6 · 본문 2줄 + 서브 1줄) | 577.9 |
+| 인라인 SVG ① #cliffGaugeSvg 하단 y | 513.6 (top 449.6) | 570.9 |
+| #deltaVal 하단 y | 690.5 | 747.8 |
+| #annualDelta 하단 y | 742.5 | 799.7 |
+| 영수증 summary 하단 y | 819.6 | 876.9 |
+| 첫 뷰포트 844px 완결 | H1·슬라이더·판정·SVG ①·영수증 summary 모두 ≤844: PASS | — |
+| #revisitBar 하단 y (첫 뷰포트 아래) | 898.6 (top 835.6) | 955.9 |
+| 액션 2열 1행 하단 y | 956.6 (top 908.6) | 1013.9 |
+| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 1879.1 (top 1781.1) | 1936.4 |
 
 ### 좌표·색·글꼴·여백 실측 (390×844)
 
 | 항목 | 실측값 |
 | --- | --- |
 | body 배경 / 글자 | rgb(242, 238, 229) / rgb(25, 28, 29) |
-| H1 색 / 글꼴 / 줄높이 | rgb(25, 28, 29) / 17px / 21.25px (4줄) |
-| #verdictFigure 색 / 글꼴 | rgb(158, 54, 24) / 19px |
-| 판정 카드 배경 / 상단 테두리 | rgb(251, 248, 241) / rgb(201, 74, 38) |
-| 커버 사각형 fill / stroke | rgb(201, 74, 38) / rgb(201, 74, 38) |
-| 방 벽 점선 stroke / 빗금 패턴 선 | rgb(25, 28, 29) / rgb(201, 74, 38) |
-| 글꼴 크기 — heroLead / revisit / verdictFormula / tl-meta / GenRank 링크 | 11px / 11px / 11px / 11px / 12px |
+| H1 색 / 글꼴 / 줄높이 / 줄수 | rgb(25, 28, 29) / 18.5px / 23.68px (2줄) |
+| 판정 밴드 배경 / 상단 테두리 | rgb(251, 248, 241) / rgb(158, 54, 24) |
+| 판정 태그 배경 / 글자 | rgb(158, 54, 24) / rgb(242, 238, 229) |
+| 게이지 막대 fill — 기준 / KEA / AI | rgb(59, 64, 66) / rgb(47, 93, 58) / rgb(201, 74, 38) |
+| 조합 카드 A / B 상단 테두리 | rgb(158, 54, 24) / rgb(47, 93, 58) |
+| 글꼴 크기 — heroLead / revisit / verdictText / verdictSub / 상태줄 / GenRank 링크 / SVG text | 12.8px / 11.68px / 12.48px / 11.52px / 12px / 12px / 11px |
 | 본문 글꼴 / 줄높이 | 15px / 23.25px |
 | H1 글꼴 패밀리 | Georgia |
-| main 좌우 여백 / body margin | 16px / 0px |
-| #heroLead y (top→bottom) | 52.7 → 94 |
-| H1 y (top→bottom) | 97 → 182 |
-| #revisit y (top→bottom) | 184 → 211.5 |
-| #control y (top→bottom) | 216.5 → 310.7 |
-| #verdict y (top→bottom) | 315.7 → 545.5 |
-| #floorSvg y (top→bottom) | 404.2 → 501.3 |
-| #topTable 1행 y (top→bottom) | 586.7 → 631.7 |
-| #topTable 5행 y (top→bottom) | 779 → 824 |
+| main 좌우 여백 / body margin | 0px 0px / 0px |
+| #heroLead y (top→bottom) | 89.4 → 123.9 |
+| H1 y (top→bottom) | 131.9 → 179.3 |
+| #revisit y (top→bottom) | 184.3 → 232.9 |
+| #control y (top→bottom) | 241.9 → 379.6 |
+| #verdict y (top→bottom) | 385.6 → 520.6 |
+| #cliffGaugeSvg y (top→bottom) | 449.6 → 513.6 |
+| #receiptCard y (top→bottom) | 526.6 → 832.6 |
+| #deltaVal / #annualDelta 하단 | 690.5 / 742.5 |
+| summary 하단 / #revisitBar y / 액션 1행 하단 | 819.6 / 835.6 → 898.6 / 956.6 |
 
-PASS — 390×844·360×800 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 완결
+PASS — 390×844·360×800 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 완결 (H1·슬라이더·판정·SVG ①·영수증 summary)
