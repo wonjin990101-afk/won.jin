@@ -2,7 +2,7 @@
  "total": 279,
  "passed": 279,
  "failed": 0,
- "at": "2026-12-24 00:56:19",
+ "at": "2026-12-24 01:01:27",
  "results": [
   {
    "name": "금지어 0건 — server.js",
@@ -177,7 +177,7 @@
   {
    "name": "README 순서 고정: Quick Start(≤900자 위치) → API 경로 표 → 오류 분기 표 → 시각 자료 → 증거 인덱스 → A/B/C",
    "ok": true,
-   "detail": "(900, 2577, 4686, 6233, 15962, 21001)"
+   "detail": "(900, 2577, 4686, 6233, 16044, 21083)"
   },
   {
    "name": "README 배포·소스·영상 1줄 + 시각 자료(절대 URL) 1줄(절대 URL 5장 + /design)",
@@ -270,9 +270,9 @@
    "detail": ""
   },
   {
-   "name": "desc_v14.txt: 1,980자(≤2,000) · 첫 문장 '출처: GenRank.com' · 14차 실물 검증 반영(소스 /tree/citation-lens · 판정 밴드·3종 세트·SVG)",
+   "name": "desc_v14.txt: 1,986자(≤2,000) · 첫 문장 '출처: GenRank.com' · 14차 실물 검증 반영(소스 /tree/citation-lens · 판정 밴드·3종 세트·SVG) · 끝줄 푸터와 동일 문구",
    "ok": true,
-   "detail": "1981"
+   "detail": "1987"
   },
   {
    "name": "desc_v14.txt: 스크린샷 절대 URL 5개 + /design + 배포/영상(AI연구소 a_VUlWEjXuI)/소스 URL",
@@ -442,7 +442,7 @@
   {
    "name": "주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
    "ok": true,
-   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-23T15:56:01.439Z'}, [])"
+   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-23T16:01:05.041Z'}, [])"
   },
   {
    "name": "주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
@@ -550,7 +550,7 @@
    "detail": ""
   },
   {
-   "name": "v2.3 인라인 SVG ② #receiptCompareSvg: viewBox 0 0 358 98 · rcAiBar width 204 · rcKeaBar width 45.5 · rcAiText/rcKeaText/rcGapText '차이 237,000원' · rcTitle '1년 고지서 막대 비교 (360kWh · 12월)'",
+   "name": "v2.3 인라인 SVG ② #receiptCompareSvg: viewBox 0 0 358 98 · <title id=\"rcTitle\">(접근성 이름) · rcAiBar width 204 · rcKeaBar width 45.5 · rcAiText/rcKeaText/rcGapText '차이 237,000원' · rcHead '1년 고지서 막대 비교 (360kWh · 12월)'",
    "ok": true,
    "detail": ""
   },

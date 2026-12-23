@@ -263,7 +263,8 @@
       if ($('rcAiText')) $('rcAiText').textContent = '월 +' + fmt(cAI) + '원 · 연 ' + fmt(aAnn) + '원';
       if ($('rcKeaText')) $('rcKeaText').textContent = '월 +' + fmt(cKEA) + '원 · 연 ' + fmt(kAnn) + '원';
       if ($('rcGapText')) $('rcGapText').textContent = '차이 ' + fmt(Math.abs(aAnn - kAnn)) + '원';
-      if ($('rcTitle')) $('rcTitle').textContent = '1년 고지서 막대 비교 (' + base + 'kWh · ' + D.month + '월)';
+      if ($('rcHead')) $('rcHead').textContent = '1년 고지서 막대 비교 (' + base + 'kWh · ' + D.month + '월)';
+      if ($('rcTitle')) $('rcTitle').textContent = '1년 고지서 막대 비교 — AI 추천 3종 vs KEA 효율 3종 (' + base + 'kWh · ' + D.month + '월)';
       var rcSvg = $('receiptCompareSvg');
       if (rcSvg) rcSvg.setAttribute('data-diff', String(Math.abs(aAnn - kAnn)));
     }

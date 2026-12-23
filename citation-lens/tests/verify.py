@@ -394,8 +394,9 @@ def main():
     desc = open(desc_fp, encoding="utf-8").read() if os.path.exists(desc_fp) else ""
     m_v = re.search(r"verify\.py[^\n]{0,120}?(\d+)/\1", readme)
     v_num = m_v.group(1) if m_v else "___"
-    check("desc_v14.txt: 1,980자(≤2,000) · 첫 문장 '출처: GenRank.com' · 14차 실물 검증 반영(소스 /tree/citation-lens · 판정 밴드·3종 세트·SVG)",
-          len(desc.strip()) == 1980 and len(desc.strip()) <= 2000 and desc.startswith("출처: GenRank.com")
+    check("desc_v14.txt: 1,986자(≤2,000) · 첫 문장 '출처: GenRank.com' · 14차 실물 검증 반영(소스 /tree/citation-lens · 판정 밴드·3종 세트·SVG) · 끝줄 푸터와 동일 문구",
+          len(desc.strip()) == 1986 and len(desc.strip()) <= 2000 and desc.startswith("출처: GenRank.com")
+          and "GenRank.com의 공식 발표나 보증이 아니며, 순위나 브랜드를 평가·보증하지 않습니다." in desc
           and "소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens" in desc
           and "#191C1D 잉크(14.80:1)" in desc and "#C94A26 주홍(4.04:1)" in desc
           and "그라데이션·유리·둥근모서리·이모지·웹폰트·색띠 0건" in desc
@@ -700,12 +701,13 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
               and 'data-genrank-link>일렉트로룩스</a> <span class="ci-note">AI 언급' in c_html
               and 'GenRank 응답 6개 모델에서 0회 언급된 브랜드, 청소기 일렉트로룩스코리아는 언급 6곳 중 하나' in c_html
               and c_html.count('data-genrank-link') == 4)
-        check("v2.3 인라인 SVG ② #receiptCompareSvg: viewBox 0 0 358 98 · rcAiBar width 204 · rcKeaBar width 45.5 · rcAiText/rcKeaText/rcGapText '차이 237,000원' · rcTitle '1년 고지서 막대 비교 (360kWh · 12월)'",
+        check("v2.3 인라인 SVG ② #receiptCompareSvg: viewBox 0 0 358 98 · <title id=\"rcTitle\">(접근성 이름) · rcAiBar width 204 · rcKeaBar width 45.5 · rcAiText/rcKeaText/rcGapText '차이 237,000원' · rcHead '1년 고지서 막대 비교 (360kWh · 12월)'",
               'id="receiptCompareSvg" viewBox="0 0 358 98"' in root and 'id="rcAiBar" x="96" y="24" width="204"' in root and 'id="rcKeaBar" x="96" y="64" width="45.5"' in root
               and 'id="rcAiText" x="96" y="54" font-size="11" fill="#9E3618">월 +25,420원 · 연 305,040원' in root
               and 'id="rcKeaText" x="96" y="94" font-size="11" fill="#191C1D">월 +5,670원 · 연 68,040원' in root
               and 'id="rcGapText" x="348" y="15" font-size="11" font-weight="700" fill="#9E3618" text-anchor="end">차이 237,000원' in root
-              and 'id="rcTitle" x="10" y="15" font-size="11" font-weight="700" fill="#3B4042">1년 고지서 막대 비교 (360kWh · 12월)' in root)
+              and '<title id="rcTitle">1년 고지서 막대 비교 — AI 추천 3종 vs KEA 효율 3종 (360kWh · 12월)</title>' in root
+              and 'id="rcHead" x="10" y="15" font-size="11" font-weight="700" fill="#3B4042">1년 고지서 막대 비교 (360kWh · 12월)' in root)
         check("v2.3 첫 화면 개별 행 data-genrank-link 직노출: #topName 1위 제품명 링크(LG전자) + 조합 AI 3행(LG전자·위닉스 제로 S·LG전자) + 일렉트로룩스",
               '<h2 class="prod-name" id="topName"><a class="genrank-link" href="https://www.genrank.com/ko-kr/e/lg%EC%A0%84%EC%9E%90" target="_blank" rel="noopener noreferrer" data-genrank-link>LG전자</a></h2>' in root
               and root.count('data-genrank-link') >= 16)

@@ -1228,9 +1228,10 @@ function receiptCompareSvg(combo, cc, baseKwh, month) {
   const wKea = Math.round(204 * keaAnnual / maxA * 10) / 10;
   const gap = Math.abs(aiAnnual - keaAnnual);
   return '<svg id="receiptCompareSvg" viewBox="0 0 358 98" role="img" aria-labelledby="rcTitle rcDesc" data-diff="' + gap + '">' +
+    '<title id="rcTitle">1년 고지서 막대 비교 — AI 추천 3종 vs KEA 효율 3종 (' + baseKwh + 'kWh · ' + month + '월)</title>' +
     '<desc id="rcDesc">1년 고지서 막대 비교 — AI 추천 3종 월 +' + fmtWon(cc.dAI.deltaBill) + '원(연 ' + fmtWon(aiAnnual) + '원) vs KEA 효율 상위 3종 월 +' + fmtWon(cc.dKEA.deltaBill) + '원(연 ' + fmtWon(keaAnnual) + '원), 1년 차이 ' + fmtWon(gap) + '원</desc>' +
     '<rect x="0.5" y="0.5" width="357" height="97" fill="#FBF8F1" stroke="#191C1D"></rect>' +
-    '<text id="rcTitle" x="10" y="15" font-size="11" font-weight="700" fill="#3B4042">1년 고지서 막대 비교 (' + baseKwh + 'kWh · ' + month + '월)</text>' +
+    '<text id="rcHead" x="10" y="15" font-size="11" font-weight="700" fill="#3B4042">1년 고지서 막대 비교 (' + baseKwh + 'kWh · ' + month + '월)</text>' +
     '<text id="rcGapText" x="348" y="15" font-size="11" font-weight="700" fill="#9E3618" text-anchor="end">차이 ' + fmtWon(gap) + '원</text>' +
     '<line x1="96" x2="96" y1="20" y2="80" stroke="#C9C1AE" stroke-width="1"></line>' +
     '<line x1="198" x2="198" y1="20" y2="80" stroke="#C9C1AE" stroke-width="1" stroke-dasharray="3 2"></line>' +

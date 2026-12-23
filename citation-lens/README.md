@@ -86,7 +86,7 @@ python3 scripts/build_og_png.py     # /og/{slug}.png 사전 렌더 1200×630 (og
 | ID | viewBox | 내용 (실측 좌표 · 색) | 실데이터 (360kWh · 12월) |
 | --- | --- | --- | --- |
 | `#cliffGaugeSvg` ① 누진구간 절벽 게이지 | `0 0 358 64` | 150~600kWh 선형 축(x=16→342 · 0.724px/kWh) · 200kWh 점선(x=52.2) · 400kWh 절벽 실선(x=197.1 · `#9E3618` 2px) · 3층 막대: 기준 `#gBaseBar` `#3B4042` x=16 w=152.1 → KEA `#gKeaBar` `#2F5D3A` x=168.1 w=16 → AI `#gAiBar` `#C94A26` x=184.1 w=30.4 · 눈금 150/200/400 절벽/600 · 범례 `#gLegendBase` ■ 360 기준 · `#gLegendKea` ■ KEA 382 · `#gLegendAi` ■ AI 424 돌파 · `<title>`·`<desc>` | 기준 360 → KEA 효율 3종 382(2구간 유지) vs AI 추천 3종 424(400kWh 절벽 돌파) · 7~8월엔 축 경계 300/450 자동 |
-| `#receiptCompareSvg` ② 1년 고지서 막대 비교 | `0 0 358 98` | 2행 수평 막대 · 격자선 x=96/198/300 · `#rcAiBar` x=96 w=204 `#C94A26` · `#rcKeaBar` x=96 w=45.5 `#2F5D3A` · `#rcAiText` 월 +25,420원 · 연 305,040원 · `#rcKeaText` 월 +5,670원 · 연 68,040원 · `#rcGapText` 차이 237,000원 · `#rcTitle` 1년 고지서 막대 비교 (360kWh · 12월) | 연 305,040원 vs 68,040원 (1년 차이 237,000원) |
+| `#receiptCompareSvg` ② 1년 고지서 막대 비교 | `0 0 358 98` | 2행 수평 막대 · 격자선 x=96/198/300 · `#rcAiBar` x=96 w=204 `#C94A26` · `#rcKeaBar` x=96 w=45.5 `#2F5D3A` · `#rcAiText` 월 +25,420원 · 연 305,040원 · `#rcKeaText` 월 +5,670원 · 연 68,040원 · `#rcGapText` 차이 237,000원 · `#rcHead` 1년 고지서 막대 비교 (360kWh · 12월) · `#rcTitle`(`<title>` 접근성 이름) 1년 고지서 막대 비교 — AI 추천 3종 vs KEA 효율 3종 (360kWh · 12월) | 연 305,040원 vs 68,040원 (1년 차이 237,000원) |
 
 두 SVG 모두 슬라이더 조작 시 `app.js`가 막대 x·width·범례·`<desc>`·값을 SSR과 같은 식으로 다시 그립니다 (`tests/verify.py`가 350·450kWh에서 SSR↔CSR 문자열 완전 동일 단언).
 
@@ -414,7 +414,7 @@ const ogImage = origin + '/og/' + encodeURIComponent(slug) + '.png?kwh=' + kwh +
 6. **GenRank 연결 — 개별 행 직노출**: `#topName` 1위 제품명 링크 · `#combo` AI 3행(LG전자·위닉스 제로 S·LG전자) · 일렉트로룩스 행 링크 · `data-genrank-link` 16곳+ (미언급 KEA 2종은 링크 없이 "GenRank 0회 언급 · KEA 공시 원문").
 7. **재방문 보강**: `#prevBadge` 「직전 판 2026-12-13 대비」 배지 · 기준 12월 200/400kWh(7~8월 300/450kWh) 명시 · 하계 전환 링크 유지.
 8. **검증** — `tests/verify.py` 279/279 (신규: 판정 밴드·SVG ①②·combo·직노출 링크·336/337kWh 동적 전환·SSR↔CSR·phone-audit 실측 좌표) · `node tests/kepco_tariff.test.js` 52/52 · `scripts/phone-audit.cjs` PASS.
-9. **`desc_v14.txt`** — 1,980자 · `출처: GenRank.com` 첫 문장 · 영상 https://youtu.be/a_VUlWEjXuI · 절대 URL 5장 + `/design`.
+9. **`desc_v14.txt`** — 1,986자 · `출처: GenRank.com` 첫 문장 · 영상 https://youtu.be/a_VUlWEjXuI · 절대 URL 5장 + `/design`.
 
 ## 이전 버전 이력 (요약)
 
