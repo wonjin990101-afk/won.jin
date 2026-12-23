@@ -1551,7 +1551,7 @@ function renderQuestionHtml(model, origin) {
     '</section>';
 
   const defense =
-    '<section class="block defense" id="defense" aria-label="방어 문장">' +
+    '<section class="block defense" id="defense" aria-label="서비스 안내">' +
     '<h2>이 서비스가 하는 일</h2>' +
     '<p data-defense="api">표시된 비교 대상, 추천 순위(1~' + model.ranking.rows.length + '위), 주간 순위 변동(cells_4w)은 GenRank API(/questions/{slug}/results) 응답을 주간 판(edition)으로 저장하고(data/genrank-editions/' + esc(statusInfo.cacheEdition || '') + '.json), /runs?language=ko&amp;weeks=1 로 새 주 판이 완료된 것을 확인하면 자동으로 다시 받아 갱신합니다. 같은 주 안에서는 숫자가 바뀌지 않습니다(GenRank 문서 기준). 질문 변경 시 대상 기기와 청구 순위가 전면 재계산됩니다. 요금 계산 대상 1위 기기 선정, 6개 AI 모델 추천 편중률(' + pct1(cross.coverage.mentionPct) + '%), 주간 순위 급변 고지서, A/B/C 맞대결의 기준 모델(A열) 전체가 GenRank API 응답(responses[].entities[] · cells_4w) 없이는 산출되지 않습니다.</p>' +
     '<p data-defense="nonoverlap">이 서비스는 금융·카드·쇼핑 할인이 아닌 한국전력 주택용(저압) 누진 구간 경계(200/400kWh, 하계 300/450kWh)와 한국에너지공단 효율관리제도 공시 전력량(kWh)만을 결합해 가전 구매 전 월간 전기요금 변동폭을 산출합니다. 이 서비스의 수치는 요금표 계산이 아닌 GenRank 응답 엔티티(responses[].entities[]) × 한국에너지공단 공시의 교차 통계(언급 커버리지·등급 격차·주간 순위 변동)입니다.</p>' +

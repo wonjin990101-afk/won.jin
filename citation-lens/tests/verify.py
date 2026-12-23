@@ -321,7 +321,7 @@ def main():
     check("README 순서 고정: Quick Start(≤900자 위치) → API 경로 표 → 오류 분기 표 → 시각 자료 → 증거 인덱스 → A/B/C",
           0 < qs_pos <= 900 and qs_pos < api_pos < err_pos < vis_pos < ev_idx < abc_pos, (qs_pos, api_pos, err_pos, vis_pos, ev_idx, abc_pos))
     check("README 배포·소스·영상 1줄 + 시각 자료(절대 URL) 1줄(절대 URL 5장 + /design)",
-          "> 배포 https://citation-lens.onrender.com · 소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens · 시연 영상 https://youtu.be/a_VUlWEjXuI (2:30)" in readme
+          "> 배포 https://citation-lens.onrender.com · 소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens · 시연 영상 https://youtu.be/vhk4fZs5MKM (1:52)" in readme
           and "> 시각 자료(절대 URL): https://citation-lens.onrender.com/docs/mobile-home.png · https://citation-lens.onrender.com/docs/mobile-bill.png · https://citation-lens.onrender.com/docs/desktop-1440.png · https://citation-lens.onrender.com/docs/mobile-question.png · https://citation-lens.onrender.com/docs/mobile-states.png · https://citation-lens.onrender.com/design" in readme)
     vis_sec = readme[vis_pos:ev_idx]
     md_imgs = [("모바일 첫 화면 390×844", "mobile-home.png"), ("모바일 영수증·A/B/C 390×844", "mobile-bill.png"),
@@ -365,9 +365,9 @@ def main():
                                      "https://citation-lens.onrender.com/q/home-vacuums-best-general", "(126자)", "(115자)", "(113자)",
                                      "https://citation-lens.onrender.com/og/home-air-best-humidity.png?kwh=360&month=12", "https://citation-lens.onrender.com/og/air-purifiers-offer-value-money-ko.png?kwh=360&month=12",
                                      "https://citation-lens.onrender.com/og/home-vacuums-best-general.png?kwh=360&month=12", "buildQuestionCopy", "og:image:type image/png", "BreadcrumbList/FAQPage JSON-LD"]))
-    check("README: 5분 캐시 문구 삭제 · 주간 판 흐름 · lib/genrank_cache.js · data/genrank-editions/2026-12-20.json · capture_mobile.mjs · IHDR · 딥링크 16곳+ · BreadcrumbList",
+    check("README: 5분 캐시 문구 삭제 · 주간 판 흐름 · lib/genrank_cache.js · data/genrank-editions/2026-12-20.json · capture_mobile.mjs · IHDR · 딥링크 25개 · 고유 URL 14개 · BreadcrumbList",
           "5분 캐시" not in readme and "CACHE_TTL_MS" not in readme and "/runs?language=ko&weeks=1" in readme
-          and all(x in readme for x in ["lib/genrank_cache.js", "data/genrank-editions/2026-12-20.json", "scripts/capture_mobile.mjs", "IHDR", "BreadcrumbList", "16곳+"]))
+          and all(x in readme for x in ["lib/genrank_cache.js", "data/genrank-editions/2026-12-20.json", "scripts/capture_mobile.mjs", "IHDR", "BreadcrumbList", "25개 · 고유 URL 14개"]))
     check("README: A/B/C 표(181,080 · 144,120 · 15,480 · 12,360) + 교차 발견 3카드(7/131 · 8/228 · 6/24) + v2.2·v2.3 개선 내역 섹션",
           all(x in readme for x in ["181,080", "144,120", "15,480", "12,360", "7/131", "8/228", "6/24", "교차 발견", "## v2.2 「한 달 뒤 고지서」 개선 내역 (12차 재제출 · 2026-12-23)", "## v2.3 「한 달 뒤 고지서」 개선 내역 (14차 재제출 준비 · 2026-12-24)"]))
     check("README: v2.3 3종 세트 대조 표(63.79kWh→424kWh +25,420원/월·연 305,040원 vs 22.39kWh→382kWh +5,670원/월·연 68,040원 · 237,000원 · 23,850원/월 · +1,570원/월 · 18,840원) + 판정 밴드 + SVG 설명",
@@ -394,20 +394,20 @@ def main():
     desc = open(desc_fp, encoding="utf-8").read() if os.path.exists(desc_fp) else ""
     m_v = re.search(r"verify\.py[^\n]{0,120}?(\d+)/\1", readme)
     v_num = m_v.group(1) if m_v else "___"
-    check("desc_v14.txt: 1,986자(≤2,000) · 첫 문장 '출처: GenRank.com' · 14차 실물 검증 반영(소스 /tree/citation-lens · 판정 밴드·3종 세트·SVG) · 끝줄 푸터와 동일 문구",
-          len(desc.strip()) == 1986 and len(desc.strip()) <= 2000 and desc.startswith("출처: GenRank.com")
+    check("desc_v14.txt: 1,996자(≤2,000) · 첫 문장 '출처: GenRank.com' · 14차 실물 검증 반영(소스 /tree/citation-lens · 판정 밴드·3종 세트·SVG) · 끝줄 푸터와 동일 문구",
+          len(desc.strip()) == 1996 and len(desc.strip()) <= 2000 and desc.startswith("출처: GenRank.com")
           and "GenRank.com의 공식 발표나 보증이 아니며, 순위나 브랜드를 평가·보증하지 않습니다." in desc
           and "소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens" in desc
           and "#191C1D 잉크(14.80:1)" in desc and "#C94A26 주홍(4.04:1)" in desc
           and "그라데이션·유리·둥근모서리·이모지·웹폰트·색띠 0건" in desc
           and "[판정: 넘음]" in desc and "#cliffGaugeSvg" in desc and "#receiptCompareSvg" in desc and "#combo" in desc
           and "63.79kWh" in desc and "424kWh" in desc and "22.39kWh" in desc and "382kWh" in desc and "237,000원" in desc, len(desc))
-    check("desc_v14.txt: 스크린샷 절대 URL 5개 + /design + 배포/영상(AI연구소 a_VUlWEjXuI)/소스 URL",
+    check("desc_v14.txt: 스크린샷 절대 URL 5개 + /design + 배포/영상(AI연구소 vhk4fZs5MKM)/소스 URL",
           all(f"https://citation-lens.onrender.com/docs/{fn}" in desc for fn in ["mobile-home.png", "mobile-bill.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png"])
-          and "https://citation-lens.onrender.com/design" in desc and "https://citation-lens.onrender.com " in desc and "https://youtu.be/a_VUlWEjXuI" in desc and "github.com/wonjin990101-afk/won.jin" in desc)
+          and "https://citation-lens.onrender.com/design" in desc and "https://citation-lens.onrender.com " in desc and "https://youtu.be/vhk4fZs5MKM" in desc and "github.com/wonjin990101-afk/won.jin" in desc)
     check("desc_v14.txt: 금지어 0건 · 'GenRank API 응답 없이는 1위 기기·언급률·주간 변동·A열이 산출되지 않습니다.' 포함 · '다음 주 월요일'/'바로 계산합니다' 없음 · 구영상 ID 없음",
           len(desc) > 0 and all(w not in desc for w in FORBIDDEN_WORDS + ["역전 시뮬레이터", "모델 편차"]) and "GenRank API 응답 없이는 1위 기기·언급률·주간 변동·A열이 산출되지 않습니다." in desc
-          and "다음 주 월요일" not in desc and "바로 계산합니다" not in desc and "verify.py " + v_num + "/" + v_num in desc and "KuDKS0dChlU" not in desc, [w for w in FORBIDDEN_WORDS if w in desc])
+          and "다음 주 월요일" not in desc and "바로 계산합니다" not in desc and "verify.py " + v_num + "/" + v_num in desc and "KuDKS0dChlU" not in desc and "a_VUlWEjXuI" not in desc, [w for w in FORBIDDEN_WORDS if w in desc])
 
     # ══ 2. 단위 검사 (Node) ════════════════════════════════════════════════
     t = subprocess.run([NODE, "tests/kepco_tariff.test.js"], cwd=ROOT, capture_output=True, text=True, timeout=60)
@@ -771,8 +771,8 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
         links = re.findall(r'<a [^>]*href="(https://www\.genrank\.com/[^"]+)"[^>]*data-genrank-link', root)
         all_dl = re.findall(r'data-genrank-link', root)
         uniq = set(links)
-        check(f"GenRank 딥링크 12곳+ 첫 HTML 부착: data-genrank-link {len(all_dl)}개 · 고유 URL {len(uniq)}개 (≥12)",
-              len(all_dl) >= 12 and len(uniq) >= 12 and all(u.startswith("https://www.genrank.com/ko-kr/") for u in uniq),
+        check(f"GenRank 딥링크 25개 · 고유 URL 14개 첫 HTML 부착: data-genrank-link {len(all_dl)}개 · 고유 URL {len(uniq)}개 (==25·14)",
+              len(all_dl) == 25 and len(uniq) == 14 and all(u.startswith("https://www.genrank.com/ko-kr/") for u in uniq),
               (len(all_dl), len(uniq)))
         enc = lambda s: urllib.parse.quote(s, safe="")
         need_root = [

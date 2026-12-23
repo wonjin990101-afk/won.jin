@@ -2,7 +2,7 @@
  "total": 279,
  "passed": 279,
  "failed": 0,
- "at": "2026-12-24 01:01:27",
+ "at": "2026-12-24 01:51:18",
  "results": [
   {
    "name": "금지어 0건 — server.js",
@@ -177,7 +177,7 @@
   {
    "name": "README 순서 고정: Quick Start(≤900자 위치) → API 경로 표 → 오류 분기 표 → 시각 자료 → 증거 인덱스 → A/B/C",
    "ok": true,
-   "detail": "(900, 2577, 4686, 6233, 16044, 21083)"
+   "detail": "(900, 2577, 4686, 6233, 16044, 21095)"
   },
   {
    "name": "README 배포·소스·영상 1줄 + 시각 자료(절대 URL) 1줄(절대 URL 5장 + /design)",
@@ -230,7 +230,7 @@
    "detail": ""
   },
   {
-   "name": "README: 5분 캐시 문구 삭제 · 주간 판 흐름 · lib/genrank_cache.js · data/genrank-editions/2026-12-20.json · capture_mobile.mjs · IHDR · 딥링크 16곳+ · BreadcrumbList",
+   "name": "README: 5분 캐시 문구 삭제 · 주간 판 흐름 · lib/genrank_cache.js · data/genrank-editions/2026-12-20.json · capture_mobile.mjs · IHDR · 딥링크 25개 · 고유 URL 14개 · BreadcrumbList",
    "ok": true,
    "detail": ""
   },
@@ -270,12 +270,12 @@
    "detail": ""
   },
   {
-   "name": "desc_v14.txt: 1,986자(≤2,000) · 첫 문장 '출처: GenRank.com' · 14차 실물 검증 반영(소스 /tree/citation-lens · 판정 밴드·3종 세트·SVG) · 끝줄 푸터와 동일 문구",
+   "name": "desc_v14.txt: 1,996자(≤2,000) · 첫 문장 '출처: GenRank.com' · 14차 실물 검증 반영(소스 /tree/citation-lens · 판정 밴드·3종 세트·SVG) · 끝줄 푸터와 동일 문구",
    "ok": true,
-   "detail": "1987"
+   "detail": "1997"
   },
   {
-   "name": "desc_v14.txt: 스크린샷 절대 URL 5개 + /design + 배포/영상(AI연구소 a_VUlWEjXuI)/소스 URL",
+   "name": "desc_v14.txt: 스크린샷 절대 URL 5개 + /design + 배포/영상(AI연구소 vhk4fZs5MKM)/소스 URL",
    "ok": true,
    "detail": ""
   },
@@ -442,7 +442,7 @@
   {
    "name": "주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
    "ok": true,
-   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-23T16:01:05.041Z'}, [])"
+   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-23T16:50:58.736Z'}, [])"
   },
   {
    "name": "주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
@@ -625,7 +625,7 @@
    "detail": ""
   },
   {
-   "name": "GenRank 딥링크 12곳+ 첫 HTML 부착: data-genrank-link 25개 · 고유 URL 14개 (≥12)",
+   "name": "GenRank 딥링크 25개 · 고유 URL 14개 첫 HTML 부착: data-genrank-link 25개 · 고유 URL 14개 (==25·14)",
    "ok": true,
    "detail": "(25, 14)"
   },
