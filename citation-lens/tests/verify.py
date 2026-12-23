@@ -324,9 +324,9 @@ def main():
     vis_sec = readme[vis_pos:ev_idx]
     md_imgs = [("모바일 첫 화면 390×844", "mobile-home.png"), ("모바일 영수증·A/B/C 390×844", "mobile-bill.png"),
                ("데스크톱 1440×900 45/55", "desktop-1440.png"), ("질문 페이지 390×844", "mobile-question.png"), ("오류 상태 안내 /states 390×844", "mobile-states.png")]
-    check("README 시각 자료 섹션: Markdown 절대 URL 이미지 5장 + 파일 크기(100,484 · 80,942 · 195,094 · 108,477 · 62,547) + IHDR",
+    check("README 시각 자료 섹션: Markdown 절대 URL 이미지 5장 + 파일 크기(99,873 · 80,333 · 194,198 · 107,890 · 62,547) + IHDR",
           all(f"![{alt}](https://citation-lens.onrender.com/docs/{fn})" in vis_sec for alt, fn in md_imgs)
-          and all(x in vis_sec for x in ["100,484", "80,942", "195,094", "108,477", "62,547", "PNG IHDR: mobile-* 390×844(4장) · desktop-1440 1440×900(1장)"]))
+          and all(x in vis_sec for x in ["99,873", "80,333", "194,198", "107,890", "62,547", "PNG IHDR: mobile-* 390×844(4장) · desktop-1440 1440×900(1장)"]))
     check("README ASCII 배치도(390×844): ┌ · #heroLead · #deltaVal · #annualDelta · #revisitBar · y=209.5/562.6/614.5/770.7/828.7 · scrollWidth 390",
           all(x in vis_sec for x in ["```", "┌────────", "#heroLead", "#deltaVal", "#annualDelta", "#revisitBar", "y=209.5", "y=562.6", "y=614.5", "y=770.7", "y=828.7", "scrollWidth 390", "overflow-x: clip"]))
     check("README 토큰·타이포 실측표: --paper #F2EEE5 · --ink #191C1D · --accent #C94A26(14.80:1) · --rule #C9C1AE · --card #FBF8F1 · clamp(1.25rem,4.8vw,1.85rem) · 48×48px · 44px · 390/640/768/1024/1280",
@@ -382,15 +382,18 @@ def main():
     check("README·desc에 상대경로 이미지('<img src=\"docs/ · ![..](docs/') 0건",
           '<img src="docs/' not in readme and not re.search(r"!\[[^\]]*\]\(docs/", readme))
 
-    # desc_v12.txt — §7 원문(1,995자) · 절대 URL 5개 + /design · 금지어 0건
+    # desc_v12.txt — 최종안(1,988자 · 4행 /tree/citation-lens · 13행 대비 교정) · 절대 URL 5개 + /design · 금지어 0건
     desc_fp = os.path.join(ROOT, "..", "_work_citation", "desc_v12.txt")
     desc = open(desc_fp, encoding="utf-8").read() if os.path.exists(desc_fp) else ""
     draft_fp = "/workspace/handoffs/🧠-제미나이와-12차-최종-76점-돌파-회의/_work/desc_v12_draft.txt"
     draft = open(draft_fp, encoding="utf-8").read().rstrip("\n") if os.path.exists(draft_fp) else ""
     m_v = re.search(r"verify\.py[^\n]{0,120}?(\d+)/\1", readme)
     v_num = m_v.group(1) if m_v else "___"
-    check("desc_v12.txt: 1,995자(≤2,000) · §7 초안 원문과 동일(검증 건수 3자리만 갱신)",
-          len(desc) == 1995 and len(desc) <= 2000 and desc == draft.replace("verify.py 233/233", "verify.py " + v_num + "/" + v_num) and len(desc) == len(draft), (len(desc), len(draft)))
+    check("desc_v12.txt: 1,988자(≤2,000) · 12차 실물 검증 반영(4행 소스 /tree/citation-lens · 13행 대비 표기 교정)",
+          len(desc) == 1988 and len(desc.strip()) <= 2000
+          and "소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens" in desc
+          and "#191C1D 잉크(14.80:1)" in desc and "#C94A26 주홍(테두리·포인트 4.04:1)" in desc
+          and "그라데이션·유리·둥근모서리·이모지·웹폰트·색띠 0건" in desc, len(desc))
     check("desc_v12.txt: 스크린샷 절대 URL 5개 + /design + 배포/영상/소스 URL",
           all(f"https://citation-lens.onrender.com/docs/{fn}" in desc for fn in ["mobile-home.png", "mobile-bill.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png"])
           and "https://citation-lens.onrender.com/design" in desc and "https://citation-lens.onrender.com " in desc and "https://youtu.be/KuDKS0dChlU" in desc and "github.com/wonjin990101-afk/won.jin" in desc)
@@ -609,11 +612,12 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
         rb_html = rb_m.group(1) if rb_m else ""
         det_m = re.search(r'<details class="bill-accordion" id="billAccordion">(.*?)</details>', root, re.S)
         det_html = det_m.group(1) if det_m else ""
-        check("v2.2 #revisitBar: 영수증 카드 바로 아래·<details> 밖 2문단 — 합산 담기(+48.70kWh → 409kWh · ?added=48.7) · 저장됨(localStorage) · 7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원) · 교차 티저 131곳 중 7곳(5.3%)·8배 → #crossCards",
+        check("v2.2 #revisitBar: 영수증 카드 바로 아래·<details> 밖 2문단 — 합산 담기(+48.70kWh → 409kWh · ?added=48.7) · 이 기기에 저장(기본 진입 · localStorage 단어 0건) · 7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원) · 교차 티저 131곳 중 7곳(5.3%)·8배 → #crossCards",
               bool(rb_html) and root.index('id="revisitBar"') > root.index('id="billAccordion"') and root.index('id="revisitBar"') > root.index('</details>', root.index('id="billAccordion"'))
               and root.index('id="revisitBar"') < root.index('class="actions"')
               and 'data-add-link href="/q/home-air-best-humidity?kwh=360&amp;month=12&amp;added=48.7"' in rb_html
-              and '+48.70kWh → 409kWh' in rb_html and 'data-saved="0">저장됨(localStorage)' in rb_html
+              and '+48.70kWh → 409kWh' in rb_html and 'data-saved="0">이 기기에 저장' in rb_html
+              and 'localStorage' not in rb_html and '저장됨' not in rb_html
               and '7~8월엔 같은 409kWh도' in rb_html and '+12,630원/월' in rb_html and '12월 +19,990원 대비 -7,360원' in rb_html
               and 'data-summer-link href="/q/home-air-best-humidity?kwh=360&amp;month=7&amp;added=48.7"' in rb_html
               and '공시 131개 브랜드 중 AI가 언급한 곳은 7곳(5.3%)뿐 · 1등급 안에서도 전력 8배 차이' in rb_html and 'href="#crossCards">교차 발견 3가지</a>' in rb_html)
@@ -867,7 +871,8 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
         st, ct, qa = http_text(BASE + "/q/" + SLUG_A + "?added=48.7")
         check("?added=48.7 누적 합산: 기준 408.7kWh · 보유 가전 누적 48.7kWh 포함 표기 · 409kWh(408.7 반올림) · data-saved=48.7 · 누적 비우기(data-clear-link)",
               st == 200 and "보유 가전 누적 48.7kWh 포함" in qa and 'id="kwhNow">408.7<' in qa and "(409 → " in qa
-              and 'data-saved="48.7">저장됨 +48.7kWh' in qa and 'id="clearLink" data-clear-link href="/q/home-air-best-humidity?kwh=360&amp;month=12"' in qa and "누적 비우기" in qa)
+              and 'data-saved="48.7">저장됨 +48.7kWh' in qa and 'id="clearLink" data-clear-link href="/q/home-air-best-humidity?kwh=360&amp;month=12"' in qa and "누적 비우기" in qa
+              and 'data-saved="0">이 기기에 저장' not in qa)
         st, ct, q400 = http_text(BASE + "/q/" + SLUG_A + "?kwh=400")
         check("?kwh=400: H1 '400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이' · heroLead 400kWh 갱신",
               st == 200 and "400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이" in q400 and "지난달 고지서(400kWh)로 확인" in q400 and "라벨 7,790원→고지서 +24,160원." in q400)

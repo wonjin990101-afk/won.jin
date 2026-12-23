@@ -1124,7 +1124,7 @@ function renderQuestionHtml(model, origin) {
     '<a id="addLink" data-add-link href="' + esc(rbAddHref) + '">우리 집 가전 합산에 담기 (<span id="addDetail">+' + fmt2(spec.monthly_kwh) + 'kWh → ' + afterAddKwh + 'kWh</span>)</a> · ' +
     (added
       ? '<span id="savedState" data-saved="' + added + '">저장됨 +' + added + 'kWh</span> · <a id="clearLink" data-clear-link href="' + esc(rbClearHref) + '">누적 비우기</a>'
-      : '<span id="savedState" data-saved="0">저장됨(localStorage)</span>') +
+      : '<span id="savedState" data-saved="0">이 기기에 저장</span>') +
     '<span id="resumeSlot"></span> · ' +
     '<a id="summerLink" data-summer-link href="' + esc(rbSummerHref) + '"><span id="summerLead">7~8월엔 같은 ' + summerSameKwh + 'kWh도</span> <span id="summerText">+' + fmtWon(s7.deltaBill) + '원/월</span> (<span id="summerCmp">12월 +' + fmtWon(s12.deltaBill) + '원 대비 ' + summerDiffStr + '</span>)</a>' +
     '</p>' +
@@ -1711,18 +1711,18 @@ async function renderStatesPage(origin) {
 // ── /design — 토큰·대비·모바일 규격 ───────────────────────────────────────────
 function renderDesignPage(origin) {
   const tokens = [
-    ['--paper', '#F2EEE5', '종이 바탕 — 대비 14.80:1 (ink 기준)'], ['--paper-2', '#E7E1D3', '보조 바탕'],
+    ['--paper', '#F2EEE5', '종이 바탕'], ['--paper-2', '#E7E1D3', '보조 바탕'],
     ['--card', '#FBF8F1', '영수증 카드 바탕'], ['--ink', '#191C1D', '본문 잉크 — paper 대비 14.80:1'],
-    ['--ink-2', '#3B4042', '보조 잉크 — paper 대비 10.11:1'], ['--muted', '#565C60', '주석 — paper 대비 5.32:1'],
-    ['--accent', '#C94A26', '주홍 포인트 — paper 대비 4.61:1 · accent-dark 6.18:1'], ['--accent-dark', '#9E3618', '주홍 진한 — paper 대비 6.18:1'],
+    ['--ink-2', '#3B4042', '보조 잉크 — paper 대비 9.08:1'], ['--muted', '#565C60', '주석 — paper 대비 5.86:1'],
+    ['--accent', '#C94A26', '주홍 포인트 — paper 대비 4.04:1 (테두리·포인트)'], ['--accent-dark', '#9E3618', '주홍 진한 — paper 대비 6.06:1 (본문 텍스트 · 카드 기준 6.61:1)'],
     ['--rule', '#C9C1AE', '괘선'], ['--ok', '#2F5D3A', '성공 문구']
   ].map((t) => '<div class="swatch"><i style="background:' + t[1] + '"></i>' + t[0] + '<br>' + t[1] + '<br>' + esc(t[2]) + '</div>').join('');
 
   const shots = [
-    ['/docs/mobile-home.png', 'mobile-home.png', '390×844 · 100,484 bytes', 'GET / 첫 화면 — #heroLead(2줄) → H1(3줄) → #revisit(2줄) → 슬라이더 → 영수증 카드 → #revisitBar → 액션 1행까지 844px 안'],
-    ['/docs/mobile-bill.png', 'mobile-bill.png', '390×844 · 80,942 bytes', '영수증 카드(+19,990원/월 · +239,880원) · #revisitBar · 2열 액션 5개 · A/B/C 3열 시작'],
-    ['/docs/desktop-1440.png', 'desktop-1440.png', '1440×900 · 195,094 bytes', '45/55 2단 레이아웃 — 좌: 히어로·슬라이더, 우: 영수증 카드'],
-    ['/docs/mobile-question.png', 'mobile-question.png', '390×844 · 108,477 bytes', '/q/air-purifiers-offer-value-money-ko — 질문별 H1·heroLead·meta'],
+    ['/docs/mobile-home.png', 'mobile-home.png', '390×844 · 99,873 bytes', 'GET / 첫 화면 — #heroLead(2줄) → H1(3줄) → #revisit(2줄) → 슬라이더 → 영수증 카드 → #revisitBar → 액션 1행까지 844px 안'],
+    ['/docs/mobile-bill.png', 'mobile-bill.png', '390×844 · 80,333 bytes', '영수증 카드(+19,990원/월 · +239,880원) · #revisitBar · 2열 액션 5개 · A/B/C 3열 시작'],
+    ['/docs/desktop-1440.png', 'desktop-1440.png', '1440×900 · 194,198 bytes', '45/55 2단 레이아웃 — 좌: 히어로·슬라이더, 우: 영수증 카드'],
+    ['/docs/mobile-question.png', 'mobile-question.png', '390×844 · 107,890 bytes', '/q/air-purifiers-offer-value-money-ko — 질문별 H1·heroLead·meta'],
     ['/docs/mobile-states.png', 'mobile-states.png', '390×844 · 62,547 bytes', '/states 오류 안내 블록 — role="alert" + [다시 시도] 버튼']
   ].map((s) => '<figure class="shot"><img src="' + s[0] + '" alt="' + esc(s[4] + ' — ' + s[2]) + '" loading="lazy"><figcaption>' + esc(s[1] + ' (' + s[2] + ')') + '<br>' + esc(s[4]) + '</figcaption></figure>').join('');
 
@@ -1747,7 +1747,7 @@ function renderDesignPage(origin) {
     '│ ┃ ▶ 라벨 표기(7,790원)보다 매달 +12,200원 더 청구됩니다. │',
     '│ ┃ [+] 고지서 상세 내역 · 1~5위 · 1등급 대안 모델명 열기 │  summary 44px · 하단 y=691.7',
     '├─────────────────────────────────────────┤  y=707.7',
-    '│ 우리 집 가전 합산에 담기 (+48.70kWh → 409kWh) · 저장됨(localStorage) · 7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원) │  #revisitBar 1줄 11.2px',
+    '│ 우리 집 가전 합산에 담기 (+48.70kWh → 409kWh) · 이 기기에 저장 · 7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원) │  #revisitBar 1줄 11.2px',
     '│ 공시 131개 브랜드 중 AI가 언급한 곳은 7곳(5.3%)뿐 · 1등급 안에서도 전력 8배 차이 → 교차 발견 3가지 │  #revisitBar 2줄 · 하단 y=770.7 (≤820)',
     '├─────────────────────────────────────────┤  y=780.7',
     '│ [ 1등급 대안 모델명 복사 ] [ 고지서 링크 공유 ] │  .actions 2열 · 버튼 48px · 1행 하단 y=828.7 (≤844)',
@@ -1799,7 +1799,7 @@ function renderDesignPage(origin) {
     '<tr><td>액션 2열 1행 하단</td><td>y=828.7 (top y=780.7)</td><td>844px 안</td></tr>' +
     '<tr><td>가로 넘침</td><td>scrollWidth 390 · overflow-x: clip</td><td>390</td></tr>' +
     '<tr><td>PNG IHDR</td><td>mobile-home·mobile-bill·mobile-question·mobile-states 390×844 / desktop-1440 1440×900</td><td>IHDR 일치</td></tr>' +
-    '<tr><td>파일 크기(bytes)</td><td>100,484 · 80,942 · 108,477 · 62,547 · 195,094</td><td>&gt; 0</td></tr>' +
+    '<tr><td>파일 크기(bytes)</td><td>99,873 · 80,333 · 107,890 · 62,547 · 194,198</td><td>&gt; 0</td></tr>' +
     '</tbody></table></section>' +
 
     '<section class="block" id="designAntiAI"><h2>탈-AI 체크리스트 (감점 예시 → 실측 0건 → 근거)</h2><table class="design-table"><thead><tr><th>감점 예시</th><th>실측</th><th>근거</th></tr></thead><tbody>' +

@@ -2,7 +2,7 @@
  "total": 265,
  "passed": 265,
  "failed": 0,
- "at": "2026-12-23 12:05:36",
+ "at": "2026-12-23 12:22:49",
  "results": [
   {
    "name": "금지어 0건 — server.js",
@@ -177,7 +177,7 @@
   {
    "name": "README 순서 고정: Quick Start(≤900자 위치) → API 경로 표 → 오류 분기 표 → 시각 자료 → 증거 인덱스 → A/B/C",
    "ok": true,
-   "detail": "(820, 2426, 4535, 6082, 11240, 15501)"
+   "detail": "(820, 2426, 4535, 6082, 11295, 15556)"
   },
   {
    "name": "README 배포·소스·영상 1줄 + 시각 자료(절대 URL) 1줄(절대 URL 5장 + /design)",
@@ -185,7 +185,7 @@
    "detail": ""
   },
   {
-   "name": "README 시각 자료 섹션: Markdown 절대 URL 이미지 5장 + 파일 크기(100,484 · 80,942 · 195,094 · 108,477 · 62,547) + IHDR",
+   "name": "README 시각 자료 섹션: Markdown 절대 URL 이미지 5장 + 파일 크기(99,873 · 80,333 · 194,198 · 107,890 · 62,547) + IHDR",
    "ok": true,
    "detail": ""
   },
@@ -260,9 +260,9 @@
    "detail": ""
   },
   {
-   "name": "desc_v12.txt: 1,995자(≤2,000) · §7 초안 원문과 동일(검증 건수 3자리만 갱신)",
+   "name": "desc_v12.txt: 1,988자(≤2,000) · 12차 실물 검증 반영(4행 소스 /tree/citation-lens · 13행 대비 표기 교정)",
    "ok": true,
-   "detail": "(1995, 1995)"
+   "detail": "1988"
   },
   {
    "name": "desc_v12.txt: 스크린샷 절대 URL 5개 + /design + 배포/영상/소스 URL",
@@ -432,7 +432,7 @@
   {
    "name": "주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
    "ok": true,
-   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-23T03:05:18.264Z'}, [])"
+   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-23T03:22:31.619Z'}, [])"
   },
   {
    "name": "주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
@@ -460,7 +460,7 @@
    "detail": ""
   },
   {
-   "name": "v2.2 #revisitBar: 영수증 카드 바로 아래·<details> 밖 2문단 — 합산 담기(+48.70kWh → 409kWh · ?added=48.7) · 저장됨(localStorage) · 7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원) · 교차 티저 131곳 중 7곳(5.3%)·8배 → #crossCards",
+   "name": "v2.2 #revisitBar: 영수증 카드 바로 아래·<details> 밖 2문단 — 합산 담기(+48.70kWh → 409kWh · ?added=48.7) · 이 기기에 저장(기본 진입 · localStorage 단어 0건) · 7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원) · 교차 티저 131곳 중 7곳(5.3%)·8배 → #crossCards",
    "ok": true,
    "detail": ""
   },
@@ -917,7 +917,7 @@
   {
    "name": "/docs/*.png 5종: 200 image/png · IHDR mobile-* 390×844(4장) · desktop-1440 1440×900 · 파일 크기>0",
    "ok": true,
-   "detail": "[('mobile-home.png', 200, 'image/png', (390, 844), 100484), ('mobile-bill.png', 200, 'image/png', (390, 844), 80942), ('desktop-1440.png', 200, 'image/png', (1440, 900), 195094), ('mobile-question.png', 200, 'image/png', (390, 844), 108477), ('mobile-states.png', 200, 'image/png', (390, 844), 62547)]"
+   "detail": "[('mobile-home.png', 200, 'image/png', (390, 844), 99873), ('mobile-bill.png', 200, 'image/png', (390, 844), 80333), ('desktop-1440.png', 200, 'image/png', (1440, 900), 194198), ('mobile-question.png', 200, 'image/png', (390, 844), 107890), ('mobile-states.png', 200, 'image/png', (390, 844), 62547)]"
   },
   {
    "name": "/og PNG 버킷 스냅: ?kwh=400&month=12 · 질문2 ?kwh=450&month=7 · 모르는 slug → _default.png 모두 200 image/png 1200×630",
@@ -1257,7 +1257,7 @@
   {
    "name": "스크린샷 생성 — desktop-01-landing.png",
    "ok": true,
-   "detail": "195094"
+   "detail": "194198"
   },
   {
    "name": "스크린샷 생성 — desktop-02-landing-open.png",
@@ -1267,12 +1267,12 @@
   {
    "name": "스크린샷 생성 — desktop-03-question-airpurifier.png",
    "ok": true,
-   "detail": "216605"
+   "detail": "215342"
   },
   {
    "name": "스크린샷 생성 — desktop-04-question-vacuum.png",
    "ok": true,
-   "detail": "215063"
+   "detail": "213943"
   },
   {
    "name": "스크린샷 생성 — desktop-05-states.png",
@@ -1282,7 +1282,7 @@
   {
    "name": "스크린샷 생성 — desktop-06-design.png",
    "ok": true,
-   "detail": "360965"
+   "detail": "360210"
   },
   {
    "name": "스크린샷 생성 — desktop-07-hub-air.png",
@@ -1297,7 +1297,7 @@
   {
    "name": "스크린샷 생성 — mobile-01-landing.png",
    "ok": true,
-   "detail": "100484"
+   "detail": "99873"
   },
   {
    "name": "스크린샷 생성 — mobile-02-landing-open.png",
@@ -1307,7 +1307,7 @@
   {
    "name": "스크린샷 생성 — mobile-03-question-airpurifier.png",
    "ok": true,
-   "detail": "108477"
+   "detail": "107890"
   },
   {
    "name": "스크린샷 생성 — mobile-04-states.png",
