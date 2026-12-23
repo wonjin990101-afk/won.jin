@@ -4,18 +4,18 @@
 | --- | --- | --- |
 | 가로 넘침 scrollWidth − clientWidth | 0px (scrollWidth 390) | 0px (scrollWidth 360) |
 | 최소 글꼴 (보이는 텍스트 요소) | 11px (a) | 11px (a) |
-| 최소 터치 타깃 (주요 링크·버튼·입력, n=19) | 44×44 (worst a[44×44]) | 44×44 (worst a[44×44]) |
+| 최소 터치 타깃 (주요 링크·버튼·입력, n=24) | 44×44 (worst a[44×44]) | 44×44 (worst a[44×44]) |
 | 슬라이더 #pyeongSlider 높이 | 48px (썸 48×48px CSS) | 48px |
-| #heroLead 하단 y (줄수) | 98 (3줄) | 112.3 (3줄) |
-| H1 하단 y (줄수) | 186 (4줄) | 200.3 (4줄) |
-| #revisit 하단 y | 215.5 | 229.8 |
-| #control(슬라이더) 하단 y | 318.7 (top 220.5) | 333 |
-| 판정 카드 #verdict 하단 y | 557.5 (top 323.7) | 571.8 |
-| #verdictFigure 하단 y | 413.2 | 427.5 |
-| 인라인 SVG #floorSvg 하단 y | 511.3 (top 414.2) | 525.6 |
-| 1~5위 판정표 1행 GenRank 링크 하단 y | 643.7 | 658 |
-| 1~5위 판정표 5행 하단 y | 836 | 850.3 |
-| 1~5위 판정표 5행 GenRank 링크 하단 y | 836 | 850.3 |
+| #heroLead 하단 y (줄수) | 94 (3줄) | 108.3 (3줄) |
+| H1 하단 y (줄수) | 182 (4줄) | 196.3 (4줄) |
+| #revisit 하단 y | 211.5 | 225.8 |
+| #control(슬라이더) 하단 y | 310.7 (top 216.5) | 325 |
+| 판정 카드 #verdict 하단 y | 545.5 (top 315.7) | 559.8 |
+| #verdictFigure 하단 y | 403.2 | 417.5 |
+| 인라인 SVG #floorSvg 하단 y | 501.3 (top 404.2) | 515.6 |
+| 1~5위 판정표 1행 GenRank 링크 하단 y | 631.7 | 646 |
+| 1~5위 판정표 5행 하단 y | 824 | 838.3 |
+| 1~5위 판정표 5행 GenRank 링크 하단 y | 824 | 838.3 |
 | 첫 뷰포트 844px 완결 | H1·슬라이더·판정 카드·SVG·GenRank 링크 모두 ≤844: PASS | — |
 
 ### 좌표·색·글꼴·여백 실측 (390×844)
@@ -32,13 +32,13 @@
 | 본문 글꼴 / 줄높이 | 15px / 23.25px |
 | H1 글꼴 패밀리 | Georgia |
 | main 좌우 여백 / body margin | 16px / 0px |
-| #heroLead y (top→bottom) | 56.7 → 98 |
-| H1 y (top→bottom) | 101 → 186 |
-| #revisit y (top→bottom) | 188 → 215.5 |
-| #control y (top→bottom) | 220.5 → 318.7 |
-| #verdict y (top→bottom) | 323.7 → 557.5 |
-| #floorSvg y (top→bottom) | 414.2 → 511.3 |
-| #topTable 1행 y (top→bottom) | 598.7 → 643.7 |
-| #topTable 5행 y (top→bottom) | 791 → 836 |
+| #heroLead y (top→bottom) | 52.7 → 94 |
+| H1 y (top→bottom) | 97 → 182 |
+| #revisit y (top→bottom) | 184 → 211.5 |
+| #control y (top→bottom) | 216.5 → 310.7 |
+| #verdict y (top→bottom) | 315.7 → 545.5 |
+| #floorSvg y (top→bottom) | 404.2 → 501.3 |
+| #topTable 1행 y (top→bottom) | 586.7 → 631.7 |
+| #topTable 5행 y (top→bottom) | 779 → 824 |
 
 PASS — 390×844·360×800 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 완결

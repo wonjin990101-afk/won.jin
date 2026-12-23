@@ -1,7 +1,7 @@
 'use strict';
 /* ============================================================================
  * 안 덮이는 거실 — server.js v3.0
- * AI 추천 공기청정기 실면적 판독기 (GenRank API v2 주간 판 × KEA 공시 표준사용면적 ㎡)
+ * AI 추천 공기청정기 실면적 판독기 (GenRank API v2 주간 판 × KEA 공시 표준사용면적 m²)
  * ----------------------------------------------------------------------------
  * ── 오류 분기 표 (모든 외부 호출과 화면 분기를 여기서 전부 나열한다) ────────────
  *  | 상황                                   | HTTP | 코드            | 화면/동작                                      |
@@ -64,7 +64,7 @@ const CROSS_LABEL = {
 const CROSS_QUESTION_ORDER = DEMO_QUESTIONS.map((q) => q.slug).concat(CROSS_SLUGS);
 
 const PYEONG_MIN = 5, PYEONG_MAX = 40, PYEONG_DEFAULT = 12;
-const HERO_LEAD = "GenRank AI 추천 공기청정기 실면적 판독기 — AI 답변엔 '거실용·가성비'라 적혀 있지만, 국가 공시 표준사용면적(㎡)을 우리 집 거실 바닥에 겹쳐 보면 안 덮이는 구역이 남거나 2.5배 과잉 스펙이 됩니다.";
+const HERO_LEAD = "GenRank AI 추천 공기청정기 실면적 판독기 — AI 답변엔 '거실용·가성비'라 적혀 있지만, 국가 공시 표준사용면적(m²)을 우리 집 거실 바닥에 겹쳐 보면 안 덮이는 구역이 남거나 2.5배 과잉 스펙이 됩니다.";
 
 // ── 공통 수치·문자 헬퍼 ──────────────────────────────────────────────────────
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -80,10 +80,22 @@ function shortBrand(brand, entityName) {
   const b = String(brand || '');
   if (b === '베르수니코리아' && /필립스/.test(String(entityName || ''))) return '필립스';
   if (b === '에이투지커머스' && /한경희/.test(String(entityName || ''))) return '한경희';
+  if (b === '두영실업' && /삼성/.test(String(entityName || ''))) return '삼성(제조: 두영실업)';
   return SHORT_BRAND[b] || b;
 }
 function displayNameFor(model, entityName) {
   return (shortBrand(model.brand, entityName) + ' ' + model.model).trim();
+}
+// 한국어 조사 선택 — 받침 유무(한글 음절·영문·숫자)에 따라 '이/가' 등을 고른다
+function josa(word, withB, withoutB) {
+  const s = String(word || '').trim();
+  const ch = s.slice(-1);
+  if (!ch) return withB;
+  const code = ch.charCodeAt(0);
+  if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28 !== 0) ? withB : withoutB;
+  if (/[A-Za-z]/.test(ch)) return /[aeiouAEIOUy]/.test(ch) ? withoutB : withB;
+  if (/[0-9]/.test(ch)) return withB;
+  return withB;
 }
 
 // ── GenRank 실시간 호출 (주간 판 캐시에 없는 질문·프록시용) ──────────────────────
@@ -173,14 +185,14 @@ function matchArea(entityName) {
 /** 판정 3상태 문구 — 반드시 "공시 표준사용면적 기준" 병기 */
 function verdictTexts(v, next, matchedRows) {
   if (v.state === 'under') {
-    let big = '안 덮이는 바닥 ' + fmt1(v.uncoveredM2) + '㎡(' + fmt1(v.uncoveredPyeong) + '평)';
-    let rowText = '안 덮임 ' + fmt1(v.uncoveredM2) + '㎡(' + fmt1(v.uncoveredPyeong) + '평)';
+    let big = '안 덮이는 바닥 ' + fmt1(v.uncoveredM2) + 'm²(' + fmt1(v.uncoveredPyeong) + '평)';
+    let rowText = '안 덮임 ' + fmt1(v.uncoveredM2) + 'm²(' + fmt1(v.uncoveredPyeong) + '평)';
     return { figure: big, row: rowText };
   }
   if (v.state === 'fit') {
-    return { figure: '전체 덮임 · 여유 +' + fmt1(v.surplusM2) + '㎡', row: '적정 · 여유 +' + fmt1(v.surplusM2) + '㎡' };
+    return { figure: '전체 덮임 · 여유 +' + fmt1(v.surplusM2) + 'm²', row: '적정 · 여유 +' + fmt1(v.surplusM2) + 'm²' };
   }
-  return { figure: fmt2(v.ratio) + '배 과잉 (+' + fmt1(v.surplusM2) + '㎡)', row: fmt2(v.ratio) + '배 과잉 (+' + fmt1(v.surplusM2) + '㎡)' };
+  return { figure: fmt2(v.ratio) + '배 과잉 (+' + fmt1(v.surplusM2) + 'm²)', row: fmt2(v.ratio) + '배 과잉 (+' + fmt1(v.surplusM2) + 'm²)' };
 }
 
 function verdictOf(areaM2, pyeong) {
@@ -313,18 +325,18 @@ function buildH1(pyeong, verdict, judge, nextCover, matchedRows, cross) {
   const aiLabel = judge.pos === 1 ? 'AI 1위' : 'AI 추천';
   const area = fmt1(judge.areaM2);
   if (verdict.state === 'over') {
-    return pyeong + '평(' + room + '㎡) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + '㎡)는 ' + fmt2(verdict.ratio) + '배 과잉 — ' + h1Suffix(cross);
+    return pyeong + '평(' + room + 'm²) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + 'm²)는 ' + fmt2(verdict.ratio) + '배 과잉 — ' + h1Suffix(cross);
   }
   if (verdict.state === 'fit') {
-    return pyeong + '평(' + room + '㎡) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + '㎡)는 전체 덮임 · 여유 +' + fmt1(verdict.surplusM2) + '㎡ — ' + h1Suffix(cross);
+    return pyeong + '평(' + room + 'm²) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + 'm²)는 전체 덮임 · 여유 +' + fmt1(verdict.surplusM2) + 'm² — ' + h1Suffix(cross);
   }
   if (nextCover) {
     const coverPhrase = judge.pos === 1 ? '덮이는 1위는' : '덮이는 최저 순위는';
-    return pyeong + '평(' + room + '㎡) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + '㎡)는 ' + fmt1(verdict.uncoveredM2) + '㎡가 안 덮임 — ' + coverPhrase + ' ' + nextCover.pos + "위 '" + nextCover.displayName + "'(" + fmt1(nextCover.areaM2) + '㎡)';
+    return pyeong + '평(' + room + 'm²) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + 'm²)는 ' + fmt1(verdict.uncoveredM2) + 'm²가 안 덮임 — ' + coverPhrase + ' ' + nextCover.pos + "위 '" + nextCover.displayName + "'(" + fmt1(nextCover.areaM2) + 'm²)';
   }
   const maxRow = matchedRows.slice().sort((a, b) => b.areaM2 - a.areaM2)[0];
   const gap = Math.round((verdict.roomArea - maxRow.areaM2) * 10) / 10;
-  return pyeong + '평(' + room + '㎡) 거실엔 AI 추천 매칭 ' + matchedRows.length + "개 모델 전부 미달 — 공시 최대 '" + maxRow.displayName + "'(" + fmt1(maxRow.areaM2) + '㎡)도 ' + fmt1(gap) + '㎡가 안 덮임';
+  return pyeong + '평(' + room + 'm²) 거실엔 AI 추천 매칭 ' + matchedRows.length + "개 모델 전부 미달 — 공시 최대 '" + maxRow.displayName + "'(" + fmt1(maxRow.areaM2) + 'm²)도 ' + fmt1(gap) + 'm²가 안 덮임';
 }
 
 function buildCopy(m) {
@@ -335,22 +347,22 @@ function buildCopy(m) {
   const judgeName = judge.displayName;
   const area = fmt1(judge.areaM2);
   let figure;
-  if (verdict.state === 'under') figure = fmt1(verdict.uncoveredM2) + '㎡가 안 덮임' + (nextCover ? '' : ' (매칭 ' + matchedRows.length + '개 전부 미달)');
-  else if (verdict.state === 'fit') figure = '전체 덮임 · 여유 +' + fmt1(verdict.surplusM2) + '㎡';
+  if (verdict.state === 'under') figure = fmt1(verdict.uncoveredM2) + 'm²가 안 덮임' + (nextCover ? '' : ' (매칭 ' + matchedRows.length + '개 전부 미달)');
+  else if (verdict.state === 'fit') figure = '전체 덮임 · 여유 +' + fmt1(verdict.surplusM2) + 'm²';
   else figure = fmt2(verdict.ratio) + '배 과잉';
 
-  const title = pyeong + '평 거실에 ' + (judge.pos === 1 ? 'AI 1위' : 'AI 추천') + " '" + judgeName + "' " + area + '㎡는 ' + figure + ' — 안 덮이는 거실';
+  const title = pyeong + '평 거실에 ' + (judge.pos === 1 ? 'AI 1위' : 'AI 추천') + " '" + judgeName + "' " + area + 'm²는 ' + figure + ' — 안 덮이는 거실';
   let description;
   if (verdict.state === 'over') {
-    description = pyeong + '평(' + room + '㎡) 거실에 ' + (judge.pos === 1 ? 'AI 1위 ' : 'AI 추천 ') + "'" + judgeName + "'의 공시 표준사용면적 " + area + '㎡는 ' + fmt2(verdict.ratio) + '배 과잉(+' + fmt1(verdict.surplusM2) + '㎡). 한국에너지공단 공시 면적 기준 판정.';
+    description = pyeong + '평(' + room + 'm²) 거실에 ' + (judge.pos === 1 ? 'AI 1위 ' : 'AI 추천 ') + "'" + judgeName + "'의 공시 표준사용면적 " + area + 'm²는 ' + fmt2(verdict.ratio) + '배 과잉(+' + fmt1(verdict.surplusM2) + 'm²). 한국에너지공단 공시 면적 기준 판정.';
   } else if (verdict.state === 'under') {
-    description = pyeong + '평(' + room + '㎡) 거실에 ' + (judge.pos === 1 ? 'AI 1위 ' : 'AI 추천 ') + "'" + judgeName + "'의 공시 표준사용면적 " + area + '㎡는 ' + fmt1(verdict.uncoveredM2) + '㎡가 안 덮입니다' + (nextCover ? '. 덮이는 최저 순위는 ' + nextCover.pos + '위 ' + nextCover.displayName + ' ' + fmt1(nextCover.areaM2) + '㎡.' : '. 매칭 모델 전부 미달.') + ' 한국에너지공단 공시 면적 기준.';
+    description = pyeong + '평(' + room + 'm²) 거실에 ' + (judge.pos === 1 ? 'AI 1위 ' : 'AI 추천 ') + "'" + judgeName + "'의 공시 표준사용면적 " + area + 'm²는 ' + fmt1(verdict.uncoveredM2) + 'm²가 안 덮입니다' + (nextCover ? '. 덮이는 최저 순위는 ' + nextCover.pos + '위 ' + nextCover.displayName + ' ' + fmt1(nextCover.areaM2) + 'm².' : '. 매칭 모델 전부 미달.') + ' 한국에너지공단 공시 면적 기준.';
   } else {
-    description = pyeong + '평(' + room + '㎡) 거실에 ' + (judge.pos === 1 ? 'AI 1위 ' : 'AI 추천 ') + "'" + judgeName + "'의 공시 표준사용면적 " + area + '㎡는 전체 덮임(여유 +' + fmt1(verdict.surplusM2) + '㎡). 한국에너지공단 공시 면적 기준 판정.';
+    description = pyeong + '평(' + room + 'm²) 거실에 ' + (judge.pos === 1 ? 'AI 1위 ' : 'AI 추천 ') + "'" + judgeName + "'의 공시 표준사용면적 " + area + 'm²는 전체 덮임(여유 +' + fmt1(verdict.surplusM2) + 'm²). 한국에너지공단 공시 면적 기준 판정.';
   }
   if (description.length > 160) description = description.slice(0, 157) + '…';
   const ogTitle = title;
-  const ogImageAlt = pyeong + '평 ' + room + '㎡ 거실 바닥 도면에 ' + judgeName + ' 공시 ' + area + '㎡를 겹친 결과 — ' + figure;
+  const ogImageAlt = pyeong + '평 ' + room + 'm² 거실 바닥 도면에 ' + judgeName + ' 공시 ' + area + 'm²를 겹친 결과 — ' + figure;
   const share = '[안 덮이는 거실] ' + qLabel + ' 12평 기준 판정: ' + title.replace(' — 안 덮이는 거실', '') + ' · ' + h1Suffix(cross) + '.';
   return { h1, title, description, ogTitle, ogImageAlt, share, qLabel, figure };
 }
@@ -374,26 +386,29 @@ function floorGeometry(v) {
   const cw = Math.round(ROOM.w * (1 + e) * 10) / 10;
   const ch = Math.round(ROOM.h * (1 + e) * 10) / 10;
   const cx = ROOM.x + ROOM.w / 2, cy = ROOM.y + ROOM.h / 2;
-  return { state: 'over', cover: { x: Math.round((cx - cw / 2) * 10) / 10, y: Math.round((cy - ch / 2) * 10) / 10, w: cw, h: ch }, over: true, hatch: 0, dim: null };
+  // 과잉 커버 외곽선이 SVG 좌·상단 경계에서 잘리지 않도록 x·y 를 2px 이상으로 클램핑
+  const coverX = Math.max(2, Math.round((cx - cw / 2) * 10) / 10);
+  const coverY = Math.max(2, Math.round((cy - ch / 2) * 10) / 10);
+  return { state: 'over', cover: { x: coverX, y: coverY, w: cw, h: ch }, over: true, hatch: 0, dim: null };
 }
 
 function svgTextsFor(v, judge, nextCover, matchedRows, pyeong) {
   const room = fmt1(v.roomArea);
-  const formula = '공시 ' + fmt1(judge.areaM2) + '㎡ ÷ ' + pyeong + '평 ' + room + '㎡ = ' + fmt2(v.ratio) + '배';
+  const formula = '공시 ' + fmt1(judge.areaM2) + 'm² ÷ ' + pyeong + '평 ' + room + 'm² = ' + fmt2(v.ratio) + '배';
   const note = '공시 표준사용면적 기준';
   if (v.state === 'under') {
     return {
-      kicker: '안 덮이는 바닥', big: fmt1(v.uncoveredM2) + '㎡ (' + fmt1(v.uncoveredPyeong) + '평)',
-      big2: nextCover ? '다음 순위 ' + nextCover.pos + '위 ' + fmt1(nextCover.areaM2) + '㎡' : '매칭 ' + matchedRows.length + '개 전부 미달',
-      formula, note, dimText: fmt1(v.uncoveredM2) + '㎡', desc: pyeong + '평 ' + room + '㎡ 거실 바닥에서 ' + fmt1(judge.areaM2) + '㎡ 커버를 뺀 안 덮이는 바닥 ' + fmt1(v.uncoveredM2) + '㎡'
+      kicker: '안 덮이는 바닥', big: fmt1(v.uncoveredM2) + 'm² (' + fmt1(v.uncoveredPyeong) + '평)',
+      big2: nextCover ? '다음 순위 ' + nextCover.pos + '위 ' + fmt1(nextCover.areaM2) + 'm²' : '매칭 ' + matchedRows.length + '개 전부 미달',
+      formula, note, dimText: fmt1(v.uncoveredM2) + 'm²', desc: pyeong + '평 ' + room + 'm² 거실 바닥에서 ' + fmt1(judge.areaM2) + 'm² 커버를 뺀 안 덮이는 바닥 ' + fmt1(v.uncoveredM2) + 'm²'
     };
   }
   if (v.state === 'fit') {
-    return { kicker: '전체 덮임', big: '여유 +' + fmt1(v.surplusM2) + '㎡', big2: pyeong + '평 ' + room + '㎡를 모두 덮음', formula, note, dimText: '', desc: pyeong + '평 ' + room + '㎡ 거실 바닥을 공시 ' + fmt1(judge.areaM2) + '㎡가 모두 덮음' };
+    return { kicker: '전체 덮임', big: '여유 +' + fmt1(v.surplusM2) + 'm²', big2: pyeong + '평 ' + room + 'm²를 모두 덮음', formula, note, dimText: '', desc: pyeong + '평 ' + room + 'm² 거실 바닥을 공시 ' + fmt1(judge.areaM2) + 'm²가 모두 덮음' };
   }
   return {
-    kicker: '과잉 스펙', big: fmt2(v.ratio) + '배 과잉', big2: '+' + fmt1(v.surplusM2) + '㎡ 초과', formula, note, dimText: '',
-    desc: pyeong + '평 ' + room + '㎡ 거실 바닥 대비 공시 ' + fmt1(judge.areaM2) + '㎡ 커버가 ' + fmt2(v.ratio) + '배로 벽체 밖까지 넘침'
+    kicker: '과잉 스펙', big: fmt2(v.ratio) + '배 과잉', big2: '+' + fmt1(v.surplusM2) + 'm² 초과', formula, note, dimText: '',
+    desc: pyeong + '평 ' + room + 'm² 거실 바닥 대비 공시 ' + fmt1(judge.areaM2) + 'm² 커버가 ' + fmt2(v.ratio) + '배로 벽체 밖까지 넘침'
   };
 }
 
@@ -444,7 +459,7 @@ input[type="range"]::-webkit-slider-thumb { width: 48px; height: 48px; }
 footer { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 main { padding: 0 var(--space-md); }
 main.wrap{margin:0 auto;padding:0 var(--space-md) 28px}
-.masthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:4px 0 4px;border-bottom:2px solid var(--ink)}
+.masthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:2px 0 2px;border-bottom:2px solid var(--ink)}
 .brand{font-family:Georgia,"Nanum Myeongjo","Noto Serif KR",serif;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;letter-spacing:.01em}
 .meta{margin:0 0 0 auto;font-size:11px;line-height:1.3;color:var(--muted)}
 .status-line{flex:1 1 100%;margin:0;font-size:11px;line-height:1.3;color:var(--ink-2)}
@@ -455,7 +470,7 @@ h1{font-size:17px;line-height:1.25;margin:3px 0 2px;text-wrap:balance;overflow-w
 .revisit{margin:0;font-size:11px;line-height:1.25;color:var(--ink-2)}
 .revisit-cmp{margin:2px 0 0;font-size:11px;line-height:1.3;color:var(--ink-2)}
 .revisit a,.revisit-cmp a{color:var(--accent-dark)}
-.control{margin-top:5px;padding:4px 10px 5px;border:1px solid var(--rule);background:#F7F4EC}
+.control{margin-top:5px;padding:2px 10px 3px;border:1px solid var(--rule);background:#F7F4EC}
 .control label{display:block;font-size:13px;font-weight:600;line-height:1.25}
 .control label strong{font-variant-numeric:tabular-nums}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin:0;background:transparent;touch-action:pan-y}
@@ -466,7 +481,7 @@ input[type=range]::-moz-range-thumb{width:48px;height:48px;background:var(--acce
 .ticks{display:flex;justify-content:space-between;font-size:11px;line-height:1.2;color:var(--muted);margin-top:-6px}
 .pyeong-note{margin:2px 0 0;font-size:11px;line-height:1.25;color:var(--muted)}
 .pyeong-note a{color:var(--accent-dark)}
-.verdict{margin-top:5px;border:1px solid var(--ink);border-top:5px solid var(--accent);background:var(--card);padding:4px 10px 4px}
+.verdict{margin-top:5px;border:1px solid var(--ink);border-top:5px solid var(--accent);background:var(--card);padding:2px 10px 2px}
 .v-head{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
 .v-rank{flex:1 1 100%;font-size:11px;line-height:1.25;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .v-name{font-size:14px;font-weight:700;line-height:1.2;flex:1 1 auto}
@@ -615,7 +630,7 @@ function footerHtml(slug) {
     ? ' · <a href="https://www.genrank.com/ko-kr/q/' + encodeURIComponent(slug) + '" target="_blank" rel="noopener noreferrer">GenRank 질문 원문 /ko-kr/q/' + esc(slug) + ' ↗</a>'
     : '';
   return '<footer class="foot">' +
-    '<p>출처: GenRank.com API v2 <code>/runs?language=ko&amp;weeks=1</code> · <code>/questions/{slug}/results</code> (주간 판 캐시 data/genrank-editions/) · 한국에너지공단 효율관리제도 공시(eep.energy.or.kr, ' + esc(KEA.meta.collected_at) + ' 수집 — 공기청정기 ' + fmtWon(AREA_MODELS.length) + '모델, 표준사용면적(㎡)·효율등급·월간 소비전력).' + qlink + '</p>' +
+    '<p>출처: GenRank.com API v2 <code>/runs?language=ko&amp;weeks=1</code> · <code>/questions/{slug}/results</code> (주간 판 캐시 data/genrank-editions/) · 한국에너지공단 효율관리제도 공시(eep.energy.or.kr, ' + esc(KEA.meta.collected_at) + ' 수집 — 공기청정기 ' + fmtWon(AREA_MODELS.length) + '모델, 표준사용면적(m²)·효율등급·월간 소비전력).' + qlink + '</p>' +
     '<p>GenRank.com의 공식 발표나 보증이 아니며, 순위나 브랜드를 평가·보증하지 않습니다. 판정은 공시 표준사용면적 기준입니다. · <a href="/states">/states</a> · <a href="/design">/design</a> · <a href="/sitemap.xml">sitemap</a></p>' +
     '</footer>';
 }
@@ -638,7 +653,7 @@ function statePanelHtml(code, extra) {
   return '<div class="state-panel" data-error-code="' + esc(s.en) + '" data-state="' + esc(code) + '" role="alert">' +
     '<h2>' + esc(s.title) + '</h2><p>' + esc(s.msg) + (extra ? ' ' + esc(extra) : '') + '</p>' +
     '<p class="state-code">code: ' + esc(s.en) + '</p>' +
-    '<p><a class="act" href="javascript:location.reload()" data-retry>' + esc(s.retry) + '</a> <a class="act ghost" href="/">기본 질문으로</a></p>' +
+    '<p><button type="button" class="act" data-retry>' + esc(s.retry) + '</button> <a class="act ghost" href="/">기본 질문으로</a></p>' +
     '</div>';
 }
 
@@ -754,7 +769,7 @@ function topRowHtml(r, m) {
     ? '<a class="genrank-link tl-link" href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(r.slug || '') + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank ↗</a>'
     : '<a class="genrank-link tl-link" href="https://www.genrank.com/ko-kr/q/' + encodeURIComponent(m.slug) + '" target="_blank" rel="noopener noreferrer" data-genrank-link>질문 ↗</a>';
   const meta = r.matched
-    ? '<span class="tl-area">공시 ' + fmt1(r.areaM2) + '㎡ · ' + (r.grade != null ? r.grade + '등급' : '등급 없음') + '</span> · <span class="tl-verdict" data-verdict>' + esc(vt) + '</span> · <time datetime="' + esc(m.weekStart) + '">' + esc(m.weekStart) + '</time>'
+    ? '<span class="tl-area">공시 ' + fmt1(r.areaM2) + 'm² · ' + (r.grade != null ? r.grade + '등급' : '등급 없음') + '</span> · <span class="tl-verdict" data-verdict>' + esc(vt) + '</span> · <time datetime="' + esc(m.weekStart) + '">' + esc(m.weekStart) + '</time>'
     : '<span class="tl-unmatched">KEA 모델코드 미기재(시리즈명 언급)</span> · <time datetime="' + esc(m.weekStart) + '">' + esc(m.weekStart) + '</time>';
   return '<li data-top-pos="' + r.pos + '" data-area="' + (r.matched ? r.areaM2 : '') + '" data-state="' + (v ? v.state : 'unmatched') + '">' +
     '<span class="tl-pos">' + r.pos + '위</span>' +
@@ -767,11 +782,12 @@ function topRowHtml(r, m) {
 function matchedListHtml(m) {
   const order = {};
   CROSS_QUESTION_ORDER.forEach((s, i) => { order[s] = i; });
-  const fromQuestion = m.matchedRows.map((r) => ({ qSlug: m.slug, qLabel: DEMO_BY_SLUG[m.slug] ? DEMO_BY_SLUG[m.slug].label : m.questionText, qWeek: m.weekStart, pos: r.pos, displayName: r.displayName, model: r.model, brand: r.brand, grade: r.grade, areaM2: r.areaM2, monthlyKwh: r.monthlyKwh }))
+  const fromQuestion = m.matchedRows.map((r) => ({ qSlug: m.slug, qLabel: DEMO_BY_SLUG[m.slug] ? DEMO_BY_SLUG[m.slug].label : m.questionText, qWeek: m.weekStart, pos: r.pos, slug: r.slug, displayName: r.displayName, model: r.model, brand: r.brand, grade: r.grade, areaM2: r.areaM2, monthlyKwh: r.monthlyKwh }))
     .sort((a, b) => (order[a.qSlug] - order[b.qSlug]) || (a.pos - b.pos));
   return fromQuestion.map((r) => {
     const v = verdictOf(r.areaM2, m.pyeong);
-    return '<li data-matched-model="' + esc(r.model) + '" data-area="' + r.areaM2 + '" data-state="' + v.state + '"><span class="ml-pos">' + r.pos + '위</span> <strong>' + esc(r.displayName) + '</strong> · 공시 ' + fmt1(r.areaM2) + '㎡ · ' + (r.grade != null ? r.grade + '등급' : '등급 없음') + ' · ' + fmt2(r.monthlyKwh) + 'kWh/월 · <span data-verdict data-state="' + v.state + '">' + esc(verdictTexts(v, null, null).row) + '</span></li>';
+    const href = r.slug ? 'https://www.genrank.com/ko-kr/e/' + encodeURIComponent(r.slug) : 'https://www.genrank.com/ko-kr/q/' + encodeURIComponent(m.slug);
+    return '<li data-matched-model="' + esc(r.model) + '" data-area="' + r.areaM2 + '" data-state="' + v.state + '"><span class="ml-pos">' + r.pos + '위</span> <strong>' + esc(r.displayName) + '</strong> · 공시 ' + fmt1(r.areaM2) + 'm² · ' + (r.grade != null ? r.grade + '등급' : '등급 없음') + ' · ' + fmt2(r.monthlyKwh) + 'kWh/월 · <span data-verdict data-state="' + v.state + '">' + esc(verdictTexts(v, null, null).row) + '</span> · <time datetime="' + esc(m.weekStart) + '">' + esc(m.weekStart) + '</time> · <a class="genrank-link" href="' + href + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank ↗</a></li>';
   }).join('');
 }
 
@@ -779,7 +795,7 @@ function crossCardsHtml(m) {
   const cf = m.cross;
   const gd = cf.gradeDist;
   const gradeLine = '1등급 ' + (gd[1] || 0) + ' · 2등급 ' + (gd[2] || 0) + ' · 3등급 ' + (gd[3] || 0) + ' · 4등급 ' + (gd[4] || 0);
-  const g1out = cf.grade1Outside.map((o) => esc(o.displayName) + ' ' + fmt1(o.areaM2) + '㎡(' + o.occurrences.map((x) => x.qLabel + ' ' + x.pos + '위').join('·') + ')').join(' / ');
+  const g1out = cf.grade1Outside.map((o) => esc(o.displayName) + ' ' + fmt1(o.areaM2) + 'm²(' + o.occurrences.map((x) => x.qLabel + ' ' + x.pos + '위').join('·') + ')').join(' / ');
   const weeks = cf.questions.map((q) => q.label + ' ' + q.week).join(' · ');
   const sg = cf.sameGrade2;
   const ps = cf.powerSpread;
@@ -791,12 +807,12 @@ function crossCardsHtml(m) {
     '</article>';
   const c2 = sg ? '<article class="cross-card" data-cross-fact="sameGrade2">' +
     '<h3>② 같은 2등급 안에서도 공시 면적 ' + fmt2(sg.ratio) + '배</h3>' +
-    '<p class="cross-body"><strong>' + esc(sg.min.displayName) + ' ' + fmt1(sg.min.areaM2) + '㎡(' + fmt1(sg.min.areaM2 / Matcher.PYEONG_M2) + '평)</strong> ↔ <strong>' + esc(sg.max.displayName) + ' ' + fmt1(sg.max.areaM2) + '㎡(' + fmt1(sg.max.areaM2 / Matcher.PYEONG_M2) + '평)</strong> = <strong>' + fmt2(sg.ratio) + '배</strong>(' + fmt1(sg.diffM2) + '㎡ 차이). 두 모델의 KEA 공시 효율등급은 모두 2등급입니다.</p>' +
-    '<p class="cross-meta">산식: ' + fmt1(sg.max.areaM2) + ' ÷ ' + fmt1(sg.min.areaM2) + ' = ' + fmt2(sg.ratio) + ' · ' + fmt1(sg.max.areaM2) + ' − ' + fmt1(sg.min.areaM2) + ' = ' + fmt1(sg.diffM2) + '㎡ · 상위 20위 매칭 ' + cf.distinctCount + '개 모델 중 2등급 ' + (gd[2] || 0) + '개의 최소·최대</p>' +
+    '<p class="cross-body"><strong>' + esc(sg.min.displayName) + ' ' + fmt1(sg.min.areaM2) + 'm²(' + fmt1(sg.min.areaM2 / Matcher.PYEONG_M2) + '평)</strong> ↔ <strong>' + esc(sg.max.displayName) + ' ' + fmt1(sg.max.areaM2) + 'm²(' + fmt1(sg.max.areaM2 / Matcher.PYEONG_M2) + '평)</strong> = <strong>' + fmt2(sg.ratio) + '배</strong>(' + fmt1(sg.diffM2) + 'm² 차이). 두 모델의 KEA 공시 효율등급은 모두 2등급입니다.</p>' +
+    '<p class="cross-meta">산식: ' + fmt1(sg.max.areaM2) + ' ÷ ' + fmt1(sg.min.areaM2) + ' = ' + fmt2(sg.ratio) + ' · ' + fmt1(sg.max.areaM2) + ' − ' + fmt1(sg.min.areaM2) + ' = ' + fmt1(sg.diffM2) + 'm² · 상위 20위 매칭 ' + cf.distinctCount + '개 모델 중 2등급 ' + (gd[2] || 0) + '개의 최소·최대</p>' +
     '</article>' : '';
   const c3 = ps ? '<article class="cross-card" data-cross-fact="powerSpread">' +
     '<h3>③ 면적 ' + fmt2(ps.areaMin) + '~' + fmt2(ps.areaMax) + '배 ↔ 월 전력 ' + fmt2(ps.powerMin) + '~' + fmt2(ps.powerMax) + '배</h3>' +
-    '<p class="cross-body">' + ps.candidates.map((c) => '<strong>' + esc(c.displayName) + '</strong>(' + (c.grade != null ? c.grade + '등급' : '등급 없음') + '·' + fmt1(c.areaM2) + '㎡·' + fmt2(c.monthlyKwh) + 'kWh)').join('·') + '은 <strong>' + esc(ps.base.displayName) + '</strong>(' + (ps.base.grade != null ? ps.base.grade + '등급' : '등급 없음') + '·' + fmt1(ps.base.areaM2) + '㎡·' + fmt2(ps.base.monthlyKwh) + 'kWh) 대비 면적 ' + ps.candidates.map((c) => fmt2(c.areaRatio) + '배(' + fmt1(c.areaM2) + '÷' + fmt1(ps.base.areaM2) + ')').join('·') + '지만 월 전력은 ' + ps.candidates.map((c) => fmt2(c.powerRatio) + '배(' + fmt2(c.monthlyKwh) + '÷' + fmt2(ps.base.monthlyKwh) + ')').join('·') + '입니다.</p>' +
+    '<p class="cross-body">' + ps.candidates.map((c) => '<strong>' + esc(c.displayName) + '</strong>(' + (c.grade != null ? c.grade + '등급' : '등급 없음') + '·' + fmt1(c.areaM2) + 'm²·' + fmt2(c.monthlyKwh) + 'kWh)').join('·') + '은 <strong>' + esc(ps.base.displayName) + '</strong>(' + (ps.base.grade != null ? ps.base.grade + '등급' : '등급 없음') + '·' + fmt1(ps.base.areaM2) + 'm²·' + fmt2(ps.base.monthlyKwh) + 'kWh) 대비 면적 ' + ps.candidates.map((c) => fmt2(c.areaRatio) + '배(' + fmt1(c.areaM2) + '÷' + fmt1(ps.base.areaM2) + ')').join('·') + '지만 월 전력은 ' + ps.candidates.map((c) => fmt2(c.powerRatio) + '배(' + fmt2(c.monthlyKwh) + '÷' + fmt2(ps.base.monthlyKwh) + ')').join('·') + '입니다.</p>' +
     '<p class="cross-meta">산식: 상위 20위 매칭 ' + cf.distinctCount + '개 모델 중 면적 2배 이상 &amp; 전력 배율 ≥ 면적 배율 × 2인 모델 · KEA 공시 표준사용면적·월간 소비전력(연간에너지비용 ÷ 160원/kWh ÷ 12) · 공시 ' + esc(KEA.meta.collected_at) + '</p>' +
     '</article>' : '';
   return '<section class="cross-cards" id="crossCards" aria-label="GenRank 응답 × KEA 공시 교차 발견 3카드">' +
@@ -823,7 +839,7 @@ function renderQuestionHtml(model, origin) {
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: [
       { '@type': 'Question', name: pyeong + '평 거실에 AI가 추천한 공기청정기는 바닥을 모두 덮나요?', acceptedAnswer: { '@type': 'Answer', text: copy.h1 } },
-      { '@type': 'Question', name: '판정 기준은 무엇인가요?', acceptedAnswer: { '@type': 'Answer', text: '한국에너지공단 효율관리제도 공시 표준사용면적(㎡)을 우리 집 평수 × 3.305785㎡로 나눈 배율(ratio)로 판정합니다. 1.0 미만은 안 덮임, 1.0~1.8은 적정, 1.8 초과는 과잉입니다. 공시 표준사용면적 기준이며 브랜드 품질을 평가하지 않습니다.' } }
+      { '@type': 'Question', name: '판정 기준은 무엇인가요?', acceptedAnswer: { '@type': 'Answer', text: '한국에너지공단 효율관리제도 공시 표준사용면적(m²)을 우리 집 평수 × 3.305785m²로 나눈 배율(ratio)로 판정합니다. 1.0 미만은 안 덮임, 1.0~1.8은 적정, 1.8 초과는 과잉입니다. 공시 표준사용면적 기준이며 브랜드 품질을 평가하지 않습니다.' } }
     ],
     url: origin + '/q/' + encodeURIComponent(slug), isPartOf: { '@type': 'WebSite', name: '안 덮이는 거실', url: origin + '/' }
   };
@@ -831,18 +847,18 @@ function renderQuestionHtml(model, origin) {
   const vt = verdictTexts(verdict, nextCover, m.matchedRows);
   const vNext = (() => {
     if (verdict.state === 'under') {
-      if (nextCover) return '덮는 다음 순위: ' + nextCover.pos + '위 ' + esc(nextCover.displayName) + ' (' + fmt1(nextCover.areaM2) + '㎡ · ' + fmt2(nextCover.areaM2 / (pyeong * Matcher.PYEONG_M2)) + '배)';
+      if (nextCover) return '덮는 다음 순위: ' + nextCover.pos + '위 ' + esc(nextCover.displayName) + ' (' + fmt1(nextCover.areaM2) + 'm² · ' + fmt2(nextCover.areaM2 / (pyeong * Matcher.PYEONG_M2)) + '배)';
       const maxRow = m.matchedRows.slice().sort((a, b) => b.areaM2 - a.areaM2)[0];
-      return 'AI 추천 매칭 ' + m.matchedRows.length + '개 모델 전부 미달 — 공시 최대 ' + esc(maxRow.displayName) + ' ' + fmt1(maxRow.areaM2) + '㎡';
+      return 'AI 추천 매칭 ' + m.matchedRows.length + '개 모델 전부 미달 — 공시 최대 ' + esc(maxRow.displayName) + ' ' + fmt1(maxRow.areaM2) + 'm²';
     }
     if (verdict.state === 'over') {
       if (m.fitAlternatives.length) {
         const a = m.fitAlternatives[0];
-        return '이 평수에 맞는 공시 모델: ' + esc(a.qLabel) + ' 질문 ' + a.pos + '위 ' + esc(a.displayName) + ' ' + fmt1(a.areaM2) + '㎡(' + fmt2(a.ratio) + '배) — <a href="/q/' + encodeURIComponent(a.qSlug) + '?p=' + pyeong + '">' + esc(a.qLabel) + ' 질문 보기</a>';
+        return '이 평수에 맞는 공시 모델: ' + esc(a.qLabel) + ' 질문 ' + a.pos + '위 ' + esc(a.displayName) + ' ' + fmt1(a.areaM2) + 'm²(' + fmt2(a.ratio) + '배) — <a href="/q/' + encodeURIComponent(a.qSlug) + '?p=' + pyeong + '">' + esc(a.qLabel) + ' 질문 보기</a>';
       }
       return '이 평수에 맞는 공시 모델이 AI 상위 20위 매칭 ' + m.cross.distinctCount + '개 모델에 없습니다';
     }
-    return '전체 덮임 — 공시 ' + fmt1(judge.areaM2) + '㎡가 ' + pyeong + '평 ' + fmt1(verdict.roomArea) + '㎡를 덮습니다';
+    return '전체 덮임 — 공시 ' + fmt1(judge.areaM2) + 'm²가 ' + pyeong + '평 ' + fmt1(verdict.roomArea) + 'm²를 덮습니다';
   })();
 
   const unlistedLine = (top1Match == null && top && !top1Match)
@@ -860,21 +876,21 @@ function renderQuestionHtml(model, origin) {
     '</section>';
 
   const matchedList = '<section class="block" id="matchedList" aria-label="AI 추천 1~20위 매칭 모델 목록">' +
-    '<h2>AI 추천 1~20위 중 KEA 공시 매칭 모델 ' + m.matchedRows.length + '개 <span class="h2-meta">' + pyeong + '평(' + fmt1(verdict.roomArea) + '㎡) 판정 · 측정주 ' + esc(weekStart) + '</span></h2>' +
+    '<h2>AI 추천 1~20위 중 KEA 공시 매칭 모델 ' + m.matchedRows.length + '개 <span class="h2-meta">' + pyeong + '평(' + fmt1(verdict.roomArea) + 'm²) 판정 · 측정주 ' + esc(weekStart) + '</span></h2>' +
     '<ul class="matched-list" id="matchedListUl">' + matchedListHtml(m) + '</ul></section>';
 
   const facts = '<section class="block facts" id="facts" aria-label="이 숫자가 나온 근거">' +
     '<h2>이 숫자가 나온 근거</h2>' +
-    '<p data-fact="live"><span class="fact-idx">1</span>GenRank 실시간 응답(측정주 ' + esc(weekStart) + ', ' + m.ranking.totalModels + '개 모델)에서 ' + esc(top.name) + '이 1순위 ' + top.rank1 + '/' + m.ranking.totalModels + '·언급 ' + top.models + '/' + m.ranking.totalModels + '·평균 ' + (top.avgRank == null ? '-' : top.avgRank) + '위. 공시 표준사용면적 ' + fmt1(judge.areaM2) + '㎡를 ' + pyeong + '평(' + fmt1(verdict.roomArea) + '㎡)에 겹치면 ' + fmt2(verdict.ratio) + '배 · ' + esc(vt.row) + '.' + (m.d4 ? ' cells_4w(' + esc(m.d4.from) + '~' + esc(m.d4.to) + ') 4주 언급 ' + m.d4.mentions + '/' + m.d4.trials + '회.' : '') + '</p>' +
+    '<p data-fact="live"><span class="fact-idx">1</span>GenRank 실시간 응답(측정주 ' + esc(weekStart) + ', ' + m.ranking.totalModels + '개 모델)에서 ' + esc(top.name) + josa(top.name, '이', '가') + ' 1순위 ' + top.rank1 + '/' + m.ranking.totalModels + '·언급 ' + top.models + '/' + m.ranking.totalModels + '·평균 ' + (top.avgRank == null ? '-' : top.avgRank) + '위. 공시 표준사용면적 ' + fmt1(judge.areaM2) + 'm²를 ' + pyeong + '평(' + fmt1(verdict.roomArea) + 'm²)에 겹치면 공시 ' + fmt1(judge.areaM2) + 'm² ÷ ' + pyeong + '평 ' + fmt1(verdict.roomArea) + 'm² = ' + (verdict.state === 'over' ? esc(vt.row) : (fmt2(verdict.ratio) + '배 · ' + esc(vt.row))) + '.' + (m.d4 ? ' 최근 4주(' + esc(m.d4.from) + '~' + esc(m.d4.to) + ') 언급 ' + m.d4.mentions + '/' + m.d4.trials + '회.' : '') + '</p>' +
     '<p data-fact="grade1"><span class="fact-idx">2</span>' + esc(h1Suffix(m.cross)) + ' — KEA 공기청정기 전체 ' + fmtWon(m.cross.kea.total) + '개 중 1등급은 ' + fmtWon(m.cross.kea.grade1) + '개(' + fmt1(m.cross.kea.grade1SharePct) + '%).</p>' +
-    '<p data-fact="weekly"><span class="fact-idx">3</span>' + (m.prevCmp ? '전주(' + esc(m.prevCmp.prevWeek) + ') 대비 ' + pyeong + '평 커버 가능 매칭 모델 ' + m.prevCmp.prevCover + '→' + m.prevCmp.curCover + '개 · 1위 ' + (m.prevCmp.topSame ? '유지' : '변동') + '. ' : '') + '평수 저장(localStorage ttg.pyeong)과 주간 판 갱신으로 다시 찾아옵니다.</p>' +
+    '<p data-fact="weekly"><span class="fact-idx">3</span>' + (m.prevCmp ? '전주(' + esc(m.prevCmp.prevWeek) + ') 대비 ' + pyeong + '평 커버 가능 매칭 모델 ' + m.prevCmp.prevCover + '→' + m.prevCmp.curCover + '개 · 1위 ' + (m.prevCmp.topSame ? '유지' : '변동') + '. ' : '') + '이 기기에 평수 저장과 주간 판 갱신으로 다시 찾아옵니다.</p>' +
     '</section>';
 
-  const defense = '<section class="block defense" id="defense" aria-label="방어 문장">' +
+  const defense = '<section class="block defense" id="defense" aria-label="서비스 안내">' +
     '<h2>이 서비스가 하는 일</h2>' +
     '<p data-defense="api">AI 추천 1~5위 모델과 순위(그리고 1~20위 매칭 모델 목록·커버 가능 다음 순위·과잉 배수·1등급 ' + m.cross.grade1Count + '개 집계)는 모두 GenRank API 응답(responses[].entities[]의 모델명·rank)에서 나오며, 응답의 추천 모델 순위가 바뀌면 판정과 덮이는 1위가 전면 재계산됩니다. 주간 판은 data/genrank-editions/' + esc(statusInfo.cacheEdition || '') + '.json 에 저장하고 /runs?language=ko&amp;weeks=1 로 새 주 완료를 확인하면 자동으로 다시 받습니다.</p>' +
-    '<p data-defense="nonoverlap">이 서비스는 한국에너지공단 효율관리제도 공시의 표준사용면적(㎡)·효율등급·월간 소비전력(kWh)만 사용합니다. 제조사 외형 치수·설치 설명서·가격은 쓰지 않습니다. 판정은 공시 표준사용면적 기준의 평수 대비 배율(ratio)이며 브랜드 품질 평가가 아닙니다.</p>' +
-    '<p data-defense="novelty">평수 슬라이더 하나로 공시 표준사용면적을 우리 집 거실 바닥 도면에 겹쳐 "안 덮이는 바닥 ㎡"를 보여 줍니다. ratio = 공시 표준사용면적 ÷ (평수 × 3.305785) · 1.0 미만 안 덮임 · 1.0~1.8 적정 · 1.8 초과 과잉. 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개, 같은 2등급 안에서도 공시 면적은 4.85배 차이입니다.</p>' +
+    '<p data-defense="nonoverlap">이 서비스는 한국에너지공단 효율관리제도 공시의 표준사용면적(m²)·효율등급·월간 소비전력(kWh)만 사용합니다. 제조사 외형 치수·설치 설명서·가격은 쓰지 않습니다. 판정은 공시 표준사용면적 기준의 평수 대비 배율(ratio)이며 브랜드 품질 평가가 아닙니다.</p>' +
+    '<p data-defense="novelty">평수 슬라이더 하나로 공시 표준사용면적을 우리 집 거실 바닥 도면에 겹쳐 "안 덮이는 바닥 m²"를 보여 줍니다. ratio = 공시 표준사용면적 ÷ (평수 × 3.305785) · 1.0 미만 안 덮임 · 1.0~1.8 적정 · 1.8 초과 과잉. 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개, 같은 2등급 안에서도 공시 면적은 4.85배 차이입니다.</p>' +
     '</section>';
 
   const body =
@@ -884,29 +900,29 @@ function renderQuestionHtml(model, origin) {
     '<section class="hero">' +
     '<p class="hero-lead" id="heroLead">' + esc(HERO_LEAD) + '</p>' +
     '<h1 id="h1" data-h1>' + esc(copy.h1) + '</h1>' +
-    '<p class="revisit" id="revisit">측정주 <time datetime="' + esc(weekStart) + '">' + esc(weekStart) + '</time>' + (m.prevCmp ? ' · 지난주 ' + esc(m.prevCmp.prevWeek) + ' 판과 비교' : '') + ' · 새 측정주 나오면 자동 갱신</p>' +
+    '<p class="revisit" id="revisit">측정주 <time datetime="' + esc(weekStart) + '">' + esc(weekStart) + '</time>' + (m.prevCmp ? ' · 지난주 ' + esc(m.prevCmp.prevWeek) + ' 판 대비 변동' : '') + ' · 새 측정주 나오면 자동 갱신</p>' +
     '</section>' +
 
     '<section class="control" id="control" aria-labelledby="controlLabel">' +
     '<form method="get" action="/q/' + encodeURIComponent(slug) + '" id="pyeongForm">' +
-    '<label id="controlLabel" for="pyeongSlider">우리 집 설치 공간 평수: <strong id="pyeongNow">' + pyeong + '평</strong> (<span id="roomArea">' + fmt1(verdict.roomArea) + '㎡</span>)</label>' +
+    '<label id="controlLabel" for="pyeongSlider">우리 집 설치 공간 평수: <strong id="pyeongNow">' + pyeong + '평</strong> (<span id="roomArea">' + fmt1(verdict.roomArea) + 'm²</span>)</label>' +
     '<input type="range" id="pyeongSlider" name="p" min="' + PYEONG_MIN + '" max="' + PYEONG_MAX + '" step="1" value="' + pyeong + '" aria-valuemin="' + PYEONG_MIN + '" aria-valuemax="' + PYEONG_MAX + '" aria-valuenow="' + pyeong + '" aria-valuetext="' + pyeong + '평 ' + fmt1(verdict.roomArea) + '제곱미터">' +
     '<div class="ticks" aria-hidden="true"><span>5평</span><span>12평</span><span>20평</span><span>28평</span><span>40평</span></div>' +
     '<noscript><button type="submit" class="act ghost">이 평수로 다시 판정</button></noscript>' +
-    '<p class="pyeong-note" id="pyeongNote">1평 = 3.305785㎡ · <span id="savedState" data-saved="0">이 기기에 저장</span><span id="resumeSlot"></span></p>' +
+    '<p class="pyeong-note" id="pyeongNote">1평 = 3.305785m² · <span id="savedState" data-saved="0">이 기기에 저장</span><span id="resumeSlot"></span></p>' +
     '</form>' +
     '</section>' +
 
     '<article class="verdict" id="verdict" data-state="' + verdict.state + '" aria-label="실면적 판정 카드">' +
     '<div class="v-head">' +
-    '<span class="v-rank" id="verdictRank">' + judge.pos + '위 · 공시 표준사용면적 ' + fmt1(judge.areaM2) + '㎡ · ' + (judge.grade != null ? judge.grade + '등급' : '등급 없음') + ' · 월 ' + fmt2(judge.monthlyKwh) + 'kWh</span>' +
+    '<span class="v-rank" id="verdictRank">' + judge.pos + '위 · 공시 표준사용면적 ' + fmt1(judge.areaM2) + 'm² · ' + (judge.grade != null ? judge.grade + '등급' : '등급 없음') + ' · 월 ' + fmt2(judge.monthlyKwh) + 'kWh</span>' +
     '<span class="v-name" id="verdictName">' + esc(judge.displayName) + '</span>' +
     '<a class="genrank-link" id="verdictLink" href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(judge.slug || '') + '" target="_blank" rel="noopener noreferrer" data-genrank-link>GenRank ↗</a>' +
     '</div>' +
     unlistedLine +
     '<p class="v-figure" id="verdictFigure" data-state="' + verdict.state + '">' + esc(vt.figure) + '</p>' +
     floorSvgHtml(m) +
-    '<p class="v-formula" id="verdictFormula">공시 표준사용면적 기준 · 공시 ' + fmt1(judge.areaM2) + '㎡ ÷ ' + pyeong + '평(' + fmt1(verdict.roomArea) + '㎡) = ' + fmt2(verdict.ratio) + '배</p>' +
+    '<p class="v-formula" id="verdictFormula">공시 표준사용면적 기준 · 공시 ' + fmt1(judge.areaM2) + 'm² ÷ ' + pyeong + '평(' + fmt1(verdict.roomArea) + 'm²) = ' + fmt2(verdict.ratio) + '배</p>' +
     '<p class="v-next" id="verdictNext">' + vNext + '</p>' +
     '</article>' +
 
@@ -964,7 +980,7 @@ function renderErrorPage(code, status, origin) {
   const body = masthead('') +
     '<main class="wrap"><h1>' + esc(s.title) + '</h1>' + statePanelHtml(code, '') +
     '<p class="presets-line">' + DEMO_QUESTIONS.map((q) => '<a href="/q/' + q.slug + '">' + esc(q.short) + '</a>').join(' · ') + '</p>' +
-    footerHtml() + '</main>';
+    footerHtml() + '</main>' + '<script src="/app.js"></script>';
   return pageShell({ title: s.title + ' | 안 덮이는 거실', description: s.msg, page: 'error', body, origin, noindex: true });
 }
 
@@ -992,21 +1008,21 @@ async function renderOgSvg(slug, pyeong) {
     state = v.state; areaM2 = m.judge.areaM2;
     titleLines = wrapSvgText(m.copy.h1, 26, 3);
     if (v.state === 'under') {
-      bigText = '안 덮이는 바닥 ' + fmt1(v.uncoveredM2) + '㎡(' + fmt1(v.uncoveredPyeong) + '평)';
-      subText = m.nextCover ? '덮는 다음 순위 ' + m.nextCover.pos + '위 ' + m.nextCover.displayName + ' ' + fmt1(m.nextCover.areaM2) + '㎡' : '매칭 모델 전부 미달';
+      bigText = '안 덮이는 바닥 ' + fmt1(v.uncoveredM2) + 'm²(' + fmt1(v.uncoveredPyeong) + '평)';
+      subText = m.nextCover ? '덮는 다음 순위 ' + m.nextCover.pos + '위 ' + m.nextCover.displayName + ' ' + fmt1(m.nextCover.areaM2) + 'm²' : '매칭 모델 전부 미달';
     } else if (v.state === 'fit') {
-      bigText = '전체 덮임 · 여유 +' + fmt1(v.surplusM2) + '㎡';
-      subText = m.judge.displayName + ' 공시 ' + fmt1(m.judge.areaM2) + '㎡';
+      bigText = '전체 덮임 · 여유 +' + fmt1(v.surplusM2) + 'm²';
+      subText = m.judge.displayName + ' 공시 ' + fmt1(m.judge.areaM2) + 'm²';
     } else {
-      bigText = fmt2(v.ratio) + '배 과잉 (+' + fmt1(v.surplusM2) + '㎡)';
-      subText = m.judge.displayName + ' 공시 ' + fmt1(m.judge.areaM2) + '㎡ vs ' + pyeong + '평 ' + fmt1(v.roomArea) + '㎡';
+      bigText = fmt2(v.ratio) + '배 과잉 (+' + fmt1(v.surplusM2) + 'm²)';
+      subText = m.judge.displayName + ' 공시 ' + fmt1(m.judge.areaM2) + 'm² vs ' + pyeong + '평 ' + fmt1(v.roomArea) + 'm²';
     }
-    meta1 = m.questionText + ' · 우리 집 ' + pyeong + '평(' + fmt1(v.roomArea) + '㎡) 기준 · 공시 표준사용면적 기준';
+    meta1 = m.questionText + ' · 우리 집 ' + pyeong + '평(' + fmt1(v.roomArea) + 'm²) 기준 · 공시 표준사용면적 기준';
     meta2 = '측정주 ' + (m.weekStart || '') + ' · KEA 공기청정기 ' + fmtWon(AREA_MODELS.length) + '모델 · ' + h1Suffix(m.cross);
   } else {
     titleLines = ['안 덮이는 거실'];
-    meta1 = 'GenRank AI 추천 공기청정기 × 한국에너지공단 공시 표준사용면적(㎡)';
-    meta2 = '평수 슬라이더 하나로 안 덮이는 바닥 ㎡를 판독합니다';
+    meta1 = 'GenRank AI 추천 공기청정기 × 한국에너지공단 공시 표준사용면적(m²)';
+    meta2 = '평수 슬라이더 하나로 안 덮이는 바닥 m²를 판독합니다';
   }
   // 작은 방 바닥 도면
   const rg = (m && m.ok && !m.unmatchedAll) ? floorGeometry(m.verdict) : { state: 'over', cover: { x: ROOM.x, y: ROOM.y, w: ROOM.w, h: ROOM.h }, hatch: 0, over: false };
@@ -1045,7 +1061,7 @@ async function renderStatesPage(origin) {
   if (m1.ok && !m1.unmatchedAll) {
     add(1, '정상 — ' + m1.pyeong + '평 · ' + m1.judge.displayName,
       '<div class="state-panel" data-state="normal" data-ratio="' + fmt2(m1.verdict.ratio) + '"><h2>' + esc(m1.copy.h1) + '</h2>' +
-      '<p>공시 표준사용면적 ' + fmt1(m1.judge.areaM2) + '㎡ ÷ ' + m1.pyeong + '평 ' + fmt1(m1.verdict.roomArea) + '㎡ = ' + fmt2(m1.verdict.ratio) + '배 · ' + esc(verdictTexts(m1.verdict, m1.nextCover, m1.matchedRows).figure) + '</p>' +
+      '<p>공시 표준사용면적 ' + fmt1(m1.judge.areaM2) + 'm² ÷ ' + m1.pyeong + '평 ' + fmt1(m1.verdict.roomArea) + 'm² = ' + fmt2(m1.verdict.ratio) + '배 · ' + esc(verdictTexts(m1.verdict, m1.nextCover, m1.matchedRows).figure) + '</p>' +
       '<p>1~5위 판정표 ' + m1.rows.slice(0, 5).length + '행 · 교차 카드 3종 · 매칭 모델 ' + m1.matchedRows.length + '개 · 측정주 ' + esc(m1.weekStart) + '</p></div>');
   }
   // 2 판정 3상태 (안 덮임 / 적정 / 과잉)
@@ -1055,9 +1071,9 @@ async function renderStatesPage(origin) {
   if (mUnder.ok && !mUnder.unmatchedAll) {
     const uv = mUnder.verdict;
     add(2, '판정 3상태 — 안 덮임 · 적정 · 과잉 (ratio = 공시 표준사용면적 ÷ (평수 × 3.305785))',
-      '<div class="state-panel" data-state="under"><h2>① 안 덮임 — ' + esc(mUnder.judge.displayName) + ' ' + fmt1(mUnder.judge.areaM2) + '㎡ @ ' + mUnder.pyeong + '평 → ' + fmt2(uv.ratio) + '배</h2><p>' + esc(verdictTexts(uv, mUnder.nextCover, mUnder.matchedRows).figure) + ' · ' + (mUnder.nextCover ? '덮는 다음 순위 ' + mUnder.nextCover.pos + '위 ' + esc(mUnder.nextCover.displayName) + ' (' + fmt1(mUnder.nextCover.areaM2) + '㎡)' : '매칭 모델 전부 미달') + '</p></div>' +
-      '<div class="state-panel" data-state="fit"><h2>② 적정 — ' + (fitJudge ? esc(fitJudge.displayName) + ' ' + fmt1(fitJudge.areaM2) + '㎡ @ 12평 → ' + fmt2(verdictOf(fitJudge.areaM2, 12).ratio) + '배' : '') + '</h2><p>' + (fitJudge ? esc(verdictTexts(verdictOf(fitJudge.areaM2, 12)).figure) + ' · 1.0 ≤ ratio ≤ 1.8' : '') + '</p></div>' +
-      '<div class="state-panel" data-state="over"><h2>③ 과잉 — ' + esc(m1.judge.displayName) + ' ' + fmt1(m1.judge.areaM2) + '㎡ @ 12평 → ' + fmt2(m1.verdict.ratio) + '배</h2><p>' + esc(verdictTexts(m1.verdict).figure) + ' + 소형 대안 안내(이 평수에 맞는 공시 모델 ' + (m1.fitAlternatives[0] ? esc(m1.fitAlternatives[0].displayName) + ' ' + fmt1(m1.fitAlternatives[0].areaM2) + '㎡' : '없음') + ')</p></div>');
+      '<div class="state-panel" data-state="under"><h2>① 안 덮임 — ' + esc(mUnder.judge.displayName) + ' ' + fmt1(mUnder.judge.areaM2) + 'm² @ ' + mUnder.pyeong + '평 → ' + fmt2(uv.ratio) + '배</h2><p>' + esc(verdictTexts(uv, mUnder.nextCover, mUnder.matchedRows).figure) + ' · ' + (mUnder.nextCover ? '덮는 다음 순위 ' + mUnder.nextCover.pos + '위 ' + esc(mUnder.nextCover.displayName) + ' (' + fmt1(mUnder.nextCover.areaM2) + 'm²)' : '매칭 모델 전부 미달') + '</p></div>' +
+      '<div class="state-panel" data-state="fit"><h2>② 적정 — ' + (fitJudge ? esc(fitJudge.displayName) + ' ' + fmt1(fitJudge.areaM2) + 'm² @ 12평 → ' + fmt2(verdictOf(fitJudge.areaM2, 12).ratio) + '배' : '') + '</h2><p>' + (fitJudge ? esc(verdictTexts(verdictOf(fitJudge.areaM2, 12)).figure) + ' · 1.0 ≤ ratio ≤ 1.8' : '') + '</p></div>' +
+      '<div class="state-panel" data-state="over"><h2>③ 과잉 — ' + esc(m1.judge.displayName) + ' ' + fmt1(m1.judge.areaM2) + 'm² @ 12평 → ' + fmt2(m1.verdict.ratio) + '배</h2><p>' + esc(verdictTexts(m1.verdict).figure) + ' + 소형 대안 안내(이 평수에 맞는 공시 모델 ' + (m1.fitAlternatives[0] ? esc(m1.fitAlternatives[0].displayName) + ' ' + fmt1(m1.fitAlternatives[0].areaM2) + 'm²' : '없음') + ')</p></div>');
   }
   // 3 경계값
   const m30 = await buildQuestionModel(DEFAULT_SLUG, { p: 30 });
@@ -1070,12 +1086,12 @@ async function renderStatesPage(origin) {
     '<div class="state-panel" data-state="boundary"><h2>' + esc(m30.copy.h1) + '</h2><p>' + esc(m31.copy.h1) + '</p><p>' + esc(m35.copy.h1) + '</p><p>' + esc(mv7.copy.h1) + '</p><p>' + esc(mv8.copy.h1) + '</p><p>' + esc(mv20.copy.h1) + '</p></div>');
   // 4 과잉 소형 대안
   add(4, '과잉 소형 대안 안내 (12평 거실용 대형)',
-    '<div class="state-panel" data-state="over-alt"><h2>2.53배 과잉 (+' + fmt1(m1.verdict.surplusM2) + '㎡) → 이 평수에 맞는 공시 모델</h2><p>' +
-    m1.fitAlternatives.slice(0, 4).map((a) => esc(a.qLabel) + ' 질문 ' + a.pos + '위 ' + esc(a.displayName) + ' ' + fmt1(a.areaM2) + '㎡ (' + fmt2(a.ratio) + '배)').join(' · ') + '</p><p><a href="/q/' + encodeURIComponent(m1.fitAlternatives[0].qSlug) + '?p=12">' + esc(m1.fitAlternatives[0].qLabel) + ' 질문으로 이동 →</a></p></div>');
+    '<div class="state-panel" data-state="over-alt"><h2>2.53배 과잉 (+' + fmt1(m1.verdict.surplusM2) + 'm²) → 이 평수에 맞는 공시 모델</h2><p>' +
+    m1.fitAlternatives.slice(0, 4).map((a) => esc(a.qLabel) + ' 질문 ' + a.pos + '위 ' + esc(a.displayName) + ' ' + fmt1(a.areaM2) + 'm² (' + fmt2(a.ratio) + '배)').join(' · ') + '</p><p><a href="/q/' + encodeURIComponent(m1.fitAlternatives[0].qSlug) + '?p=12">' + esc(m1.fitAlternatives[0].qLabel) + ' 질문으로 이동 →</a></p></div>');
   // 5 KEA 표준사용면적 미공시 모델 안내 (구 '비가전(KEA 미커버)' 문구 치환)
   add(5, 'KEA 표준사용면적 미공시 모델 안내',
     '<div class="state-panel" data-state="kea-unlisted"><h2>KEA 표준사용면적 미공시 모델 안내</h2>' +
-    '<p>AI 추천 1위 "' + esc(mUnder.top.name) + '" — KEA 모델코드 미기재(시리즈명 언급). 국가 공시에 이 모델명의 표준사용면적이 없어 추정하지 않고, 코드가 정확히 일치하는 최상위 ' + mUnder.judge.pos + '위 "' + esc(mUnder.judge.displayName) + '"(' + fmt1(mUnder.judge.areaM2) + '㎡)를 첫 판정 카드로 보여 줍니다.</p>' +
+    '<p>AI 추천 1위 "' + esc(mUnder.top.name) + '" — KEA 모델코드 미기재(시리즈명 언급). 국가 공시에 이 모델명의 표준사용면적이 없어 추정하지 않고, 코드가 정확히 일치하는 최상위 ' + mUnder.judge.pos + '위 "' + esc(mUnder.judge.displayName) + '"(' + fmt1(mUnder.judge.areaM2) + 'm²)를 첫 판정 카드로 보여 줍니다.</p>' +
     '<p>미일치 모델은 "KEA 모델코드 미기재(시리즈명 언급)" 뱃지와 질문 링크로 분리합니다. — <a href="/q/air-purifiers-offer-value-money-ko">/q/air-purifiers-offer-value-money-ko 에서 확인 →</a></p></div>');
   // 6 API 지연/오류
   add(6, 'API 지연/오류 (TIMEOUT · UPSTREAM_ERROR · 429)',
@@ -1100,7 +1116,7 @@ async function renderStatesPage(origin) {
   const body = masthead('2026-12-20') +
     '<main class="wrap"><h1>/states — 10개 상태 분기</h1>' +
     '<p class="sub">정상 · 판정 3상태 · 경계값 · 과잉 소형 대안 · KEA 표준사용면적 미공시 모델 안내 · API 지연/오류 · 빈 응답 · KEA 미매칭 뱃지 · 404 · 오프라인 캐시 폴백(STALE_CACHE)</p>' +
-    blocks.join('') + footerHtml() + '</main>';
+    blocks.join('') + footerHtml() + '</main>' + '<script src="/app.js"></script>';
   return pageShell({ title: '/states — 10개 상태 분기 | 안 덮이는 거실', description: '안 덮이는 거실이 처리하는 10개 상태: 정상·판정 3상태·경계값·과잉 소형 대안·KEA 표준사용면적 미공시·API 오류·빈 응답·KEA 미매칭·404·오프라인 캐시 폴백', canonical: origin + '/states', page: 'states', body, origin });
 }
 
@@ -1145,25 +1161,25 @@ function renderDesignPage(origin) {
     '│ 안 덮이는 거실  GenRank 2026-12-20주 캐시 · KEA 공기청정기 2,342모델 │  .masthead 11px',
     '├─────────────────────────────────────────┤',
     '│ GenRank AI 추천 공기청정기 실면적 판독기 — AI 답변엔 │  #heroLead 11px/1.3',
-    '│ 거실용·가성비라 적혀 있지만, 국가 공시 표준사용면적(㎡)을 … │',
-    '│ 12평(39.7㎡) 거실에 AI 1위  LG AS305DWWA (공시 100.4㎡)는 │  H1 18px/1.28',
+    '│ 거실용·가성비라 적혀 있지만, 국가 공시 표준사용면적(m²)을 … │',
+    '│ 12평(39.7m²) 거실에 AI 1위  LG AS305DWWA (공시 100.4m²)는 │  H1 18px/1.28',
     '│ 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개 │',
-    '│ 측정주 2026-12-20 · 지난주 2026-12-13 판과 비교 · 새 측정주 나오면 자동 갱신 │  #revisit 11px',
+    '│ 측정주 2026-12-20 · 지난주 2026-12-13 판 대비 변동 · 새 측정주 나오면 자동 갱신 │  #revisit 11px',
     '├─────────────────────────────────────────┤',
-    '│ 우리 집 설치 공간 평수: 12평 (39.7㎡)      │  #control 13px',
+    '│ 우리 집 설치 공간 평수: 12평 (39.7m²)      │  #control 13px',
     '│ [========●==========================]    │  #pyeongSlider 48px · 썸 48×48px',
     '│ 5평      12평      20평      28평      40평 │  .ticks 11px',
     '├─────────────────────────────────────────┤',
-    '│ 1위 · 공시 표준사용면적 100.4㎡ · 2등급 · 월 13.54kWh  │  .v-rank 11px',
+    '│ 1위 · 공시 표준사용면적 100.4m² · 2등급 · 월 13.54kWh  │  .v-rank 11px',
     '│ LG AS305DWWA                        GenRank ↗ │  #verdictName 14px · 링크 44px',
-    '│ 2.53배 과잉 (+60.7㎡)                    │  #verdictFigure 20px · #9E3618',
+    '│ 2.53배 과잉 (+60.7m²)                    │  #verdictFigure 20px · #9E3618',
     '│ [방 바닥 점선 도면 96×72 + 주홍 커버 사각형 외곽선 확장] │  #floorSvg viewBox 0 0 340 110',
-    '│ 공시 표준사용면적 기준 · 공시 100.4㎡ ÷ 12평(39.7㎡) = 2.53배 │',
-    '│ 이 평수에 맞는 공시 모델: 가성비 질문 9위 삼성 AP70F06103RTD 61.0㎡(1.54배) │',
+    '│ 공시 표준사용면적 기준 · 공시 100.4m² ÷ 12평(39.7m²) = 2.53배 │',
+    '│ 이 평수에 맞는 공시 모델: 가성비 질문 9위 삼성 AP70F06103RTD 61.0m²(1.54배) │',
     '├─────────────────────────────────────────┤',
     '│ AI 추천 1~5위 실면적 판정표  측정주 2026-12-20 │  #topTable',
     '│ 1위 LG 퓨리케어 360° 플러스 AS305DWWA  GenRank ↗  [44px] │',
-    '│     공시 100.4㎡ · 2등급 · 2.53배 과잉 (+60.7㎡) · 2026-12-20 │  5행 × 44px',
+    '│     공시 100.4m² · 2등급 · 2.53배 과잉 (+60.7m²) · 2026-12-20 │  5행 × 44px',
     '│ 2위 쿠쿠 인스퓨어 헤리티지  질문 ↗  KEA 모델코드 미기재(시리즈명 언급) │',
     '└─────────────────────────────────────────┘  scrollWidth 390 · overflow-x: clip',
     '실측: node scripts/phone-audit.cjs (390×844 · 360×800) · README 상단 표와 1px 일치'
@@ -1195,8 +1211,8 @@ function renderDesignPage(origin) {
     '<section class="block"><h2>타이포·레이아웃</h2><table class="design-table"><tbody>' +
     '<tr><th>제목</th><td>Georgia / Nanum Myeongjo / Noto Serif KR (시스템) · H1 18px/1.28(≤390px 17px) · 3~4줄</td></tr>' +
     '<tr><th>본문</th><td>Apple SD Gothic Neo / Malgun Gothic / Noto Sans KR · 15px · line-height 1.55 · 768px 이상 16px · 최소 글꼴 11px</td></tr>' +
-    '<tr><th>#heroLead</th><td>11px/1.3 · GenRank AI 추천 공기청정기 실면적 판독기 — AI 답변엔 \'거실용·가성비\'라 적혀 있지만, 국가 공시 표준사용면적(㎡)을 우리 집 거실 바닥에 겹쳐 보면 안 덮이는 구역이 남거나 2.5배 과잉 스펙이 됩니다.</td></tr>' +
-    '<tr><th>#verdictFigure</th><td>20px/1.2 (≤390px 19px) · #9E3618 · 숫자 tabular-nums — 2.53배 과잉 (+60.7㎡) / 안 덮이는 바닥 14.9㎡(4.5평) / 전체 덮임 · 여유 +21.3㎡</td></tr>' +
+    '<tr><th>#heroLead</th><td>11px/1.3 · GenRank AI 추천 공기청정기 실면적 판독기 — AI 답변엔 \'거실용·가성비\'라 적혀 있지만, 국가 공시 표준사용면적(m²)을 우리 집 거실 바닥에 겹쳐 보면 안 덮이는 구역이 남거나 2.5배 과잉 스펙이 됩니다.</td></tr>' +
+    '<tr><th>#verdictFigure</th><td>20px/1.2 (≤390px 19px) · #9E3618 · 숫자 tabular-nums — 2.53배 과잉 (+60.7m²) / 안 덮이는 바닥 14.9m²(4.5평) / 전체 덮임 · 여유 +21.3m²</td></tr>' +
     '<tr><th>#floorSvg</th><td>인라인 &lt;svg viewBox="0 0 340 110"&gt; · 방 바닥 점선(96×72 = 4:3) + 주홍 커버 사각형 #C94A26(투명도 .22) + &lt;pattern id="uncovered"&gt; 사선 빗금 + 과잉 외곽선(dasharray 5 3) + 치수선</td></tr>' +
     '<tr><th>1~5위 판정표</th><td>#topTable 5행 × 44px · 각 행 GenRank 링크(data-genrank-link, 44px) + 측정주 &lt;time&gt; 직접 배치 · 미매칭은 "KEA 모델코드 미기재(시리즈명 언급)" 뱃지 + 질문 링크</td></tr>' +
     '<tr><th>간격 토큰</th><td>--space-xs 8px · --space-sm 12px · --space-md 16px · --space-lg 28px · main 좌우 여백 16px</td></tr>' +
@@ -1236,8 +1252,8 @@ function renderSitemap(origin) {
 
 // ── HTTP 서버 ────────────────────────────────────────────────────────────────
 const STATIC_ALLOW = new Set(['/app.js', '/styles/tokens.css', '/favicon.svg',
-  '/docs/mobile-home.png', '/docs/mobile-question.png', '/docs/mobile-scroll.png', '/docs/desktop-1440.png', '/docs/mobile-states.png']);
-const MIME = { '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png' };
+  '/docs/mobile-home.png', '/docs/mobile-question.png', '/docs/mobile-scroll.png', '/docs/desktop-1440.png', '/docs/mobile-states.png', '/docs/phone-audit.txt']);
+const MIME = { '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 const OG_PNG_DIR = path.join(ROOT, 'og');
 const OG_PNG_PYEONG = [5, 12, 20, 30, 35, 40];
 function ogPngNearest(p) {
@@ -1346,7 +1362,7 @@ async function handle(req, res) {
     if (!model.ok) {
       if (model.code === 'NOT_FOUND') return send(res, 404, renderErrorPage('NOT_FOUND', 404, origin));
       if (model.code === 'EMPTY') {
-        return send(res, 200, pageShell({ title: '빈 응답 | 안 덮이는 거실', page: 'empty', body: masthead('') + '<main class="wrap"><h1>GenRank 응답이 비어 있습니다</h1>' + statePanelHtml('EMPTY', '') + questionNavHtml(slug, PYEONG_DEFAULT) + footerHtml(slug) + '</main>', origin, noindex: true }));
+        return send(res, 200, pageShell({ title: '빈 응답 | 안 덮이는 거실', page: 'empty', body: masthead('') + '<main class="wrap"><h1>GenRank 응답이 비어 있습니다</h1>' + statePanelHtml('EMPTY', '') + questionNavHtml(slug, PYEONG_DEFAULT) + footerHtml(slug) + '</main>' + '<script src="/app.js"></script>', origin, noindex: true }));
       }
       return send(res, httpStatusForCode(model.code), renderErrorPage(model.code, model.status, origin));
     }

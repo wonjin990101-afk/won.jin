@@ -1,6 +1,11 @@
 /* 안 덮이는 거실 — 브라우저 판정 계산 (server.js · lib/kea_area_matcher.js 와 같은 식) · v3.0 */
 (function () {
   'use strict';
+  // 오류 패널의 [다시 시도] 버튼 — page-data 가 없어도 동작해야 한다(/states·오류 페이지)
+  var retryBtns = document.querySelectorAll('[data-retry]');
+  for (var r = 0; r < retryBtns.length; r++) {
+    retryBtns[r].addEventListener('click', function () { location.reload(); });
+  }
   var el = document.getElementById('page-data');
   if (!el) return;
   var D = JSON.parse(el.textContent);
@@ -30,14 +35,14 @@
   }
 
   function figureText(v) {
-    if (v.state === 'under') return '안 덮이는 바닥 ' + f1(v.uncoveredM2) + '㎡(' + f1(v.uncoveredPyeong) + '평)';
-    if (v.state === 'fit') return '전체 덮임 · 여유 +' + f1(v.surplusM2) + '㎡';
-    return f2(v.ratio) + '배 과잉 (+' + f1(v.surplusM2) + '㎡)';
+    if (v.state === 'under') return '안 덮이는 바닥 ' + f1(v.uncoveredM2) + 'm²(' + f1(v.uncoveredPyeong) + '평)';
+    if (v.state === 'fit') return '전체 덮임 · 여유 +' + f1(v.surplusM2) + 'm²';
+    return f2(v.ratio) + '배 과잉 (+' + f1(v.surplusM2) + 'm²)';
   }
   function rowText(v) {
-    if (v.state === 'under') return '안 덮임 ' + f1(v.uncoveredM2) + '㎡(' + f1(v.uncoveredPyeong) + '평)';
-    if (v.state === 'fit') return '적정 · 여유 +' + f1(v.surplusM2) + '㎡';
-    return f2(v.ratio) + '배 과잉 (+' + f1(v.surplusM2) + '㎡)';
+    if (v.state === 'under') return '안 덮임 ' + f1(v.uncoveredM2) + 'm²(' + f1(v.uncoveredPyeong) + '평)';
+    if (v.state === 'fit') return '적정 · 여유 +' + f1(v.surplusM2) + 'm²';
+    return f2(v.ratio) + '배 과잉 (+' + f1(v.surplusM2) + 'm²)';
   }
 
   function suffix() {
@@ -49,16 +54,16 @@
     var name = D.judge.displayName;
     var aiLabel = D.judge.pos === 1 ? 'AI 1위' : 'AI 추천';
     var area = f1(D.judge.areaM2);
-    if (v.state === 'over') return p + '평(' + room + '㎡) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + '㎡)는 ' + f2(v.ratio) + '배 과잉 — ' + suffix();
-    if (v.state === 'fit') return p + '평(' + room + '㎡) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + '㎡)는 전체 덮임 · 여유 +' + f1(v.surplusM2) + '㎡ — ' + suffix();
+    if (v.state === 'over') return p + '평(' + room + 'm²) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + 'm²)는 ' + f2(v.ratio) + '배 과잉 — ' + suffix();
+    if (v.state === 'fit') return p + '평(' + room + 'm²) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + 'm²)는 전체 덮임 · 여유 +' + f1(v.surplusM2) + 'm² — ' + suffix();
     var next = nextCoverFor(v.roomArea);
     if (next) {
       var coverPhrase = D.judge.pos === 1 ? '덮이는 1위는' : '덮이는 최저 순위는';
-      return p + '평(' + room + '㎡) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + '㎡)는 ' + f1(v.uncoveredM2) + '㎡가 안 덮임 — ' + coverPhrase + ' ' + next.pos + "위 '" + next.displayName + "'(" + f1(next.areaM2) + '㎡)';
+      return p + '평(' + room + 'm²) 거실에 ' + aiLabel + " '" + name + "'(공시 " + area + 'm²)는 ' + f1(v.uncoveredM2) + 'm²가 안 덮임 — ' + coverPhrase + ' ' + next.pos + "위 '" + next.displayName + "'(" + f1(next.areaM2) + 'm²)';
     }
     var maxRow = D.matched.slice().sort(function (a, b) { return b.areaM2 - a.areaM2; })[0];
     var gap = Math.round((v.roomArea - maxRow.areaM2) * 10) / 10;
-    return p + '평(' + room + '㎡) 거실엔 AI 추천 매칭 ' + D.matched.length + "개 모델 전부 미달 — 공시 최대 '" + maxRow.displayName + "'(" + f1(maxRow.areaM2) + '㎡)도 ' + f1(gap) + '㎡가 안 덮임';
+    return p + '평(' + room + 'm²) 거실엔 AI 추천 매칭 ' + D.matched.length + "개 모델 전부 미달 — 공시 최대 '" + maxRow.displayName + "'(" + f1(maxRow.areaM2) + 'm²)도 ' + f1(gap) + 'm²가 안 덮임';
   }
 
   function nextCoverFor(roomArea) {
@@ -80,16 +85,16 @@
   function nextText(p, v) {
     if (v.state === 'under') {
       var next = nextCoverFor(v.roomArea);
-      if (next) return '덮는 다음 순위: ' + next.pos + '위 ' + next.displayName + ' (' + f1(next.areaM2) + '㎡ · ' + f2(next.areaM2 / (p * PYEONG_M2)) + '배)';
+      if (next) return '덮는 다음 순위: ' + next.pos + '위 ' + next.displayName + ' (' + f1(next.areaM2) + 'm² · ' + f2(next.areaM2 / (p * PYEONG_M2)) + '배)';
       var maxRow = D.matched.slice().sort(function (a, b) { return b.areaM2 - a.areaM2; })[0];
-      return 'AI 추천 매칭 ' + D.matched.length + '개 모델 전부 미달 — 공시 최대 ' + maxRow.displayName + ' ' + f1(maxRow.areaM2) + '㎡';
+      return 'AI 추천 매칭 ' + D.matched.length + '개 모델 전부 미달 — 공시 최대 ' + maxRow.displayName + ' ' + f1(maxRow.areaM2) + 'm²';
     }
     if (v.state === 'over') {
       var a = fitAltFor(v);
-      if (a) return '이 평수에 맞는 공시 모델: ' + a.qLabel + ' 질문 ' + a.pos + '위 ' + a.displayName + ' ' + f1(a.areaM2) + '㎡(' + f2(a.areaM2 / (p * PYEONG_M2)) + '배) — <a href="/q/' + encodeURIComponent(a.qSlug) + '?p=' + p + '">' + a.qLabel + ' 질문 보기</a>';
+      if (a) return '이 평수에 맞는 공시 모델: ' + a.qLabel + ' 질문 ' + a.pos + '위 ' + a.displayName + ' ' + f1(a.areaM2) + 'm²(' + f2(a.areaM2 / (p * PYEONG_M2)) + '배) — <a href="/q/' + encodeURIComponent(a.qSlug) + '?p=' + p + '">' + a.qLabel + ' 질문 보기</a>';
       return '이 평수에 맞는 공시 모델이 AI 상위 20위 매칭 ' + D.cross.distinctCount + '개 모델에 없습니다';
     }
-    return '전체 덮임 — 공시 ' + f1(D.judge.areaM2) + '㎡가 ' + p + '평 ' + f1(v.roomArea) + '㎡를 덮습니다';
+    return '전체 덮임 — 공시 ' + f1(D.judge.areaM2) + 'm²가 ' + p + '평 ' + f1(v.roomArea) + 'm²를 덮습니다';
   }
 
   function geom(v) {
@@ -104,7 +109,8 @@
     var e = Math.min((v.ratio - 1) * 0.35 + 0.18, 0.45);
     var cw2 = Math.round(ROOM.w * (1 + e) * 10) / 10, ch2 = Math.round(ROOM.h * (1 + e) * 10) / 10;
     var cx = ROOM.x + ROOM.w / 2, cy = ROOM.y + ROOM.h / 2;
-    return { cover: { x: Math.round((cx - cw2 / 2) * 10) / 10, y: Math.round((cy - ch2 / 2) * 10) / 10, w: cw2, h: ch2 }, over: true, hatch: 0, dim: null };
+    // 과잉 커버 외곽선이 SVG 좌·상단 경계에서 잘리지 않도록 x·y 를 2px 이상으로 클램핑
+    return { cover: { x: Math.max(2, Math.round((cx - cw2 / 2) * 10) / 10), y: Math.max(2, Math.round((cy - ch2 / 2) * 10) / 10), w: cw2, h: ch2 }, over: true, hatch: 0, dim: null };
   }
 
   function setText(id, txt) { var e = $(id); if (e) e.textContent = txt; }
@@ -161,14 +167,14 @@
     var v = verdictFor(D.judge.areaM2, p);
 
     setText('pyeongNow', p + '평');
-    setText('roomArea', f1(v.roomArea) + '㎡');
+    setText('roomArea', f1(v.roomArea) + 'm²');
     setAttr('pyeongSlider', 'aria-valuenow', String(p));
     setAttr('pyeongSlider', 'aria-valuetext', p + '평 ' + f1(v.roomArea) + '제곱미터');
 
     var h1 = $('h1'); if (h1) h1.textContent = buildH1(p, v);
     var vd = $('verdict'); if (vd) vd.setAttribute('data-state', v.state);
     var fig = $('verdictFigure'); if (fig) { fig.setAttribute('data-state', v.state); fig.textContent = figureText(v); }
-    setText('verdictFormula', '공시 표준사용면적 기준 · 공시 ' + f1(D.judge.areaM2) + '㎡ ÷ ' + p + '평(' + f1(v.roomArea) + '㎡) = ' + f2(v.ratio) + '배');
+    setText('verdictFormula', '공시 표준사용면적 기준 · 공시 ' + f1(D.judge.areaM2) + 'm² ÷ ' + p + '평(' + f1(v.roomArea) + 'm²) = ' + f2(v.ratio) + '배');
     var vn = $('verdictNext'); if (vn) vn.innerHTML = nextText(p, v);
 
     // SVG 방 바닥 겹침 도면
@@ -186,15 +192,15 @@
     if (v.state === 'under') {
       var next = nextCoverFor(v.roomArea);
       texts = {
-        kicker: '안 덮이는 바닥', big: f1(v.uncoveredM2) + '㎡ (' + f1(v.uncoveredPyeong) + '평)',
-        big2: next ? '다음 순위 ' + next.pos + '위 ' + f1(next.areaM2) + '㎡' : '매칭 ' + D.matched.length + '개 전부 미달',
-        formula: '공시 ' + f1(D.judge.areaM2) + '㎡ ÷ ' + p + '평 ' + f1(v.roomArea) + '㎡ = ' + f2(v.ratio) + '배', note: '공시 표준사용면적 기준',
-        dimText: f1(v.uncoveredM2) + '㎡'
+        kicker: '안 덮이는 바닥', big: f1(v.uncoveredM2) + 'm² (' + f1(v.uncoveredPyeong) + '평)',
+        big2: next ? '다음 순위 ' + next.pos + '위 ' + f1(next.areaM2) + 'm²' : '매칭 ' + D.matched.length + '개 전부 미달',
+        formula: '공시 ' + f1(D.judge.areaM2) + 'm² ÷ ' + p + '평 ' + f1(v.roomArea) + 'm² = ' + f2(v.ratio) + '배', note: '공시 표준사용면적 기준',
+        dimText: f1(v.uncoveredM2) + 'm²'
       };
     } else if (v.state === 'fit') {
-      texts = { kicker: '전체 덮임', big: '여유 +' + f1(v.surplusM2) + '㎡', big2: p + '평 ' + f1(v.roomArea) + '㎡를 모두 덮음', formula: '공시 ' + f1(D.judge.areaM2) + '㎡ ÷ ' + p + '평 ' + f1(v.roomArea) + '㎡ = ' + f2(v.ratio) + '배', note: '공시 표준사용면적 기준', dimText: '' };
+      texts = { kicker: '전체 덮임', big: '여유 +' + f1(v.surplusM2) + 'm²', big2: p + '평 ' + f1(v.roomArea) + 'm²를 모두 덮음', formula: '공시 ' + f1(D.judge.areaM2) + 'm² ÷ ' + p + '평 ' + f1(v.roomArea) + 'm² = ' + f2(v.ratio) + '배', note: '공시 표준사용면적 기준', dimText: '' };
     } else {
-      texts = { kicker: '과잉 스펙', big: f2(v.ratio) + '배 과잉', big2: '+' + f1(v.surplusM2) + '㎡ 초과', formula: '공시 ' + f1(D.judge.areaM2) + '㎡ ÷ ' + p + '평 ' + f1(v.roomArea) + '㎡ = ' + f2(v.ratio) + '배', note: '공시 표준사용면적 기준', dimText: '' };
+      texts = { kicker: '과잉 스펙', big: f2(v.ratio) + '배 과잉', big2: '+' + f1(v.surplusM2) + 'm² 초과', formula: '공시 ' + f1(D.judge.areaM2) + 'm² ÷ ' + p + '평 ' + f1(v.roomArea) + 'm² = ' + f2(v.ratio) + '배', note: '공시 표준사용면적 기준', dimText: '' };
     }
     setText('svgKicker', texts.kicker); setText('svgBig', texts.big); setText('svgBig2', texts.big2);
     setText('svgFormula', texts.formula); setText('svgNote', texts.note);
@@ -238,7 +244,7 @@
     }
     var share = $('shareText');
     if (share) {
-      var shareText = '[안 덮이는 거실] ' + p + '평(' + f1(v.roomArea) + '㎡) 거실 판정: ' + buildH1(p, v) + ' · ' + suffix() + '.';
+      var shareText = '[안 덮이는 거실] ' + p + '평(' + f1(v.roomArea) + 'm²) 거실 판정: ' + buildH1(p, v) + ' · ' + suffix() + '.';
       share.textContent = shareText;
       share.setAttribute('data-share', shareText);
     }

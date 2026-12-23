@@ -1,8 +1,8 @@
 {
- "total": 158,
- "passed": 158,
- "failed": 0,
- "at": "2026-12-23 13:55:43",
+ "total": 164,
+ "passed": 162,
+ "failed": 2,
+ "at": "2026-12-23 14:28:13",
  "results": [
   {
    "name": "기피 어휘 0건 — README.md",
@@ -105,9 +105,19 @@
    "detail": ""
   },
   {
+   "name": "README: 로컬 절대 경로(/workspace/) 0건 · 루트 / canonical 통합(기본 질문 정규 URL) 한 줄 명시 · 8위 삼성(제조: 두영실업) 표기 · statePanelHtml <button data-retry> 인용",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "README: 시연 영상 — 구버전 KuDKS0dChlU 0건 · '(v3.0 시연)' 표기 · youtu.be 링크",
+   "ok": false,
+   "detail": ""
+  },
+  {
    "name": "desc_v13.txt: 존재 · len(s.strip()) ≤ 2000",
    "ok": true,
-   "detail": "1997"
+   "detail": "1980"
   },
   {
    "name": "desc_v13.txt: GitHub /tree/citation-lens · 배포 URL · 시연 영상 포함",
@@ -133,6 +143,11 @@
    "name": "desc_v13.txt: verify.py N/N 표기 포함",
    "ok": true,
    "detail": "158"
+  },
+  {
+   "name": "desc_v13.txt: 구버전 영상 ID 0건 · '(v3.0 시연)' 표기 · '이 기기에 평수 저장' 포함 · localStorage·ttg.pyeong 0건 · ‘비교’ 0건",
+   "ok": false,
+   "detail": ""
   },
   {
    "name": "PNG IHDR 390×844 — docs/mobile-home.png",
@@ -180,17 +195,17 @@
    "detail": ""
   },
   {
-   "name": "lib/kea_area_matcher: 1평 = 3.305785㎡ · normCode('AC-28W20FWS')='AC28W20FWS'",
+   "name": "lib/kea_area_matcher: 1평 = 3.305785m² · normCode('AC-28W20FWS')='AC28W20FWS'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "거실용 대형 정확 일치 5개: AS305DWWA(2등급·100.4㎡·13.54)·AS335NGAC(120.4)·AX100DB900EDD(103.8)·AC-28W20FWS(96.8)·OCI-AP3500(118.7)",
+   "name": "거실용 대형 정확 일치 5개: AS305DWWA(2등급·100.4m²·13.54)·AS335NGAC(120.4)·AX100DB900EDD(103.8)·AC-28W20FWS(96.8)·OCI-AP3500(118.7)",
    "ok": true,
    "detail": "[['AS305DWWA', 2, 100.4, 13.54], ['AS335NGAC', 2, 120.4, 14.06], ['AX100DB900EDD', 2, 103.8, 11.46], ['AC-28W20FWS', 2, 96.8, 11.98], ['OCI-AP3500', 2, 118.7, 17.71]]"
   },
   {
-   "name": "가성비 정확 일치 3개(AT5M200-MWK·AP70F06103RTD·AS183HWFS) + AC0650/10 미일치 + AC3360/11(4등급·57.2㎡)·AC-11L10FEW(1등급·37.7㎡) 일치",
+   "name": "가성비 정확 일치 3개(AT5M200-MWK·AP70F06103RTD·AS183HWFS) + AC0650/10 미일치 + AC3360/11(4등급·57.2m²)·AC-11L10FEW(1등급·37.7m²) 일치",
    "ok": true,
    "detail": "[['AT5M200-MWK', 2, 24.8, 2.6], ['AP70F06103RTD', 3, 61, 13.02], ['AS183HWFS', 2, 62.9, 8.33], None, ['AC3360/11', 4, 57.2, 16.67], ['AC-11L10FEW', 1, 37.7, 3.65]]"
   },
@@ -200,27 +215,27 @@
    "detail": ""
   },
   {
-   "name": "판정 ①: 과잉 100.4㎡@12평 ratio 2.53 · surplus 60.7㎡",
+   "name": "판정 ①: 과잉 100.4m²@12평 ratio 2.53 · surplus 60.7m²",
    "ok": true,
    "detail": "{'ratio': 2.5309167615760453, 'ratio2': 2.53, 'state': 'over', 'stateKo': '과잉', 'pyeong': 12, 'roomArea': 39.67, 'roomArea1': 39.7, 'areaM2': 100.4, 'uncoveredM2': None, 'uncoveredPyeong': None, 'surplusM2': 60.7, 'surplusPyeong': 18.4}"
   },
   {
-   "name": "판정 ②: 안 덮임 24.8㎡@12평 ratio 0.63 · uncovered 14.9㎡ · 4.5평",
+   "name": "판정 ②: 안 덮임 24.8m²@12평 ratio 0.63 · uncovered 14.9m² · 4.5평",
    "ok": true,
    "detail": "{'ratio': 0.6251666901104175, 'ratio2': 0.63, 'state': 'under', 'stateKo': '안 덮임', 'pyeong': 12, 'roomArea': 39.67, 'roomArea1': 39.7, 'areaM2': 24.8, 'uncoveredM2': 14.9, 'uncoveredPyeong': 4.5, 'surplusM2': None, 'surplusPyeong': None}"
   },
   {
-   "name": "판정 ③: 적정 61.0㎡@12평 ratio 1.54 · surplus 21.3㎡",
+   "name": "판정 ③: 적정 61.0m²@12평 ratio 1.54 · surplus 21.3m²",
    "ok": true,
    "detail": "{'ratio': 1.5377083909973979, 'ratio2': 1.54, 'state': 'fit', 'stateKo': '적정', 'pyeong': 12, 'roomArea': 39.67, 'roomArea1': 39.7, 'areaM2': 61, 'uncoveredM2': None, 'uncoveredPyeong': None, 'surplusM2': 21.3, 'surplusPyeong': 6.5}"
   },
   {
-   "name": "경계: 30평 적정(1.01)·31평 안 덮임(2.1㎡)·35평 안 덮임(15.3㎡)·37평 미달(1.9㎡)",
+   "name": "경계: 30평 적정(1.01)·31평 안 덮임(2.1m²)·35평 안 덮임(15.3m²)·37평 미달(1.9m²)",
    "ok": true,
    "detail": "('fit', 2.1, 15.3, 21.9)"
   },
   {
-   "name": "가성비 경계: 7평 적정(+1.7㎡)·8평 안 덮임(1.6㎡)·19평 안 덮임(38.0㎡)·20평 안 덮임(41.3㎡)·5평 적정(+8.3㎡)",
+   "name": "가성비 경계: 7평 적정(+1.7m²)·8평 안 덮임(1.6m²)·19평 안 덮임(38.0m²)·20평 안 덮임(41.3m²)·5평 적정(+8.3m²)",
    "ok": true,
    "detail": ""
   },
@@ -245,7 +260,7 @@
    "detail": "[['home-air-best-large-space', '2026-12-20'], ['air-purifiers-offer-value-money-ko', '2026-12-20'], ['air-purifiers-home-use-ko', '2026-10-25'], ['home-air-best-pet', '2026-12-20'], ['home-air-best-maintenance', '2026-10-25']]"
   },
   {
-   "name": "교차 통계 ②: 같은 2등급 AT5M200-MWK 24.8㎡ ↔ AS335NGAC 120.4㎡ = 4.85배 · 95.6㎡ 차이",
+   "name": "교차 통계 ②: 같은 2등급 AT5M200-MWK 24.8m² ↔ AS335NGAC 120.4m² = 4.85배 · 95.6m² 차이",
    "ok": true,
    "detail": "{'min': 'AT5M200-MWK', 'max': 'AS335NGAC', 'ratio': 4.85, 'diff': 95.6, 'minA': 24.8, 'maxA': 120.4}"
   },
@@ -255,7 +270,7 @@
    "detail": "{'base': 'AT5M200-MWK', 'areaMin': 2.31, 'areaMax': 2.46, 'powerMin': 5.01, 'powerMax': 6.41, 'models': ['AC3360/11', 'AP70F06103RTD']}"
   },
   {
-   "name": "교차 통계: 1등급 매칭 모델은 상위 20위 밖 — AC-11L10FEW 37.7㎡ (가정용 26위 · 필터 교체 28위)",
+   "name": "교차 통계: 1등급 매칭 모델은 상위 20위 밖 — AC-11L10FEW 37.7m² (가정용 26위 · 필터 교체 28위)",
    "ok": true,
    "detail": "[{'m': 'AC-11L10FEW', 'a': 37.7, 'occ': [['가정용', 26], ['필터 교체', 28]]}]"
   },
@@ -270,9 +285,9 @@
    "detail": "['위닉스 제로 S', '위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)', '삼성 블루스카이 5500 60㎡ 어스 브라운 공기청정기 AP70F06103RTD', 'LG전자 퓨리케어 360˚ Hit AS183HWFS', 22, '삼성전자 블루스카이 3100', '위닉스 제로 S']"
   },
   {
-   "name": "buildH1(12평) = 12평(39.7㎡) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4㎡)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개",
+   "name": "buildH1(12평) = 12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개",
    "ok": true,
-   "detail": "12평(39.7㎡) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4㎡)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개"
+   "detail": "12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개"
   },
   {
    "name": "주간 판 캐시 ① 첫 수집: 빈 저장 폴더 → /runs?weeks=2 → 질문 2개 current·prev + 교차 3개 latest 7회 → REFRESHED_NEW_WEEK 저장",
@@ -297,7 +312,7 @@
   {
    "name": "GET / → 200 OK SSR · title/description(≤160자)/canonical/og:image PNG",
    "ok": true,
-   "detail": "93"
+   "detail": "96"
   },
   {
    "name": "첫 SSR HTML: 브랜드 '안 덮이는 거실' · 상태줄 'GenRank 2026-12-20주 캐시 · 새 주 자동 갱신 활성 · KEA 공기청정기 2,342모델'",
@@ -310,27 +325,27 @@
    "detail": ""
   },
   {
-   "name": "H1(12평) = 12평(39.7㎡) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4㎡)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개",
+   "name": "H1(12평) = 12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "#revisit = '측정주 2026-12-20 · 지난주 2026-12-13 판과 비교 · 새 측정주 나오면 자동 갱신' + #revisitCmp '12평 커버 가능 모델 6→5개 · 1위 유지'",
+   "name": "#revisit = '측정주 2026-12-20 · 지난주 2026-12-13 판 대비 변동 · 새 측정주 나오면 자동 갱신' + #revisitCmp '12평 커버 가능 모델 6→5개 · 1위 유지'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "첫 화면 조작 1개: #pyeongSlider 5~40평·1평 단위·기본 12평 · 12평 39.7㎡ 표기 · 1평=3.305785㎡ 안내",
+   "name": "첫 화면 조작 1개: #pyeongSlider 5~40평·1평 단위·기본 12평 · 12평 39.7m² 표기 · 1평=3.305785m² 안내",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "판정 카드: #verdict data-state=over · #verdictFigure '2.53배 과잉 (+60.7㎡)' · #verdictName LG AS305DWWA · #verdictRank 1위·공시 표준사용면적 100.4㎡·2등급",
+   "name": "판정 카드: #verdict data-state=over · #verdictFigure '2.53배 과잉 (+60.7m²)' · #verdictName LG AS305DWWA · #verdictRank 1위·공시 표준사용면적 100.4m²·2등급",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "판정 문구에 '공시 표준사용면적 기준' 병기 · #verdictNext 소형 대안 '가성비 질문 9위 삼성 AP70F06103RTD 61.0㎡(1.54배)'",
+   "name": "판정 문구에 '공시 표준사용면적 기준' 병기 · #verdictNext 소형 대안 '가성비 질문 9위 삼성 AP70F06103RTD 61.0m²(1.54배)'",
    "ok": true,
    "detail": ""
   },
@@ -340,7 +355,7 @@
    "detail": ""
   },
   {
-   "name": "SVG 텍스트: 과잉 스펙 · 2.53배 과잉 · +60.7㎡ 초과 · 공시 100.4㎡ ÷ 12평 39.7㎡ = 2.53배 · 공시 표준사용면적 기준",
+   "name": "SVG 텍스트: 과잉 스펙 · 2.53배 과잉 · +60.7m² 초과 · 공시 100.4m² ÷ 12평 39.7m² = 2.53배 · 공시 표준사용면적 기준",
    "ok": true,
    "detail": ""
   },
@@ -350,7 +365,7 @@
    "detail": "5"
   },
   {
-   "name": "판정표 1행: 1위 AS305DWWA · data-genrank-link https://www.genrank.com/ko-kr/e/... · 공시 100.4㎡ · 2등급 · 2.53배 과잉 (+60.7㎡) · <time datetime=2026-12-20>2026-12-20</time> 바로 옆",
+   "name": "판정표 1행: 1위 AS305DWWA · data-genrank-link https://www.genrank.com/ko-kr/e/... · 공시 100.4m² · 2등급 · 2.53배 과잉 (+60.7m²) · <time datetime=2026-12-20>2026-12-20</time> 바로 옆",
    "ok": true,
    "detail": ""
   },
@@ -360,7 +375,7 @@
    "detail": ""
   },
   {
-   "name": "판정표 3행: 3위 LG AS335NGAC · 공시 120.4㎡ · 2등급 · 3.04배 과잉 (+80.7㎡) · 엔티티 링크",
+   "name": "판정표 3행: 3위 LG AS335NGAC · 공시 120.4m² · 2등급 · 3.04배 과잉 (+80.7m²) · 엔티티 링크",
    "ok": true,
    "detail": ""
   },
@@ -370,17 +385,17 @@
    "detail": ""
   },
   {
-   "name": "판정표 각 행 옆 data-genrank-link(5행 전부) + 측정 주 <time>(행마다) · 첫 HTML data-genrank-link 8곳(판정 카드 1 + 판정표 5 + 질문 nav 2)",
+   "name": "판정표 각 행 옆 data-genrank-link(5행 전부) + 측정 주 <time>(행마다) · 첫 HTML data-genrank-link 13곳(판정 카드 1 + 판정표 5 + 질문 nav 2 + 1~20위 매칭 목록 5)",
    "ok": true,
-   "detail": "8"
+   "detail": "13"
   },
   {
-   "name": "첫 HTML 교차 카드 3종(SSR): ① 12건·중복 제외 10개 모델·1등급 0개·391개(16.7%)·AC-11L10FEW 37.7㎡(가정용 26위·필터 교체 28위)",
+   "name": "첫 HTML 교차 카드 3종(SSR): ① 12건·중복 제외 10개 모델·1등급 0개·391개(16.7%)·AC-11L10FEW 37.7m²(가정용 26위·필터 교체 28위)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "첫 HTML 교차 카드 ② 같은 2등급 4.85배(24.8㎡ 7.5평 ↔ 120.4㎡ 36.4평, 95.6㎡ 차이) · 산식 120.4 ÷ 24.8 = 4.85",
+   "name": "첫 HTML 교차 카드 ② 같은 2등급 4.85배(24.8m² 7.5평 ↔ 120.4m² 36.4평, 95.6m² 차이) · 산식 120.4 ÷ 24.8 = 4.85",
    "ok": true,
    "detail": ""
   },
@@ -395,7 +410,17 @@
    "detail": ""
   },
   {
-   "name": "1~20위 매칭 모델 목록 5개(1위 AS305DWWA · 3위 AS335NGAC · 8위 두영실업 AX100DB900EDD · 10위 쿠쿠 AC-28W20FWS · 17위 오쿠 OCI-AP3500) · 측정 주 표기",
+   "name": "1~20위 매칭 모델 목록 5개(1위 AS305DWWA · 3위 AS335NGAC · 8위 삼성(제조: 두영실업) AX100DB900EDD · 10위 쿠쿠 AC-28W20FWS · 17위 오쿠 OCI-AP3500) · 각 행 data-genrank-link(엔티티) + <time> · 측정 주 표기",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "#facts 1번: 2.53배 중복 없음 · 'AS305DWWA가 1순위' · '공시 100.4m² ÷ 12평 39.7m² = 2.53배 과잉 (+60.7m²)' · '최근 4주(2026-11-29~2026-12-20) 언급 12/26회' · #facts 3번 '이 기기에 평수 저장' · localStorage·cells_4w 0건",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "#defense aria-label='서비스 안내'(방어 문장 0건) · #floorSvg coverRect 좌·상단 클램핑(x=\"2\" ≥ 2) · statePanelHtml은 javascript: URL 없이 <button data-retry>",
    "ok": true,
    "detail": ""
   },
@@ -415,37 +440,37 @@
    "detail": ""
   },
   {
-   "name": "?p=35: H1 전환 '35평(115.7㎡) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4㎡)는 15.3㎡가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4㎡)'",
+   "name": "?p=35: H1 전환 '35평(115.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 15.3m²가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4m²)'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=35 판정 카드: data-state=under · '안 덮이는 바닥 15.3㎡(4.6평)' · roomHatch opacity 1 · dimText 15.3㎡ · SVG '안 덮이는 바닥' · canonical/og:image ?p=35",
+   "name": "?p=35 판정 카드: data-state=under · '안 덮이는 바닥 15.3m²(4.6평)' · roomHatch opacity 1 · dimText 15.3m² · SVG '안 덮이는 바닥' · canonical/og:image ?p=35",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=35 판정표 1행 '안 덮임 15.3㎡(4.6평)' · 3행 '적정 · 여유 +4.7㎡' · #verdictNext '덮는 다음 순위: 3위 LG AS335NGAC (120.4㎡ · 1.04배)'",
+   "name": "?p=35 판정표 1행 '안 덮임 15.3m²(4.6평)' · 3행 '적정 · 여유 +4.7m²' · #verdictNext '덮는 다음 순위: 3위 LG AS335NGAC (120.4m² · 1.04배)'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=30(99.2㎡): 적정 '전체 덮임 · 여유 +1.2㎡' · H1 '...전체 덮임 · 여유 +1.2㎡ — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개'",
+   "name": "?p=30(99.2m²): 적정 '전체 덮임 · 여유 +1.2m²' · H1 '...전체 덮임 · 여유 +1.2m² — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=31(102.5㎡): 안 덮임 전환 '2.1㎡가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4㎡)'",
+   "name": "?p=31(102.5m²): 안 덮임 전환 '2.1m²가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4m²)'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=37(122.3㎡): 매칭 5개 전부 미달 H1 '...공시 최대 'LG AS335NGAC'(120.4㎡)도 1.9㎡가 안 덮임'",
+   "name": "?p=37(122.3m²): 매칭 5개 전부 미달 H1 '...공시 최대 'LG AS335NGAC'(120.4m²)도 1.9m²가 안 덮임'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "?p=5(16.5㎡): 과잉 6.07배 과잉 (+83.9㎡)",
+   "name": "?p=5(16.5m²): 과잉 6.07배 과잉 (+83.9m²)",
    "ok": true,
    "detail": ""
   },
@@ -455,17 +480,17 @@
    "detail": ""
   },
   {
-   "name": "가성비 /q/air-purifiers-offer-value-money-ko: H1 12평 '12평(39.7㎡) 거실에 AI 추천 '위닉스 AT5M200-MWK'(공시 24.8㎡)는 14.9㎡가 안 덮임 — 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0㎡)'",
+   "name": "가성비 /q/air-purifiers-offer-value-money-ko: H1 12평 '12평(39.7m²) 거실에 AI 추천 '위닉스 AT5M200-MWK'(공시 24.8m²)는 14.9m²가 안 덮임 — 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0m²)'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 판정 카드: AI 1위 '위닉스 제로 S' KEA 모델코드 미기재(시리즈명 언급) 명시 → 코드 일치 최상위 5위를 판정 · #verdictName 위닉스 AT5M200-MWK · '안 덮이는 바닥 14.9㎡(4.5평)'",
+   "name": "가성비 판정 카드: AI 1위 '위닉스 제로 S' KEA 모델코드 미기재(시리즈명 언급) 명시 → 코드 일치 최상위 5위를 판정 · #verdictName 위닉스 AT5M200-MWK · '안 덮이는 바닥 14.9m²(4.5평)'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 판정표 1행 미매칭(위닉스 제로 S · 뱃지 · 질문 링크) · 5행 AT5M200-MWK(2등급·24.8㎡·'안 덮임 14.9㎡(4.5평)'·GenRank 엔티티 링크)",
+   "name": "가성비 판정표 1행 미매칭(위닉스 제로 S · 뱃지 · 질문 링크) · 5행 AT5M200-MWK(2등급·24.8m²·'안 덮임 14.9m²(4.5평)'·GenRank 엔티티 링크)",
    "ok": true,
    "detail": ""
   },
@@ -475,32 +500,32 @@
    "detail": ""
   },
   {
-   "name": "가성비 ?p=7(23.1㎡): 적정 '전체 덮임 · 여유 +1.7㎡'",
+   "name": "가성비 ?p=7(23.1m²): 적정 '전체 덮임 · 여유 +1.7m²'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 ?p=8(26.5㎡): 안 덮임 1.6㎡ · 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0㎡)",
+   "name": "가성비 ?p=8(26.5m²): 안 덮임 1.6m² · 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0m²)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 ?p=19(62.8㎡): 안 덮임 38.0㎡ · 덮이는 최저 순위는 13위 'LG AS183HWFS'(62.9㎡)",
+   "name": "가성비 ?p=19(62.8m²): 안 덮임 38.0m² · 덮이는 최저 순위는 13위 'LG AS183HWFS'(62.9m²)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 ?p=20(66.1㎡): 매칭 3개 전부 미달 H1 '...공시 최대 'LG AS183HWFS'(62.9㎡)도 3.2㎡가 안 덮임' · 5행 안 덮임 41.3㎡(12.5평)",
+   "name": "가성비 ?p=20(66.1m²): 매칭 3개 전부 미달 H1 '...공시 최대 'LG AS183HWFS'(62.9m²)도 3.2m²가 안 덮임' · 5행 안 덮임 41.3m²(12.5평)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 ?p=5(16.5㎡): 적정 '전체 덮임 · 여유 +8.3㎡'",
+   "name": "가성비 ?p=5(16.5m²): 적정 '전체 덮임 · 여유 +8.3m²'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "지난주 판 ?week=2026-12-13: 200 · 측정주 2026-12-13 · #revisitCmp 없음(전주 비교 없음) · H1 2.53배 과잉 유지",
+   "name": "지난주 판 ?week=2026-12-13: 200 · 측정주 2026-12-13 · #revisitCmp 없음(전주 대조 없음) · H1 2.53배 과잉 유지",
    "ok": true,
    "detail": ""
   },
@@ -510,7 +535,7 @@
    "detail": "['/api/v2/questions/air-purifiers-home-use-ko/results?language=ko', '/api/v2/questions/air-purifiers-home-use-ko/results?language=ko&week=2026-10-18']"
   },
   {
-   "name": "404 없는 질문 → 404 페이지 · state panel NOT_FOUND role=alert · data-retry · 질문 2개 링크",
+   "name": "404 없는 질문 → 404 페이지 · state panel NOT_FOUND role=alert · <button data-retry> · 질문 2개 링크",
    "ok": true,
    "detail": ""
   },
@@ -572,12 +597,12 @@
   {
    "name": "/api/area(거실용·35평): verdict state under ratio 0.87 roomArea 115.7 uncoveredM2 15.3 nextCover 3위 AS335NGAC 120.4 · top5 5개",
    "ok": true,
-   "detail": "{'state': 'under', 'stateKo': '안 덮임', 'ratio': 0.87, 'roomArea': 115.7, 'uncoveredM2': 15.3, 'uncoveredPyeong': 4.6, 'surplusM2': None, 'figure': '안 덮이는 바닥 15.3㎡(4.6평)'}"
+   "detail": "{'state': 'under', 'stateKo': '안 덮임', 'ratio': 0.87, 'roomArea': 115.7, 'uncoveredM2': 15.3, 'uncoveredPyeong': 4.6, 'surplusM2': None, 'figure': '안 덮이는 바닥 15.3m²(4.6평)'}"
   },
   {
-   "name": "/api/area(가성비·12평): verdict under 0.63 uncovered 14.9 → figure '안 덮이는 바닥 14.9㎡(4.5평)' · nextCover 9위 AP70F06103RTD 61.0",
+   "name": "/api/area(가성비·12평): verdict under 0.63 uncovered 14.9 → figure '안 덮이는 바닥 14.9m²(4.5평)' · nextCover 9위 AP70F06103RTD 61.0",
    "ok": true,
-   "detail": "{'state': 'under', 'stateKo': '안 덮임', 'ratio': 0.63, 'roomArea': 39.7, 'uncoveredM2': 14.9, 'uncoveredPyeong': 4.5, 'surplusM2': None, 'figure': '안 덮이는 바닥 14.9㎡(4.5평)'}"
+   "detail": "{'state': 'under', 'stateKo': '안 덮임', 'ratio': 0.63, 'roomArea': 39.7, 'uncoveredM2': 14.9, 'uncoveredPyeong': 4.5, 'surplusM2': None, 'figure': '안 덮이는 바닥 14.9m²(4.5평)'}"
   },
   {
    "name": "/api/area p=999 → 40평 클램프",
@@ -650,6 +675,11 @@
    "detail": ""
   },
   {
+   "name": "정적 /docs/phone-audit.txt 200 text/plain · scripts/phone-audit.cjs 출력과 일치",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "화이트리스트 밖 /docs/*.txt → 404",
    "ok": true,
    "detail": ""
@@ -672,12 +702,12 @@
   {
    "name": "390×844 첫 뷰포트(844px) 완결: H1·슬라이더·판정 카드·SVG 도면·1~5위 판정표 1행/5행 GenRank 링크 모두 bottom ≤ 844",
    "ok": true,
-   "detail": "{'h1': 186, 'control': 318.7, 'verdict': 557.5, 'svg': 511.3, 'row1Link': 643.7, 'row5': 836, 'row5Link': 836}"
+   "detail": "{'h1': 182, 'control': 310.7, 'verdict': 545.5, 'svg': 501.3, 'row1Link': 631.7, 'row5': 824, 'row5Link': 824}"
   },
   {
    "name": "390×844 실측: H1 17px 4줄 · #heroLead 3줄 · #verdictFigure 19px · 색(#F2EEE5 바탕 · #9E3618 figure · #C94A26 커버 stroke) · #roomWalls #191C1D",
    "ok": true,
-   "detail": "{'overflow': 0, 'scrollWidth': 390, 'minFont': 11, 'minW': 44, 'minH': 44, 'touchBad': [], 'h1': {'top': 101, 'bottom': 186, 'width': 358, 'height': 85}, 'heroLead': {'top': 56.7, 'bottom': 98, 'width': 358, 'height': 41.3}, 'revisit': {'top': 188, 'bottom': 215.5, 'width': 358, 'height': 27.5}, 'control': {'top': 220.5, 'bottom': 318.7, 'width': 358, 'height': 98.2}, 'slider': {'top': 241.7, 'bottom': 289.7, 'width': 336, 'height': 48}, 'verdict': {'top': 323.7, 'bottom': 557.5, 'width': 358, 'height': 233.8}, 'figure': {'top': 390.4, 'bottom': 413.2, 'width': 336, 'height': 22.8}, 'svg': {'t"
+   "detail": "{'overflow': 0, 'scrollWidth': 390, 'minFont': 11, 'minW': 44, 'minH': 44, 'touchBad': [], 'h1': {'top': 97, 'bottom': 182, 'width': 358, 'height': 85}, 'heroLead': {'top': 52.7, 'bottom': 94, 'width': 358, 'height': 41.3}, 'revisit': {'top': 184, 'bottom': 211.5, 'width': 358, 'height': 27.5}, 'control': {'top': 216.5, 'bottom': 310.7, 'width': 358, 'height': 94.2}, 'slider': {'top': 235.7, 'bottom': 283.7, 'width': 336, 'height': 48}, 'verdict': {'top': 315.7, 'bottom': 545.5, 'width': 358, 'height': 229.8}, 'figure': {'top': 380.4, 'bottom': 403.2, 'width': 336, 'height': 22.8}, 'svg': {'to"
   },
   {
    "name": "브라우저 콘솔/페이지 오류 0 · 초기 localStorage ttg.pyeong 없음 · #savedState '이 기기에 저장'",
@@ -685,17 +715,17 @@
    "detail": "[]"
   },
   {
-   "name": "슬라이더 35평: H1 전환 · #verdictFigure '안 덮이는 바닥 15.3㎡(4.6평)' · #verdict data-state=under",
+   "name": "슬라이더 35평: H1 전환 · #verdictFigure '안 덮이는 바닥 15.3m²(4.6평)' · #verdict data-state=under",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "슬라이더 35평 SVG 즉시 재계산: #floorSvg data-state=under · #roomHatch opacity 1 · #coverRect width 89.4 · 외곽선 dasharray 해제 · #dimGroup 표시 · #dimText 15.3㎡ · #svgBig '15.3㎡ (4.6평)'",
+   "name": "슬라이더 35평 SVG 즉시 재계산: #floorSvg data-state=under · #roomHatch opacity 1 · #coverRect width 89.4 · 외곽선 dasharray 해제 · #dimGroup 표시 · #dimText 15.3m² · #svgBig '15.3m² (4.6평)'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "슬라이더 35평 판정표·다음 순위·전주 대조 갱신: 1행 '안 덮임 15.3㎡(4.6평)' · 3행 '적정 · 여유 +4.7㎡' · #verdictNext '덮는 다음 순위: 3위 LG AS335NGAC (120.4㎡ · 1.04배)' · #revisitCmp '35평 커버 가능 모델 1→2개'",
+   "name": "슬라이더 35평 판정표·다음 순위·전주 대조 갱신: 1행 '안 덮임 15.3m²(4.6평)' · 3행 '적정 · 여유 +4.7m²' · #verdictNext '덮는 다음 순위: 3위 LG AS335NGAC (120.4m² · 1.04배)' · #revisitCmp '35평 커버 가능 모델 1→2개'",
    "ok": true,
    "detail": ""
   },
@@ -705,12 +735,12 @@
    "detail": ""
   },
   {
-   "name": "슬라이더 12평 복귀: H1 기본 · '2.53배 과잉 (+60.7㎡)' · data-state=over · coverRect dasharray '5 3' · #roomHatch opacity 0 · #dimGroup display none",
+   "name": "슬라이더 12평 복귀: H1 기본 · '2.53배 과잉 (+60.7m²)' · data-state=over · coverRect dasharray '5 3' · #roomHatch opacity 0 · #dimGroup display none",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "슬라이더 30평: '전체 덮임 · 여유 +1.2㎡' · data-state=fit · SVG '전체 덮임' · 1행 '적정 · 여유 +1.2㎡'",
+   "name": "슬라이더 30평: '전체 덮임 · 여유 +1.2m²' · data-state=fit · SVG '전체 덮임' · 1행 '적정 · 여유 +1.2m²'",
    "ok": true,
    "detail": ""
   },
@@ -725,29 +755,29 @@
    "detail": ""
   },
   {
-   "name": "질문 전환(가성비) 시 내 평수 35평 유지: URL ?p=35 · #pyeongNow 35평 · H1 '35평(115.7㎡) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 'LG AS183HWFS'(62.9㎡)도 52.8㎡가 안 덮임'",
+   "name": "질문 전환(가성비) 시 내 평수 35평 유지: URL ?p=35 · #pyeongNow 35평 · H1 '35평(115.7m²) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 'LG AS183HWFS'(62.9m²)도 52.8m²가 안 덮임'",
    "ok": true,
-   "detail": "35평(115.7㎡) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 'LG AS183HWFS'(62.9㎡)도 52.8㎡가 안 덮임"
+   "detail": "35평(115.7m²) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 'LG AS183HWFS'(62.9m²)도 52.8m²가 안 덮임"
   },
   {
-   "name": "가성비 12평: H1 확정 카피 · '안 덮이는 바닥 14.9㎡(4.5평)' · SVG data-state=under · hatch 1 · dimGroup 표시 · #dimText 14.9㎡ · #svgBig '14.9㎡ (4.5평)' · #svgBig2 '다음 순위 9위 61.0㎡'",
+   "name": "가성비 12평: H1 확정 카피 · '안 덮이는 바닥 14.9m²(4.5평)' · SVG data-state=under · hatch 1 · dimGroup 표시 · #dimText 14.9m² · #svgBig '14.9m² (4.5평)' · #svgBig2 '다음 순위 9위 61.0m²'",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "가성비 12평 판정표: 1행 미매칭 유지 · 5행 '안 덮임 14.9㎡(4.5평)' · 콘솔 오류 0",
+   "name": "가성비 12평 판정표: 1행 미매칭 유지 · 5행 '안 덮임 14.9m²(4.5평)' · 콘솔 오류 0",
    "ok": true,
    "detail": "[]"
   },
   {
    "name": "360×800: 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · H1·판정 카드 첫 화면 안",
    "ok": true,
-   "detail": "{'overflow': 0, 'minFont': 11, 'bad': [], 'h1Bottom': 200.3, 'verdictBottom': 571.8}"
+   "detail": "{'overflow': 0, 'minFont': 11, 'bad': [], 'h1Bottom': 196.3, 'verdictBottom': 559.8}"
   },
   {
    "name": "1440×900: .layout 2열 그리드(46/54) · 1~5위 판정표가 판정 카드 오른쪽 · 가로 넘침 0 · 본문 16px · H1 24px",
    "ok": true,
-   "detail": "{'display': 'grid', 'cols': 2, 'tableLeft': 703, 'verdictRight': 675, 'tableTop': 62, 'verdictTop': 328, 'overflow': 0, 'bodyFont': 16, 'h1Font': 24}"
+   "detail": "{'display': 'grid', 'cols': 2, 'tableLeft': 703, 'verdictRight': 675, 'tableTop': 58, 'verdictTop': 320, 'overflow': 0, 'bodyFont': 16, 'h1Font': 24}"
   },
   {
    "name": "/design 브라우저: 스와치 10 · 스크린샷 5(img naturalWidth>0) · 증거 3 · 금지어 0",
@@ -757,32 +787,32 @@
   {
    "name": "검증 스크린샷 생성 — desktop-01-landing.png",
    "ok": true,
-   "detail": "266281"
+   "detail": "270592"
   },
   {
    "name": "검증 스크린샷 생성 — desktop-02-states.png",
    "ok": true,
-   "detail": "162883"
+   "detail": "163685"
   },
   {
    "name": "검증 스크린샷 생성 — desktop-03-design.png",
    "ok": true,
-   "detail": "438972"
+   "detail": "437490"
   },
   {
    "name": "검증 스크린샷 생성 — desktop-04-question-value.png",
    "ok": true,
-   "detail": "266883"
+   "detail": "274813"
   },
   {
    "name": "검증 스크린샷 생성 — mobile-01-home.png",
    "ok": true,
-   "detail": "116588"
+   "detail": "119322"
   },
   {
    "name": "검증 스크린샷 생성 — mobile-02-question-value.png",
    "ok": true,
-   "detail": "120952"
+   "detail": "121809"
   },
   {
    "name": "검증 스크린샷 생성 — mobile-03-states.png",

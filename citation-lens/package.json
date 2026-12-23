@@ -2,7 +2,7 @@
   "name": "an-deopineun-geosil",
   "version": "3.0.0",
   "private": true,
-  "description": "안 덮이는 거실 — GenRank AI 추천 공기청정기 실면적 판독기. GenRank API v2 주간 판(엔티티 순위·cells_4w) × 한국에너지공단 공기청정기 공시 표준사용면적(㎡)·효율등급·월간 소비전력으로 우리 집 평수(5~40평) 바닥에 겹쳐 안 덮이는 바닥 ㎡와 과잉 배수를 판정하는 웹 앱",
+  "description": "안 덮이는 거실 — GenRank AI 추천 공기청정기 실면적 판독기. GenRank API v2 주간 판(엔티티 순위·cells_4w) × 한국에너지공단 공기청정기 공시 표준사용면적(m²)·효율등급·월간 소비전력으로 우리 집 평수(5~40평) 바닥에 겹쳐 안 덮이는 바닥 m²와 과잉 배수를 판정하는 웹 앱",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

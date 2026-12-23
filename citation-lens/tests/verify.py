@@ -45,11 +45,10 @@ SLUG_B = "air-purifiers-offer-value-money-ko"
 SLUG_C = "air-purifiers-home-use-ko"
 DEMO_SLUGS = [SLUG_A, SLUG_B]
 
-# 기피 어휘 — 12차 검증 목록 + 심사 기준의 AI 간 대조 프레임 어휘(합의·편향·고립·편중).
-# '비교' 는 스펙 확정 카피 "#revisit: 지난주 2026-12-13 판과 비교" 안에서만 허용(그 밖 0건).
+# 기피 어휘 — 12차 검증 목록 + 심사 기준의 AI 간 대조 프레임 어휘(합의·편향·고립·편중) + '비교'(예외 없이 0건).
 FORBIDDEN_WORDS = ["AI 기반", "한눈에", "인사이트", "스마트한", "역전", "편차", "손익계산서", "지갑", "오추천",
                    "인용 검증", "협찬", "합의율", "합의", "불일치", "점검", "리포트", "AI 서비스 간",
-                   "편향", "고립", "편중"]
+                   "편향", "고립", "편중", "비교"]
 CACHE_STATUS_ALLOWED = {"HIT", "REFRESHED_NEW_WEEK", "STALE_CACHE"}
 
 FX = json.load(open(os.path.join(ROOT, "tests", "fixtures", "genrank_mock.json"), encoding="utf-8"))
@@ -69,13 +68,7 @@ def check(name, ok, detail=""):
 
 
 def forbidden_hits(text):
-    hits = [w for w in FORBIDDEN_WORDS if w in text]
-    # '비교' 는 확정 카피 '지난주 ... 판과 비교' 안에서만 허용
-    stripped = re.sub(r"지난주\s*\(?[0-9\-]*\)?\s*판과\s*비교", "", text)
-    stripped = re.sub(r"판과\s*비교", "", stripped)
-    if "비교" in stripped:
-        hits.append("비교(허용 문구 밖)")
-    return hits
+    return [w for w in FORBIDDEN_WORDS if w in text]
 
 
 def emoji_hits(text):
@@ -310,6 +303,10 @@ def main():
               all(v in readme for v in ["scripts/phone-audit.cjs", "styles/tokens.css", "viewBox=\"0 0 340 110\"", "desc_v13.txt", "docs/phone-audit.txt"]))
         check("README: 데이터 출처(GenRank API v2 · KEA eep.energy.or.kr 2,342모델 · 2026-12-20 판) 기재",
               all(v in readme for v in ["eep.energy.or.kr", "2,342", "2026-12-20", "3.305785"]))
+        check("README: 로컬 절대 경로(/workspace/) 0건 · 루트 / canonical 통합(기본 질문 정규 URL) 한 줄 명시 · 8위 삼성(제조: 두영실업) 표기 · statePanelHtml <button data-retry> 인용",
+              "/workspace/" not in readme and "canonical" in readme and "중복 색인 방지" in readme and "삼성(제조: 두영실업)" in readme and '<button type="button" class="act" data-retry>다시 시도</button>' in readme)
+        check("README: 시연 영상 — 구버전 KuDKS0dChlU 0건 · '(v3.0 시연)' 표기 · youtu.be 링크",
+              "KuDKS0dChlU" not in readme and "(v3.0 시연)" in readme and "youtu.be/" in readme)
 
         # desc_v13.txt
         v_num = "000"
@@ -325,6 +322,8 @@ def main():
         check("desc_v13.txt: 핵심 문구 — 안 덮이는 거실 · 공시 표준사용면적 · 2.53배 과잉 · 1등급 0개 · 4.85배",
               all(v in desc for v in ["안 덮이는 거실", "공시 표준사용면적", "2.53배 과잉", "1등급 0개", "4.85배"]))
         check("desc_v13.txt: verify.py N/N 표기 포함", bool(re.search(r"verify\.py\s+(\d+)/(\d+)", desc)), v_num)
+        check("desc_v13.txt: 구버전 영상 ID 0건 · '(v3.0 시연)' 표기 · '이 기기에 평수 저장' 포함 · localStorage·ttg.pyeong 0건 · ‘비교’ 0건",
+              "KuDKS0dChlU" not in desc and "(v3.0 시연)" in desc and "이 기기에 평수 저장" in desc and "localStorage" not in desc and "ttg.pyeong" not in desc and "비교" not in desc)
 
         # PNG IHDR
         for fn, want in (("docs/mobile-home.png", (390, 844)), ("docs/mobile-question.png", (390, 844)), ("docs/mobile-scroll.png", (390, 844)), ("docs/mobile-states.png", (390, 844)), ("docs/desktop-1440.png", (1440, 900))):
@@ -356,9 +355,9 @@ const idx = M.buildIndex(models);
 const out = {};
 out.PYEONG_M2 = M.PYEONG_M2;
 out.norm = [M.normCode('AC-28W20FWS'), M.normCode('ac 0650/10')];
-const names = ['LG 퓨리케어 360° 플러스 AS305DWWA','LG 퓨리케어 오브제컬렉션 AI 360도 알파UP G 필터 AS335NGAC','삼성 Infinite AI 100㎡ (AX100DB900EDD)','쿠쿠 W8300 (AC-28W20FWS)','오쿠 OCI-AP3500'];
+const names = ['LG 퓨리케어 360° 플러스 AS305DWWA','LG 퓨리케어 오브제컬렉션 AI 360도 알파UP G 필터 AS335NGAC','삼성 Infinite AI 100m² (AX100DB900EDD)','쿠쿠 W8300 (AC-28W20FWS)','오쿠 OCI-AP3500'];
 out.large = names.map(n => { const m = M.matchAirPurifier(n, idx); return m.matched ? [m.model.model, m.model.grade, m.model.area_m2, m.model.monthly_kwh] : null; });
-const vnames = ['위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)','삼성 블루스카이 5500 60㎡ 어스 브라운 공기청정기 AP70F06103RTD','LG전자 퓨리케어 360˚ Hit AS183HWFS','필립스 AC0650/10','필립스 AC3360/11','쿠쿠 인스퓨어 브릭2 11평형 공기청정기 AC-11L10FEW'];
+const vnames = ['위닉스 공기청정기 타워엣지 컴팩트 (AT5M200-MWK)','삼성 블루스카이 5500 60m² 어스 브라운 공기청정기 AP70F06103RTD','LG전자 퓨리케어 360˚ Hit AS183HWFS','필립스 AC0650/10','필립스 AC3360/11','쿠쿠 인스퓨어 브릭2 11평형 공기청정기 AC-11L10FEW'];
 out.value = vnames.map(n => { const m = M.matchAirPurifier(n, idx); return m.matched ? [m.model.model, m.model.grade, m.model.area_m2, m.model.monthly_kwh] : null; });
 out.unmatched = ['위닉스 제로 S','쿠쿠 인스퓨어 헤리티지','삼성전자 블루스카이 3100','에어라벨 미니 공기청정기'].map(n => M.matchAirPurifier(n, idx).matched);
 out.v = [
@@ -372,22 +371,22 @@ out.grade = M.keaGradeStats(models);
 console.log(JSON.stringify(out));
 """)
         u = json.loads(unit)
-        check("lib/kea_area_matcher: 1평 = 3.305785㎡ · normCode('AC-28W20FWS')='AC28W20FWS'", u["PYEONG_M2"] == 3.305785 and u["norm"][0] == "AC28W20FWS")
-        check("거실용 대형 정확 일치 5개: AS305DWWA(2등급·100.4㎡·13.54)·AS335NGAC(120.4)·AX100DB900EDD(103.8)·AC-28W20FWS(96.8)·OCI-AP3500(118.7)",
+        check("lib/kea_area_matcher: 1평 = 3.305785m² · normCode('AC-28W20FWS')='AC28W20FWS'", u["PYEONG_M2"] == 3.305785 and u["norm"][0] == "AC28W20FWS")
+        check("거실용 대형 정확 일치 5개: AS305DWWA(2등급·100.4m²·13.54)·AS335NGAC(120.4)·AX100DB900EDD(103.8)·AC-28W20FWS(96.8)·OCI-AP3500(118.7)",
               u["large"] == [["AS305DWWA", 2, 100.4, 13.54], ["AS335NGAC", 2, 120.4, 14.06], ["AX100DB900EDD", 2, 103.8, 11.46], ["AC-28W20FWS", 2, 96.8, 11.98], ["OCI-AP3500", 2, 118.7, 17.71]], u["large"])
-        check("가성비 정확 일치 3개(AT5M200-MWK·AP70F06103RTD·AS183HWFS) + AC0650/10 미일치 + AC3360/11(4등급·57.2㎡)·AC-11L10FEW(1등급·37.7㎡) 일치",
+        check("가성비 정확 일치 3개(AT5M200-MWK·AP70F06103RTD·AS183HWFS) + AC0650/10 미일치 + AC3360/11(4등급·57.2m²)·AC-11L10FEW(1등급·37.7m²) 일치",
               u["value"] == [["AT5M200-MWK", 2, 24.8, 2.6], ["AP70F06103RTD", 3, 61.0, 13.02], ["AS183HWFS", 2, 62.9, 8.33], None, ["AC3360/11", 4, 57.2, 16.67], ["AC-11L10FEW", 1, 37.7, 3.65]], u["value"])
         check("시리즈명 엔티티 4개는 완전 일치 0건(부분 문자열·추정 금지)", u["unmatched"] == [False, False, False, False])
         v = u["v"]
-        check("판정 ①: 과잉 100.4㎡@12평 ratio 2.53 · surplus 60.7㎡",
+        check("판정 ①: 과잉 100.4m²@12평 ratio 2.53 · surplus 60.7m²",
               v[0]["state"] == "over" and v[0]["ratio2"] == 2.53 and v[0]["surplusM2"] == 60.7 and v[0]["roomArea1"] == 39.7, v[0])
-        check("판정 ②: 안 덮임 24.8㎡@12평 ratio 0.63 · uncovered 14.9㎡ · 4.5평",
+        check("판정 ②: 안 덮임 24.8m²@12평 ratio 0.63 · uncovered 14.9m² · 4.5평",
               v[1]["state"] == "under" and v[1]["ratio2"] == 0.63 and v[1]["uncoveredM2"] == 14.9 and v[1]["uncoveredPyeong"] == 4.5, v[1])
-        check("판정 ③: 적정 61.0㎡@12평 ratio 1.54 · surplus 21.3㎡", v[2]["state"] == "fit" and v[2]["ratio2"] == 1.54 and v[2]["surplusM2"] == 21.3, v[2])
-        check("경계: 30평 적정(1.01)·31평 안 덮임(2.1㎡)·35평 안 덮임(15.3㎡)·37평 미달(1.9㎡)",
+        check("판정 ③: 적정 61.0m²@12평 ratio 1.54 · surplus 21.3m²", v[2]["state"] == "fit" and v[2]["ratio2"] == 1.54 and v[2]["surplusM2"] == 21.3, v[2])
+        check("경계: 30평 적정(1.01)·31평 안 덮임(2.1m²)·35평 안 덮임(15.3m²)·37평 미달(1.9m²)",
               v[3]["state"] == "fit" and v[4]["state"] == "under" and v[4]["uncoveredM2"] == 2.1 and v[5]["uncoveredM2"] == 15.3 and v[6]["uncoveredM2"] == 21.9,
               (v[3]["state"], v[4]["uncoveredM2"], v[5]["uncoveredM2"], v[6]["uncoveredM2"]))
-        check("가성비 경계: 7평 적정(+1.7㎡)·8평 안 덮임(1.6㎡)·19평 안 덮임(38.0㎡)·20평 안 덮임(41.3㎡)·5평 적정(+8.3㎡)",
+        check("가성비 경계: 7평 적정(+1.7m²)·8평 안 덮임(1.6m²)·19평 안 덮임(38.0m²)·20평 안 덮임(41.3m²)·5평 적정(+8.3m²)",
               v[7]["state"] == "fit" and v[7]["surplusM2"] == 1.7 and v[8]["state"] == "under" and v[8]["uncoveredM2"] == 1.6 and v[9]["uncoveredM2"] == 38.0 and v[10]["uncoveredM2"] == 41.3 and v[11]["surplusM2"] == 8.3)
         check("정확 경계: ratio=1.0 → fit · 1.8 → fit · 1.8001 → over", u["vb"] == ["fit", "fit", "over"], u["vb"])
         check("KEA 전체 2,342모델 중 1등급 391개(16.7%)", u["grade"]["total"] == 2342 and u["grade"]["grade1"] == 391 and u["grade"]["grade1SharePct"] == 16.7, u["grade"])
@@ -415,18 +414,18 @@ console.log(JSON.stringify({
               cross["q"] == 5 and cross["hits"] == 12 and cross["distinct"] == 10 and cross["g1"] == 0 and cross["gd"] == {"1": 0, "2": 7, "3": 2, "4": 1, "5": 0}, cross)
         check("교차 통계: KEA 전체 2,342개 중 1등급 391개(16.7%) · 5개 질문 측정주 표기(가정용·필터 교체 2026-10-25)",
               cross["kea"]["total"] == 2342 and cross["kea"]["grade1"] == 391 and cross["weeks"] == [[SLUG_A, "2026-12-20"], [SLUG_B, "2026-12-20"], ["air-purifiers-home-use-ko", "2026-10-25"], ["home-air-best-pet", "2026-12-20"], ["home-air-best-maintenance", "2026-10-25"]], cross["weeks"])
-        check("교차 통계 ②: 같은 2등급 AT5M200-MWK 24.8㎡ ↔ AS335NGAC 120.4㎡ = 4.85배 · 95.6㎡ 차이",
+        check("교차 통계 ②: 같은 2등급 AT5M200-MWK 24.8m² ↔ AS335NGAC 120.4m² = 4.85배 · 95.6m² 차이",
               cross["sg"] == {"min": "AT5M200-MWK", "max": "AS335NGAC", "ratio": 4.85, "diff": 95.6, "minA": 24.8, "maxA": 120.4}, cross["sg"])
         check("교차 통계 ③: 면적 2.31~2.46배 ↔ 월 전력 5.01~6.41배 (AC3360/11·AP70F06103RTD vs AT5M200-MWK)",
               cross["ps"] and cross["ps"]["base"] == "AT5M200-MWK" and cross["ps"]["areaMin"] == 2.31 and cross["ps"]["areaMax"] == 2.46 and cross["ps"]["powerMin"] == 5.01 and cross["ps"]["powerMax"] == 6.41 and sorted(cross["ps"]["models"]) == ["AC3360/11", "AP70F06103RTD"], cross["ps"])
-        check("교차 통계: 1등급 매칭 모델은 상위 20위 밖 — AC-11L10FEW 37.7㎡ (가정용 26위 · 필터 교체 28위)",
+        check("교차 통계: 1등급 매칭 모델은 상위 20위 밖 — AC-11L10FEW 37.7m² (가정용 26위 · 필터 교체 28위)",
               len(cross["g1out"]) == 1 and cross["g1out"][0]["m"] == "AC-11L10FEW" and cross["g1out"][0]["a"] == 37.7 and cross["g1out"][0]["occ"] == [["가정용", 26], ["필터 교체", 28]], cross["g1out"])
         check("rankEntities: 거실용 1위 AS305DWWA(1순위 3/6·언급 3/6·평균 1.0) · 3위 AS335NGAC · 8위 AX100DB900EDD · 10위 AC-28W20FWS · 17위 OCI-AP3500 · 21행",
               "AS305DWWA" in cross["rankA"][0] and cross["rankA"][1] == 3 and cross["rankA"][2] == 3 and cross["rankA"][3] == 1 and "AS335NGAC" in cross["rankA"][4] and "AX100DB900EDD" in cross["rankA"][5] and "AC-28W20FWS" in cross["rankA"][6] and "OCI-AP3500" in cross["rankA"][7] and cross["rankA"][8] == 6 and cross["rankA"][9] == 21, cross["rankA"])
         check("rankEntities: 가성비 1위 위닉스 제로 S · 5위 AT5M200-MWK · 9위 AP70F06103RTD · 13위 AS183HWFS · 22행 · 전주 1위 삼성전자 블루스카이 3100 · 전주 13위 위닉스 제로 S",
               cross["rankB"][0] == "위닉스 제로 S" and "AT5M200-MWK" in cross["rankB"][1] and "AP70F06103RTD" in cross["rankB"][2] and "AS183HWFS" in cross["rankB"][3] and cross["rankB"][4] == 22 and cross["rankB"][5] == "삼성전자 블루스카이 3100" and cross["rankB"][6] == "위닉스 제로 S", cross["rankB"])
-        check("buildH1(12평) = 12평(39.7㎡) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4㎡)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개",
-              cross["h1"] == "12평(39.7㎡) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4㎡)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개", cross["h1"])
+        check("buildH1(12평) = 12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개",
+              cross["h1"] == "12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개", cross["h1"])
 
         # ══ 3. 주간 판 캐시 3경로 (Node · 임시 editions 폴더 · 모의 API) ═══════
         # 위 node_eval 는 mock mode 조작이 필요하므로 Python 에서 직접 순서대로 호출한다
@@ -466,47 +465,56 @@ const C = require('./lib/genrank_cache.js');
         check("첫 SSR HTML: 브랜드 '안 덮이는 거실' · 상태줄 'GenRank 2026-12-20주 캐시 · 새 주 자동 갱신 활성 · KEA 공기청정기 2,342모델'",
               '<a class="brand" href="/">안 덮이는 거실</a>' in root and "GenRank <time datetime=\"2026-12-20\" data-genrank-week=\"2026-12-20\">2026-12-20</time>주 캐시 · 새 주 자동 갱신 활성 · KEA 공기청정기 2,342모델" in root)
         check("#heroLead 확정 카피 그대로(2.5배 과잉 스펙)",
-              "GenRank AI 추천 공기청정기 실면적 판독기 — AI 답변엔 '거실용·가성비'라 적혀 있지만, 국가 공시 표준사용면적(㎡)을 우리 집 거실 바닥에 겹쳐 보면 안 덮이는 구역이 남거나 2.5배 과잉 스펙이 됩니다." in root)
-        check("H1(12평) = 12평(39.7㎡) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4㎡)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개",
-              '<h1 id="h1" data-h1>12평(39.7㎡) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4㎡)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개</h1>' in root)
-        check("#revisit = '측정주 2026-12-20 · 지난주 2026-12-13 판과 비교 · 새 측정주 나오면 자동 갱신' + #revisitCmp '12평 커버 가능 모델 6→5개 · 1위 유지'",
-              'id="revisit">측정주 <time datetime="2026-12-20">2026-12-20</time> · 지난주 2026-12-13 판과 비교 · 새 측정주 나오면 자동 갱신</p>' in root
+              "GenRank AI 추천 공기청정기 실면적 판독기 — AI 답변엔 '거실용·가성비'라 적혀 있지만, 국가 공시 표준사용면적(m²)을 우리 집 거실 바닥에 겹쳐 보면 안 덮이는 구역이 남거나 2.5배 과잉 스펙이 됩니다." in root)
+        check("H1(12평) = 12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개",
+              '<h1 id="h1" data-h1>12평(39.7m²) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4m²)는 2.53배 과잉 — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개</h1>' in root)
+        check("#revisit = '측정주 2026-12-20 · 지난주 2026-12-13 판 대비 변동 · 새 측정주 나오면 자동 갱신' + #revisitCmp '12평 커버 가능 모델 6→5개 · 1위 유지'",
+              'id="revisit">측정주 <time datetime="2026-12-20">2026-12-20</time> · 지난주 2026-12-13 판 대비 변동 · 새 측정주 나오면 자동 갱신</p>' in root
               and '12평 커버 가능 모델 6→5개 · 1위 유지 (전주 1위)' in root and 'week=2026-12-13&p=12' in root)
-        check("첫 화면 조작 1개: #pyeongSlider 5~40평·1평 단위·기본 12평 · 12평 39.7㎡ 표기 · 1평=3.305785㎡ 안내",
-              '<input type="range" id="pyeongSlider" name="p" min="5" max="40" step="1" value="12"' in root and '우리 집 설치 공간 평수: <strong id="pyeongNow">12평</strong> (<span id="roomArea">39.7㎡</span>)' in root and '1평 = 3.305785㎡' in root)
-        check("판정 카드: #verdict data-state=over · #verdictFigure '2.53배 과잉 (+60.7㎡)' · #verdictName LG AS305DWWA · #verdictRank 1위·공시 표준사용면적 100.4㎡·2등급",
-              'id="verdict" data-state="over"' in root and 'id="verdictFigure" data-state="over">2.53배 과잉 (+60.7㎡)</p>' in root and 'id="verdictName">LG AS305DWWA<' in root and 'id="verdictRank">1위 · 공시 표준사용면적 100.4㎡ · 2등급 · 월 13.54kWh' in root)
-        check("판정 문구에 '공시 표준사용면적 기준' 병기 · #verdictNext 소형 대안 '가성비 질문 9위 삼성 AP70F06103RTD 61.0㎡(1.54배)'",
-              'id="verdictFormula">공시 표준사용면적 기준 · 공시 100.4㎡ ÷ 12평(39.7㎡) = 2.53배' in root and '가성비 질문 9위 삼성 AP70F06103RTD 61.0㎡(1.54배)' in root and 'href="/q/air-purifiers-offer-value-money-ko?p=12"' in root)
+        check("첫 화면 조작 1개: #pyeongSlider 5~40평·1평 단위·기본 12평 · 12평 39.7m² 표기 · 1평=3.305785m² 안내",
+              '<input type="range" id="pyeongSlider" name="p" min="5" max="40" step="1" value="12"' in root and '우리 집 설치 공간 평수: <strong id="pyeongNow">12평</strong> (<span id="roomArea">39.7m²</span>)' in root and '1평 = 3.305785m²' in root)
+        check("판정 카드: #verdict data-state=over · #verdictFigure '2.53배 과잉 (+60.7m²)' · #verdictName LG AS305DWWA · #verdictRank 1위·공시 표준사용면적 100.4m²·2등급",
+              'id="verdict" data-state="over"' in root and 'id="verdictFigure" data-state="over">2.53배 과잉 (+60.7m²)</p>' in root and 'id="verdictName">LG AS305DWWA<' in root and 'id="verdictRank">1위 · 공시 표준사용면적 100.4m² · 2등급 · 월 13.54kWh' in root)
+        check("판정 문구에 '공시 표준사용면적 기준' 병기 · #verdictNext 소형 대안 '가성비 질문 9위 삼성 AP70F06103RTD 61.0m²(1.54배)'",
+              'id="verdictFormula">공시 표준사용면적 기준 · 공시 100.4m² ÷ 12평(39.7m²) = 2.53배' in root and '가성비 질문 9위 삼성 AP70F06103RTD 61.0m²(1.54배)' in root and 'href="/q/air-purifiers-offer-value-money-ko?p=12"' in root)
         check("인라인 SVG 도면: <svg id=\"floorSvg\" viewBox=\"0 0 340 110\"> · pattern#uncovered · coverRect #C94A26 · roomWalls 점선 · 과잉 외곽선 dasharray",
               '<svg id="floorSvg" viewBox="0 0 340 110"' in root and '<pattern id="uncovered"' in root and 'id="coverRect"' in root and 'stroke="#C94A26"' in root and 'id="roomWalls"' in root and 'stroke-dasharray="4 3"' in root and 'stroke-dasharray="5 3"' in root)
-        check("SVG 텍스트: 과잉 스펙 · 2.53배 과잉 · +60.7㎡ 초과 · 공시 100.4㎡ ÷ 12평 39.7㎡ = 2.53배 · 공시 표준사용면적 기준",
-              'id="svgKicker"' in root and '>과잉 스펙<' in root and '>2.53배 과잉<' in root and '>+60.7㎡ 초과<' in root and '>공시 100.4㎡ ÷ 12평 39.7㎡ = 2.53배<' in root and '>공시 표준사용면적 기준<' in root)
+        check("SVG 텍스트: 과잉 스펙 · 2.53배 과잉 · +60.7m² 초과 · 공시 100.4m² ÷ 12평 39.7m² = 2.53배 · 공시 표준사용면적 기준",
+              'id="svgKicker"' in root and '>과잉 스펙<' in root and '>2.53배 과잉<' in root and '>+60.7m² 초과<' in root and '>공시 100.4m² ÷ 12평 39.7m² = 2.53배<' in root and '>공시 표준사용면적 기준<' in root)
         rows = re.findall(r'<li data-top-pos="(\d+)".*?</li>', root, re.S)
         rows_full = re.findall(r'<li data-top-pos="\d+"[^>]*>.*?</li>', root, re.S)
         check("AI 추천 1~5위 실면적 판정표 5행 SSR · <details> 아코디언 0건", len(rows_full) == 5 and "<details" not in root, len(rows_full))
         if len(rows_full) == 5:
             r1, r2, r3, r4, r5 = rows_full
-            check("판정표 1행: 1위 AS305DWWA · data-genrank-link https://www.genrank.com/ko-kr/e/... · 공시 100.4㎡ · 2등급 · 2.53배 과잉 (+60.7㎡) · <time datetime=2026-12-20>2026-12-20</time> 바로 옆",
-                  'data-top-pos="1"' in r1 and 'data-area="100.4"' in r1 and 'AS305DWWA' in r1 and 'href="https://www.genrank.com/ko-kr/e/lg-' in r1 and 'data-genrank-link' in r1 and '공시 100.4㎡ · 2등급' in r1 and '2.53배 과잉 (+60.7㎡)' in r1 and '<time datetime="2026-12-20">2026-12-20</time>' in r1)
+            check("판정표 1행: 1위 AS305DWWA · data-genrank-link https://www.genrank.com/ko-kr/e/... · 공시 100.4m² · 2등급 · 2.53배 과잉 (+60.7m²) · <time datetime=2026-12-20>2026-12-20</time> 바로 옆",
+                  'data-top-pos="1"' in r1 and 'data-area="100.4"' in r1 and 'AS305DWWA' in r1 and 'href="https://www.genrank.com/ko-kr/e/lg-' in r1 and 'data-genrank-link' in r1 and '공시 100.4m² · 2등급' in r1 and '2.53배 과잉 (+60.7m²)' in r1 and '<time datetime="2026-12-20">2026-12-20</time>' in r1)
             check("판정표 2행(미매칭): 쿠쿠 인스퓨어 헤리티지 · 'KEA 모델코드 미기재(시리즈명 언급)' 뱃지 · 질문 링크 data-genrank-link /ko-kr/q/home-air-best-large-space · <time>",
                   '쿠쿠 인스퓨어 헤리티지' in r2 and 'KEA 모델코드 미기재(시리즈명 언급)' in r2 and 'data-genrank-link' in r2 and 'https://www.genrank.com/ko-kr/q/home-air-best-large-space' in r2 and '<time datetime="2026-12-20">2026-12-20</time>' in r2)
-            check("판정표 3행: 3위 LG AS335NGAC · 공시 120.4㎡ · 2등급 · 3.04배 과잉 (+80.7㎡) · 엔티티 링크",
-                  'data-top-pos="3"' in r3 and 'AS335NGAC' in r3 and 'data-area="120.4"' in r3 and '3.04배 과잉 (+80.7㎡)' in r3 and 'data-genrank-link' in r3 and '/ko-kr/e/' in r3)
+            check("판정표 3행: 3위 LG AS335NGAC · 공시 120.4m² · 2등급 · 3.04배 과잉 (+80.7m²) · 엔티티 링크",
+                  'data-top-pos="3"' in r3 and 'AS335NGAC' in r3 and 'data-area="120.4"' in r3 and '3.04배 과잉 (+80.7m²)' in r3 and 'data-genrank-link' in r3 and '/ko-kr/e/' in r3)
             check("판정표 4·5행: 미매칭 질문 링크 + 뱃지 + <time> · 5행 'LG 퓨리케어 360° Hit'",
                   'KEA 모델코드 미기재(시리즈명 언급)' in r4 and 'data-genrank-link' in r4 and '<time datetime="2026-12-20">' in r4 and 'LG 퓨리케어 360° Hit' in r5 and 'data-genrank-link' in r5 and '<time datetime="2026-12-20">' in r5)
-        check("판정표 각 행 옆 data-genrank-link(5행 전부) + 측정 주 <time>(행마다) · 첫 HTML data-genrank-link 8곳(판정 카드 1 + 판정표 5 + 질문 nav 2)",
-              all('data-genrank-link' in r for r in rows_full) and all('<time datetime="2026-12-20">' in r for r in rows_full) and root.count('data-genrank-link') == 8, root.count('data-genrank-link'))
-        check("첫 HTML 교차 카드 3종(SSR): ① 12건·중복 제외 10개 모델·1등급 0개·391개(16.7%)·AC-11L10FEW 37.7㎡(가정용 26위·필터 교체 28위)",
-              'data-cross-fact="grade1"' in root and '12건·중복 제외 10개 모델' in root and '1등급은 0개' in root and '2,342개 중 1등급은 391개(16.7%)' in root and 'AC-11L10FEW 37.7㎡' in root and '가정용 26위·필터 교체 28위' in root and '1등급 0 · 2등급 7 · 3등급 2 · 4등급 1' in root)
-        check("첫 HTML 교차 카드 ② 같은 2등급 4.85배(24.8㎡ 7.5평 ↔ 120.4㎡ 36.4평, 95.6㎡ 차이) · 산식 120.4 ÷ 24.8 = 4.85",
-              'data-cross-fact="sameGrade2"' in root and '같은 2등급 안에서도 공시 면적 4.85배' in root and '위닉스 AT5M200-MWK 24.8㎡(7.5평)' in root and 'LG AS335NGAC 120.4㎡(36.4평)' in root and '4.85배' in root and '95.6㎡ 차이' in root and '120.4 ÷ 24.8 = 4.85' in root)
+        check("판정표 각 행 옆 data-genrank-link(5행 전부) + 측정 주 <time>(행마다) · 첫 HTML data-genrank-link 13곳(판정 카드 1 + 판정표 5 + 질문 nav 2 + 1~20위 매칭 목록 5)",
+              all('data-genrank-link' in r for r in rows_full) and all('<time datetime="2026-12-20">' in r for r in rows_full) and root.count('data-genrank-link') == 13, root.count('data-genrank-link'))
+        check("첫 HTML 교차 카드 3종(SSR): ① 12건·중복 제외 10개 모델·1등급 0개·391개(16.7%)·AC-11L10FEW 37.7m²(가정용 26위·필터 교체 28위)",
+              'data-cross-fact="grade1"' in root and '12건·중복 제외 10개 모델' in root and '1등급은 0개' in root and '2,342개 중 1등급은 391개(16.7%)' in root and 'AC-11L10FEW 37.7m²' in root and '가정용 26위·필터 교체 28위' in root and '1등급 0 · 2등급 7 · 3등급 2 · 4등급 1' in root)
+        check("첫 HTML 교차 카드 ② 같은 2등급 4.85배(24.8m² 7.5평 ↔ 120.4m² 36.4평, 95.6m² 차이) · 산식 120.4 ÷ 24.8 = 4.85",
+              'data-cross-fact="sameGrade2"' in root and '같은 2등급 안에서도 공시 면적 4.85배' in root and '위닉스 AT5M200-MWK 24.8m²(7.5평)' in root and 'LG AS335NGAC 120.4m²(36.4평)' in root and '4.85배' in root and '95.6m² 차이' in root and '120.4 ÷ 24.8 = 4.85' in root)
         check("첫 HTML 교차 카드 ③ 면적 2.31~2.46배 ↔ 월 전력 5.01~6.41배 · 산식 61.0÷24.8·57.2÷24.8·13.02÷2.60·16.67÷2.60",
               'data-cross-fact="powerSpread"' in root and '면적 2.31~2.46배 ↔ 월 전력 5.01~6.41배' in root and '삼성 AP70F06103RTD' in root and '필립스 AC3360/11' in root and '61.0÷24.8' in root and '57.2÷24.8' in root and '13.02÷2.60' in root and '16.67÷2.60' in root)
         check("방어 문장: 'AI 추천 1~5위 모델과 순위(그리고 1~20위 매칭 모델 목록·커버 가능 다음 순위·과잉 배수·1등급 0개 집계)는 모두 GenRank API 응답(responses[].entities[]의 모델명·rank)에서 나오며'",
               'AI 추천 1~5위 모델과 순위(그리고 1~20위 매칭 모델 목록·커버 가능 다음 순위·과잉 배수·1등급 0개 집계)는 모두 GenRank API 응답(responses[].entities[]의 모델명·rank)에서 나오며, 응답의 추천 모델 순위가 바뀌면 판정과 덮이는 1위가 전면 재계산됩니다.' in root)
-        check("1~20위 매칭 모델 목록 5개(1위 AS305DWWA · 3위 AS335NGAC · 8위 두영실업 AX100DB900EDD · 10위 쿠쿠 AC-28W20FWS · 17위 오쿠 OCI-AP3500) · 측정 주 표기",
-              all(v in root for v in ['data-matched-model="AS305DWWA"', 'data-matched-model="AS335NGAC"', 'data-matched-model="AX100DB900EDD"', 'data-matched-model="AC-28W20FWS"', 'data-matched-model="OCI-AP3500"']))
+        ml_items = re.findall(r'<li data-matched-model="[^"]+"[^>]*>.*?</li>', root, re.S)
+        check("1~20위 매칭 모델 목록 5개(1위 AS305DWWA · 3위 AS335NGAC · 8위 삼성(제조: 두영실업) AX100DB900EDD · 10위 쿠쿠 AC-28W20FWS · 17위 오쿠 OCI-AP3500) · 각 행 data-genrank-link(엔티티) + <time> · 측정 주 표기",
+              len(ml_items) == 5 and all(v in root for v in ['data-matched-model="AS305DWWA"', 'data-matched-model="AS335NGAC"', 'data-matched-model="AX100DB900EDD"', 'data-matched-model="AC-28W20FWS"', 'data-matched-model="OCI-AP3500"'])
+              and '삼성(제조: 두영실업) AX100DB900EDD' in root
+              and all('data-genrank-link' in li and '<time datetime="2026-12-20">' in li and '/ko-kr/e/' in li for li in ml_items), len(ml_items))
+        check("#facts 1번: 2.53배 중복 없음 · 'AS305DWWA가 1순위' · '공시 100.4m² ÷ 12평 39.7m² = 2.53배 과잉 (+60.7m²)' · '최근 4주(2026-11-29~2026-12-20) 언급 12/26회' · #facts 3번 '이 기기에 평수 저장' · localStorage·cells_4w 0건",
+              'AS305DWWA가 1순위' in root and '겹치면 공시 100.4m² ÷ 12평 39.7m² = 2.53배 과잉 (+60.7m²).' in root and '최근 4주(2026-11-29~2026-12-20) 언급 12/26회.' in root
+              and '이 기기에 평수 저장과 주간 판 갱신으로 다시 찾아옵니다.' in root and '2.53배 · 2.53배' not in root and 'localStorage' not in root and 'cells_4w' not in root)
+        check("#defense aria-label='서비스 안내'(방어 문장 0건) · #floorSvg coverRect 좌·상단 클램핑(x=\"2\" ≥ 2) · statePanelHtml은 javascript: URL 없이 <button data-retry>",
+              'id="defense" aria-label="서비스 안내"' in root and '방어 문장' not in root and 'id="coverRect" x="2"' in root and 'javascript:' not in root
+              and '<button type="button" class="act" data-retry>' in http_status_text("/q/does-not-exist-xyz")[2] and '<script src="/app.js"></script>' in http_status_text("/q/does-not-exist-xyz")[2], '')
         check("첫 HTML #defense·#facts·질문 nav(질문 2개) · #statesNote · footer 출처(KEA eep.energy.or.kr · 2,342모델) · 금지어 0건 · 이모지 0개",
               all(v in root for v in ['id="defense"', 'id="facts"', '질문을 바꾸면 전면 재계산', 'id="statesNote"', 'eep.energy.or.kr', '/states', '/design'])
               and len(forbidden_hits(root)) == 0 and len(emoji_hits(root)) == 0, (forbidden_hits(root), emoji_hits(root)))
@@ -516,55 +524,55 @@ const C = require('./lib/genrank_cache.js');
 
         # 경계값 SSR
         st35, _, h35 = http_text(BASE + "/?p=35")
-        check("?p=35: H1 전환 '35평(115.7㎡) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4㎡)는 15.3㎡가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4㎡)'",
-              st35 == 200 and '<h1 id="h1" data-h1>35평(115.7㎡) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4㎡)는 15.3㎡가 안 덮임 — 덮이는 1위는 3위 \'LG AS335NGAC\'(120.4㎡)</h1>' in h35)
-        check("?p=35 판정 카드: data-state=under · '안 덮이는 바닥 15.3㎡(4.6평)' · roomHatch opacity 1 · dimText 15.3㎡ · SVG '안 덮이는 바닥' · canonical/og:image ?p=35",
-              'id="verdict" data-state="under"' in h35 and 'id="verdictFigure" data-state="under">안 덮이는 바닥 15.3㎡(4.6평)</p>' in h35 and 'id="roomHatch" x="22" y="19" width="96" height="72" fill="url(#uncovered)" opacity="1"' in h35
-              and 'id="dimText"' in h35 and '>15.3㎡</text>' in h35 and '>안 덮이는 바닥</text>' in h35 and 'canonical" href="http://127.0.0.1:%d/q/home-air-best-large-space?p=35"' % PORT in h35 and 'og:image" content="http://127.0.0.1:%d/og/home-air-best-large-space.png?p=35"' % PORT in h35)
-        check("?p=35 판정표 1행 '안 덮임 15.3㎡(4.6평)' · 3행 '적정 · 여유 +4.7㎡' · #verdictNext '덮는 다음 순위: 3위 LG AS335NGAC (120.4㎡ · 1.04배)'",
-              '안 덮임 15.3㎡(4.6평)' in h35 and '적정 · 여유 +4.7㎡' in h35 and '덮는 다음 순위: 3위 LG AS335NGAC (120.4㎡ · 1.04배)' in h35)
+        check("?p=35: H1 전환 '35평(115.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 15.3m²가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4m²)'",
+              st35 == 200 and '<h1 id="h1" data-h1>35평(115.7m²) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4m²)는 15.3m²가 안 덮임 — 덮이는 1위는 3위 \'LG AS335NGAC\'(120.4m²)</h1>' in h35)
+        check("?p=35 판정 카드: data-state=under · '안 덮이는 바닥 15.3m²(4.6평)' · roomHatch opacity 1 · dimText 15.3m² · SVG '안 덮이는 바닥' · canonical/og:image ?p=35",
+              'id="verdict" data-state="under"' in h35 and 'id="verdictFigure" data-state="under">안 덮이는 바닥 15.3m²(4.6평)</p>' in h35 and 'id="roomHatch" x="22" y="19" width="96" height="72" fill="url(#uncovered)" opacity="1"' in h35
+              and 'id="dimText"' in h35 and '>15.3m²</text>' in h35 and '>안 덮이는 바닥</text>' in h35 and 'canonical" href="http://127.0.0.1:%d/q/home-air-best-large-space?p=35"' % PORT in h35 and 'og:image" content="http://127.0.0.1:%d/og/home-air-best-large-space.png?p=35"' % PORT in h35)
+        check("?p=35 판정표 1행 '안 덮임 15.3m²(4.6평)' · 3행 '적정 · 여유 +4.7m²' · #verdictNext '덮는 다음 순위: 3위 LG AS335NGAC (120.4m² · 1.04배)'",
+              '안 덮임 15.3m²(4.6평)' in h35 and '적정 · 여유 +4.7m²' in h35 and '덮는 다음 순위: 3위 LG AS335NGAC (120.4m² · 1.04배)' in h35)
         st30, _, h30 = http_text(BASE + "/?p=30")
-        check("?p=30(99.2㎡): 적정 '전체 덮임 · 여유 +1.2㎡' · H1 '...전체 덮임 · 여유 +1.2㎡ — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개'",
-              st30 == 200 and 'id="verdict" data-state="fit"' in h30 and '>전체 덮임 · 여유 +1.2㎡</p>' in h30 and '30평(99.2㎡) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4㎡)는 전체 덮임 · 여유 +1.2㎡ — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개' in h30)
+        check("?p=30(99.2m²): 적정 '전체 덮임 · 여유 +1.2m²' · H1 '...전체 덮임 · 여유 +1.2m² — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개'",
+              st30 == 200 and 'id="verdict" data-state="fit"' in h30 and '>전체 덮임 · 여유 +1.2m²</p>' in h30 and '30평(99.2m²) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4m²)는 전체 덮임 · 여유 +1.2m² — 5개 질문 상위 20위 매칭 10개 모델 중 1등급은 0개' in h30)
         st31, _, h31 = http_text(BASE + "/?p=31")
-        check("?p=31(102.5㎡): 안 덮임 전환 '2.1㎡가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4㎡)'",
-              st31 == 200 and '31평(102.5㎡) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4㎡)는 2.1㎡가 안 덮임 — 덮이는 1위는 3위 \'LG AS335NGAC\'(120.4㎡)' in h31)
+        check("?p=31(102.5m²): 안 덮임 전환 '2.1m²가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4m²)'",
+              st31 == 200 and '31평(102.5m²) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4m²)는 2.1m²가 안 덮임 — 덮이는 1위는 3위 \'LG AS335NGAC\'(120.4m²)' in h31)
         st37, _, h37 = http_text(BASE + "/?p=37")
-        check("?p=37(122.3㎡): 매칭 5개 전부 미달 H1 '...공시 최대 'LG AS335NGAC'(120.4㎡)도 1.9㎡가 안 덮임'",
-              st37 == 200 and '37평(122.3㎡) 거실엔 AI 추천 매칭 5개 모델 전부 미달 — 공시 최대 \'LG AS335NGAC\'(120.4㎡)도 1.9㎡가 안 덮임' in h37)
+        check("?p=37(122.3m²): 매칭 5개 전부 미달 H1 '...공시 최대 'LG AS335NGAC'(120.4m²)도 1.9m²가 안 덮임'",
+              st37 == 200 and '37평(122.3m²) 거실엔 AI 추천 매칭 5개 모델 전부 미달 — 공시 최대 \'LG AS335NGAC\'(120.4m²)도 1.9m²가 안 덮임' in h37)
         st5, _, h5 = http_text(BASE + "/?p=5")
-        check("?p=5(16.5㎡): 과잉 6.07배 과잉 (+83.9㎡)", st5 == 200 and '5평(16.5㎡) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4㎡)는 6.07배 과잉' in h5 and '6.07배 과잉 (+83.9㎡)' in h5)
+        check("?p=5(16.5m²): 과잉 6.07배 과잉 (+83.9m²)", st5 == 200 and '5평(16.5m²) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4m²)는 6.07배 과잉' in h5 and '6.07배 과잉 (+83.9m²)' in h5)
         stp, _, hp = http_text(BASE + "/?p=999")
         check("?p=999 → 40평 클램프 · ?p=abc → 12평 기본", '40평(' in hp and 'value="40"' in hp and 'value="12"' in http_text(BASE + "/?p=abc")[2])
 
         # 가성비 질문
         stb, _, qb = http_text(BASE + "/q/" + SLUG_B)
-        check("가성비 /q/air-purifiers-offer-value-money-ko: H1 12평 '12평(39.7㎡) 거실에 AI 추천 '위닉스 AT5M200-MWK'(공시 24.8㎡)는 14.9㎡가 안 덮임 — 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0㎡)'",
-              stb == 200 and '12평(39.7㎡) 거실에 AI 추천 \'위닉스 AT5M200-MWK\'(공시 24.8㎡)는 14.9㎡가 안 덮임 — 덮이는 최저 순위는 9위 \'삼성 AP70F06103RTD\'(61.0㎡)' in qb)
-        check("가성비 판정 카드: AI 1위 '위닉스 제로 S' KEA 모델코드 미기재(시리즈명 언급) 명시 → 코드 일치 최상위 5위를 판정 · #verdictName 위닉스 AT5M200-MWK · '안 덮이는 바닥 14.9㎡(4.5평)'",
-              'id="verdictUnlisted">AI 1위 위닉스 제로 S — KEA 모델코드 미기재(시리즈명 언급) → 코드 일치 최상위 5위를 판정</p>' in qb and 'id="verdictName">위닉스 AT5M200-MWK<' in qb and '안 덮이는 바닥 14.9㎡(4.5평)</p>' in qb and 'id="verdictNext">덮는 다음 순위: 9위 삼성 AP70F06103RTD (61.0㎡ · 1.54배)</p>' in qb)
-        check("가성비 판정표 1행 미매칭(위닉스 제로 S · 뱃지 · 질문 링크) · 5행 AT5M200-MWK(2등급·24.8㎡·'안 덮임 14.9㎡(4.5평)'·GenRank 엔티티 링크)",
-              'data-top-pos="1"' in qb and '위닉스 제로 S' in qb and 'KEA 모델코드 미기재(시리즈명 언급)' in qb and 'data-top-pos="5"' in qb and 'data-area="24.8"' in qb and '안 덮임 14.9㎡(4.5평)' in qb and '/ko-kr/e/' in qb)
+        check("가성비 /q/air-purifiers-offer-value-money-ko: H1 12평 '12평(39.7m²) 거실에 AI 추천 '위닉스 AT5M200-MWK'(공시 24.8m²)는 14.9m²가 안 덮임 — 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0m²)'",
+              stb == 200 and '12평(39.7m²) 거실에 AI 추천 \'위닉스 AT5M200-MWK\'(공시 24.8m²)는 14.9m²가 안 덮임 — 덮이는 최저 순위는 9위 \'삼성 AP70F06103RTD\'(61.0m²)' in qb)
+        check("가성비 판정 카드: AI 1위 '위닉스 제로 S' KEA 모델코드 미기재(시리즈명 언급) 명시 → 코드 일치 최상위 5위를 판정 · #verdictName 위닉스 AT5M200-MWK · '안 덮이는 바닥 14.9m²(4.5평)'",
+              'id="verdictUnlisted">AI 1위 위닉스 제로 S — KEA 모델코드 미기재(시리즈명 언급) → 코드 일치 최상위 5위를 판정</p>' in qb and 'id="verdictName">위닉스 AT5M200-MWK<' in qb and '안 덮이는 바닥 14.9m²(4.5평)</p>' in qb and 'id="verdictNext">덮는 다음 순위: 9위 삼성 AP70F06103RTD (61.0m² · 1.54배)</p>' in qb)
+        check("가성비 판정표 1행 미매칭(위닉스 제로 S · 뱃지 · 질문 링크) · 5행 AT5M200-MWK(2등급·24.8m²·'안 덮임 14.9m²(4.5평)'·GenRank 엔티티 링크)",
+              'data-top-pos="1"' in qb and '위닉스 제로 S' in qb and 'KEA 모델코드 미기재(시리즈명 언급)' in qb and 'data-top-pos="5"' in qb and 'data-area="24.8"' in qb and '안 덮임 14.9m²(4.5평)' in qb and '/ko-kr/e/' in qb)
         check("가성비 1~20위 매칭 목록 3개(5위 AT5M200-MWK·9위 AP70F06103RTD·13위 AS183HWFS) · #revisitCmp '12평 커버 가능 모델 5→2개 · 1위 변동 (전주 13위)'",
               all(v in qb for v in ['data-matched-model="AT5M200-MWK"', 'data-matched-model="AP70F06103RTD"', 'data-matched-model="AS183HWFS"']) and '12평 커버 가능 모델 5→2개 · 1위 변동 (전주 13위)' in qb)
         stb7, _, qb7 = http_text(BASE + "/q/" + SLUG_B + "?p=7")
-        check("가성비 ?p=7(23.1㎡): 적정 '전체 덮임 · 여유 +1.7㎡'", stb7 == 200 and 'id="verdict" data-state="fit"' in qb7 and '>전체 덮임 · 여유 +1.7㎡</p>' in qb7 and '7평(23.1㎡)' in qb7)
+        check("가성비 ?p=7(23.1m²): 적정 '전체 덮임 · 여유 +1.7m²'", stb7 == 200 and 'id="verdict" data-state="fit"' in qb7 and '>전체 덮임 · 여유 +1.7m²</p>' in qb7 and '7평(23.1m²)' in qb7)
         stb8, _, qb8 = http_text(BASE + "/q/" + SLUG_B + "?p=8")
-        check("가성비 ?p=8(26.5㎡): 안 덮임 1.6㎡ · 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0㎡)",
-              stb8 == 200 and '8평(26.5㎡) 거실에 AI 추천 \'위닉스 AT5M200-MWK\'(공시 24.8㎡)는 1.6㎡가 안 덮임 — 덮이는 최저 순위는 9위 \'삼성 AP70F06103RTD\'(61.0㎡)' in qb8)
+        check("가성비 ?p=8(26.5m²): 안 덮임 1.6m² · 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0m²)",
+              stb8 == 200 and '8평(26.5m²) 거실에 AI 추천 \'위닉스 AT5M200-MWK\'(공시 24.8m²)는 1.6m²가 안 덮임 — 덮이는 최저 순위는 9위 \'삼성 AP70F06103RTD\'(61.0m²)' in qb8)
         stb19, _, qb19 = http_text(BASE + "/q/" + SLUG_B + "?p=19")
-        check("가성비 ?p=19(62.8㎡): 안 덮임 38.0㎡ · 덮이는 최저 순위는 13위 'LG AS183HWFS'(62.9㎡)",
-              stb19 == 200 and '19평(62.8㎡) 거실에 AI 추천 \'위닉스 AT5M200-MWK\'(공시 24.8㎡)는 38.0㎡가 안 덮임 — 덮이는 최저 순위는 13위 \'LG AS183HWFS\'(62.9㎡)' in qb19)
+        check("가성비 ?p=19(62.8m²): 안 덮임 38.0m² · 덮이는 최저 순위는 13위 'LG AS183HWFS'(62.9m²)",
+              stb19 == 200 and '19평(62.8m²) 거실에 AI 추천 \'위닉스 AT5M200-MWK\'(공시 24.8m²)는 38.0m²가 안 덮임 — 덮이는 최저 순위는 13위 \'LG AS183HWFS\'(62.9m²)' in qb19)
         stb20, _, qb20 = http_text(BASE + "/q/" + SLUG_B + "?p=20")
-        check("가성비 ?p=20(66.1㎡): 매칭 3개 전부 미달 H1 '...공시 최대 'LG AS183HWFS'(62.9㎡)도 3.2㎡가 안 덮임' · 5행 안 덮임 41.3㎡(12.5평)",
-              stb20 == 200 and '20평(66.1㎡) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 \'LG AS183HWFS\'(62.9㎡)도 3.2㎡가 안 덮임' in qb20 and '안 덮임 41.3㎡(12.5평)' in qb20)
+        check("가성비 ?p=20(66.1m²): 매칭 3개 전부 미달 H1 '...공시 최대 'LG AS183HWFS'(62.9m²)도 3.2m²가 안 덮임' · 5행 안 덮임 41.3m²(12.5평)",
+              stb20 == 200 and '20평(66.1m²) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 \'LG AS183HWFS\'(62.9m²)도 3.2m²가 안 덮임' in qb20 and '안 덮임 41.3m²(12.5평)' in qb20)
         stb5, _, qb5 = http_text(BASE + "/q/" + SLUG_B + "?p=5")
-        check("가성비 ?p=5(16.5㎡): 적정 '전체 덮임 · 여유 +8.3㎡'", stb5 == 200 and '>전체 덮임 · 여유 +8.3㎡</p>' in qb5)
+        check("가성비 ?p=5(16.5m²): 적정 '전체 덮임 · 여유 +8.3m²'", stb5 == 200 and '>전체 덮임 · 여유 +8.3m²</p>' in qb5)
 
         # 지난주 판
         stw, _, qw = http_text(BASE + "/q/" + SLUG_A + "?week=2026-12-13")
-        check("지난주 판 ?week=2026-12-13: 200 · 측정주 2026-12-13 · #revisitCmp 없음(전주 비교 없음) · H1 2.53배 과잉 유지",
-              stw == 200 and '<h1 id="h1" data-h1>12평(39.7㎡) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4㎡)는 2.53배 과잉' in qw and '측정주 <time datetime="2026-12-13">2026-12-13</time> · 새 측정주 나오면 자동 갱신' in qw and 'id="revisitCmp"' not in qw)
+        check("지난주 판 ?week=2026-12-13: 200 · 측정주 2026-12-13 · #revisitCmp 없음(전주 대조 없음) · H1 2.53배 과잉 유지",
+              stw == 200 and '<h1 id="h1" data-h1>12평(39.7m²) 거실에 AI 1위 \'LG AS305DWWA\'(공시 100.4m²)는 2.53배 과잉' in qw and '측정주 <time datetime="2026-12-13">2026-12-13</time> · 새 측정주 나오면 자동 갱신' in qw and 'id="revisitCmp"' not in qw)
         # 라이브 폴백(비데모 질문)
         mock.call_log.clear()
         stl, _, ql = http_text(BASE + "/q/" + SLUG_C)
@@ -573,8 +581,8 @@ const C = require('./lib/genrank_cache.js');
 
         # 오류 분기
         st404, _, e404 = http_status_text("/q/does-not-exist-xyz")
-        check("404 없는 질문 → 404 페이지 · state panel NOT_FOUND role=alert · data-retry · 질문 2개 링크",
-              st404 == 404 and 'data-error-code="NOT_FOUND"' in e404 and 'role="alert"' in e404 and 'data-retry' in e404 and '/q/home-air-best-large-space' in e404)
+        check("404 없는 질문 → 404 페이지 · state panel NOT_FOUND role=alert · <button data-retry> · 질문 2개 링크",
+              st404 == 404 and 'data-error-code="NOT_FOUND"' in e404 and 'role="alert"' in e404 and '<button type="button" class="act" data-retry>' in e404 and '/q/home-air-best-large-space' in e404)
         st429, _, e429 = http_status_text("/q/error-429")
         check("429 → 503 RATE_LIMITED state panel role=alert", st429 == 503 and 'data-error-code="RATE_LIMITED"' in e429 and 'role="alert"' in e429)
         st500, _, e500 = http_status_text("/q/error-500")
@@ -592,7 +600,7 @@ const C = require('./lib/genrank_cache.js');
         check("/states: 10개 상태 블록(1~10) · role=alert 5 · data-retry 5",
               sts == 200 and blocks == [str(i) for i in range(1, 11)] and states.count('role="alert"') == 5 and states.count('data-retry') == 5, (len(blocks), states.count('role="alert"'), states.count('data-retry')))
         check("/states 5번 'KEA 표준사용면적 미공시 모델 안내' · 1번 정상 H1 · 2번 판정 3상태(data-state=under/fit/over) · 3번 경계값 · 4번 소형 대안 · 10번 STALE_CACHE",
-              all(v in states for v in ['KEA 표준사용면적 미공시 모델 안내', '12평(39.7㎡) 거실에 AI 1위', 'data-state="under"', 'data-state="fit"', 'data-state="over"', '31평(102.5㎡)', '20평(66.1㎡)', '과잉 소형 대안 안내', 'data-error-code="STALE_CACHE"']))
+              all(v in states for v in ['KEA 표준사용면적 미공시 모델 안내', '12평(39.7m²) 거실에 AI 1위', 'data-state="under"', 'data-state="fit"', 'data-state="over"', '31평(102.5m²)', '20평(66.1m²)', '과잉 소형 대안 안내', 'data-error-code="STALE_CACHE"']))
         std, _, design = http_text(BASE + "/design")
         check("/design 200: 스크린샷 5장(/docs/*.png) · 컬러 스와치 10 · WCAG 대비 실측 14.80:1·4.04:1·6.06:1 · ASCII 배치도 · 탈-AI 0건 · 실측 감사 요약 · 증거 3",
               std == 200 and design.count('class="shot"') == 5 and design.count('class="swatch"') == 10 and all(v in design for v in ["14.80:1", "4.04:1", "6.06:1", "16.16:1", "ascii-map", "scripts/phone-audit.cjs", 'data-evidence="mobile"', 'data-evidence="action"', 'data-evidence="capture"', "0건"]))
@@ -611,8 +619,8 @@ const C = require('./lib/genrank_cache.js');
               st == 200 and ar["verdict"]["state"] == "under" and ar["verdict"]["ratio"] == 0.87 and ar["verdict"]["roomArea"] == 115.7 and ar["verdict"]["uncoveredM2"] == 15.3 and ar["nextCover"]["pos"] == 3 and ar["nextCover"]["areaM2"] == 120.4 and len(ar["top5"]) == 5, ar.get("verdict"))
         st, _, av_s = http_text(BASE + "/api/area?slug=" + SLUG_B + "&p=12")
         av = json.loads(av_s)
-        check("/api/area(가성비·12평): verdict under 0.63 uncovered 14.9 → figure '안 덮이는 바닥 14.9㎡(4.5평)' · nextCover 9위 AP70F06103RTD 61.0",
-              st == 200 and av["verdict"]["state"] == "under" and av["verdict"]["ratio"] == 0.63 and av["verdict"]["uncoveredM2"] == 14.9 and av["verdict"]["figure"] == "안 덮이는 바닥 14.9㎡(4.5평)" and av["nextCover"]["pos"] == 9 and av["nextCover"]["areaM2"] == 61.0, av.get("verdict"))
+        check("/api/area(가성비·12평): verdict under 0.63 uncovered 14.9 → figure '안 덮이는 바닥 14.9m²(4.5평)' · nextCover 9위 AP70F06103RTD 61.0",
+              st == 200 and av["verdict"]["state"] == "under" and av["verdict"]["ratio"] == 0.63 and av["verdict"]["uncoveredM2"] == 14.9 and av["verdict"]["figure"] == "안 덮이는 바닥 14.9m²(4.5평)" and av["nextCover"]["pos"] == 9 and av["nextCover"]["areaM2"] == 61.0, av.get("verdict"))
         st, _, ax_s = http_text(BASE + "/api/area?slug=" + SLUG_A + "&p=999")
         check("/api/area p=999 → 40평 클램프", json.loads(ax_s)["pyeong"] == 40)
 
@@ -636,6 +644,8 @@ const C = require('./lib/genrank_cache.js');
         for fn, ct_ in (("/app.js", "application/javascript"), ("/styles/tokens.css", "text/css"), ("/favicon.svg", "image/svg+xml")):
             stx, ctx_, _ = http_text(BASE + fn)
             check(f"정적 {fn} 200 {ct_}", stx == 200 and ctx_.startswith(ct_))
+        stpa, ctpa, bpa = http_text(BASE + "/docs/phone-audit.txt")
+        check("정적 /docs/phone-audit.txt 200 text/plain · scripts/phone-audit.cjs 출력과 일치", stpa == 200 and ctpa.startswith("text/plain") and '모바일 실측 감사 결과' in bpa and bpa.strip() == pa_txt.strip())
         stx, _, _ = http_status_text("/docs/secret.txt")
         check("화이트리스트 밖 /docs/*.txt → 404", stx == 404)
 
@@ -652,7 +662,7 @@ const C = require('./lib/genrank_cache.js');
         srv_stale = start_server(PORT_STALE, {"GENRANK_EDITIONS_DIR": ed_dir, "GENRANK_RUNS_CHECK_TTL_MS": "0"})
         stst, _, stale_html = http_text(BASE_STALE + "/")
         check("STALE_CACHE: 오프라인 캐시 기준 2026-12-20 렌더 · data-cache-status=STALE_CACHE · 새 주 자동 갱신 활성 문구 유지 · H1 2.53배",
-              stst == 200 and 'data-cache-status="STALE_CACHE"' in stale_html and '오프라인 캐시 기준 2026-12-20' in stale_html and '12평(39.7㎡) 거실에 AI 1위' in stale_html,
+              stst == 200 and 'data-cache-status="STALE_CACHE"' in stale_html and '오프라인 캐시 기준 2026-12-20' in stale_html and '12평(39.7m²) 거실에 AI 1위' in stale_html,
               (stst, re.findall(r'data-cache-status="[^"]*"', stale_html)[:1], re.findall(r'class="status-line"[^>]*>(.*?)</p>', stale_html, re.S)[:1]))
         mock.mode["fail_runs"] = False
 
@@ -702,52 +712,52 @@ const C = require('./lib/genrank_cache.js');
             # 5-2 슬라이더 조작 → 35평 (안 덮임)
             page.evaluate("() => { const s = document.getElementById('pyeongSlider'); s.value = '35'; s.dispatchEvent(new Event('input', { bubbles: true })); }")
             tc = lambda sel: page.locator(sel).first.text_content()
-            check("슬라이더 35평: H1 전환 · #verdictFigure '안 덮이는 바닥 15.3㎡(4.6평)' · #verdict data-state=under",
-                  page.inner_text("#h1") == "35평(115.7㎡) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4㎡)는 15.3㎡가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4㎡)"
-                  and page.inner_text("#verdictFigure") == "안 덮이는 바닥 15.3㎡(4.6평)" and page.get_attribute("#verdict", "data-state") == "under" and page.inner_text("#pyeongNow") == "35평" and page.inner_text("#roomArea") == "115.7㎡")
-            check("슬라이더 35평 SVG 즉시 재계산: #floorSvg data-state=under · #roomHatch opacity 1 · #coverRect width 89.4 · 외곽선 dasharray 해제 · #dimGroup 표시 · #dimText 15.3㎡ · #svgBig '15.3㎡ (4.6평)'",
+            check("슬라이더 35평: H1 전환 · #verdictFigure '안 덮이는 바닥 15.3m²(4.6평)' · #verdict data-state=under",
+                  page.inner_text("#h1") == "35평(115.7m²) 거실에 AI 1위 'LG AS305DWWA'(공시 100.4m²)는 15.3m²가 안 덮임 — 덮이는 1위는 3위 'LG AS335NGAC'(120.4m²)"
+                  and page.inner_text("#verdictFigure") == "안 덮이는 바닥 15.3m²(4.6평)" and page.get_attribute("#verdict", "data-state") == "under" and page.inner_text("#pyeongNow") == "35평" and page.inner_text("#roomArea") == "115.7m²")
+            check("슬라이더 35평 SVG 즉시 재계산: #floorSvg data-state=under · #roomHatch opacity 1 · #coverRect width 89.4 · 외곽선 dasharray 해제 · #dimGroup 표시 · #dimText 15.3m² · #svgBig '15.3m² (4.6평)'",
                   page.get_attribute("#floorSvg", "data-state") == "under" and page.get_attribute("#roomHatch", "opacity") == "1" and page.get_attribute("#coverRect", "width") == "89.4"
                   and page.get_attribute("#coverRect", "stroke-dasharray") is None and page.evaluate("() => getComputedStyle(document.getElementById('dimGroup')).display") != "none"
-                  and tc("#dimText") == "15.3㎡" and tc("#svgBig") == "15.3㎡ (4.6평)" and tc("#svgKicker") == "안 덮이는 바닥" and tc("#svgBig2") == "다음 순위 3위 120.4㎡")
-            check("슬라이더 35평 판정표·다음 순위·전주 대조 갱신: 1행 '안 덮임 15.3㎡(4.6평)' · 3행 '적정 · 여유 +4.7㎡' · #verdictNext '덮는 다음 순위: 3위 LG AS335NGAC (120.4㎡ · 1.04배)' · #revisitCmp '35평 커버 가능 모델 1→2개'",
-                  page.inner_text('#topTable li[data-top-pos="1"] .tl-verdict') == "안 덮임 15.3㎡(4.6평)" and page.inner_text('#topTable li[data-top-pos="3"] .tl-verdict') == "적정 · 여유 +4.7㎡"
-                  and page.inner_text("#verdictNext") == "덮는 다음 순위: 3위 LG AS335NGAC (120.4㎡ · 1.04배)" and "35평 커버 가능 모델 1→2개" in page.inner_text("#revisitCmp") and "p=35" in page.get_attribute("#revisitCmp a", "href"))
+                  and tc("#dimText") == "15.3m²" and tc("#svgBig") == "15.3m² (4.6평)" and tc("#svgKicker") == "안 덮이는 바닥" and tc("#svgBig2") == "다음 순위 3위 120.4m²")
+            check("슬라이더 35평 판정표·다음 순위·전주 대조 갱신: 1행 '안 덮임 15.3m²(4.6평)' · 3행 '적정 · 여유 +4.7m²' · #verdictNext '덮는 다음 순위: 3위 LG AS335NGAC (120.4m² · 1.04배)' · #revisitCmp '35평 커버 가능 모델 1→2개'",
+                  page.inner_text('#topTable li[data-top-pos="1"] .tl-verdict') == "안 덮임 15.3m²(4.6평)" and page.inner_text('#topTable li[data-top-pos="3"] .tl-verdict') == "적정 · 여유 +4.7m²"
+                  and page.inner_text("#verdictNext") == "덮는 다음 순위: 3위 LG AS335NGAC (120.4m² · 1.04배)" and "35평 커버 가능 모델 1→2개" in page.inner_text("#revisitCmp") and "p=35" in page.get_attribute("#revisitCmp a", "href"))
             check("슬라이더 35평 저장: localStorage ttg.pyeong='35' · URL ?p=35 · #savedState '내 평수 35평 저장됨(이 기기)'",
                   page.evaluate("() => localStorage.getItem('ttg.pyeong')") == "35" and "?p=35" in page.url and "35평 저장됨" in page.inner_text("#savedState"))
 
             # 5-3 슬라이더 12평 복귀 (과잉)
             page.evaluate("() => { const s = document.getElementById('pyeongSlider'); s.value = '12'; s.dispatchEvent(new Event('input', { bubbles: true })); }")
-            check("슬라이더 12평 복귀: H1 기본 · '2.53배 과잉 (+60.7㎡)' · data-state=over · coverRect dasharray '5 3' · #roomHatch opacity 0 · #dimGroup display none",
-                  page.inner_text("#h1").startswith("12평(39.7㎡) 거실에 AI 1위 'LG AS305DWWA'") and page.inner_text("#verdictFigure") == "2.53배 과잉 (+60.7㎡)" and page.get_attribute("#verdict", "data-state") == "over"
+            check("슬라이더 12평 복귀: H1 기본 · '2.53배 과잉 (+60.7m²)' · data-state=over · coverRect dasharray '5 3' · #roomHatch opacity 0 · #dimGroup display none",
+                  page.inner_text("#h1").startswith("12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'") and page.inner_text("#verdictFigure") == "2.53배 과잉 (+60.7m²)" and page.get_attribute("#verdict", "data-state") == "over"
                   and page.get_attribute("#coverRect", "stroke-dasharray") == "5 3" and page.get_attribute("#roomHatch", "opacity") == "0" and page.evaluate("() => getComputedStyle(document.getElementById('dimGroup')).display") == "none")
             # 5-4 30평 적정
             page.evaluate("() => { const s = document.getElementById('pyeongSlider'); s.value = '30'; s.dispatchEvent(new Event('input', { bubbles: true })); }")
-            check("슬라이더 30평: '전체 덮임 · 여유 +1.2㎡' · data-state=fit · SVG '전체 덮임' · 1행 '적정 · 여유 +1.2㎡'",
-                  page.inner_text("#verdictFigure") == "전체 덮임 · 여유 +1.2㎡" and page.get_attribute("#verdict", "data-state") == "fit" and tc("#svgKicker") == "전체 덮임" and page.inner_text('#topTable li[data-top-pos="1"] .tl-verdict') == "적정 · 여유 +1.2㎡")
+            check("슬라이더 30평: '전체 덮임 · 여유 +1.2m²' · data-state=fit · SVG '전체 덮임' · 1행 '적정 · 여유 +1.2m²'",
+                  page.inner_text("#verdictFigure") == "전체 덮임 · 여유 +1.2m²" and page.get_attribute("#verdict", "data-state") == "fit" and tc("#svgKicker") == "전체 덮임" and page.inner_text('#topTable li[data-top-pos="1"] .tl-verdict') == "적정 · 여유 +1.2m²")
 
             # 5-5 무파라미터 기본 진입: 저장 35평은 SSR 12평을 덮어쓰지 않고 이어보기 링크만 노출
             page.evaluate("() => localStorage.setItem('ttg.pyeong', '35')")
             page.goto(BASE + "/", wait_until="networkidle")
             check("무파라미터 기본 진입: SSR 12평 유지(덮어쓰기 금지) · '저장한 내 평수 35평으로 판정 보기' 링크(?p=35) 노출 · 질문 전환 링크에 ?p=35",
-                  page.inner_text("#h1").startswith("12평(39.7㎡) 거실에 AI 1위 'LG AS305DWWA'") and page.inner_text("#pyeongNow") == "12평"
+                  page.inner_text("#h1").startswith("12평(39.7m²) 거실에 AI 1위 'LG AS305DWWA'") and page.inner_text("#pyeongNow") == "12평"
                   and page.locator("#resumeLink").count() == 1 and page.get_attribute("#resumeLink", "href") == "?p=35" and "저장한 내 평수 35평" in page.inner_text("#resumeSlot")
                   and all("p=35" in (a.get_attribute("href") or "") for a in page.locator(".qnav a.qnav-link").all() if a.get_attribute("aria-current") != "page"))
             page.click("#resumeLink")
             page.wait_for_load_state("networkidle")
             check("이어보기 클릭 → /?p=35: #pyeongNow 35평 · H1 35평 전환 · #verdict data-state=under · localStorage 35",
-                  "p=35" in page.url and page.inner_text("#pyeongNow") == "35평" and "35평(115.7㎡)" in page.inner_text("#h1") and page.get_attribute("#verdict", "data-state") == "under" and page.evaluate("() => localStorage.getItem('ttg.pyeong')") == "35")
+                  "p=35" in page.url and page.inner_text("#pyeongNow") == "35평" and "35평(115.7m²)" in page.inner_text("#h1") and page.get_attribute("#verdict", "data-state") == "under" and page.evaluate("() => localStorage.getItem('ttg.pyeong')") == "35")
             # 질문 전환 시 내 평수 유지
             page.click(".qnav a.qnav-link >> nth=1")
             page.wait_for_load_state("networkidle")
-            check("질문 전환(가성비) 시 내 평수 35평 유지: URL ?p=35 · #pyeongNow 35평 · H1 '35평(115.7㎡) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 'LG AS183HWFS'(62.9㎡)도 52.8㎡가 안 덮임'",
-                  "p=35" in page.url and page.inner_text("#pyeongNow") == "35평" and page.inner_text("#h1") == "35평(115.7㎡) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 'LG AS183HWFS'(62.9㎡)도 52.8㎡가 안 덮임", page.inner_text("#h1"))
+            check("질문 전환(가성비) 시 내 평수 35평 유지: URL ?p=35 · #pyeongNow 35평 · H1 '35평(115.7m²) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 'LG AS183HWFS'(62.9m²)도 52.8m²가 안 덮임'",
+                  "p=35" in page.url and page.inner_text("#pyeongNow") == "35평" and page.inner_text("#h1") == "35평(115.7m²) 거실엔 AI 추천 매칭 3개 모델 전부 미달 — 공시 최대 'LG AS183HWFS'(62.9m²)도 52.8m²가 안 덮임", page.inner_text("#h1"))
             # 가성비 12평 → 안 덮임 빗금 도면
             page.evaluate("() => { const s = document.getElementById('pyeongSlider'); s.value = '12'; s.dispatchEvent(new Event('input', { bubbles: true })); }")
-            check("가성비 12평: H1 확정 카피 · '안 덮이는 바닥 14.9㎡(4.5평)' · SVG data-state=under · hatch 1 · dimGroup 표시 · #dimText 14.9㎡ · #svgBig '14.9㎡ (4.5평)' · #svgBig2 '다음 순위 9위 61.0㎡'",
-                  page.inner_text("#h1") == "12평(39.7㎡) 거실에 AI 추천 '위닉스 AT5M200-MWK'(공시 24.8㎡)는 14.9㎡가 안 덮임 — 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0㎡)"
-                  and page.inner_text("#verdictFigure") == "안 덮이는 바닥 14.9㎡(4.5평)" and page.get_attribute("#floorSvg", "data-state") == "under" and page.get_attribute("#roomHatch", "opacity") == "1"
-                  and tc("#dimText") == "14.9㎡" and tc("#svgBig") == "14.9㎡ (4.5평)" and tc("#svgBig2") == "다음 순위 9위 61.0㎡")
-            check("가성비 12평 판정표: 1행 미매칭 유지 · 5행 '안 덮임 14.9㎡(4.5평)' · 콘솔 오류 0", page.inner_text('#topTable li[data-top-pos="5"] .tl-verdict') == "안 덮임 14.9㎡(4.5평)" and len(perrs) == 0, perrs)
+            check("가성비 12평: H1 확정 카피 · '안 덮이는 바닥 14.9m²(4.5평)' · SVG data-state=under · hatch 1 · dimGroup 표시 · #dimText 14.9m² · #svgBig '14.9m² (4.5평)' · #svgBig2 '다음 순위 9위 61.0m²'",
+                  page.inner_text("#h1") == "12평(39.7m²) 거실에 AI 추천 '위닉스 AT5M200-MWK'(공시 24.8m²)는 14.9m²가 안 덮임 — 덮이는 최저 순위는 9위 '삼성 AP70F06103RTD'(61.0m²)"
+                  and page.inner_text("#verdictFigure") == "안 덮이는 바닥 14.9m²(4.5평)" and page.get_attribute("#floorSvg", "data-state") == "under" and page.get_attribute("#roomHatch", "opacity") == "1"
+                  and tc("#dimText") == "14.9m²" and tc("#svgBig") == "14.9m² (4.5평)" and tc("#svgBig2") == "다음 순위 9위 61.0m²")
+            check("가성비 12평 판정표: 1행 미매칭 유지 · 5행 '안 덮임 14.9m²(4.5평)' · 콘솔 오류 0", page.inner_text('#topTable li[data-top-pos="5"] .tl-verdict') == "안 덮임 14.9m²(4.5평)" and len(perrs) == 0, perrs)
             ctx.close()
 
             # 5-6 360×800
