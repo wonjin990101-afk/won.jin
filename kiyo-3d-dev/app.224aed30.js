@@ -40,8 +40,8 @@
     tmp: { ko: 'TMP (터보분자펌프)', en: 'Edwards STP-iXA3306C magnetically levitated turbomolecular pump', role: '챔버 하부 APC에 직결된 마그네틱 베어링 터보분자펌프 Edwards STP-iXA3306C. 5축 자기베어링으로 27,700 rpm 회전하며 N₂ 기준 3,200 L/s로 챔버를 고진공(10⁻⁷ Pa 급)까지 배기한다. 워터쿨링과 KF40 배기 포트로 히터 재킷 포라인에 연결된다.', specs: [['모델', 'Edwards STP-iXA3306C'], ['방식', '마그네틱 베어링 TMP (5축)'], ['배기속도', '3,200 L/s (N₂)'], ['회전수', '27,700 rpm'], ['냉각', '워터쿨링'], ['궁극압', '10⁻⁷ Pa 급']], tag: 'Chamber' },
     chamber: { ko: '프로세스 챔버 바디', en: 'Process chamber body', role: 'TCP 소스와 ESC가 만나 플라즈마 식각이 일어나는 진공 챔버. 양극산화 알루미늄 바디에 Y₂O₃ 세라믹 라이너를 적용했고, 내벽을 가열해 부산물 증착과 파티클을 억제한다. Lam Kiyo는 대칭형 챔버 설계와 독립 공정 튜닝으로 웨이퍼 전면 균일도와 반복성을 확보한다.', specs: [['재질', '양극산화 Al + Y₂O₃ 라이너'], ['구조', '대칭형 챔버 설계'], ['압력', 'mTorr 급 저압 플라즈마'], ['온도', '내벽 가열 (부산물 억제)'], ['연결', 'APC/TGV → TMP · 슬릿/게이트 밸브']], tag: 'Chamber' },
     pipe: { ko: '보온 배관 (히터 재킷 포라인)', en: 'Thermal-insulated / heated process line', role: '챔버 하부에서 TMP 배기 포트로 이어지는 보온 배관. 실리콘 폼 단열과 히터 재킷으로 배관을 데워 두어, 식각 부산물이 식으면서 내벽에 응축·증착되는 것을 막는다.', specs: [['기능', '배기 배관 보온·가열 (응축 방지)'], ['구성', '실리콘 폼 랩 + 히터 재킷'], ['연결', '챔버 하부 ↔ TMP KF40 배기 포트']], tag: 'CB' },
-    turbopump: { ko: '진공 펌핑 스택 (TGV + TMP + 포라인)', en: 'Vacuum pumping stack — VAT TGV, Edwards TMP, foreline, roughing bypass', role: 'CB 하부 오픈 프레임에 수직으로 매달린 진공 펌핑 스택. 위에서부터 VAT 펜듈럼 TGV(스로틀·아이솔레이션) → Edwards STP-iXA3306C TMP(5축 마그네틱 베어링 · 27,700 rpm · 3,200 L/s N₂) → KF40 배기 포트 → 테라코타 히터 재킷 포라인 순이며, 챔버 러핑 포트에서 공압 러핑 밸브(ROUGHING VLV) 바이패스가 합류한다. 포라인에는 VAT 스타일 격리 게이트 밸브, EXHAUST 매니폴드 티, KF10 N2 퍼지 밸브, CM3 임펄스 라인이 붙는다. 포라인 밸브 3종(격리 게이트 밸브·러핑 밸브·N2 퍼지 밸브)은 별도 포라인 밸브 부품에서 자세히 설명한다.', specs: [['구성', 'VAT TGV → Edwards STP-iXA3306C TMP → KF40 배기 포트 → MKS 히터 재킷 포라인 → EXHAUST 매니폴드 티'], ['TGV', 'VAT Series 65.0 펜듈럼 스로틀·아이솔레이션 (TMP 위 직결)'], ['TMP', 'Edwards STP-iXA3306C · 5축 마그네틱 베어링 · 3,200 L/s (N₂) · 27,700 rpm · 10⁻⁷ Pa 급'], ['격리 게이트 밸브', 'VAT 스타일 공압 · 104×98×112 mm · 상부 실린더 + 노란 위치 표시기 + 2코일 솔레노이드'], ['러핑 밸브', '공압 앵글 밸브 ROUGHING VLV · 98×84×92 mm · 전면 실린더 Ø48×66 mm + OPEN-CLOSE 표시기'], ['퍼지', 'KF10 N2 퍼지 밸브(50×62×44 mm) + 스테인리스 퍼지 라인'], ['매니폴드 티', 'SS 3방향 블록 · EXHAUST 명판 · 바닥 드롭 플랜지로 서브팹 러핑 펌프 연결']], tag: 'CB' },
-    forelineValves: { ko: '포라인 밸브 (Foreline Valves)', en: 'Foreline isolation gate valve · pneumatic roughing valve · N2 purge valve', role: '챔버 배기 라인(포라인)에 달린 밸브 3종. ① 포라인 격리 게이트 밸브(VAT 스타일 공압): MKS 히터 재킷 배관과 EXHAUST 매니폴드 티 사이에 수평으로 붙어 TMP와 후단 러핑 펌프를 차단한다. 알루미늄 바디(104×98×112 mm) 양쪽에 볼트 플랜지, 상부에 공압 실린더 액추에이터·4개 타이로드·노란 위치 표시기, 좌측에 2코일 솔레노이드 매니폴드와 파란 에어 튜브가 있다. ② 러핑 밸브(ROUGHING VLV, 공압 앵글 밸브): 챔버 러핑 포트에서 내려오는 테라코타 히터 재킷 우회관(y 0.474~0.574)에 달려 초기 감압·러핑 시 가스를 매니폴드 티로 보낸다. 다크 알루미늄 바디 98×84×92 mm, 전면(+Z) 실버 공압 실린더(Ø48×66 mm)와 OPEN-CLOSE 표시기, 솔레노이드·파란 에어 튜브, 노란 ROUGHING VLV 라벨(전면·+X 면)이 있다. ③ N2 퍼지 밸브: TMP 좌하단 KF10 포트(y 0.470)에서 나오는 가는 스테인리스 라인에 붙은 소형 솔레노이드 밸브(50×62×44 mm)로, 수동 노브·N2 PURGE 라벨이 있고 퍼지 N2를 TMP로 보낸다.', specs: [['격리 게이트 밸브', 'VAT 스타일 공압 · 바디 104×98×112 mm · 좌우 볼트 플랜지'], ['격리 GV 구동', '상부 공압 실린더(Ø46×58 mm) + 타이로드 4개 + 노란 위치 표시기'], ['격리 GV 솔레노이드', '2코일 매니폴드 + 파란 에어 튜브 (공급: TMP 컨트롤러 상단)'], ['격리 GV 위치', 'MKS 히터 재킷 ↔ EXHAUST 매니폴드 티 사이 수평 포라인 (y 0.150)'], ['러핑 밸브', '공압 앵글 밸브 ROUGHING VLV · 바디 98×84×92 mm'], ['러핑 밸브 구동', '전면(+Z) 실버 공압 실린더 Ø48×66 mm + OPEN-CLOSE 표시기'], ['러핑 밸브 위치', '챔버 러핑 포트(CB 천장) → 히터 재킷 우회관 → 밸브(y 0.474~0.574) → 매니폴드 티 +X'], ['N2 퍼지 밸브', 'TMP 좌하단 KF10 포트(y 0.470) · 소형 솔레노이드 밸브 50×62×44 mm · 수동 노브 + N2 PURGE 라벨'], ['EXHAUST 매니폴드 티', 'SS 3방향 블록(메인·러핑·드롭) · EXHAUST 명판 · 바닥 드롭 플랜지(8볼트)']], tag: 'CB' },
+    turbopump: { ko: '진공 펌핑 스택 (TGV + TMP + 포라인)', en: 'Vacuum pumping stack — VAT TGV, Edwards TMP, foreline, roughing bypass', role: 'CB 하부 오픈 프레임에 수직으로 매달린 진공 펌핑 스택. 위에서부터 VAT 펜듈럼 TGV(스로틀·아이솔레이션) → Edwards STP-iXA3306C TMP(5축 마그네틱 베어링 · 27,700 rpm · 3,200 L/s N₂) → TMP 후면(-Z) KF40 배기 포트 → 테라코타 히터 재킷 포라인 순이며, 챔버 러핑 포트에서 공압 러핑 밸브(ROUGHING VLV) 바이패스가 합류한다. 포라인에는 VAT 스타일 격리 게이트 밸브, EXHAUST 매니폴드 티, KF10 N2 퍼지 밸브, CM3 임펄스 라인이 붙는다. 포라인 밸브 3종(격리 게이트 밸브·러핑 밸브·N2 퍼지 밸브)은 별도 포라인 밸브 부품에서 자세히 설명한다.', specs: [['구성', 'VAT TGV → Edwards STP-iXA3306C TMP → 후면(-Z) KF40 배기 포트 → 벨로우즈 → MKS 히터 재킷 포라인 → 격리 GV → EXHAUST 매니폴드 티 → 후면 레일 드롭'], ['TGV', 'VAT Series 65.0 펜듈럼 스로틀·아이솔레이션 (TMP 위 직결)'], ['TMP', 'Edwards STP-iXA3306C · 5축 마그네틱 베어링 · 3,200 L/s (N₂) · 27,700 rpm · 10⁻⁷ Pa 급'], ['격리 게이트 밸브', 'VAT 스타일 공압 · 104×98×112 mm · 상부 실린더 + 노란 위치 표시기 + 2코일 솔레노이드'], ['러핑 밸브', '공압 앵글 밸브 ROUGHING VLV · 98×84×92 mm · 전면 실린더 Ø48×66 mm + OPEN-CLOSE 표시기'], ['퍼지', 'KF10 N2 퍼지 밸브(50×62×44 mm) + 스테인리스 퍼지 라인'], ['매니폴드 티', 'SS 3방향 블록 · EXHAUST 명판 · 바닥 드롭 플랜지로 서브팹 러핑 펌프 연결']], tag: 'CB' },
+    forelineValves: { ko: '포라인 밸브 (Foreline Valves)', en: 'Foreline isolation gate valve · pneumatic roughing valve · N2 purge valve', role: '챔버 배기 라인(포라인)에 달린 밸브 3종. ① 포라인 격리 게이트 밸브(VAT 스타일 공압): TMP 후면(-Z) KF40 포트에서 내려온 MKS 히터 재킷 배관과 EXHAUST 매니폴드 티 사이에 수평으로 붙어 TMP와 후단 러핑 펌프를 차단한다. 알루미늄 바디(104×98×112 mm) 양쪽에 볼트 플랜지, 상부에 공압 실린더 액추에이터·4개 타이로드·노란 위치 표시기, 좌측에 2코일 솔레노이드 매니폴드와 파란 에어 튜브가 있다. ② 러핑 밸브(ROUGHING VLV, 공압 앵글 밸브): 챔버 러핑 포트에서 내려오는 테라코타 히터 재킷 우회관(y 0.474~0.574)에 달려 초기 감압·러핑 시 가스를 매니폴드 티로 보낸다. 다크 알루미늄 바디 98×84×92 mm, 전면(+Z) 실버 공압 실린더(Ø48×66 mm)와 OPEN-CLOSE 표시기, 솔레노이드·파란 에어 튜브, 노란 ROUGHING VLV 라벨(전면·+X 면)이 있다. ③ N2 퍼지 밸브: TMP 좌하단 KF10 포트(y 0.470)에서 나오는 가는 스테인리스 라인에 붙은 소형 솔레노이드 밸브(50×62×44 mm)로, 수동 노브·N2 PURGE 라벨이 있고 퍼지 N2를 TMP로 보낸다.', specs: [['격리 게이트 밸브', 'VAT 스타일 공압 · 바디 104×98×112 mm · 좌우 볼트 플랜지'], ['격리 GV 구동', '상부 공압 실린더(Ø46×58 mm) + 타이로드 4개 + 노란 위치 표시기'], ['격리 GV 솔레노이드', '2코일 매니폴드 + 파란 에어 튜브 (공급: TMP 컨트롤러 상단)'], ['격리 GV 위치', 'TMP 후면(-Z) KF40 포트 → 벨로우즈 → MKS 히터 재킷 → 수평 포라인(y 0.150) → 격리 GV → EXHAUST 매니폴드 티(후면 레일 z -0.450)'], ['러핑 밸브', '공압 앵글 밸브 ROUGHING VLV · 바디 98×84×92 mm'], ['러핑 밸브 구동', '전면(+Z) 실버 공압 실린더 Ø48×66 mm + OPEN-CLOSE 표시기'], ['러핑 밸브 위치', '챔버 러핑 포트(CB 천장) → 히터 재킷 우회관 → 밸브(y 0.474~0.574) → 매니폴드 티 +X'], ['N2 퍼지 밸브', 'TMP 좌하단 KF10 포트(y 0.470) · 소형 솔레노이드 밸브 50×62×44 mm · 수동 노브 + N2 PURGE 라벨'], ['EXHAUST 매니폴드 티', 'SS 3방향 블록(메인·러핑·드롭) · EXHAUST 명판 · 후면 흰색 레일 위 드롭 플랜지(8볼트)']], tag: 'CB' },
     manometers: { ko: 'CM1 · CM2 · CM3 (가열 용량성 압력계)', en: 'MKS Baratron E27H heated capacitance manometers', role: '챔버와 포라인 압력을 재는 MKS Baratron E27H 가열식 용량성 압력계 3기. CM1(1 Torr)은 좌측 챔버, CM2(10 Torr)는 우측 챔버, CM3(1000 Torr)는 하부 포라인을 담당한다. 각 측정점의 격리 밸브로 센서를 분리·교정할 수 있고 45°C 가열로 부산물 응축을 막는다.', specs: [['모델', 'MKS Baratron E27H (가열식 CDG)'], ['CM1', '좌측 챔버 · 1 Torr (저압 공정 제어)'], ['CM2', '우측 챔버 · 10 Torr (중간 범위)'], ['CM3', '하부 포라인 · 1000 Torr (대기압·러핑 확인)'], ['가열', '45 °C (응축 방지)'], ['연결', '15핀 D-Sub · 격리 밸브']], tag: 'CB' }
   };
 
@@ -520,7 +520,8 @@
       heater: { p: [-1.51, 2.03, -0.54], t: [-0.575, 1.79, -0.285] },
       gen: { p: [-1.28, 0.94, 2.52], t: [-0.34, 0.30, 0.95] },
       tcp: { p: [1.62, 3.02, 4.52], t: [0.02, 1.82, 0.30] },
-      tmp: { p: [0.52, 0.98, 2.95], t: [0.06, 0.500, 0.09] },
+      tmp: { p: [1.20, 1.10, -2.10], t: [0.12, 0.48, -0.08] },
+      fv: { p: [0.95, 0.82, -1.35], t: [0.28, 0.30, -0.33] },
       cm: { p: [-1.75, 2.05, 3.6], t: [-0.02, 0.98, 0.05] }
     },
     chamber: {
@@ -711,8 +712,19 @@
     }
     // v26: dedicated close-up for the GEN cart (cover + casters / LVBP / HVBP internals)
     if (state.mode === 'cb' && (state.selected === 'genCover' || state.selected === 'lvbp' || state.selected === 'hvbp')) { focusGen(); return; }
-    // v38/v40: dedicated close-up for the lower stack (VAT TGV · Edwards STP TMP · MKS-jacket foreline · gauges)
-    if (state.mode === 'cb' && (state.selected === 'turbopump' || state.selected === 'forelineValves')) {
+    // v45: dedicated rear close-up for the foreline valves behind the TMP (gate valve · roughing valve · N2 purge · tee)
+    if (state.mode === 'cb' && state.selected === 'forelineValves') {
+      const P = PRESETS.cb.fv, aspect = camera.aspect || 1;
+      let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
+      const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);
+      const toP = new THREE.Vector3(P.p[0], P.p[1], P.p[2]);
+      const off = toP.clone().sub(toT).multiplyScalar(k);
+      toP.copy(toT).add(off);
+      tween = { t0: performance.now(), dur: 650, fp: camera.position.clone(), tp: toP, ft: controls.target.clone(), tt: toT };
+      return;
+    }
+    // v38/v40: dedicated close-up for the lower stack (VAT TGV · Edwards STP TMP · rear MKS-jacket foreline · gauges)
+    if (state.mode === 'cb' && state.selected === 'turbopump') {
       const P = PRESETS.cb.tmp, aspect = camera.aspect || 1;
       let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
       const toT = new THREE.Vector3(P.t[0], P.t[1], P.t[2]);

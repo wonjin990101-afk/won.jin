@@ -2907,9 +2907,9 @@
       }
     })();
 
-    /* ---- KF40 exhaust / backing port on the right flank (32°, y 0.512) — real KF40 Ø 55 mm flange ---- */
+    /* ---- KF40 exhaust / backing port on the REAR flank (150°, y 0.512, rear = -Z) — real KF40 Ø 55 mm flange ---- */
     (function () {
-      const ang = 32 * Math.PI / 180, dx = Math.sin(ang), dz = Math.cos(ang), py = 0.512;
+      const ang = 150 * Math.PI / 180, dx = Math.sin(ang), dz = Math.cos(ang), py = 0.512;
       // boss + stub tube from the window ring (r 0.163) out to r 0.198
       orientY(K.cyl(core, 0.030, 0.030, 0.022, M.tmpBrushed, BX + dx * 0.170, py, BZ + dz * 0.170, { seg: 22, part: TP }), dx, 0, dz);
       orientY(K.cyl(core, 0.0235, 0.0235, 0.038, M.tmpBrushed, BX + dx * 0.188, py, BZ + dz * 0.188, { seg: 22, part: TP }), dx, 0, dz);
@@ -3031,12 +3031,15 @@
       }
     })();
 
-    /* ---- (4) EXHAUST FORELINE (4A) + ROUGHING VALVE BYPASS LINE (4B) ---- */
+    /* ---- (4) EXHAUST FORELINE (4A) + ROUGHING VALVE BYPASS LINE (4B) ----
+       v45: the foreline now exits the TMP REAR (-Z) backing port (150°), runs down behind the TMP
+       through the MKS heater-jacket pipe and a horizontal run, passes the foreline isolation gate
+       valve and the EXHAUST manifold tee, and drops out on the REAR white base rail (z -0.450). */
     (function () {
-      // horizontal foreline run from the lower jacket elbow toward the front white base rail:
-      //   P0 (0.248, 0.287) → foreline isolation gate valve → exhaust manifold tee TEE (0.03, 0.482)
-      const P0x = 0.248, P0z = 0.287, HY = 0.150;
-      const TEE = { x: 0.075, y: 0.162, z: 0.482 };
+      // horizontal foreline run behind the TMP from the lower jacket elbow toward the rear white base rail:
+      //   P0 (0.145, -0.292) → foreline isolation gate valve → exhaust manifold tee TEE (0.360, -0.448)
+      const P0x = 0.145, P0z = -0.292, HY = 0.150;
+      const TEE = { x: 0.360, y: 0.162, z: -0.448 };
       const Dx = TEE.x - P0x, Dz = TEE.z - P0z;
       const LEN = Math.sqrt(Dx * Dx + Dz * Dz);
       const UX = Dx / LEN, UZ = Dz / LEN;           // (−0.745, 0.667) main-run direction
@@ -3047,19 +3050,19 @@
       /* ===== (4A) main foreline / exhaust ===== */
       // v42: KF40 flexible bellows (Ø 49, real KF40 scale) from the backing port on the new window ring
       // (32°, y 0.512, flange face r 0.210) down to the jacket elbow
-      const bpts = [[0.152, 0.512, 0.160], [0.176, 0.510, 0.186], [0.203, 0.494, 0.214], [0.226, 0.470, 0.240], [0.243, 0.444, 0.262], [0.250, 0.426, 0.271]];
+      const bpts = [[0.145, 0.512, -0.202], [0.158, 0.510, -0.228], [0.164, 0.497, -0.252], [0.158, 0.474, -0.272], [0.149, 0.450, -0.283], [0.145, 0.428, -0.288]];
       K.tube(core, bpts, 0.0245, M.steel, { segLen: 0.03, radial: 16, part: TP });
       if (!lod) ringsAt(core, bpts, 0.0275, 0.0042, M.steelDark, [0.10, 0.22, 0.34, 0.46, 0.58, 0.70, 0.82], { part: TP, seg: 20 });
       // silver elbow + collar at the top of the jacket
-      K.mesh(new THREE.SphereGeometry(0.047, 20, 14), M.tmpSteel, 0.249, 0.428, 0.271, { parent: core, part: TP });
-      K.torus(core, 0.050, 0.006, M.steelDark, 0.248, 0.405, 0.273, { rx: Math.PI / 2, part: TP });
-      // terracotta MKS silicone heater jacket vertical pipe (r 0.053) → lower elbow
-      const J_V = [[0.248, 0.410, 0.273], [0.248, 0.300, 0.280], [0.248, 0.190, 0.287]];
+      K.mesh(new THREE.SphereGeometry(0.047, 20, 14), M.tmpSteel, 0.145, 0.428, -0.288, { parent: core, part: TP });
+      K.torus(core, 0.050, 0.006, M.steelDark, 0.145, 0.405, -0.290, { rx: Math.PI / 2, part: TP });
+      // terracotta MKS silicone heater jacket vertical pipe (r 0.053) behind the TMP → lower elbow
+      const J_V = [[0.145, 0.410, -0.290], [0.145, 0.300, -0.291], [0.145, 0.190, -0.292]];
       K.tube(core, J_V, 0.053, M.jacket, { segLen: 0.035, radial: 18, part: TP });
-      K.mesh(new THREE.SphereGeometry(0.0535, 20, 14), M.jacket, 0.248, 0.182, 0.288, { parent: core, part: TP });
+      K.mesh(new THREE.SphereGeometry(0.0535, 20, 14), M.jacket, 0.145, 0.182, -0.2925, { parent: core, part: TP });
       // horizontal jacket runs (y 0.150) : elbow → gate valve front flange / gate valve rear flange → manifold tee
-      const h1 = along(0.010), h0 = along(0.020), h2 = along(0.032), h3 = along(0.178), hs = along(0.196), h4 = along(0.228);
-      K.tube(core, [[0.240, 0.152, 0.293], [h1[0], HY + 0.001, h1[1]], [h0[0], HY, h0[1]], [h2[0], HY, h2[1]]], 0.053, M.jacket, { segLen: 0.035, radial: 18, part: TP });
+      const h1 = along(0.010), h0 = along(0.020), h2 = along(0.032), h3 = along(0.178), hs = along(0.192), h4 = along(0.210);
+      K.tube(core, [[0.143, 0.152, -0.291], [h1[0], HY + 0.001, h1[1]], [h0[0], HY, h0[1]], [h2[0], HY, h2[1]]], 0.053, M.jacket, { segLen: 0.035, radial: 18, part: TP });
       K.tube(core, [[h3[0], HY, h3[1]], [hs[0], HY, hs[1]], [h4[0], HY, h4[1]]], 0.053, M.jacket, { segLen: 0.035, radial: 18, part: TP });
       // strap clamps around the horizontal jacket (cylinder axis along the run direction)
       function strapH(x, y, z) { const m = K.cyl(core, 0.0565, 0.0565, 0.024, M.jacketStrap, x, y, z, { seg: 22, open: true, part: TP }); orientY(m, UX, 0, UZ); }
@@ -3073,19 +3076,19 @@
       }
       // vertical jacket strap clamps + buckles + white MKS heater label + heater leads
       function strapY(x, y, z) { K.cyl(core, 0.0565, 0.0565, 0.024, M.jacketStrap, x, y, z, { seg: 22, open: true, part: TP }); }
-      strapY(0.248, 0.378, 0.2745); strapY(0.248, 0.295, 0.2802); strapY(0.248, 0.225, 0.2847);
+      strapY(0.145, 0.378, -0.290); strapY(0.145, 0.295, -0.290); strapY(0.145, 0.225, -0.290);
       if (!lod) {
-        [[0.378, 0.3315], [0.295, 0.3372], [0.225, 0.3417]].forEach(function (s) {
-          K.pbox(core, 0.028, 0.028, 0.011, M.jacketStrap, 0.248, s[0], s[1], { r: 0.004, b: 0.002, part: TP });
-          K.pbox(core, 0.014, 0.014, 0.006, M.steelDark, 0.248, s[0], s[1] + 0.0065, { r: 0.002, b: 0.001, part: TP });
+        [[0.378, -0.352], [0.295, -0.352], [0.225, -0.352]].forEach(function (s) {
+          K.pbox(core, 0.028, 0.028, 0.011, M.jacketStrap, 0.145, s[0], s[1], { r: 0.004, b: 0.002, part: TP });
+          K.pbox(core, 0.014, 0.014, 0.006, M.steelDark, 0.145, s[0], s[1] - 0.0065, { r: 0.002, b: 0.001, part: TP });
         });
       }
-      K.decal(core, K.tex('heaterLabel'), 0.062, 0.031, 0.248, 0.336, 0.3345, { part: TP });
+      K.decal(core, K.tex('heaterLabel'), 0.062, 0.031, 0.145, 0.336, -0.3455, { ry: Math.PI, part: TP });
       [[-0.016, M.redCable], [0.004, M.whiteCable]].forEach(function (l, i) {
-        const x0 = 0.248 + l[0] * 0.6;
-        K.tube(core, [[x0, 0.378, 0.332], [x0 - 0.012, 0.356, 0.354], [0.235 + l[0], 0.334, 0.364], [0.231 + l[0], 0.306, 0.369]], 0.0042, l[1], { segLen: 0.035, radial: 8, part: TP });
-        K.cyl(core, 0.0085, 0.0085, 0.036, M.vatBlack, 0.231 + l[0], 0.286, 0.369, { seg: 12, part: TP });
-        K.cyl(core, 0.006, 0.006, 0.014, M.brass, 0.231 + l[0], 0.261, 0.369, { seg: 12, part: TP });
+        const x0 = 0.145 + l[0] * 0.6;
+        K.tube(core, [[x0, 0.378, -0.344], [x0 - 0.012, 0.356, -0.366], [0.132 + l[0], 0.334, -0.376], [0.128 + l[0], 0.306, -0.381]], 0.0042, l[1], { segLen: 0.035, radial: 8, part: TP });
+        K.cyl(core, 0.0085, 0.0085, 0.036, M.vatBlack, 0.128 + l[0], 0.286, -0.381, { seg: 12, part: TP });
+        K.cyl(core, 0.006, 0.006, 0.014, M.brass, 0.128 + l[0], 0.261, -0.381, { seg: 12, part: TP });
       });
 
       // foreline isolation gate valve (VAT-style, pneumatic) centred on the horizontal run (s 0.105)
@@ -3224,7 +3227,7 @@
       K.pbox(core, 0.086, 0.016, 0.004, M.vatBlack, RX + 0.0485, VY, RZ, { r: 0.003, b: 0.001, ry: Math.PI / 2, part: 'forelineValves' });
       K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.080, 0.015, RX + 0.0508, VY, RZ, { ry: Math.PI / 2, part: 'forelineValves' });
       // roughing line below the valve : y 0.466 → vertical SS drop → elbow → y 0.162 run forward along the right side → tee +X branch
-      K.tube(core, [[RX, 0.468, RZ], [RX, 0.456, RZ], [RX, 0.380, RZ], [RX, 0.290, RZ], [RX, 0.220, RZ], [RX, 0.190, RZ], [RX, 0.170, RZ + 0.022], [RX, RY, RZ + 0.060], [RX, RY, -0.080], [RX, RY, 0.100], [RX - 0.004, RY, 0.300], [RX - 0.020, RY, 0.396], [RX - 0.060, RY, 0.452], [RX - 0.140, RY, 0.478], [0.190, RY, 0.482], [TEE.x + 0.056, TEE.y, TEE.z]], 0.030, M.tmpSteel, { segLen: 0.04, radial: 16, part: TP });
+      K.tube(core, [[RX, 0.468, RZ], [RX, 0.440, RZ], [RX, 0.360, RZ], [RX, 0.270, RZ], [RX, 0.200, RZ], [RX, 0.174, RZ], [RX + 0.012, RY, RZ - 0.020], [RX + 0.070, RY, RZ - 0.075], [0.468, RY, -0.300], [0.470, RY, -0.380], [0.458, RY, -0.422], [0.442, RY, -0.440], [TEE.x + 0.056, TEE.y, TEE.z]], 0.030, M.tmpSteel, { segLen: 0.04, radial: 16, part: TP });
       K.torus(core, 0.033, 0.0055, M.steelDark, RX, 0.460, RZ, { rx: Math.PI / 2, seg: 22, tub: 8, part: TP });
     })();
 
@@ -3238,9 +3241,9 @@
       const CMP = 'manometers';
       const CX = -0.270, CZ = 0.372, CY = 0.375;      // CM3 transducer centre (left-front of the riser)
       // impulse line from the foreline jacket (upstream of the isolation valve) across the lower front to the riser
-      K.tube(core, [[0.283, 0.152, 0.359], [0.250, 0.162, 0.372], [0.180, 0.168, 0.374], [0.040, 0.168, 0.368], [-0.100, 0.168, 0.362], [-0.165, 0.176, 0.356], [GX, 0.205, GZ], [GX, 0.250, GZ]], 0.0060, M.tmpSteel, { segLen: 0.05, radial: 8, part: TP });
-      // tapping fitting on the foreline jacket (front-right side)
-      orientY(K.cyl(core, 0.011, 0.011, 0.030, M.brass, 0.273, 0.152, 0.348, { seg: 12, part: TP }), 0.667, 0, 0.745);
+      K.tube(core, [[0.104, 0.164, -0.294], [0.070, 0.166, -0.322], [0.010, 0.168, -0.336], [-0.060, 0.170, -0.330], [-0.120, 0.172, -0.292], [-0.172, 0.174, -0.220], [-0.202, 0.176, -0.120], [-0.208, 0.178, 0.020], [-0.202, 0.180, 0.160], [-0.192, 0.184, 0.270], [-0.186, 0.198, 0.335], [GX, 0.205, GZ], [GX, 0.250, GZ]], 0.0060, M.tmpSteel, { segLen: 0.05, radial: 8, part: TP });
+      // tapping fitting on the foreline jacket (left side of the lower elbow, behind the TMP)
+      orientY(K.cyl(core, 0.011, 0.011, 0.030, M.brass, 0.118, 0.160, -0.290, { seg: 12, part: TP }), -0.95, 0, -0.30);
       // riser : hand isolation valve → tee → dial manometer
       K.tube(core, [[GX, 0.240, GZ], [GX, 0.300, GZ], [GX, 0.390, GZ + 0.001], [GX, 0.470, GZ + 0.002], [GX, 0.520, GZ + 0.002]], 0.0095, M.steel, { segLen: 0.05, radial: 10, part: CMP });
       // isolation valve block + black hand knob
@@ -3796,7 +3799,7 @@
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '깨끗한 공기를 데워 보내는 인라인 히터 ×2 · ∪자형 커버 내장', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '웨이퍼 쪽 RF 전기 흐름을 맞추는 장치 · VVC 2개 + 황동 인덕터 내장 · Lam 832-038915-101' },
       { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(스로틀·아이솔레이션) + Edwards STP-iXA3306C TMP(3,200 L/s · 27,700 rpm) + KF40 벨로우즈 포라인' },
-      { p: [0.178, 0.262, 0.366], t: '포라인 격리 게이트 밸브 (Isolation Gate Valve)', s: 'VAT 스타일 공압 · 바디 104×98×112 mm · 좌우 볼트 플랜지 · 상부 공압 실린더 + 4타이로드 + 노란 위치 표시기 · TMP ↔ EXHAUST 매니폴드 티 차단' },
+      { p: [0.230, 0.262, -0.354], t: '포라인 격리 게이트 밸브 (Isolation Gate Valve)', s: 'VAT 스타일 공압 · 바디 104×98×112 mm · TMP 후면(-Z) KF40 포트에서 내려온 포라인에 직결 · 상부 공압 실린더 + 4타이로드 + 노란 위치 표시기 · TMP ↔ EXHAUST 매니폴드 티 차단' },
       { p: [0.375, 0.530, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '공압 앵글 밸브 ROUGHING VLV · 바디 98×84×92 mm · 전면 실버 공압 실린더(Ø48×66 mm) + OPEN-CLOSE 표시기 · 챔버 러핑 포트 → 매니폴드 티(+X) 우회' },
       { p: [-0.240, 0.472, 0.075], t: 'N2 퍼지 밸브 (N2 Purge Valve)', s: 'TMP 좌하단 KF10 포트용 소형 솔레노이드 밸브(50×62×44 mm) · 수동 노브 + N2 PURGE 라벨 · 스테인리스 퍼지 라인' , left: true },
       { p: [-0.600, 1.282, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · 왼쪽 챔버 압력 센서 · 45°C 가열', left: true },
