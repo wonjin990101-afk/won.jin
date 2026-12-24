@@ -1452,6 +1452,10 @@
       cable: [[0.578, 1.279, 0.030], [0.579, 1.300, 0.026], [0.581, 1.305, 0.000], [0.582, 1.288, -0.042], [0.576, 1.258, -0.092], [0.558, 1.224, -0.148], [0.534, 1.190, -0.202], [0.514, 1.155, -0.252], [0.503, 1.122, -0.279]]
     });
     if (!lod) {
+      // E27H heater jacket band (45 °C controlled sensor) on the lower transducer barrel
+      curvedLabel(g, K.dynText('45°C HEATED · MKS E27H', { w: 1024, h: 128, bg: '#b96e12', color: '#fff4dc', size: 54, weight: '800' }),
+        0.0408, 0.015, 0, Math.PI * 2, XC, CY - 0.040, Z, part, true);
+      K.torus(g, 0.0408, 0.0020, M.cmKnob, XC, CY - 0.031, Z, { rx: Math.PI / 2, seg: 30, tub: 6, part: part });
       K.pbox(g, 0.030, 0.010, 0.040, M.whiteCable, 0.503, 1.118, -0.280, { r: 0.004, b: 0.002, part: part, ry: -0.3, rz: -0.2 });
     }
     return g;
@@ -2204,15 +2208,28 @@
 
     /* ---- AC / SSR breaker box — right lower side (tier-3 level) ---- */
     (function () {
+      ensureSideMats();
       const SX = 0.49 + 0.036, SY = 1.075, SZ = 0.345;
       K.pbox(t3, 0.070, 0.200, 0.180, M.dark, SX, SY, SZ, { r: 0.010, b: 0.004, part: 'heaters' });
-      for (let i = 0; i < 6; i++) K.pbox(t3, 0.010, 0.120, 0.010, M.alu, SX + 0.030, SY, SZ - 0.062 + i * 0.025, { r: 0.003, b: 0.002, part: 'heaters', cast: false });
-      [0.048, 0.0, -0.048].forEach(function (dz) {
-        K.pbox(t3, 0.014, 0.046, 0.030, M.whiteCable, SX + 0.038, SY, SZ + dz, { r: 0.003, b: 0.002, part: 'heaters' });
-        K.pbox(t3, 0.016, 0.016, 0.012, M.black, SX + 0.044, SY + 0.012, SZ + dz, { r: 0.002, b: 0.001, part: 'heaters' });
+      // brushed sub-panel + yellow header
+      K.pbox(t3, 0.006, 0.176, 0.160, M.greyPanel, SX + 0.035, SY, SZ, { r: 0.003, b: 0.001, part: 'heaters' });
+      K.decal(t3, K.dynText('SSR BREAKER · 208V 3~', { w: 512, h: 96, bg: '#f0c41d', color: '#141414', size: 40, weight: '900', border: '#141414', borderW: 5 }),
+        0.148, 0.018, SX + 0.0386, SY + 0.068, SZ, { ry: Math.PI / 2, part: 'heaters' });
+      // solid-state relay heat sink (rear half): base plate + 6 vertical fins + SSR module
+      K.pbox(t3, 0.006, 0.126, 0.066, M.brushAlu, SX + 0.037, SY - 0.010, SZ - 0.040, { r: 0.002, b: 0.001, part: 'heaters' });
+      for (let i = 0; i < 6; i++) K.pbox(t3, 0.019, 0.120, 0.005, M.alu, SX + 0.047, SY - 0.010, SZ - 0.068 + i * 0.011, { r: 0.0015, b: 0.001, part: 'heaters', cast: false });
+      K.pbox(t3, 0.024, 0.052, 0.050, M.greyPanel, SX + 0.065, SY - 0.014, SZ - 0.040, { r: 0.004, b: 0.0015, part: 'heaters' });
+      K.decal(t3, K.dynText('SSR · 208V', { w: 256, h: 80, bg: '#202327', color: '#eef2f5', size: 34, weight: '800' }),
+        0.042, 0.013, SX + 0.0775, SY - 0.004, SZ - 0.040, { ry: Math.PI / 2, part: 'heaters' });
+      K.cyl(t3, 0.004, 0.004, 0.003, M.ledGreen, SX + 0.078, SY - 0.030, SZ - 0.040, { rz: Math.PI / 2, seg: 10, part: 'heaters', cast: false });
+      // 3-pole main breaker (front half): body, 3 ganged blue toggles, tie bar, MAIN tag
+      K.pbox(t3, 0.024, 0.090, 0.054, M.black, SX + 0.047, SY - 0.008, SZ + 0.042, { r: 0.004, b: 0.0015, part: 'heaters' });
+      [-0.016, 0, 0.016].forEach(function (dz) {
+        K.pbox(t3, 0.012, 0.028, 0.009, M.regBlue, SX + 0.064, SY + 0.012, SZ + 0.042 + dz, { r: 0.002, b: 0.001, part: 'heaters' });
       });
-      K.decal(t3, K.dynText('SSR BREAKER', { w: 384, h: 96, bg: '#f0c41d', color: '#141414', size: 48, weight: '900', border: '#141414', borderW: 6 }),
-        0.098, 0.028, SX + 0.0365, SY + 0.074, SZ, { ry: Math.PI / 2, part: 'heaters' });
+      K.pbox(t3, 0.006, 0.009, 0.046, M.steelDark, SX + 0.071, SY + 0.014, SZ + 0.042, { r: 0.002, b: 0.001, part: 'heaters' });
+      K.decal(t3, K.dynText('MAIN', { w: 256, h: 72, bg: '#1b1e21', color: '#f0c41d', size: 44, weight: '900' }),
+        0.050, 0.012, SX + 0.0596, SY + 0.032, SZ + 0.042, { ry: Math.PI / 2, part: 'heaters' });
       K.tube(t3, [[SX + 0.014, SY - 0.095, SZ - 0.02], [SX - 0.004, SY - 0.165, SZ - 0.02], [0.49 - 0.014, SY - 0.255, SZ - 0.03]], 0.008, M.rubber, { segLen: 0.05, radial: 8, part: 'heaters' });
     })();
 
@@ -2415,14 +2432,47 @@
     K.b(lc, 0.003, 0.003, 0.392, M.steelDark, LCF + 0.0028, 0.718, LCZ, { cast: false, part: 'liftRail' });
     K.b(lc, 0.003, 0.003, 0.392, M.steelDark, LCF + 0.0028, 0.604, LCZ, { cast: false, part: 'liftRail' });
     if (!lod) {
-      for (let i = 0; i < 9; i++) K.b(lc, 0.003, 0.007, 0.032, M.deep, LCF + 0.0028, 0.942 + (i % 2) * 0.012, LCZ - 0.130 + i * 0.032, { cast: false, part: 'liftRail' });
+      ensureSideMats();
       K.decal(lc, K.tex('dangerLabelB'), 0.130, 0.050, LCF + 0.0028, 0.838, LCZ - 0.020, { ry: Math.PI / 2, part: 'liftRail' });
       K.decal(lc, K.tex('warnSmallC'), 0.110, 0.036, LCF + 0.0028, 0.790, LCZ - 0.020, { ry: Math.PI / 2, part: 'liftRail' });
-      K.decal(lc, K.tex('labelStrip'), 0.070, 0.018, LCFU + 0.0018, 0.900, LCZ + 0.110, { ry: Math.PI / 2, part: 'liftRail' });
       [[0.820, LCZ - 0.170], [0.820, LCZ + 0.170], [0.140, LCZ - 0.170], [0.140, LCZ + 0.170], [0.500, LCZ - 0.170], [0.500, LCZ + 0.170]].forEach(function (b) {
         K.bolt(lc, LCF + 0.0024, b[0], b[1], 0.0060, { axis: 'x', part: 'liftRail' });
       });
-      [[0.985, LCZ - 0.145], [0.985, LCZ + 0.145], [0.925, LCZ - 0.145], [0.925, LCZ + 0.145]].forEach(function (b) {
+      /* ---- Lam 853-002336-002 REV. B AC Enclosure breaker face on the visible upper switch box ---- */
+      const AC2X = LCFU, AC2Y = 0.928, AC2Z = LCZ;
+      // blue AC-distribution header + gray Lam part-number strip
+      K.pbox(lc, 0.006, 0.032, 0.330, M.regBlue, AC2X + 0.002, 1.041, AC2Z, { r: 0.002, b: 0.001, part: 'liftRail' });
+      K.decal(lc, K.dynText('AC DISTRIBUTION · 208V 3~', { w: 1024, h: 100, bg: '#1f4f8f', color: '#f4f7fb', size: 58, weight: '800', border: '#d9e2ee', borderW: 5 }),
+        0.322, 0.028, AC2X + 0.0054, 1.041, AC2Z, { ry: Math.PI / 2, part: 'liftRail' });
+      K.pbox(lc, 0.006, 0.028, 0.330, M.greyPanel, AC2X + 0.002, 1.004, AC2Z, { r: 0.002, b: 0.001, part: 'liftRail' });
+      K.decal(lc, K.dynText('853-002336-002 REV.B · AC ENCL · 1002685-0212', { w: 1024, h: 96, bg: '#dfe2e5', color: '#1c1e21', size: 40, weight: '700' }),
+        0.322, 0.024, AC2X + 0.0054, 1.004, AC2Z, { ry: Math.PI / 2, part: 'liftRail' });
+      // recessed dark breaker bay + brushed surround + DIN rail
+      K.pbox(lc, 0.004, 0.116, 0.330, M.innerDark, AC2X + 0.002, AC2Y, AC2Z, { r: 0.002, b: 0.001, part: 'liftRail' });
+      K.pbox(lc, 0.004, 0.006, 0.336, M.brushAlu, AC2X + 0.004, AC2Y + 0.059, AC2Z, { r: 0.001, b: 0.0008, part: 'liftRail', cast: false });
+      K.pbox(lc, 0.004, 0.006, 0.336, M.brushAlu, AC2X + 0.004, AC2Y - 0.059, AC2Z, { r: 0.001, b: 0.0008, part: 'liftRail', cast: false });
+      K.pbox(lc, 0.004, 0.116, 0.006, M.brushAlu, AC2X + 0.004, AC2Y, AC2Z + 0.165, { r: 0.001, b: 0.0008, part: 'liftRail', cast: false });
+      K.pbox(lc, 0.004, 0.116, 0.006, M.brushAlu, AC2X + 0.004, AC2Y, AC2Z - 0.165, { r: 0.001, b: 0.0008, part: 'liftRail', cast: false });
+      K.pbox(lc, 0.006, 0.016, 0.312, M.brushAlu, AC2X + 0.006, AC2Y + 0.021, AC2Z, { r: 0.0015, b: 0.0008, part: 'liftRail', cast: false });
+      // main 3-pole disconnect (rear side): black body, red ganged handle, MAIN 60A tag
+      const AC2MZ = AC2Z - 0.0915;
+      K.pbox(lc, 0.016, 0.086, 0.046, M.black, AC2X + 0.010, AC2Y, AC2MZ, { r: 0.004, b: 0.0015, part: 'liftRail' });
+      [-0.012, 0, 0.012].forEach(function (dz) {
+        K.pbox(lc, 0.011, 0.022, 0.009, M.red, AC2X + 0.024, AC2Y + 0.009, AC2MZ + dz, { r: 0.002, b: 0.001, part: 'liftRail' });
+      });
+      K.pbox(lc, 0.006, 0.008, 0.034, M.steelDark, AC2X + 0.031, AC2Y + 0.011, AC2MZ, { r: 0.002, b: 0.001, part: 'liftRail' });
+      K.decal(lc, K.dynText('MAIN 60A', { w: 256, h: 72, bg: '#1b1e21', color: '#f0c41d', size: 42, weight: '900' }),
+        0.046, 0.010, AC2X + 0.0184, AC2Y + 0.032, AC2MZ, { ry: Math.PI / 2, part: 'liftRail' });
+      // six branch MCBs (CB1-CB6): black body, steel-gray face, blue toggle, white CB tag
+      for (let i = 0; i < 6; i++) {
+        const bz = AC2Z - 0.0425 + i * 0.029;
+        K.pbox(lc, 0.012, 0.076, 0.024, M.black, AC2X + 0.008, AC2Y, bz, { r: 0.003, b: 0.0012, part: 'liftRail' });
+        K.pbox(lc, 0.004, 0.068, 0.020, M.steelDark, AC2X + 0.015, AC2Y, bz, { r: 0.0015, b: 0.0008, part: 'liftRail', cast: false });
+        K.pbox(lc, 0.011, 0.026, 0.010, M.regBlue, AC2X + 0.0225, AC2Y + 0.013, bz, { r: 0.002, b: 0.001, part: 'liftRail' });
+        K.decal(lc, K.dynText('CB' + (i + 1), { w: 160, h: 64, bg: '#e8eaec', color: '#1c1e21', size: 42, weight: '800' }),
+          0.019, 0.007, AC2X + 0.0174, AC2Y + 0.031, bz, { ry: Math.PI / 2, part: 'liftRail' });
+      }
+      [[0.868, 0.136], [0.868, 0.484], [1.052, 0.136], [1.052, 0.484]].forEach(function (b) {
         K.bolt(lc, LCFU + 0.0018, b[0], b[1], 0.0056, { axis: 'x', part: 'liftRail' });
       });
     }
@@ -2539,27 +2589,77 @@
       }
       perfX(0.552, 0.420, 0.150, 4.2, 1.6, 0.265, -0.190);
       perfX(0.552, 0.420, 0.140, 4.2, 1.5, 0.465, -0.190);
-      perfX(0.572, 0.250, 0.120, 2.6, 1.3, 0.730, -0.230);
+      // upper switch-box face is the AC Enclosure breaker bay (no perf sheet over it)
+      ensureSideMats();
+      /* ---- auxiliary AC breaker panel on the rear upper switch box (behind the harness) ---- */
+      const ACX = 0.572, ACY = 0.730, ACZ = -0.230;
+      // blue AC-distribution header + gray breaker schedule strip
+      K.pbox(rb, 0.006, 0.034, 0.300, M.regBlue, ACX + 0.003, 0.859, ACZ, { r: 0.002, b: 0.001, part: 'cb' });
+      K.decal(rb, K.dynText('AC DISTRIBUTION · 208V 3~', { w: 1024, h: 112, bg: '#1f4f8f', color: '#f4f7fb', size: 62, weight: '800', border: '#d9e2ee', borderW: 5 }),
+        0.292, 0.030, ACX + 0.0064, 0.859, ACZ, { ry: Math.PI / 2, part: 'cb' });
+      K.pbox(rb, 0.006, 0.028, 0.300, M.greyPanel, ACX + 0.003, 0.818, ACZ, { r: 0.002, b: 0.001, part: 'cb' });
+      K.decal(rb, K.dynText('AC BREAKER PANEL · CB1-CB6 · 208V 3~', { w: 1024, h: 96, bg: '#dfe2e5', color: '#1c1e21', size: 42, weight: '700' }),
+        0.292, 0.024, ACX + 0.0064, 0.818, ACZ, { ry: Math.PI / 2, part: 'cb' });
+      // recessed dark breaker bay + brushed aluminium surround + DIN rail
+      K.pbox(rb, 0.004, 0.130, 0.300, M.innerDark, ACX + 0.002, ACY, ACZ, { r: 0.002, b: 0.001, part: 'cb' });
+      K.pbox(rb, 0.004, 0.006, 0.306, M.brushAlu, ACX + 0.004, ACY + 0.066, ACZ, { r: 0.001, b: 0.0008, part: 'cb', cast: false });
+      K.pbox(rb, 0.004, 0.006, 0.306, M.brushAlu, ACX + 0.004, ACY - 0.066, ACZ, { r: 0.001, b: 0.0008, part: 'cb', cast: false });
+      K.pbox(rb, 0.004, 0.130, 0.006, M.brushAlu, ACX + 0.004, ACY, ACZ + 0.151, { r: 0.001, b: 0.0008, part: 'cb', cast: false });
+      K.pbox(rb, 0.004, 0.130, 0.006, M.brushAlu, ACX + 0.004, ACY, ACZ - 0.151, { r: 0.001, b: 0.0008, part: 'cb', cast: false });
+      K.pbox(rb, 0.006, 0.018, 0.282, M.brushAlu, ACX + 0.006, ACY + 0.024, ACZ, { r: 0.0015, b: 0.0008, part: 'cb', cast: false });
+      // main 3-pole disconnect (rear side): black body, red ganged handle, MAIN 60A tag
+      const AC_MZ = ACZ - 0.092;
+      K.pbox(rb, 0.016, 0.094, 0.046, M.black, ACX + 0.010, ACY, AC_MZ, { r: 0.004, b: 0.0015, part: 'cb' });
+      [-0.012, 0, 0.012].forEach(function (dz) {
+        K.pbox(rb, 0.012, 0.024, 0.009, M.red, ACX + 0.023, ACY + 0.010, AC_MZ + dz, { r: 0.002, b: 0.001, part: 'cb' });
+      });
+      K.pbox(rb, 0.007, 0.010, 0.034, M.steelDark, ACX + 0.030, ACY + 0.012, AC_MZ, { r: 0.002, b: 0.001, part: 'cb' });
+      K.decal(rb, K.dynText('MAIN 60A', { w: 256, h: 72, bg: '#1b1e21', color: '#f0c41d', size: 42, weight: '900' }),
+        0.046, 0.011, ACX + 0.0184, ACY + 0.034, AC_MZ, { ry: Math.PI / 2, part: 'cb' });
+      // six branch MCBs (CB1-CB6): black body, steel-gray face, blue toggle, white CB tag
+      for (let i = 0; i < 6; i++) {
+        const bz = ACZ - 0.043 + i * 0.029;
+        K.pbox(rb, 0.012, 0.082, 0.024, M.black, ACX + 0.008, ACY, bz, { r: 0.003, b: 0.0012, part: 'cb' });
+        K.pbox(rb, 0.004, 0.074, 0.020, M.steelDark, ACX + 0.015, ACY, bz, { r: 0.0015, b: 0.0008, part: 'cb', cast: false });
+        K.pbox(rb, 0.012, 0.028, 0.010, M.regBlue, ACX + 0.022, ACY + 0.014, bz, { r: 0.002, b: 0.001, part: 'cb' });
+        K.decal(rb, K.dynText('CB' + (i + 1), { w: 160, h: 64, bg: '#e8eaec', color: '#1c1e21', size: 42, weight: '800' }),
+          0.019, 0.008, ACX + 0.0173, ACY + 0.033, bz, { ry: Math.PI / 2, part: 'cb' });
+      }
+      // three short jumper leads from the breaker bay down into the lower cabinet
+      [[-0.292, M.rubber], [-0.235, M.whiteCable], [-0.178, M.redCable]].forEach(function (wc, i) {
+        K.tube(rb, [[0.580, 0.678, wc[0]], [0.586, 0.662, wc[0]], [0.580, 0.650, wc[0] + 0.006], [0.570, 0.646, wc[0] + 0.012], [0.558, 0.650, wc[0] + 0.018]], 0.0035, wc[1], { segLen: 0.03, radial: 6, part: 'cb' });
+      });
       // labels + hex bolts on the lower cabinet
       K.decal(rb, K.tex('dangerLabelB'), 0.110, 0.046, 0.5528, 0.585, -0.330, { ry: Math.PI / 2, part: 'cb' });
       K.decal(rb, K.tex('warnSmallC'), 0.100, 0.034, 0.5528, 0.540, -0.330, { ry: Math.PI / 2, part: 'cb' });
       K.decal(rb, K.tex('labelStrip'), 0.078, 0.020, 0.5528, 0.318, -0.120, { ry: Math.PI / 2, part: 'cb' });
-      K.decal(rb, K.tex('whiteNote'), 0.100, 0.058, 0.5728, 0.820, -0.290, { ry: Math.PI / 2, part: 'cb' });
+      // lower cabinet gray Lam part-number plate
+      K.pbox(rb, 0.006, 0.044, 0.176, M.greyPanel, 0.555, 0.592, -0.185, { r: 0.003, b: 0.001, part: 'cb' });
+      K.decal(rb, K.dynText('AC DISTRIBUTION · SERVICE ACCESS', { w: 1024, h: 160, bg: '#dfe2e5', color: '#1c1e21', size: 44, weight: '700' }),
+        0.164, 0.028, 0.5584, 0.592, -0.185, { ry: Math.PI / 2, part: 'cb' });
+      // circular ventilation holes between the two lower perf bands
+      for (let i = 0; i < 7; i++) {
+        const vz = -0.350 + i * 0.050;
+        K.cyl(rb, 0.0115, 0.0115, 0.003, M.deep, 0.5530, 0.367, vz, { rz: Math.PI / 2, seg: 16, part: 'cb', cast: false });
+        K.torus(rb, 0.0115, 0.0024, M.steelDark, 0.5542, 0.367, vz, { ry: Math.PI / 2, seg: 16, tub: 5, part: 'cb' });
+      }
       [[0.200, -0.420], [0.200, 0.040], [0.590, -0.420], [0.590, 0.040], [0.370, -0.420], [0.370, 0.040]].forEach(function (p) {
         hexBolt(rb, 0.5526, p[0], p[1], 0.0056, 'x', 'cb');
       });
       [[0.670, -0.380], [0.670, -0.080], [0.870, -0.380], [0.870, -0.080]].forEach(function (p) {
         hexBolt(rb, 0.5726, p[0], p[1], 0.0052, 'x', 'cb');
       });
-      // two quarter-turn latches on the switch box + small stainless pull handle
-      [0.735, 0.805].forEach(function (y) {
-        K.pbox(rb, 0.016, 0.030, 0.022, M.steelDark, 0.576, y, -0.098, { r: 0.004, b: 0.002, part: 'cb' });
-        K.b(rb, 0.004, 0.010, 0.016, M.deep, 0.585, y, -0.098, { cast: false, part: 'cb' });
+      // two quarter-turn latches on the switch-box front rim + small pull handle above AC J-box
+      [0.700, 0.775].forEach(function (y) {
+        K.pbox(rb, 0.016, 0.030, 0.020, M.steelDark, 0.580, y, -0.070, { r: 0.004, b: 0.002, part: 'cb' });
+        K.b(rb, 0.004, 0.010, 0.014, M.deep, 0.5885, y, -0.070, { cast: false, part: 'cb' });
       });
-      K.handle(rb, [0.578, 0.700, -0.330], [0.578, 0.700, -0.250], [1, 0, 0], 0.030, 0.0075, M.steel);
+      K.handle(rb, [0.556, 0.616, -0.010], [0.556, 0.616, 0.050], [1, 0, 0], 0.028, 0.0065, M.steel);
       // side AC / junction box under the cabinet front + cable glands
       K.pbox(rb, 0.050, 0.140, 0.100, M.lightSteel, 0.556, 0.520, 0.020, { r: 0.008, b: 0.003, part: 'cb' });
       K.pbox(rb, 0.052, 0.020, 0.104, M.steelDark, 0.558, 0.585, 0.020, { r: 0.004, b: 0.002, part: 'cb' });
+      K.decal(rb, K.dynText('AC J-BOX', { w: 384, h: 96, bg: '#1f4f8f', color: '#f4f7fb', size: 56, weight: '800' }),
+        0.072, 0.018, 0.5814, 0.552, 0.020, { ry: Math.PI / 2, part: 'cb' });
       [-0.030, 0.030].forEach(function (dz) {
         K.cyl(rb, 0.011, 0.011, 0.030, M.steelDark, 0.560, 0.435, 0.020 + dz, { seg: 12, part: 'cb' });
       });
@@ -3901,6 +4001,7 @@
       { p: [-0.240, 0.472, 0.075], t: 'N2 퍼지 밸브 (N2 Purge Valve)', s: 'TMP 좌하단 KF10 포트용 소형 솔레노이드 밸브(50×62×44 mm) · 수동 노브 + N2 PURGE 라벨 · 스테인리스 퍼지 라인' , left: true },
       { p: [-0.600, 1.282, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · 왼쪽 챔버 압력 센서 · 45°C 가열', left: true },
       { p: [0.600, 1.220, 0.030], t: 'CM2 (우측 챔버)', s: 'MKS Baratron E27H · 10 Torr · 오른쪽 챔버 압력 센서 · 45°C 가열' },
+      { p: [0.728, 0.935, 0.510], t: 'AC Enclosure (우측 배전반)', s: 'Lam 853-002336-002 REV. B · 208V 3~ AC 배전 · 메인 60A + 분기 차단기 6P · 853-002336-002 AC ENCL' },
       { p: [-0.270, 0.440, 0.372], t: 'CM3 (포라인)', s: 'MKS Baratron E27H · 1000 Torr · 배기관 압력 센서 · 45°C 가열', left: true },
       out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (제너레이터 커버)', s: 'LVBP Apex 1513 / HVBP Paramount 3013 수납·보호·냉각 커버 · 하부에 TMP 컨트롤러' }
     ];
