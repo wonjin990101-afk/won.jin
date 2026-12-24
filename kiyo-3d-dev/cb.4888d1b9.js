@@ -2776,7 +2776,7 @@
       // gap y 0.060), beneath the GEN cart and into the TMP controller rear (under the GEN cart deck, z 0.766)
       K.cyl(core, 0.013 * AS, 0.013 * AS, 0.028 * AS, M.steelDark, AX + 0.056 * AS, AY - 0.036 * AS, AZ, { rz: Math.PI / 2, seg: 14, part: TP });
       K.cyl(core, 0.016 * AS, 0.016 * AS, 0.014 * AS, M.brass, AX + 0.064 * AS, AY - 0.036 * AS, AZ, { rz: Math.PI / 2, seg: 14, part: TP });
-      K.tube(core, [[AX + 0.070 * AS, AY - 0.036 * AS, AZ], [0.360, 0.760, -0.040], [0.345, 0.690, -0.060], [0.325, 0.590, -0.060], [0.310, 0.480, -0.040], [0.303, 0.360, -0.005], [0.300, 0.240, 0.030], [0.300, 0.130, 0.055], [0.300, 0.062, 0.085], [0.300, 0.060, 0.220], [0.300, 0.060, 0.380], [0.298, 0.060, 0.470], [0.292, 0.060, 0.560], [0.245, 0.060, 0.640], [0.120, 0.060, 0.700], [-0.050, 0.060, 0.733], [-0.200, 0.060, 0.755], [-0.285, 0.060, 0.763]], 0.0060, M.rubber, { segLen: 0.05, radial: 10, part: TP });
+      K.tube(core, [[AX + 0.070 * AS, AY - 0.036 * AS, AZ], [0.352, 0.760, -0.040], [0.320, 0.700, -0.055], [0.275, 0.640, -0.060], [0.250, 0.590, -0.058], [0.246, 0.500, -0.050], [0.250, 0.400, -0.030], [0.256, 0.300, 0.000], [0.262, 0.250, 0.080], [0.264, 0.185, 0.210], [0.266, 0.145, 0.340], [0.268, 0.127, 0.455], [0.220, 0.126, 0.490], [0.140, 0.126, 0.492], [0.080, 0.128, 0.520], [0.055, 0.155, 0.560], [0.032, 0.186, 0.584]], 0.0060, M.rubber, { segLen: 0.05, radial: 10, part: TP });
       // small grey label strip on the housing side
       K.decal(core, K.tex('labelStrip'), 0.050 * AS, 0.014 * AS, AX + 0.0505 * AS, AY + 0.030 * AS, AZ + 0.030 * AS, { ry: Math.PI / 2, part: TP });
     })();
@@ -3063,30 +3063,32 @@
         });
         K.decal(vg, K.dynText('VAT', { w: 256, h: 128, color: '#c8ccd0', weight: '900', size: 84, dy: 6 }), 0.056, 0.026, 0, 0.012, 0.0568, { part: 'forelineValves' });
         K.decal(vg, K.tex('labelStrip'), 0.050, 0.012, 0, -0.022, 0.0568, { part: 'forelineValves' });
-        // pneumatic cylinder actuator on top (local +Y) — v46 enlarged (Ø88 × 112 mm barrel, Ø100 caps)
-        K.cyl(vg, 0.052, 0.052, 0.010, M.vatBlack, 0, 0.058, 0, { seg: 22, part: 'forelineValves' });
-        K.cyl(vg, 0.044, 0.044, 0.112, M.tmpSteel, 0, 0.119, 0, { seg: 24, part: 'forelineValves' });
-        K.cyl(vg, 0.050, 0.050, 0.012, M.vatBlack, 0, 0.176, 0, { seg: 24, part: 'forelineValves' });
-        K.cyl(vg, 0.050, 0.050, 0.012, M.vatBlack, 0, 0.066, 0, { seg: 24, part: 'forelineValves' });
-        [[-0.043, 0], [0.043, 0], [0, -0.043], [0, 0.043]].forEach(function (o) {
-          K.cyl(vg, 0.0032, 0.0032, 0.128, M.steel, o[0], 0.119, o[1], { seg: 8, part: 'forelineValves' });
+        // v47b: MUCH LARGER pneumatic cylinder actuator on top (Ø136 barrel × 150, Ø156 end caps — 1.56× v46),
+        // offset +X (ACX) and slightly -Z (ACZ) so the big cap clears the vertical heater jacket on local -X
+        const ACX = 0.045, ACZ = -0.010;
+        K.pbox(vg, 0.136, 0.014, 0.132, M.alu, ACX * 0.5, 0.058, ACZ * 0.5, { r: 0.012, b: 0.004, part: 'forelineValves' });
+        K.pbox(vg, 0.092, 0.018, 0.104, M.alu, ACX, 0.068, ACZ, { r: 0.010, b: 0.004, part: 'forelineValves' });
+        K.cyl(vg, 0.078, 0.078, 0.016, M.vatBlack, ACX, 0.078, ACZ, { seg: 30, part: 'forelineValves' });
+        K.cyl(vg, 0.068, 0.068, 0.150, M.tmpSteel, ACX, 0.161, ACZ, { seg: 30, part: 'forelineValves' });
+        K.cyl(vg, 0.078, 0.078, 0.016, M.vatBlack, ACX, 0.244, ACZ, { seg: 30, part: 'forelineValves' });
+        [[-0.071, 0], [0.071, 0], [0, -0.071], [0, 0.071]].forEach(function (o) {
+          K.cyl(vg, 0.0052, 0.0052, 0.178, M.steel, ACX + o[0], 0.164, ACZ + o[1], { seg: 10, part: 'forelineValves' });
         });
-        K.cyl(vg, 0.012, 0.012, 0.020, M.steel, 0, 0.046, 0, { seg: 14, part: 'forelineValves' });
-        // yellow position indicator flag + scale plate on the cylinder side
-        K.pbox(vg, 0.010, 0.044, 0.016, M.vatBlack, 0.056, 0.120, 0, { r: 0.003, b: 0.001, part: 'forelineValves' });
-        K.pbox(vg, 0.012, 0.012, 0.020, M.yellow, 0.056, 0.136, 0, { r: 0.002, b: 0.001, part: 'forelineValves' });
-        // solenoid manifold block + coils + blue air tubes on the +Z side (local +Z, clear of the vertical jacket pipe)
-        const sx = 0.010, sy = 0.086, sz = 0.100;
-        K.pbox(vg, 0.050, 0.042, 0.050, M.steelDark, sx, sy, sz, { r: 0.006, b: 0.002, part: 'forelineValves' });
-        K.cyl(vg, 0.014, 0.014, 0.032, M.airBlue, sx - 0.008, sy + 0.034, sz, { seg: 14, part: 'forelineValves' });
-        K.cyl(vg, 0.014, 0.014, 0.032, M.steelDark, sx + 0.012, sy + 0.034, sz, { seg: 14, part: 'forelineValves' });
-        K.cyl(vg, 0.007, 0.007, 0.016, M.brass, 0.018, 0.148, 0.052, { rx: Math.PI / 2, seg: 12, part: 'forelineValves' });
-        K.cyl(vg, 0.007, 0.007, 0.016, M.brass, -0.018, 0.148, 0.052, { rx: Math.PI / 2, seg: 12, part: 'forelineValves' });
-        K.tube(vg, [[0.022, 0.138, 0.100], [0.026, 0.158, 0.084], [0.024, 0.158, 0.066], [0.018, 0.148, 0.052]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
-        K.tube(vg, [[0.002, 0.138, 0.100], [0.000, 0.164, 0.086], [-0.022, 0.160, 0.066], [-0.018, 0.148, 0.052]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
+        // yellow position indicator flag + scale plate on the +Z face of the big barrel
+        K.pbox(vg, 0.032, 0.072, 0.012, M.vatBlack, ACX, 0.164, ACZ + 0.071, { r: 0.003, b: 0.001, part: 'forelineValves' });
+        K.pbox(vg, 0.036, 0.018, 0.014, M.yellow, ACX, 0.186, ACZ + 0.078, { r: 0.003, b: 0.001, part: 'forelineValves' });
+        // solenoid manifold block + coils + blue air tubes on the +Z side (pushed forward to clear the bigger cap)
+        const sx = -0.005, sy = 0.096, sz = 0.120;
+        K.pbox(vg, 0.052, 0.044, 0.050, M.steelDark, sx, sy, sz, { r: 0.006, b: 0.002, part: 'forelineValves' });
+        K.cyl(vg, 0.014, 0.014, 0.032, M.airBlue, sx - 0.008, sy + 0.036, sz, { seg: 14, part: 'forelineValves' });
+        K.cyl(vg, 0.014, 0.014, 0.032, M.steelDark, sx + 0.012, sy + 0.036, sz, { seg: 14, part: 'forelineValves' });
+        K.cyl(vg, 0.008, 0.008, 0.020, M.brass, ACX + 0.030, 0.172, ACZ + 0.074, { rx: Math.PI / 2, seg: 12, part: 'forelineValves' });
+        K.cyl(vg, 0.008, 0.008, 0.020, M.brass, ACX - 0.030, 0.172, ACZ + 0.074, { rx: Math.PI / 2, seg: 12, part: 'forelineValves' });
+        K.tube(vg, [[sx + 0.012, sy + 0.044, sz], [ACX + 0.036, 0.196, 0.102], [ACX + 0.030, 0.172, ACZ + 0.074]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
+        K.tube(vg, [[sx - 0.008, sy + 0.044, sz], [ACX - 0.036, 0.196, 0.102], [ACX - 0.030, 0.172, ACZ + 0.074]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
       })();
-      // v47: actuator supply air tube — gate-valve solenoid (rear-right) up behind the TMP to the CDA ceiling frame (y 0.905)
-      K.tube(core, [[0.290, 0.260, -0.288], [0.297, 0.310, -0.310], [0.310, 0.380, -0.335], [0.328, 0.460, -0.362], [0.342, 0.560, -0.385], [0.350, 0.680, -0.400], [0.352, 0.800, -0.408], [0.350, 0.870, -0.412], [0.348, 0.905, -0.412]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: 'forelineValves' });
+      // v47b: actuator supply air tube — solenoid → outward around the enlarged actuator → up behind the TMP to the CDA ceiling (y 0.905)
+      K.tube(core, [[0.292, 0.280, -0.274], [0.330, 0.300, -0.292], [0.365, 0.338, -0.312], [0.382, 0.405, -0.332], [0.384, 0.500, -0.350], [0.380, 0.620, -0.368], [0.372, 0.740, -0.384], [0.360, 0.850, -0.400], [0.350, 0.905, -0.412]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: 'forelineValves' });
 
       // exhaust manifold tee (SS machined block) on the front rail axis :
       //   main inlet (toward the main run) + roughing inlet (+X) + down outlet into the drop flange
@@ -3154,21 +3156,21 @@
       K.cyl(core, 0.044, 0.044, 0.012, M.brushAlu, RX, VY + 0.048, RZ, { seg: 24, part: 'forelineValves' });      // top bonnet flange
       K.torus(core, 0.034, 0.0055, M.steelDark, RX, VY + 0.056, RZ, { rx: Math.PI / 2, seg: 22, tub: 8, part: 'forelineValves' });
       K.pbox(core, 0.094, 0.084, 0.092, M.aluDark, RX, VY, RZ, { r: 0.012, b: 0.005, part: 'forelineValves' });
-      // silver pneumatic actuator cylinder on the front (+Z) face, axis along Z — v46 enlarged (Ø100 × 112 mm barrel, Ø110 caps)
-      const AY = VY + 0.004, AZc = RZ + 0.118;
-      K.pbox(core, 0.120, 0.100, 0.016, M.alu, RX, AY, RZ + 0.054, { r: 0.010, b: 0.004, part: 'forelineValves' });          // mount block
-      K.pbox(core, 0.028, 0.028, 0.022, M.steelDark, RX, AY, RZ + 0.050, { r: 0.005, b: 0.002, part: 'forelineValves' });   // piston rod
-      K.cyl(core, 0.050, 0.050, 0.112, M.tmpSteel, RX, AY, AZc, { rx: Math.PI / 2, seg: 26, part: 'forelineValves' });      // barrel
-      K.cyl(core, 0.055, 0.055, 0.012, M.vatBlack, RX, AY, RZ + 0.062, { rx: Math.PI / 2, seg: 26, part: 'forelineValves' }); // rear cap
-      K.cyl(core, 0.055, 0.055, 0.012, M.vatBlack, RX, AY, RZ + 0.180, { rx: Math.PI / 2, seg: 26, part: 'forelineValves' }); // front cap
-      [[-0.044, 0], [0.044, 0], [0, -0.044], [0, 0.044]].forEach(function (o) {
-        K.cyl(core, 0.0038, 0.0038, 0.128, M.steel, RX + o[0], AY + o[1], AZc, { rx: Math.PI / 2, seg: 8, part: 'forelineValves' });
+      // silver pneumatic actuator cylinder on the front (+Z) face — v47b MUCH LARGER (Ø156 barrel × 166, Ø176 end caps)
+      const AY = VY + 0.004, AZc = RZ + 0.171;
+      K.pbox(core, 0.205, 0.180, 0.022, M.alu, RX, AY, RZ + 0.056, { r: 0.014, b: 0.005, part: 'forelineValves' });          // mount block
+      K.cyl(core, 0.040, 0.040, 0.024, M.steelDark, RX, AY, RZ + 0.070, { rx: Math.PI / 2, seg: 20, part: 'forelineValves' });   // neck / boss
+      K.cyl(core, 0.078, 0.078, 0.166, M.tmpSteel, RX, AY, AZc, { rx: Math.PI / 2, seg: 30, part: 'forelineValves' });      // barrel
+      K.cyl(core, 0.088, 0.088, 0.020, M.vatBlack, RX, AY, RZ + 0.078, { rx: Math.PI / 2, seg: 30, part: 'forelineValves' }); // rear cap
+      K.cyl(core, 0.088, 0.088, 0.020, M.vatBlack, RX, AY, RZ + 0.264, { rx: Math.PI / 2, seg: 30, part: 'forelineValves' }); // front cap
+      [[-0.072, 0], [0.072, 0], [0, -0.072], [0, 0.072]].forEach(function (o) {
+        K.cyl(core, 0.0052, 0.0052, 0.196, M.steel, RX + o[0], AY + o[1], AZc, { rx: Math.PI / 2, seg: 10, part: 'forelineValves' });
       });
       // yellow OPEN/CLOSE position indicator: black scale plate on top of the cylinder + yellow pointer
-      K.pbox(core, 0.072, 0.006, 0.040, M.vatBlack, RX, AY + 0.053, AZc + 0.006, { r: 0.002, b: 0.001, part: 'forelineValves' });
-      K.pbox(core, 0.016, 0.010, 0.016, M.yellow, RX, AY + 0.060, AZc + 0.018, { r: 0.002, b: 0.001, part: 'forelineValves' });
+      K.pbox(core, 0.094, 0.008, 0.052, M.vatBlack, RX, AY + 0.082, AZc + 0.006, { r: 0.003, b: 0.001, part: 'forelineValves' });
+      K.pbox(core, 0.022, 0.012, 0.022, M.yellow, RX, AY + 0.091, AZc + 0.018, { r: 0.003, b: 0.001, part: 'forelineValves' });
       if (!lod) {
-        K.decal(core, K.dynText('OPEN - CLOSE', { w: 384, h: 64, bg: '#1c1f23', color: '#e8ecef', size: 40, weight: '800' }), 0.060, 0.010, RX, AY + 0.0565, AZc + 0.006, { rx: -Math.PI / 2, part: 'forelineValves' });
+        K.decal(core, K.dynText('OPEN - CLOSE', { w: 384, h: 64, bg: '#1c1f23', color: '#e8ecef', size: 40, weight: '800' }), 0.080, 0.013, RX, AY + 0.0865, AZc + 0.006, { rx: -Math.PI / 2, part: 'forelineValves' });
       }
       // solenoid manifold block on the left (−X) side of the valve body + two coils + blue air tubes
       const SX = RX - 0.074, SY = VY - 0.004, SZ = RZ + 0.012;
@@ -3177,12 +3179,12 @@
       K.cyl(core, 0.013, 0.013, 0.030, M.airBlue, SX - 0.010, SY + 0.040, SZ, { seg: 14, part: 'forelineValves' });
       K.cyl(core, 0.013, 0.013, 0.030, M.vatBlack, SX + 0.012, SY + 0.040, SZ, { seg: 14, part: 'forelineValves' });
       K.cyl(core, 0.006, 0.006, 0.010, M.yellow, SX - 0.010, SY + 0.059, SZ, { seg: 10, part: 'forelineValves' });
-      K.cyl(core, 0.007, 0.007, 0.016, M.brass, RX - 0.052, AY + 0.024, AZc + 0.030, { rz: Math.PI / 2, seg: 12, part: 'forelineValves' });
-      K.cyl(core, 0.007, 0.007, 0.016, M.brass, RX - 0.052, AY - 0.024, AZc + 0.030, { rz: Math.PI / 2, seg: 12, part: 'forelineValves' });
-      K.tube(core, [[SX + 0.012, SY + 0.056, SZ], [SX + 0.006, 0.604, SZ + 0.030], [RX - 0.076, 0.580, RZ + 0.070], [RX - 0.068, 0.556, AZc + 0.034], [RX - 0.058, AY + 0.028, AZc + 0.030]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
-      K.tube(core, [[SX - 0.010, SY + 0.056, SZ], [SX - 0.012, 0.570, SZ + 0.034], [RX - 0.072, 0.520, RZ + 0.086], [RX - 0.066, 0.500, AZc + 0.034], [RX - 0.058, AY - 0.028, AZc + 0.030]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
-      // air supply tube from the solenoid around the right flank of the valve up to the ceiling (y 0.905)
-      K.tube(core, [[SX + 0.006, SY + 0.030, SZ - 0.006], [SX + 0.004, 0.600, SZ - 0.010], [RX + 0.048, 0.614, RZ + 0.010], [RX + 0.056, 0.660, RZ + 0.000], [RX + 0.050, 0.740, RZ - 0.004], [RX + 0.048, 0.850, RZ - 0.008], [RX + 0.046, 0.905, RZ - 0.008]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: 'forelineValves' });
+      K.cyl(core, 0.008, 0.008, 0.024, M.brass, RX - 0.088, AY + 0.042, RZ + 0.252, { rz: Math.PI / 2, seg: 12, part: 'forelineValves' });
+      K.cyl(core, 0.008, 0.008, 0.024, M.brass, RX - 0.088, AY - 0.042, RZ + 0.252, { rz: Math.PI / 2, seg: 12, part: 'forelineValves' });
+      K.tube(core, [[SX + 0.012, SY + 0.056, SZ], [SX + 0.004, 0.606, SZ + 0.032], [RX - 0.128, 0.598, RZ + 0.120], [RX - 0.126, 0.578, RZ + 0.220], [RX - 0.108, AY + 0.050, RZ + 0.256], [RX - 0.100, AY + 0.042, RZ + 0.252]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
+      K.tube(core, [[SX - 0.010, SY + 0.056, SZ], [SX - 0.014, 0.560, SZ + 0.034], [RX - 0.126, 0.500, RZ + 0.160], [RX - 0.122, AY - 0.036, RZ + 0.246], [RX - 0.100, AY - 0.042, RZ + 0.252]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
+      // air supply tube from the solenoid around the rear/right flank of the valve up to the ceiling (y 0.905)
+      K.tube(core, [[SX + 0.006, SY + 0.030, SZ - 0.006], [SX + 0.004, 0.600, SZ - 0.010], [RX + 0.010, 0.632, RZ - 0.014], [RX + 0.054, 0.650, RZ - 0.006], [RX + 0.056, 0.710, RZ - 0.006], [RX + 0.050, 0.800, RZ - 0.008], [RX + 0.046, 0.905, RZ - 0.008]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: 'forelineValves' });
       // 'ROUGHING VLV' label plate on the lower front of the body
       K.pbox(core, 0.090, 0.016, 0.004, M.vatBlack, RX, VY - 0.033, RZ + 0.048, { r: 0.003, b: 0.001, part: 'forelineValves' });
       K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.084, 0.0158, RX, VY - 0.033, RZ + 0.0502, { part: 'forelineValves' });
@@ -3228,7 +3230,7 @@
       // and under the GEN cart deck to the TMP controller rear at z 0.766)
       buildCmTransducer(core, CX, CY, CZ, {
         idx: 3, lod: false, thetaC: -0.30, xDOff: 0.010, ferrule: M.gndGreen,
-        cable: [[-0.260, 0.504, 0.372], [-0.268, 0.470, 0.392], [-0.273, 0.400, 0.412], [-0.273, 0.300, 0.430], [-0.271, 0.200, 0.445], [-0.268, 0.110, 0.452], [-0.265, 0.066, 0.462], [-0.262, 0.060, 0.500], [-0.260, 0.060, 0.560], [-0.255, 0.060, 0.650], [-0.248, 0.060, 0.730], [-0.240, 0.060, 0.762]]
+        cable: [[-0.260, 0.504, 0.372], [-0.270, 0.460, 0.386], [-0.278, 0.360, 0.402], [-0.280, 0.250, 0.420], [-0.282, 0.165, 0.448], [-0.282, 0.132, 0.470], [-0.235, 0.126, 0.490], [-0.150, 0.126, 0.492], [-0.050, 0.126, 0.492], [0.020, 0.128, 0.505], [0.052, 0.150, 0.545], [0.036, 0.182, 0.578]]
       });
       // stainless standoff bracket from the TMP black base plate left flank (y 0.446) + U-clamp around the riser
       // (v47: re-anchored to the remaining black base plate after the controller moved under the GEN cart)
@@ -3249,25 +3251,31 @@
     ringsAt(core, pipe2, 0.0190, 0.0030, M.steel, [0.25, 0.75], { part: 'pipe', seg: 14 });
 
     /* ---- interior cable bundle of the lower frame ---- */
-    // v47: the 5-strand harness leaves the TMP controller right flank under the GEN cart deck (x -0.166,
-    // y 0.055..0.066), hugs the underside of the deck out to the cart's right side (x > 0), climbs outside
-    // the cart right wall, crosses the front base rail above y 0.12 into the CB frame opening, then follows
-    // the right / rear flank of the pump stack (clear of the Ø 0.46 TGV flanges, the stepper actuator and
-    // the roughing line at x 0.432) up to the ceiling (<= 0.908). Strand 5 (red) branches inside the frame
-    // and crosses under the TMP toward the left-rear ceiling port.
+    // v47b: cables now exit the TMP controller REAR multi-gland plate under the GEN cart deck, run a short
+    // tight bundle along the deck underside into a rubber deck boot (x -0.045, z 0.602), pass hidden inside the
+    // cart and leave through a wide multi-cable boot on the cart right wall (x 0, y 0.198, z 0.585).
+    // From there 4 strands sweep into the CB frame opening, hug the TMP right flank (x ~0.25, clear of the
+    // enlarged roughing-valve actuator that starts at x 0.287) and climb to the ceiling right/rear ports.
+    // Strand 5 (red) runs along the front rail top to the left frame corner and climbs the left wall to the
+    // left-rear ceiling port (no more diagonal floating under the TMP).
     [
-      [[-0.166, 0.058, 0.930], [-0.100, 0.060, 0.895], [-0.020, 0.060, 0.855], [0.035, 0.062, 0.805], [0.055, 0.085, 0.750], [0.070, 0.130, 0.690], [0.085, 0.175, 0.600], [0.115, 0.205, 0.530], [0.155, 0.245, 0.460], [0.205, 0.315, 0.365], [0.250, 0.395, 0.255], [0.286, 0.468, 0.145], [0.302, 0.535, 0.045], [0.306, 0.605, -0.045], [0.310, 0.700, -0.120], [0.312, 0.800, -0.200], [0.311, 0.860, -0.275], [0.310, 0.905, -0.310]],
-      [[-0.166, 0.055, 0.885], [-0.100, 0.057, 0.855], [-0.020, 0.057, 0.820], [0.030, 0.059, 0.775], [0.048, 0.080, 0.725], [0.062, 0.125, 0.670], [0.078, 0.170, 0.590], [0.108, 0.202, 0.520], [0.148, 0.242, 0.452], [0.196, 0.310, 0.360], [0.240, 0.388, 0.252], [0.274, 0.458, 0.142], [0.289, 0.522, 0.050], [0.293, 0.592, -0.040], [0.297, 0.692, -0.110], [0.300, 0.790, -0.185], [0.297, 0.855, -0.255], [0.296, 0.905, -0.272]],
-      [[-0.166, 0.060, 0.990], [-0.100, 0.062, 0.950], [-0.020, 0.062, 0.900], [0.038, 0.064, 0.845], [0.060, 0.085, 0.785], [0.076, 0.130, 0.710], [0.092, 0.172, 0.615], [0.122, 0.202, 0.540], [0.162, 0.242, 0.462], [0.212, 0.310, 0.362], [0.258, 0.386, 0.250], [0.292, 0.456, 0.140], [0.305, 0.520, 0.052], [0.318, 0.600, -0.075], [0.324, 0.700, -0.190], [0.322, 0.800, -0.300], [0.316, 0.865, -0.365], [0.310, 0.905, -0.388]],
-      [[-0.166, 0.063, 1.035], [-0.100, 0.065, 0.995], [-0.020, 0.065, 0.940], [0.042, 0.067, 0.880], [0.066, 0.088, 0.810], [0.082, 0.134, 0.720], [0.098, 0.176, 0.620], [0.128, 0.206, 0.545], [0.168, 0.246, 0.462], [0.218, 0.314, 0.360], [0.265, 0.390, 0.245], [0.297, 0.460, 0.136], [0.309, 0.530, 0.045], [0.318, 0.610, -0.085], [0.322, 0.710, -0.205], [0.316, 0.805, -0.320], [0.306, 0.868, -0.378], [0.303, 0.905, -0.393]],
-      [[-0.166, 0.066, 0.960], [-0.100, 0.068, 0.925], [-0.020, 0.068, 0.880], [0.040, 0.070, 0.825], [0.062, 0.092, 0.770], [0.078, 0.138, 0.700], [0.094, 0.178, 0.605], [0.120, 0.205, 0.535], [0.150, 0.232, 0.470], [0.130, 0.245, 0.410], [0.060, 0.250, 0.335], [-0.050, 0.262, 0.235], [-0.135, 0.285, 0.115], [-0.195, 0.320, -0.040], [-0.222, 0.365, -0.165], [-0.228, 0.460, -0.240], [-0.223, 0.600, -0.285], [-0.219, 0.750, -0.305], [-0.216, 0.865, -0.310], [-0.216, 0.905, -0.310]]
+      [[-0.254, 0.060, 0.738], [-0.240, 0.060, 0.700], [-0.210, 0.060, 0.670], [-0.160, 0.060, 0.648], [-0.105, 0.060, 0.632], [-0.070, 0.064, 0.620], [-0.052, 0.080, 0.604],
+       [0.034, 0.208, 0.600], [0.075, 0.208, 0.570], [0.130, 0.222, 0.520], [0.185, 0.255, 0.465], [0.225, 0.305, 0.410], [0.248, 0.360, 0.355], [0.256, 0.420, 0.285], [0.258, 0.470, 0.215], [0.256, 0.520, 0.140], [0.256, 0.575, 0.060], [0.258, 0.635, -0.020], [0.268, 0.700, -0.100], [0.292, 0.770, -0.170], [0.308, 0.835, -0.245], [0.311, 0.885, -0.298], [0.310, 0.905, -0.310]],
+      [[-0.242, 0.058, 0.742], [-0.226, 0.058, 0.705], [-0.195, 0.058, 0.676], [-0.145, 0.058, 0.654], [-0.092, 0.058, 0.638], [-0.060, 0.064, 0.626], [-0.045, 0.080, 0.608],
+       [0.036, 0.218, 0.590], [0.078, 0.220, 0.562], [0.132, 0.232, 0.512], [0.186, 0.263, 0.458], [0.224, 0.312, 0.402], [0.245, 0.365, 0.350], [0.252, 0.422, 0.282], [0.253, 0.470, 0.212], [0.251, 0.522, 0.138], [0.251, 0.578, 0.058], [0.252, 0.636, -0.022], [0.262, 0.700, -0.102], [0.284, 0.768, -0.165], [0.294, 0.825, -0.222], [0.296, 0.875, -0.260], [0.296, 0.905, -0.272]],
+      [[-0.228, 0.062, 0.738], [-0.212, 0.062, 0.702], [-0.182, 0.062, 0.674], [-0.132, 0.062, 0.652], [-0.080, 0.062, 0.636], [-0.050, 0.066, 0.624], [-0.036, 0.082, 0.606],
+       [0.030, 0.198, 0.560], [0.070, 0.198, 0.545], [0.126, 0.216, 0.500], [0.180, 0.250, 0.448], [0.220, 0.300, 0.395], [0.244, 0.356, 0.342], [0.252, 0.414, 0.276], [0.252, 0.462, 0.206], [0.250, 0.514, 0.132], [0.250, 0.570, 0.052], [0.251, 0.630, -0.028], [0.261, 0.694, -0.108], [0.282, 0.762, -0.170], [0.302, 0.825, -0.232], [0.316, 0.870, -0.315], [0.313, 0.893, -0.375], [0.310, 0.905, -0.388]],
+      [[-0.214, 0.060, 0.742], [-0.198, 0.060, 0.706], [-0.168, 0.060, 0.678], [-0.118, 0.060, 0.656], [-0.068, 0.060, 0.640], [-0.040, 0.066, 0.628], [-0.028, 0.082, 0.610],
+       [0.038, 0.188, 0.612], [0.076, 0.186, 0.582], [0.128, 0.206, 0.530], [0.180, 0.242, 0.474], [0.218, 0.294, 0.420], [0.242, 0.352, 0.365], [0.252, 0.412, 0.295], [0.254, 0.462, 0.215], [0.252, 0.514, 0.140], [0.252, 0.570, 0.060], [0.253, 0.630, -0.018], [0.263, 0.694, -0.098], [0.284, 0.762, -0.160], [0.304, 0.825, -0.225], [0.317, 0.872, -0.310], [0.315, 0.895, -0.378], [0.303, 0.905, -0.393]],
+      [[-0.200, 0.064, 0.738], [-0.184, 0.064, 0.702], [-0.154, 0.064, 0.674], [-0.104, 0.064, 0.652], [-0.056, 0.064, 0.636], [-0.030, 0.068, 0.624], [-0.020, 0.082, 0.606],
+       [0.028, 0.180, 0.548], [0.012, 0.148, 0.520], [-0.025, 0.128, 0.495], [-0.100, 0.126, 0.492], [-0.200, 0.126, 0.490], [-0.270, 0.126, 0.487], [-0.335, 0.140, 0.460], [-0.365, 0.170, 0.400], [-0.385, 0.205, 0.300], [-0.400, 0.250, 0.160], [-0.405, 0.310, 0.020], [-0.395, 0.390, -0.100], [-0.370, 0.490, -0.195], [-0.345, 0.610, -0.255], [-0.315, 0.740, -0.290], [-0.270, 0.850, -0.304], [-0.235, 0.895, -0.309], [-0.216, 0.905, -0.310]]
     ].forEach(function (pts, i) {
       K.tube(core, pts, i < 2 ? 0.020 : (i === 4 ? 0.014 : 0.016), i === 4 ? M.redCable : (i < 2 ? M.greyPanel : M.rubber),
         { segLen: 0.07, radial: 10, part: TP });
     });
-    // black/red loose cables looping inside the frame down to the lower-left floor corner
-    // (v47: no longer tucked into a TMP-side controller flank — the controller is under the GEN cart)
+    // black/red loose cables looping inside the frame down to a floor grommet at the lower-left rear corner
     K.tube(core, [[-0.300, 0.860, -0.090], [-0.285, 0.720, -0.070], [-0.250, 0.600, -0.090], [-0.220, 0.520, -0.110], [-0.270, 0.440, -0.130], [-0.300, 0.340, -0.160], [-0.310, 0.230, -0.190], [-0.305, 0.140, -0.220], [-0.295, 0.090, -0.240]], 0.028, M.insulation, { segLen: 0.05, radial: 10, part: 'pipe' });
+    K.pbox(core, 0.074, 0.022, 0.054, M.black, -0.295, 0.072, -0.240, { r: 0.008, b: 0.003, part: 'pipe' });
 
     /* ============================================================
        v26 GEN — wheeled mobile-cart cover + AE Apex 1513 (LVBP) /
@@ -3338,6 +3346,16 @@
     (function () {
       const TCX = -0.340, TCY = 0.052, TCZ = 0.935;
       K.pbox(genRoot, 0.344, 0.070, 0.338, M.tmpRed, TCX, TCY, TCZ, { r: 0.018, b: 0.006, part: 'genCover', name: 'TmpController' });
+      // v47b: rear multi-gland plate (7 cable glands; harness + TGV + CM3 cables leave toward the deck boot)
+      K.pbox(genRoot, 0.150, 0.040, 0.012, M.vatBlack, -0.230, 0.060, TCZ - 0.175, { r: 0.005, b: 0.002, part: 'genCover' });
+      [-0.296, -0.276, -0.254, -0.232, -0.212, -0.194, -0.176].forEach(function (gx) {
+        K.cyl(genRoot, 0.0060, 0.0060, 0.022, M.steelDark, gx, 0.060, TCZ - 0.187, { rx: Math.PI / 2, seg: 12, part: 'genCover' });
+      });
+      // rubber pass-through boot in the deck underside (controller cables → hidden cart interior → right-wall boot)
+      K.pbox(genRoot, 0.120, 0.030, 0.086, M.black, -0.045, 0.092, 0.602, { r: 0.012, b: 0.005, part: 'genCover', name: 'TmpCableDeckBoot' });
+      // wide rubber multi-cable boot on the cart right wall (z 0.585) where the cable bundle leaves the cart into the CB frame
+      K.pbox(genRoot, 0.034, 0.080, 0.130, M.black, 0.010, 0.198, 0.585, { r: 0.020, b: 0.008, part: 'genCover', name: 'TmpCableWallBoot' });
+      K.pbox(genRoot, 0.012, 0.096, 0.148, M.steelDark, 0.003, 0.198, 0.585, { r: 0.024, b: 0.008, part: 'genCover' });
       // recessed black connector panel strip across the red controller front (v42 tmpPanel texture)
       K.pbox(genRoot, 0.318, 0.0545, 0.006, M.black, TCX, TCY + 0.002, TCZ + 0.1705, { r: 0.005, b: 0.002, part: 'genCover' });
       K.decal(genRoot, K.tex('tmpPanel'), 0.310, 0.0509, TCX, TCY + 0.002, TCZ + 0.1743, { part: 'genCover' });
@@ -3820,8 +3838,8 @@
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '깨끗한 공기를 데워 보내는 인라인 히터 ×2 · ∪자형 커버 내장', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '웨이퍼 쪽 RF 전기 흐름을 맞추는 장치 · VVC 2개 + 황동 인덕터 내장 · Lam 832-038915-101' },
       { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(스로틀·아이솔레이션) + Edwards STP-iXA3306C TMP(3,200 L/s · 27,700 rpm) + KF40 벨로우즈 포라인 · TMP 컨트롤러는 GEN 카트 하부 수납' },
-      { p: [0.230, 0.332, -0.354], t: '포라인 격리 게이트 밸브 (Isolation Gate Valve)', s: 'VAT 스타일 공압 · 바디 104×98×112 mm · TMP 후면(-Z) KF40 포트에서 내려온 포라인에 직결 · 상부 공압 실린더(Ø88×112 mm) + 4타이로드 + 노란 위치 표시기 · TMP ↔ EXHAUST 매니폴드 티 차단' },
-      { p: [0.375, 0.545, 0.012], t: '러핑 밸브 (Roughing Valve)', s: '공압 앵글 밸브 ROUGHING VLV · 바디 98×84×92 mm · 전면 실버 공압 실린더 Ø100×112 mm + OPEN-CLOSE 표시기 · 챔버 러핑 포트 → 매니폴드 티(+X) 우회' },
+      { p: [0.260, 0.392, -0.388], t: '포라인 격리 게이트 밸브 (Isolation Gate Valve)', s: 'VAT 스타일 공압 · 바디 104×98×112 mm · TMP 후면(-Z) KF40 포트에서 내려온 포라인에 직결 · 상부 대형 공압 실린더(Ø156×182 mm) + 4타이로드 + 노란 위치 표시기 · TMP ↔ EXHAUST 매니폴드 티 차단' },
+      { p: [0.375, 0.530, 0.060], t: '러핑 밸브 (Roughing Valve)', s: '공압 앵글 밸브 ROUGHING VLV · 바디 98×84×92 mm · 전면 실버 대형 공압 실린더 Ø176 mm + OPEN-CLOSE 표시기 · 챔버 러핑 포트 → 매니폴드 티(+X) 우회' },
       { p: [-0.240, 0.472, 0.075], t: 'N2 퍼지 밸브 (N2 Purge Valve)', s: 'TMP 좌하단 KF10 포트용 소형 솔레노이드 밸브(50×62×44 mm) · 수동 노브 + N2 PURGE 라벨 · 스테인리스 퍼지 라인' , left: true },
       { p: [-0.600, 1.282, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · 왼쪽 챔버 압력 센서 · 45°C 가열', left: true },
       { p: [0.600, 1.220, 0.030], t: 'CM2 (우측 챔버)', s: 'MKS Baratron E27H · 10 Torr · 오른쪽 챔버 압력 센서 · 45°C 가열' },
