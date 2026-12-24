@@ -3791,16 +3791,16 @@
     /* ---- callouts ---- */
     if (global.KiyoGen && !out.genFocus) out.genFocus = global.KiyoGen.focusOf(genRoot);
     out.callouts = [
-      { p: [-0.36, 2.13, 0.20], t: 'TCP Match', s: '플라즈마용 RF 전원의 전기 흐름을 맞추는 장치', left: true },
-      { p: [-0.34, 1.46, 0.56], t: 'CB (3-Stack Chamber)', s: '전원 장치 · 코일 상자 · 챔버 뚜껑을 3층으로 쌓은 구조', left: true },
-      { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '깨끗한 공기를 데워 보내는 히터 · 커버 안에 내장', left: true },
-      { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '웨이퍼 쪽 RF 전기의 흐름을 맞추는 장치 · Lam 832-038915-101' },
-      { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: '챔버 공기를 빨아내는 배기 장치 묶음 · 밸브 + 터보 펌프 + 배기관' },
-      { p: [0.375, 0.530, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '챔버 공기를 처음에 거칠게 빼는 보조 밸브' },
-      { p: [-0.600, 1.282, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · 왼쪽 챔버 압력 센서', left: true },
-      { p: [0.600, 1.220, 0.030], t: 'CM2 (우측 챔버)', s: 'MKS Baratron E27H · 10 Torr · 오른쪽 챔버 압력 센서' },
-      { p: [-0.270, 0.440, 0.372], t: 'CM3 (포라인)', s: 'MKS Baratron E27H · 1000 Torr · 배기관 압력 센서', left: true },
-      out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (제너레이터 커버)', s: '아래쪽 RF 전원 장치를 보호하는 덮개' }
+      { p: [-0.36, 2.13, 0.20], t: 'TCP Match', s: '플라즈마용 RF(13.56 MHz) 전기 흐름을 맞추는 장치 · 냉각 팬 내장', left: true },
+      { p: [-0.34, 1.46, 0.56], t: 'CB (3-Stack Chamber)', s: 'TCP Match → TCP Coil Box → CB 하부 커버 3층 구조', left: true },
+      { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '깨끗한 공기를 데워 보내는 인라인 히터 ×2 · ∪자형 커버 내장', left: true },
+      { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '웨이퍼 쪽 RF 전기 흐름을 맞추는 장치 · VVC 2개 + 황동 인덕터 내장 · Lam 832-038915-101' },
+      { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV + Edwards STP-iXA3306C TMP(3,200 L/s · 27,700 rpm) + KF40 포라인' },
+      { p: [0.375, 0.530, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '챔버 초기 감압·러핑용 공압 바이패스 밸브' },
+      { p: [-0.600, 1.282, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · 왼쪽 챔버 압력 센서 · 45°C 가열', left: true },
+      { p: [0.600, 1.220, 0.030], t: 'CM2 (우측 챔버)', s: 'MKS Baratron E27H · 10 Torr · 오른쪽 챔버 압력 센서 · 45°C 가열' },
+      { p: [-0.270, 0.440, 0.372], t: 'CM3 (포라인)', s: 'MKS Baratron E27H · 1000 Torr · 배기관 압력 센서 · 45°C 가열', left: true },
+      out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (제너레이터 커버)', s: 'LVBP Apex 1513 / HVBP Paramount 3013 수납·보호·냉각 커버' }
     ];
 
     out.height = TOP;

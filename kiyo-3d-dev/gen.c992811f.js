@@ -863,7 +863,7 @@
     K.cyl(cover, 0.007, 0.007, 0.006, M.steel, cx + 0.045, 0.132, FZ + 0.004, { rx: Math.PI / 2, seg: 12, part: 'genCover', cast: false });
     K.b(cover, 0.002, 0.009, 0.002, M.deep, cx + 0.045, 0.132, FZ + 0.0075, { cast: false, part: 'genCover' });
 
-    out.genCallout = { p: [cx, 0.36, 1.235], t: 'GEN Cover (2300 Kiyo RF 카트)', s: 'RF 전원 장치 1대를 담은 바퀴 달린 이동식 카트' };
+    out.genCallout = { p: [cx, 0.36, 1.235], t: 'GEN Cover (2300 Kiyo RF 카트)', s: '단층 흰 판금 RF 카트 · 캐스터 4 · AE Apex 1513 ×1' };
     out.genFocusHint = 'simple';
   }
 
@@ -1001,7 +1001,7 @@
     }
     // rear cable grommet (slim)
     K.cyl(cover, 0.015, 0.017, 0.014, M.black, cx - 0.20, 0.175, Z0 + 0.001, { rx: Math.PI / 2, seg: lod ? 10 : 16, part: 'genCover' });
-    out.genCallout = { p: [cx, 0.36, 1.290], t: 'GEN Cover (Kiyo45 AC 타워 + 소형 RF 카트)', s: '좌우 전원함 2개 + 가운데 작은 RF 카트' };
+    out.genCallout = { p: [cx, 0.36, 1.290], t: 'GEN Cover (Kiyo45 AC 타워 + 소형 RF 카트)', s: '좌·우 수직 AC/배전 타워 ×2 + 중앙 소형 RF 카트(Apex 1513)' };
     out.genFocusHint = 'sidepods';
   }
 
@@ -1147,7 +1147,7 @@
       });
       [0.16, 0.44, 0.70].forEach(function (by) { hexBolt(rk, RX - 0.064, by, RF + 0.001, 0.0027, 'z', 'cb'); });
     }
-    out.genCallout = { p: [cx + 0.05, 0.38, 1.275], t: 'GEN Cover (Kiyo C 경사 카트 + 제어 랙)', s: '경사진 RF 카트 + 오른쪽 제어함' };
+    out.genCallout = { p: [cx + 0.05, 0.38, 1.275], t: 'GEN Cover (Kiyo C 경사 카트 + 제어 랙)', s: '경사 전면 RF 카트(캐스터 4) + XPV559 수직 제어 랙' };
     out.genFocusHint = 'sloped';
   }
 
@@ -1326,7 +1326,7 @@
         K.bolt(cover, b[0], b[1], Z1 + 0.001, 0.0030, { part: 'genCover' });
       });
     }
-    out.genCallout = { p: [CX, 0.34, 1.275], t: 'GEN Cover (Kiyo F 통합 하부 섀시)', s: 'RF 전원 장치와 Bias Match를 함께 담은 통합 받침대' };
+    out.genCallout = { p: [CX, 0.34, 1.275], t: 'GEN Cover (Kiyo F 통합 하부 섀시)', s: '853-038269-624 통합 하부 섀시(캐스터 6) · Paramount 3013 / Apex 1513 + Bias Match' };
     out.genFocusHint = 'integrated';
   }
 
@@ -1536,7 +1536,7 @@
         });
       });
     }
-    out.genCallout = { p: [CX, 0.60, 1.235], t: 'GEN Cover (Kiyo G·GX 풀폭 랙)', s: 'RF 전원 장치 2대 + 차단기 패널을 담은 넓은 랙' };
+    out.genCallout = { p: [CX, 0.60, 1.235], t: 'GEN Cover (Kiyo G·GX 풀폭 랙)', s: '풀폭 랙 섀시 · 쿨링 팬 3열 · CB11~CB15 차단기 패널 · Bias Gen 1·2(3 kW)' };
     out.genFocusHint = 'dualrack';
   }
 

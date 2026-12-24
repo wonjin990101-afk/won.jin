@@ -12,36 +12,36 @@
 
   /* ---------- part info ---------- */
   const PARTS = {
-    efem: { ko: 'EFEM (Equipment Front End Module)', en: 'Atmospheric wafer-handling front-end module', role: 'FOUP에서 웨이퍼를 꺼내 가지런히 정렬한 뒤, 진공 챔버 쪽으로 넘겨주는 앞쪽 반송 장치.', specs: [['역할', 'FOUP ↔ 로드락 웨이퍼 반송'], ['구성', 'ATM 로봇 + Aligner + FFU'], ['로드포트', '3기(Kiyo~F) / 4기(G·GX)']], tag: 'Cluster' },
-    loadport: { ko: 'Load Port (FOUP 도킹 스테이션)', en: 'FOUP load port / docking stage', role: 'FOUP을 장비에 딱 맞춰 올려놓고 문을 열어, 웨이퍼가 들어갈 수 있게 하는 받침대.', specs: [['수량', '3기(Kiyo~F) / 4기(G·GX)'], ['기능', 'FOUP 도킹·도어 오픈·슬롯 매핑'], ['통신', 'SEMI E47.1 / E84']], tag: 'EFEM' },
-    foup: { ko: 'FOUP (300 mm 웨이퍼 캐리어)', en: 'Front Opening Unified Pod — 25 wafers', role: '웨이퍼 25장을 먼지 없이 담아 나르는 밀폐 케이스. 안에 질소를 채워 깨끗하게 유지한다.', specs: [['용량', '25매 (1 Lot)'], ['웨이퍼', '300 mm'], ['환경', 'N2 퍼지']], tag: 'EFEM' },
-    gui: { ko: '오퍼레이터 HMI 콘솔 (터치스크린 · 키보드)', en: 'Operator HMI console', role: '장비 상태와 알람을 보여주고, 작업자가 레시피를 고르거나 조작하는 화면·키보드.', specs: [['화면', '컬러 터치 HMI'], ['입력', '터치 + 키보드'], ['위치', 'EFEM 좌측 콘솔']], tag: 'Control' },
-    emo: { ko: 'EMO (비상정지)', en: 'Emergency Off — red mushroom button', role: '위험할 때 누르면 장비 전원을 즉시 끊어 멈추는 빨간 비상정지 버튼.', specs: [['형식', 'Push-lock 머시룸 버튼'], ['위치', 'EFEM 좌측 상단'], ['회로', 'Safety relay']], tag: 'Safety' },
-    loadlock: { ko: 'Load Lock A / B', en: 'Vacuum load-lock chambers ×2', role: '바깥 공기와 진공 챔버 사이에서 웨이퍼를 잠깐 들러 보내는 완충 방. 챔버의 진공이 풀리지 않게 해준다.', specs: [['수량', '2기 (LL-A / LL-B)'], ['기능', '대기압 ↔ 진공 웨이퍼 중계'], ['밸브', '슬릿 밸브 + 게이트 밸브']], tag: 'Cluster' },
-    vtm: { ko: 'VTM (Vacuum Transfer Module)', en: 'Vacuum transfer chamber with central robot', role: '진공 상태의 가운데 방. 안에 있는 로봇팔이 웨이퍼를 각 공정 챔버로 나눠 배달한다.', specs: [['기능', '진공 웨이퍼 이송·분배'], ['로봇', '중앙 듀얼 엔드이펙터'], ['연결', 'LL 2면 + PM 4면(4-PM) / 6면(G·GX)']], tag: 'Cluster' },
-    acRack: { ko: 'AC Rack (배전·제어 캐비닛)', en: 'AC distribution & control rack', role: '장비 각 부분에 전원을 나눠 주고 차단하는 배전함.', specs: [['역할', 'AC 배전·제어'], ['구성', '메인/서브 차단기 + 상태 LED + 콘솔'], ['위치', 'EFEM 좌측 옆면']], tag: 'Cluster' },
-    cb: { ko: 'CB (3-Stack Chamber)', en: 'Kiyo process chamber 3-tier cover stack', role: '식각 챔버 위쪽을 3층으로 쌓은 구조. 위에서부터 플라즈마 전원 장치, 코일 상자, 챔버 뚜껑 순이다.', specs: [['구성', 'TCP Match → TCP Coil Box → CB 하부 커버'], ['기능', 'TCP 소스·챔버 상부·진공 포트 수납'], ['하부', 'TGV·TMP·포라인 + GEN 커버']], tag: 'CB' },
-    tcpMatch: { ko: 'TCP Match', en: 'TCP source RF matching network', role: '플라즈마를 만드는 RF 전원이 코일로 잘 흘러가도록 전기 흐름을 맞춰 주는 장치.', specs: [['기능', 'TCP 소스 RF 자동 정합'], ['주파수', '13.56 MHz'], ['위치', 'CB 3단 스택 최상단']], tag: 'CB' },
-    biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: 'Bias RF matching network', role: '웨이퍼 쪽으로 들어가는 RF 전기의 흐름을 맞춰 주는 장치. 이온이 웨이퍼에 부딪히는 힘을 일정하게 조절한다.', specs: [['기능', '바이어스 RF 자동 정합'], ['파트 번호', 'Lam 832-038915-101'], ['위치', 'TCP Coil Box 전면 베이']], tag: 'CB' },
-    heaters: { ko: 'CDA 히터 (내장형)', en: 'Built-in CDA heater with hinged cover', role: '깨끗한 압축 공기(CDA)를 데워서 장비 안으로 보내는 히터. 부품에 이물질이 엉기는 것을 막아 준다.', specs: [['기능', 'CDA 가열 공급'], ['구성', '히터 코어 ×2 + ∪자형 커버'], ['위치', 'TCP Coil Box 좌·우 옆면']], tag: 'CB' },
-    genCover: { ko: 'GEN Cover (제너레이터 커버)', en: 'Bias RF generator bay cover', role: '아래쪽 바이어스 RF 전원 장치를 먼지·충격·열로부터 지켜 주는 덮개.', specs: [['역할', 'Bias RF 제너레이터 수납·보호·냉각'], ['내부', 'LVBP(Apex 1513) / HVBP(Paramount 3013)'], ['형식', '세대별 카트/섀시 커버']], tag: 'GEN' },
-    lvbp: { ko: 'GEN · LVBP (Low Power Bias RF Generator)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014', role: '웨이퍼를 때리는 이온의 힘을 조절하는 저출력 RF 전원 장치(1.5 kW).', specs: [['모델', 'Advanced Energy Apex 1513'], ['Lam P/N', '660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상']], tag: 'GEN' },
-    hvbp: { ko: 'GEN · HVBP (High Power Bias RF Generator)', en: 'Advanced Energy Paramount 3013 / Lam 660-078399-105', role: '더 센 힘의 이온이 필요한 공정에 쓰는 고출력 RF 전원 장치(3 kW).', specs: [['모델', 'Advanced Energy Paramount 3013'], ['Lam P/N', '660-078399-105'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상']], tag: 'GEN' },
-    liftRail: { ko: '수직 리프트 레일', en: 'Vertical lift rail / cover lift mechanism', role: '무거운 챔버 뚜껑을 위아래로 들어 올려, 정비하기 쉽게 해 주는 리프트.', specs: [['기능', '상부 커버/어셈블리 승강'], ['구성', '가이드·마스트·구동부·캐리지'], ['위치', 'CB 우측 앞 모서리']], tag: 'CB' },
-    tcpCoil: { ko: 'TCP 코일 (동심 이중 코일)', en: 'Transformer Coupled Plasma (TCP) source coil', role: '전파를 쏘아 챔버 안에 플라즈마를 만드는 코일. 안쪽·바깥쪽 코일로 플라즈마 세기를 고르게 맞춘다.', specs: [['방식', 'TCP 유도 결합'], ['주파수', '13.56 MHz'], ['구조', '내측 + 외측 동심 코일']], tag: 'Chamber' },
-    window: { ko: '유전체 윈도우', en: 'Dielectric window', role: '코일 쪽 공기와 챔버 안 진공을 막아 주는 창. 전파는 통과시키고 공기는 막는다.', specs: [['재질', 'Al₂O₃ / Quartz'], ['역할', 'RF 투과 + 진공 경계'], ['위치', 'TCP 코일 하부']], tag: 'Chamber' },
-    injector: { ko: '가스 인젝터 (Center + Edge)', en: 'Multi-zone gas injector', role: '식각 가스를 챔버 안으로 고르게 뿌려 주는 노즐. 가운데와 가장자리 양을 따로 조절한다.', specs: [['구역', 'Center / Edge 독립 제어'], ['가스', 'Cl₂ · HBr · SF₆ · CF₄ · O₂ · Ar 등'], ['유량 제어', 'MFC']], tag: 'Chamber' },
-    plasma: { ko: '플라즈마 (TCP 유도 결합)', en: 'High-density inductively coupled plasma', role: '반응 가스를 전기로 깨워 만든 고에너지 상태. 이 입자들이 웨이퍼 표면을 깎아 낸다.', specs: [['방전', 'TCP 유도 결합 고밀도 플라즈마'], ['압력', 'mTorr 급 저압'], ['역할', '이온·라디칼 생성 → 선택적 식각']], tag: 'Chamber' },
-    esc: { ko: 'ESC (정전 척)', en: 'Electrostatic chuck (multi-zone)', role: '전기 힘으로 웨이퍼를 눌러 고정하고, 구역별로 온도를 맞춰 주는 받침대. RF 전기도 여기로 들어간다.', specs: [['기능', '정전 척킹 · 구역별 온도 제어'], ['존', '4-zone (모델 기준)'], ['전기', '바이어스 RF 인가 (하부 전극)']], tag: 'Chamber' },
-    wafer: { ko: '300 mm 실리콘 웨이퍼', en: '300 mm silicon wafer', role: '식각 공정으로 무늬를 새기는 300 mm 실리콘 판.', specs: [['크기', '300 mm'], ['두께', '775 µm'], ['반송', '진공 로봇 + Lift Pin']], tag: 'Chamber' },
-    edgering: { ko: '에지링 (포커스 링)', en: 'Focus / edge ring', role: '웨이퍼 가장자리를 감싸는 링. 가장자리에서도 공정이 고르게 되도록 도와 수율을 높인다.', specs: [['역할', '에지 시스 평탄화'], ['재질', 'Si / 쿼츠 등'], ['관련 기술', 'Lam Corvus™ plasma sheath tuning']], tag: 'Chamber' },
-    lifpin: { ko: 'Lift Pin ×3', en: 'Wafer lift pins', role: '웨이퍼를 받침대에서 살짝 들어 올려, 로봇팔이 집어갈 수 있게 하는 막대 3개.', specs: [['수량', '3개'], ['재질', '세라믹'], ['역할', '웨이퍼 승하강']], tag: 'Chamber' },
-    apc: { ko: 'APC 밸브 (TGV · 펜듈럼 스로틀 게이트 밸브)', en: 'Automatic pressure control — pendulum throttle gate valve', role: '챔버에서 빠져나가는 공기의 양을 조절해, 챔버 안 압력을 원하는 값으로 유지하는 밸브.', specs: [['형식', 'VAT 펜듈럼 스로틀·아이솔레이션 (TGV)'], ['기능', '챔버 압력 자동 제어'], ['구동', '스텝퍼 모터 + 공압 실링']], tag: 'Chamber' },
-    tmp: { ko: 'TMP (터보분자펌프)', en: 'Edwards STP-iXA3306C magnetically levitated turbomolecular pump', role: '챔버 안 공기를 강하게 빨아내 진공을 만드는 고속 회전 펌프.', specs: [['모델', 'Edwards STP-iXA3306C'], ['방식', '마그네틱 베어링 TMP'], ['배기속도', '3,200 L/s (N₂)'], ['회전수', '27,700 rpm']], tag: 'Chamber' },
-    chamber: { ko: '프로세스 챔버 바디', en: 'Process chamber body', role: '플라즈마로 웨이퍼를 깎는 진공 방. 좌우 대칭 구조로 웨이퍼 전체가 고르게 깎이게 한다.', specs: [['재질', '양극산화 Al + Y₂O₃ 라이너'], ['구조', '대칭형 챔버'], ['압력', 'mTorr 급 저압 플라즈마']], tag: 'Chamber' },
-    pipe: { ko: '보온 배관 (히터 재킷 포라인)', en: 'Thermal-insulated / heated process line', role: '챔버에서 펌프로 나가는 배기관. 데워 두어 부산물이 식어서 관에 달라붙지 않게 한다.', specs: [['기능', '배기 배관 보온·가열'], ['구성', '실리콘 폼 + 히터 재킷'], ['연결', '챔버 ↔ TMP 배기 포트']], tag: 'CB' },
-    turbopump: { ko: '진공 펌핑 스택 (TGV + TMP + 포라인)', en: 'Vacuum pumping stack — VAT TGV, Edwards TMP, foreline, roughing bypass', role: '챔버 진공을 만들고 압력을 잡는 배기 장치 묶음. 스로틀 밸브, 터보 펌프, 보조 배기관으로 이뤄진다.', specs: [['구성', 'VAT TGV → Edwards TMP → 포라인'], ['부속', '러핑 바이패스 · N2 퍼지'], ['포라인', 'MKS 히터 재킷 + KF40']], tag: 'CB' },
-    manometers: { ko: 'CM1 · CM2 · CM3 (가열 용량성 압력계)', en: 'MKS Baratron E27H heated capacitance manometers', role: '챔버와 배기관의 압력을 재는 센서 3개. 공정 압력과 대기압 상태를 확인한다.', specs: [['모델', 'MKS Baratron E27H'], ['CM1', '좌측 챔버 · 1 Torr'], ['CM2', '우측 챔버 · 10 Torr'], ['CM3', '포라인 · 1000 Torr']], tag: 'CB' }
+    efem: { ko: 'EFEM (Equipment Front End Module)', en: 'Atmospheric wafer-handling front-end module', role: 'FOUP에 담긴 300 mm 웨이퍼를 대기압에서 꺼내 프리알라인먼트(Aligner)한 뒤 로드락으로 넘기는 전면 반송 모듈. 내부 ATM 로봇이 로드포트와 로드락 사이를 오가며, 상부 FFU와 타공 그릴이 하향 청정 기류를 만든다. Kiyo~F는 3 로드포트, G·GX는 4 로드포트(4-wide) 구성이다.', specs: [['역할', 'FOUP ↔ 로드락 웨이퍼 반송'], ['내부', 'ATM 로봇 + 웨이퍼 Aligner + FFU'], ['로드포트', '3기(Kiyo~F) / 4기(G·GX)'], ['청정', '상부 FFU + 타공 그릴 하향 기류']], tag: 'Cluster' },
+    loadport: { ko: 'Load Port (FOUP 도킹 스테이션)', en: 'FOUP load port / docking stage', role: 'FOUP을 도킹해 전면 도어를 열고 25개 슬롯의 웨이퍼 위치를 매핑하는 스테이션. SEMI E47.1(FIMS) 도킹과 E84 병렬 통신을 지원해 반송 시스템과 웨이퍼 투입 상태를 주고받는다.', specs: [['수량', '3기(Kiyo~F) / 4기(G·GX)'], ['기능', 'FOUP 도킹 · 도어 오픈 · 슬롯 매핑'], ['통신', 'SEMI E47.1(FIMS) / E84'], ['표시', '투입 상태 LED']], tag: 'EFEM' },
+    foup: { ko: 'FOUP (300 mm 웨이퍼 캐리어)', en: 'Front Opening Unified Pod — 25 wafers', role: '300 mm 웨이퍼 25매(1 Lot)를 밀폐 상태로 반송하는 폴리카보네이트 캐리어. 전면 도어가 열리면 웨이퍼가 로드포트를 통해 인입되며, 내부는 N2 퍼지로 청정·저습 상태를 유지한다.', specs: [['용량', '25매 = 1 Lot'], ['웨이퍼', '300 mm'], ['재질', '폴리카보네이트'], ['퍼지', 'N2 purge port']], tag: 'EFEM' },
+    gui: { ko: '오퍼레이터 HMI 콘솔 (터치스크린 · 키보드)', en: 'Operator HMI console', role: '레시피 선택, 장비 상태, 알람을 확인하고 조작하는 오퍼레이터용 HMI 콘솔. 컬러 터치스크린과 키보드로 조작하며 EFEM 좌측 콘솔 암에 장착된다.', specs: [['화면', '컬러 터치 HMI'], ['입력', '터치 + 키보드'], ['위치', 'EFEM 좌측 콘솔 암']], tag: 'Control' },
+    emo: { ko: 'EMO (비상정지)', en: 'Emergency Off — red mushroom button', role: '비상 시 RF 전원과 구동 전원을 즉시 차단하는 안전 스위치. 노란 하우징의 빨간 머시룸 버튼을 누르면 잠기고, 비틀어서 해제(push-lock)하며 세이프티 릴레이 회로에 연결된다.', specs: [['형식', 'Push-lock 머시룸 버튼'], ['위치', 'EFEM 좌측 상단'], ['회로', 'Safety relay']], tag: 'Safety' },
+    loadlock: { ko: 'Load Lock A / B', en: 'Vacuum load-lock chambers ×2', role: '대기압 EFEM과 진공 VTM 사이에서 웨이퍼를 중계하는 진공 버퍼 챔버 2기(LL-A/LL-B). 교대로 운용해 VTM을 대기로 열지 않고 웨이퍼를 넣고 빼며, EFEM 쪽 슬릿 밸브와 VTM 쪽 게이트 밸브로 진공을 유지한다. 상부에는 리드 플레이트·뷰포트·N2 벤트 밸브가 있다.', specs: [['수량', '2기 (LL-A / LL-B)'], ['기능', '대기압 ↔ 진공 웨이퍼 중계·버퍼링'], ['밸브', '슬릿 밸브 + 게이트 밸브'], ['상부', '리드 플레이트 · 뷰포트 · N2 벤트']], tag: 'Cluster' },
+    vtm: { ko: 'VTM (Vacuum Transfer Module)', en: 'Vacuum transfer chamber with central robot', role: '진공 상태에서 웨이퍼를 로드락과 PM(공정 챔버) 사이로 이송하는 클러스터의 중심 챔버. 내부 듀얼 엔드이펙터 진공 로봇이 각 면의 게이트 밸브를 통해 웨이퍼를 주고받으며, LL 2면에 PM 4면(4-PM) 또는 6면(G·GX)이 붙는다.', specs: [['형상', '금속 다면체 진공 챔버'], ['로봇', '중앙 듀얼 엔드이펙터 진공 로봇'], ['포트', 'LL 2면 + PM 4면(4-PM) / 6면(G·GX)'], ['압력', '고진공 (10⁻⁶ Torr 급)'], ['상부', '원형 로봇 리드 · 뷰포트 · N2 퍼지']], tag: 'Cluster' },
+    acRack: { ko: 'AC Rack (배전·제어 캐비닛)', en: 'AC distribution & control rack', role: 'EFEM 운영자 좌측 옆면에 직결되는 배전·제어 캐비닛. 메인 차단기와 CB 서브 차단기, 상태 LED, 콘솔 트레이를 수납하고 상부 케이블 컨디트를 통해 클러스터 각부에 AC 전원과 제어 신호를 공급한다.', specs: [['위치', 'EFEM 운영자 좌측 옆면'], ['전면', '메인 차단기 + CB 서브패널 + 상태 LED'], ['상판', '콘솔 트레이 · 통풍 그릴'], ['연결', 'EFEM 직결 + 상부 케이블 컨디트']], tag: 'Cluster' },
+    cb: { ko: 'CB (3-Stack Chamber)', en: 'Kiyo process chamber 3-tier cover stack', role: 'TCP 식각 챔버 상부의 3단 적층 구조. 1단 TCP Match(소스 RF 정합), 2단 TCP Coil Box(TCP 코일·Bias Match·CDA 히터), 3단 하부 CB 커버(진공 포트·압력계·EMO) 순으로 쌓인다. 좌측에 배선·진공 플랜지가 모이고 우측에 승강용 리프트 레일이 붙으며, 바로 아래에 TGV·TMP·포라인과 GEN 커버가 매달린다.', specs: [['구성', 'TCP Match → TCP Coil Box → CB 하부 커버'], ['1단', 'TCP Match (13.56 MHz 소스 RF 정합)'], ['2단', 'TCP 코일 + Bias Match + CDA 히터 ×2'], ['3단', 'CB 하부 커버 · 진공 포트 · 압력계 · EMO'], ['하부', 'VAT TGV · Edwards TMP · 히터 재킷 포라인']], tag: 'CB' },
+    tcpMatch: { ko: 'TCP Match', en: 'TCP source RF matching network', role: 'TCP 소스 RF(13.56 MHz) 제너레이터와 TCP 코일 사이의 임피던스를 자동 정합해 반사 전력을 최소화하는 최상단 매처. 1단 베이에 수납되며 냉각 팬, 리프팅 클램프, 배기 덕트를 갖춘다.', specs: [['기능', 'TCP 소스 RF 자동 임피던스 정합'], ['주파수', '13.56 MHz'], ['위치', 'CB 3단 스택 최상단 (1단)'], ['부속', '쿨링 팬 · 리프팅 클램프 · 배기구']], tag: 'CB' },
+    biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: 'Bias RF matching network', role: 'TCP Coil Box(2단) 전면 베이에 내장된 바이어스 RF 매처. ESC(하부 전극)로 공급되는 RF 전기의 흐름을 자동 정합해 이온이 웨이퍼에 부딪히는 힘을 일정하게 조절한다. 도어를 열면 은색 서랍 안의 진공 가변 커패시터(VVC) 2개, 황동 스파이럴 인덕터, 흰 세라믹 구동 샤프트 2개, 녹색 Lam 제어 PCB가 드러난다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['기능', '바이어스 RF 자동 정합'], ['주요 소자', '진공 가변 커패시터(VVC) ×2 · 황동 인덕터'], ['구동', '제어 PCB + 세라믹 샤프트 ×2 + 커플링'], ['냉각', '수냉 IN/OUT 튜브'], ['위치', 'TCP Coil Box(2단) 전면 베이']], tag: 'CB' },
+    heaters: { ko: 'CDA 히터 (내장형)', en: 'Built-in CDA heater with hinged cover', role: '청정 건조 공기(CDA)를 가열해 퍼지·공압 계통으로 보내는 인라인 히터. TCP Coil Box 좌·우 옆면의 ∪자형 판금 커버 안에 원통형 히터 코어가 2기 내장되어 있으며, 가열된 CDA로 온도 유지와 부산물 응축 방지를 돕는다.', specs: [['기능', 'CDA 가열 공급 (온도 유지·응축 방지)'], ['구성', '원통형 히터 코어 ×2 + ∪자형 커버'], ['내부', '가열 코일 · 세라믹 터미널 · 써모스탯/TC'], ['위치', 'TCP Coil Box(2단) 좌·우 옆면']], tag: 'CB' },
+    genCover: { ko: 'GEN Cover (제너레이터 커버)', en: 'Bias RF generator bay cover', role: 'CB 하부의 바이어스 RF 제너레이터(LVBP/HVBP)와 전원·제어 부품을 감싸는 탈착식 판금 커버. 전면 통풍 컷아웃과 내부 팬으로 발열을 식히고 캐스터·레벨링 풋으로 이동·고정한다. 세대별로 카트(Apex 1513 1대)부터 풀폭 랙(G·GX 듀얼 랙)까지 형상이 다르다.', specs: [['역할', 'Bias RF 제너레이터 수납·보호·냉각'], ['내부', 'LVBP(Apex 1513) / HVBP(Paramount 3013)'], ['형식', '세대별 카트·섀시·랙 커버'], ['이동', '캐스터 + 레벨링 풋']], tag: 'GEN' },
+    lvbp: { ko: 'GEN · LVBP (Low Power Bias RF Generator)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014', role: 'ESC로 저출력 바이어스 RF를 공급하는 RF 제너레이터(1.5 kW · 13.56 MHz · 208 V 3상, AE Apex 1513 / Lam P/N 660-032596-014). 전면 LCD·상태 LED·차단기·AC 입력·N형 RF 출력·D-Sub/CEX·수냉 피팅이 있고, RF 동축과 냉각 호스가 CB 하부 프레임으로 이어진다.', specs: [['모델', 'Advanced Energy Apex 1513'], ['Lam P/N', '660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상'], ['냉각', '수냉 IN/OUT 퀵디스커넥트'], ['커넥터', 'N형 RF OUT · D-Sub 25/9 · CEX · AC 4핀']], tag: 'GEN' },
+    hvbp: { ko: 'GEN · HVBP (High Power Bias RF Generator)', en: 'Advanced Energy Paramount 3013 / Lam 660-078399-105', role: 'ESC로 고전력 바이어스 RF를 공급하는 RF 제너레이터(3 kW · 13.56 MHz · 208 V 3상, AE Paramount 3013 / Lam P/N 660-078399-105). 실버 루버 전면 패널과 LCD·상태 LED·서비스 포트를 갖추고, 상단 커넥터 데크에 AC 입력·RF 출력·수냉·CEX/DIP 스위치가 모여 있다.', specs: [['모델', 'Advanced Energy Paramount 3013'], ['Lam P/N', '660-078399-105'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상'], ['커넥터', 'N형 RF OUT · AC 4핀 · D-Sub 25/9 · CEX ×4 · DIP ×8']], tag: 'GEN' },
+    liftRail: { ko: '수직 리프트 레일', en: 'Vertical lift rail / cover lift mechanism', role: 'CB 우측 앞 모서리에 붙은 승강 장치. 무거운 상부 커버·챔버 어셈블리를 가이드 채널과 마스트를 따라 수직으로 올리고 내려 정비 접근을 돕는다. 구동 실린더·드라이브 박스·캐리지와 인터록 PCB, 어큐뮬레이터로 안전하게 승강한다.', specs: [['기능', '상부 커버/어셈블리 승강 (정비용)'], ['구성', '가이드 채널 · 마스트 · 구동 실린더 · 캐리지'], ['안전', '인터록 PCB · 어큐뮬레이터'], ['위치', 'CB 우측 앞 모서리']], tag: 'CB' },
+    tcpCoil: { ko: 'TCP 코일 (동심 이중 코일)', en: 'Transformer Coupled Plasma (TCP) source coil', role: '유전체 윈도우 위에서 13.56 MHz RF를 유도 결합해 고밀도 플라즈마를 만드는 Lam TCP(Transformer Coupled Plasma) 소스 코일. 안쪽·바깥쪽 동심 구리 코일의 전류비를 조절해 웨이퍼 중심부와 가장자리 플라즈마 균일도를 독립적으로 튜닝한다.', specs: [['방식', 'TCP 유도 결합 플라즈마'], ['주파수', '13.56 MHz'], ['구조', '내측 + 외측 동심 코일 (구리)'], ['역할', '고밀도 플라즈마 생성 · 방사형 균일도 튜닝']], tag: 'Chamber' },
+    window: { ko: '유전체 윈도우', en: 'Dielectric window', role: 'TCP 코일이 있는 대기측과 진공 챔버를 분리하는 고순도 유전체 창(Al₂O₃ 또는 쿼츠). RF 전력의 자기장은 플라즈마로 통과시키고 챔버 진공은 유지하며, 온도 제어로 부산물 증착과 파티클을 억제한다.', specs: [['재질', 'Al₂O₃ (알루미나) / Quartz'], ['역할', 'RF 투과 + 진공 경계'], ['냉각', '온도 제어 (히터/냉각)'], ['위치', 'TCP 코일 하부']], tag: 'Chamber' },
+    injector: { ko: '가스 인젝터 (Center + Edge)', en: 'Multi-zone gas injector', role: '공정 가스를 챔버로 균일하게 공급하는 다구역 인젝터. 중앙 노즐(Center)과 가장자리 링(Edge)의 MFC 유량을 독립 제어해 반경 방향 가스 분포를 보정한다. Cl₂, HBr, SF₆, CF₄, O₂, Ar 등 도체 식각 가스를 공급한다.', specs: [['구역', 'Center / Edge 독립 제어'], ['가스', 'Cl₂ · HBr · SF₆ · CF₄ · O₂ · Ar 등'], ['유량 제어', 'MFC (sccm)'], ['재질', '세라믹 / 스테인리스']], tag: 'Chamber' },
+    plasma: { ko: '플라즈마 (TCP 유도 결합)', en: 'High-density inductively coupled plasma', role: 'TCP 코일의 유도 결합 RF로 형성되는 고밀도 플라즈마. 이온과 라디칼이 웨이퍼 표면 막을 선택적으로 식각하며, 바이어스 RF가 이온 입사 에너지를 따로 조절해 이방성 식각 프로파일을 만든다.', specs: [['방전', 'TCP 유도 결합 고밀도 플라즈마'], ['압력', 'mTorr 급 저압'], ['발광', '토로이달 글로우'], ['역할', '이온·라디칼 생성 → 선택적 식각']], tag: 'Chamber' },
+    esc: { ko: 'ESC (정전 척)', en: 'Electrostatic chuck (multi-zone)', role: '정전력으로 웨이퍼를 고정하는 세라믹 정전 척. 구역별 히터/냉각 제어와 후면 He 가스 열전도로 웨이퍼 온도를 정밀하게 맞추며, 바이어스 RF가 인가되는 하부 전극 역할도 한다. Lam은 대칭 챔버와 함께 업계 최고 수준의 ESC를 Kiyo 핵심 기술로 꼽는다.', specs: [['기능', '정전 척킹 · 구역별 온도 제어'], ['존', '4-zone 동심 히터 (모델 기준)'], ['척킹', '정전 척 (Johnsen-Rahbek 형)'], ['냉각', '후면 He 가스 열전도 + 구역별 냉각'], ['전기', '바이어스 RF 인가 (하부 전극)']], tag: 'Chamber' },
+    wafer: { ko: '300 mm 실리콘 웨이퍼', en: '300 mm silicon wafer', role: '식각 공정으로 무늬를 새기는 300 mm 실리콘 웨이퍼(두께 775 µm). ESC에 정전 척킹되어 플라즈마에 노출되고, 공정 전후에는 Lift Pin으로 승하강해 진공 로봇 블레이드와 주고받는다.', specs: [['크기', '300 mm (Ø)'], ['두께', '775 µm'], ['정렬', '노치(Notch) 기준'], ['반송', '진공 로봇 + Lift Pin ×3']], tag: 'Chamber' },
+    edgering: { ko: '에지링 (포커스 링)', en: 'Focus / edge ring', role: '웨이퍼 외곽을 둘러싸는 소모성 포커스 링. 가장자리에서 플라즈마 시스를 평탄하게 유지해 이온을 수직으로 입사시키고 에지 다이 수율을 높인다. Lam의 Corvus™ 플라즈마 시스 튜닝 기술이 이 영역의 시스 제어를 통해 에지 수율을 극대화한다.', specs: [['역할', '에지 시스 평탄화 · 이온 입사 방향 제어'], ['재질', '단결정 Si / 쿼츠 등'], ['관리', '소모품 — 두께·마모 주기 관리'], ['관련 기술', 'Lam Corvus™ plasma sheath tuning']], tag: 'Chamber' },
+    lifpin: { ko: 'Lift Pin ×3', en: 'Wafer lift pins', role: '웨이퍼를 ESC에서 들어 올려 진공 로봇 블레이드와 주고받게 하는 세라믹 리프트 핀 3개. 공정 중에는 ESC 아래로 내려가고 반송 시에만 약 10~15 mm 상승한다.', specs: [['수량', '3개'], ['재질', '세라믹'], ['승강', '약 10 ~ 15 mm'], ['역할', '웨이퍼 승하강 (로봇 이송)']], tag: 'Chamber' },
+    apc: { ko: 'APC 밸브 (TGV · 펜듈럼 스로틀 게이트 밸브)', en: 'Automatic pressure control — pendulum throttle gate valve', role: '챔버 출구와 TMP 입구 사이에 직결된 자동 압력 제어(스로틀) 밸브. 펜듈럼 원판의 개도를 스텝퍼 모터로 0~100% 조절해 배기 컨덕턴스를 바꾸고 챔버 압력을 공정 설정값에 맞춘다. 모델은 VAT Series 65.0 펜듈럼 TGV로 상·하 ISO-F 플랜지와 공압 실링 구조를 갖는다.', specs: [['형식', 'VAT Series 65.0 펜듈럼 스로틀·아이솔레이션 (TGV)'], ['기능', '챔버 압력 자동 제어 (개도 0~100 %)'], ['구동', '스텝퍼 모터 + 엔코더 · 공압 실링'], ['연결', 'ISO-F 플랜지 (챔버 ↔ TMP)']], tag: 'Chamber' },
+    tmp: { ko: 'TMP (터보분자펌프)', en: 'Edwards STP-iXA3306C magnetically levitated turbomolecular pump', role: '챔버 하부 APC에 직결된 마그네틱 베어링 터보분자펌프 Edwards STP-iXA3306C. 5축 자기베어링으로 27,700 rpm 회전하며 N₂ 기준 3,200 L/s로 챔버를 고진공(10⁻⁷ Pa 급)까지 배기한다. 워터쿨링과 KF40 배기 포트로 히터 재킷 포라인에 연결된다.', specs: [['모델', 'Edwards STP-iXA3306C'], ['방식', '마그네틱 베어링 TMP (5축)'], ['배기속도', '3,200 L/s (N₂)'], ['회전수', '27,700 rpm'], ['냉각', '워터쿨링'], ['궁극압', '10⁻⁷ Pa 급']], tag: 'Chamber' },
+    chamber: { ko: '프로세스 챔버 바디', en: 'Process chamber body', role: 'TCP 소스와 ESC가 만나 플라즈마 식각이 일어나는 진공 챔버. 양극산화 알루미늄 바디에 Y₂O₃ 세라믹 라이너를 적용했고, 내벽을 가열해 부산물 증착과 파티클을 억제한다. Lam Kiyo는 대칭형 챔버 설계와 독립 공정 튜닝으로 웨이퍼 전면 균일도와 반복성을 확보한다.', specs: [['재질', '양극산화 Al + Y₂O₃ 라이너'], ['구조', '대칭형 챔버 설계'], ['압력', 'mTorr 급 저압 플라즈마'], ['온도', '내벽 가열 (부산물 억제)'], ['연결', 'APC/TGV → TMP · 슬릿/게이트 밸브']], tag: 'Chamber' },
+    pipe: { ko: '보온 배관 (히터 재킷 포라인)', en: 'Thermal-insulated / heated process line', role: '챔버 하부에서 TMP 배기 포트로 이어지는 보온 배관. 실리콘 폼 단열과 히터 재킷으로 배관을 데워 두어, 식각 부산물이 식으면서 내벽에 응축·증착되는 것을 막는다.', specs: [['기능', '배기 배관 보온·가열 (응축 방지)'], ['구성', '실리콘 폼 랩 + 히터 재킷'], ['연결', '챔버 하부 ↔ TMP KF40 배기 포트']], tag: 'CB' },
+    turbopump: { ko: '진공 펌핑 스택 (TGV + TMP + 포라인)', en: 'Vacuum pumping stack — VAT TGV, Edwards TMP, foreline, roughing bypass', role: 'CB 하부 오픈 프레임에 수직으로 매달린 진공 펌핑 스택. 위에서부터 VAT 펜듈럼 TGV(스로틀·아이솔레이션) → Edwards STP-iXA3306C TMP → KF40 배기 포트 → 히터 재킷 포라인 순이며, 챔버 러핑 포트에서 공압 러핑 밸브 바이패스가 합류한다. TGV가 압력을 제어하고 TMP가 고진공을 만들며 포라인이 후단 스크러버로 배기 가스를 보낸다.', specs: [['구성', 'VAT TGV → Edwards STP-iXA3306C TMP → 포라인'], ['TGV', '펜듈럼 스로틀·아이솔레이션 밸브'], ['TMP', '마그네틱 베어링 TMP · 3,200 L/s (N₂)'], ['러핑', '공압 러핑 밸브 바이패스'], ['포라인', 'MKS 히터 재킷 · KF40 벨로우즈'], ['퍼지', 'KF10 N2 퍼지 포트']], tag: 'CB' },
+    manometers: { ko: 'CM1 · CM2 · CM3 (가열 용량성 압력계)', en: 'MKS Baratron E27H heated capacitance manometers', role: '챔버와 포라인 압력을 재는 MKS Baratron E27H 가열식 용량성 압력계 3기. CM1(1 Torr)은 좌측 챔버, CM2(10 Torr)는 우측 챔버, CM3(1000 Torr)는 하부 포라인을 담당한다. 각 측정점의 격리 밸브로 센서를 분리·교정할 수 있고 45°C 가열로 부산물 응축을 막는다.', specs: [['모델', 'MKS Baratron E27H (가열식 CDG)'], ['CM1', '좌측 챔버 · 1 Torr (저압 공정 제어)'], ['CM2', '우측 챔버 · 10 Torr (중간 범위)'], ['CM3', '하부 포라인 · 1000 Torr (대기압·러핑 확인)'], ['가열', '45 °C (응축 방지)'], ['연결', '15핀 D-Sub · 격리 밸브']], tag: 'CB' }
   };
 
   /* ---------- v27: per-generation GEN UI (toggle labels, chips, part sheets) ---------- */
@@ -53,13 +53,13 @@
       parts: {
         genCover: {
           ko: 'GEN Cover (2300 Kiyo 단층 RF 카트)', en: 'Single-deck RF generator cart · 4 casters',
-          role: '2300 Kiyo의 RF 전원 장치(Apex 1513)를 담아 바퀴로 옮기는 이동식 덮개 카트.',
-          specs: [['형식', '단층 흰 판금 카트 + 캐스터 ×4'], ['내부', 'AE Apex 1513 (LVBP) ×1'], ['역할', 'RF 제너레이터 보호·냉각']]
+          role: '2300 Kiyo 초기형의 바이어스 RF 제너레이터 카트. 매끈한 흰 판금 단층 커버가 캐스터 4기 위에 올라가고 전면에 U자 손잡이·루버 흡기 그릴, 상판·옆면 타공 통풍 밴드가 있다. 커버를 들어내면 AE Apex 1513(LVBP) 1대와 RF 동축·수냉·전원 배선이 드러난다.',
+          specs: [['형식', '단층 흰 판금 RF 카트 + 캐스터 ×4'], ['전면', 'U자 손잡이 · 루버 흡기 그릴 ×2'], ['통풍', '상판/옆면 타공 밴드'], ['내부', 'AE Apex 1513 (LVBP) ×1 + RF/수냉/전원 배선']]
         },
         lvbp: {
           ko: 'GEN · LVBP (AE Apex 1513 · 2300 Kiyo)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014',
-          role: '2300 Kiyo에서 이온의 세기를 조절하는 저출력 RF 전원 장치(1.5 kW).',
-          specs: [['모델', 'Advanced Energy Apex 1513'], ['Lam P/N', '660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상']]
+          role: '2300 Kiyo 카트에 단일로 탑재된 바이어스 RF 제너레이터. Advanced Energy Apex 1513(1.5 kW · 13.56 MHz · 208 V 3상)이며, LCD·상태 LED·차단기·AC 입력·N형 RF 출력·D-Sub/CEX·수냉 피팅이 전면 패널에 있다. RF 동축과 냉각 호스가 카트 오른쪽으로 나와 CB 하부 프레임으로 이어진다.',
+          specs: [['모델', 'Advanced Energy Apex 1513'], ['Lam P/N', '660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상'], ['냉각', '수냉 피팅 ×2'], ['표시', 'LCD · 상태 LED · 멤브레인 키']]
         }
       }
     },
@@ -70,13 +70,13 @@
       parts: {
         genCover: {
           ko: 'GEN Cover (Versys Kiyo45 좌·우 AC 타워 + 소형 RF 카트)', en: 'Twin AC/power towers + low RF cart',
-          role: 'Kiyo45의 전원·제어함 2개와 작은 RF 카트를 감싸는 덮개.',
-          specs: [['구성', 'AC/배전 타워 ×2 + 소형 RF 카트'], ['RF 카트', '단층 커버 + 루버 그릴 + 캐스터 ×4'], ['역할', '전원·제어·RF 제너레이터 보호']]
+          role: 'Versys Kiyo45의 하부 전원·제너레이터 구성. 좌·우에 수직 AC/배전 타워 2기가 서고, 가운데 열린 공간에 소형 바퀴형 RF 카트가 들어간다. AC 타워는 브레이커 베이·컨택터·AC DIST/POWER 명판을 갖고, RF 카트는 낮은 단층 커버와 루버 흡기 그릴·캐스터 4기로 굴러간다.',
+          specs: [['구성', '좌·우 수직 AC/배전 타워 ×2 + 중앙 소형 RF 카트'], ['AC 타워', '브레이커 베이 · 컨택터 · 터미널 · AC DIST/POWER 명판'], ['RF 카트', '낮은 단층 커버 · 루버 그릴 · 캐스터 ×4'], ['내부', 'AE Apex 1513 + AC/배전 모듈']]
         },
         lvbp: {
           ko: 'GEN · LVBP (AE Apex 1513 · Kiyo45)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014',
-          role: 'Kiyo45에서 이온의 세기를 조절하는 저출력 RF 전원 장치(1.5 kW).',
-          specs: [['모델', 'AE Apex 1513'], ['Lam P/N', '660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상']]
+          role: 'Kiyo45 중앙 소형 카트에 탑재된 바이어스 RF 제너레이터. AE Apex 1513(1.5 kW · 13.56 MHz · 208 V 3상)으로 LCD·상태 LED·차단기·AC 입력·N형 RF 출력·D-Sub/CEX·수냉 피팅을 갖추고, RF 동축·냉각 호스·전원/제어 하네스가 카트 오른쪽과 AC 타워 사이로 빠져나가 CB 하부로 이어진다.',
+          specs: [['모델', 'AE Apex 1513'], ['Lam P/N', '660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상'], ['위치', 'Kiyo45 중앙 소형 RF 카트']]
         }
       }
     },
@@ -87,18 +87,18 @@
       parts: {
         genCover: {
           ko: 'GEN Cover (Kiyo C 경사 카트 + 수직 제어 랙)', en: 'Sloped-front RF cart + vertical control rack',
-          role: 'Kiyo C의 경사진 RF 카트와 제어함을 감싸는 덮개.',
-          specs: [['카트', '경사 전면 커버 + 캐스터 ×4'], ['제어 랙', '분리형 수직 제어 랙 (XPV559)'], ['내부', 'Apex 1513 (LVBP) / 초기형 Paramount (HVBP)']]
+          role: 'Kiyo C / CX의 하부 제너레이터 구성. 앞면이 위로 갈수록 뒤로 기우는 경사 전면 흰 판금 카트가 캐스터 4기 위에 놓이고, 오른쪽에 분리된 얇은 수직 제어 랙(XPV559)이 서서 상태 LED·차단기 열·통풍 벤트를 수납한다. 커버 안에는 AE Apex 1513(LVBP) 또는 초기형 AE Paramount(HVBP)가 들어 있다.',
+          specs: [['카트', '경사 전면 흰 판금 커버 + 캐스터 ×4'], ['제어 랙', '분리형 수직 제어 랙 (XPV559) · LED/차단기 열'], ['내부', 'AE Apex 1513 (LVBP) / 초기형 AE Paramount (HVBP)'], ['위치', '하부 앞 모서리 (EMO 인접) + 우측 제어 랙']]
         },
         lvbp: {
           ko: 'GEN · LVBP (AE Apex 1513 · Kiyo C)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014',
-          role: 'Kiyo C에서 이온의 세기를 조절하는 저출력 RF 전원 장치(1.5 kW).',
-          specs: [['모델', 'AE Apex 1513'], ['Lam P/N', '660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상']]
+          role: 'Kiyo C 경사 카트 안에 들어간 바이어스 RF 제너레이터. AE Apex 1513(1.5 kW · 13.56 MHz · 208 V 3상)으로, LCD·상태 LED·차단기·AC 입력·N형 RF 출력·D-Sub/CEX·수냉 피팅이 경사 커버 안쪽에서 보인다. RF 동축·냉각 호스·전원/제어 하네스가 오른쪽으로 정돈되어 CB 하부로 이어진다.',
+          specs: [['모델', 'AE Apex 1513'], ['Lam P/N', '660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상'], ['위치', 'Kiyo C 경사 카트 내부']]
         },
         hvbp: {
           ko: 'GEN · HVBP (초기형 AE Paramount)', en: 'Early Advanced Energy Paramount bias RF generator',
-          role: 'Kiyo C 후기·CX에서 더 센 이온이 필요한 공정에 쓰인 고출력 RF 전원 장치(초기형 Paramount).',
-          specs: [['모델', 'Advanced Energy Paramount (초기형)'], ['출력', '13.56 MHz · 208 V 3상'], ['역할', '고전력 바이어스 RF 공급']]
+          role: 'Kiyo C 후기 / CX 구성에 쓰인 초기형 고전력 바이어스 RF 제너레이터. AE Paramount 계열로, 실버 판금 전면 패널에 가로 루버 통풍구와 Paramount 로고판, 상태 LED·서비스 D-Sub가 있다. RF 동축·수냉·전원/제어 배선이 카트 뒤쪽과 오른쪽으로 빠져나가 CB 하부로 이어진다.',
+          specs: [['모델', 'Advanced Energy Paramount (초기형)'], ['출력', '13.56 MHz · 208 V 3상'], ['전면', '실버 판금 패널 · 루버 통풍구 · Paramount 로고'], ['표시', '상태 LED · 서비스 D-Sub'], ['위치', 'Kiyo C 경사 카트 내부']]
         }
       }
     },
@@ -115,18 +115,18 @@
       parts: {
         genCover: {
           ko: 'GEN Cover (Kiyo F 통합 하부 섀시 853-038269-624)', en: 'Integrated perforated lower chassis',
-          role: 'Kiyo F의 아래쪽 통합 받침대형 덮개. RF 전원 장치와 Bias Match를 함께 넣어 보호한다.',
-          specs: [['P/N', '853-038269-624'], ['형식', '타공 판금 섀시 + 캐스터 ×6'], ['내부', 'Paramount 3013 / Apex 1513 + Bias Match']]
+          role: 'Kiyo F / FX의 통합 하부 섀시 겸 제너레이터 커버(853-038269-624). 분리형 카트 대신 챔버 하부를 받치는 대형 흰색 타공 판금 섀시가 캐스터 6기 위에 올라가며, 전면·측면·상판에 원형 타공 통풍구가 촘촘히 배치된다. 전면 원형 케이블 컷아웃·좌측 접근 창·루버 흡기 그릴이 있고, 안에 AE Paramount 3013 또는 Apex 1513과 통합 Bias Match 섀시가 들어 있다.',
+          specs: [['P/N', '853-038269-624 (통합 하부 섀시/커버)'], ['형식', '대형 흰색 타공 판금 섀시 + 캐스터 ×6'], ['통풍', '전면·측면·상판 원형 타공 통풍구 + 루버 그릴'], ['내부', 'Paramount 3013 / Apex 1513 + 통합 Bias Match 섀시']]
         },
         lvbp: {
           ko: 'GEN · LVBP (AE Apex 1513 · Kiyo F)', en: 'Advanced Energy Apex 1513 / Lam 660-032596-014',
-          role: 'Kiyo F에서 이온의 세기를 조절하는 저출력 RF 전원 장치(1.5 kW).',
-          specs: [['모델', 'AE Apex 1513'], ['Lam P/N', '660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상']]
+          role: 'Kiyo F 통합 하부 섀시 왼쪽 베이에 들어간 바이어스 RF 제너레이터. AE Apex 1513(1.5 kW · 13.56 MHz · 208 V 3상)으로 LCD·상태 LED·차단기·AC 입력·N형 RF 출력·D-Sub/CEX·수냉 피팅을 갖춘다. RF 동축과 냉각 호스가 오른쪽 통합 Bias Match 섀시와 CB 하부로 이어진다.',
+          specs: [['모델', 'AE Apex 1513'], ['Lam P/N', '660-032596-014'], ['출력', '1.5 kW · 13.56 MHz'], ['전원', '208 V 3상'], ['위치', 'Kiyo F 통합 하부 섀시 왼쪽 베이']]
         },
         hvbp: {
           ko: 'GEN · HVBP (AE Paramount 3013 · Kiyo F)', en: 'Advanced Energy Paramount 3013 / Lam 660-078399-105',
-          role: 'Kiyo F에서 더 센 이온이 필요한 공정에 쓰는 고출력 RF 전원 장치(3 kW).',
-          specs: [['모델', 'AE Paramount 3013'], ['Lam P/N', '660-078399-105'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상']]
+          role: 'Kiyo F 통합 하부 섀시 왼쪽 베이에 들어간 고전력 바이어스 RF 제너레이터. AE Paramount 3013(3 kW · 13.56 MHz · 208 V 3상)으로, 실버 루버 전면 패널·Paramount 3013 로고판·상태 LED·상단 커넥터 데크(AC 입력·수냉·N형 RF 출력·D-Sub·CEX·DIP 스위치)를 갖춘다. RF 동축과 냉각 호스가 오른쪽 통합 Bias Match 섀시와 CB 하부로 이어진다.',
+          specs: [['모델', 'AE Paramount 3013'], ['Lam P/N', '660-078399-105'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상'], ['전면', '실버 루버 패널 · Paramount 3013 배지'], ['위치', 'Kiyo F 통합 하부 섀시 왼쪽 베이']]
         }
       }
     },
@@ -137,18 +137,18 @@
       parts: {
         genCover: {
           ko: 'GEN Cover (Kiyo G·GX 풀폭 랙 섀시)', en: 'Full-width rack chassis · breaker panel',
-          role: 'Kiyo G·GX의 RF 전원 장치 2대와 차단기를 담은 넓은 랙 덮개.',
-          specs: [['형식', '풀폭 랙 섀시 + 쿨링 팬 3열'], ['차단기', 'CB11~CB15 + 측면 CB1~CB5'], ['내부', '랙 마운트 Bias Gen 1 · Bias Gen 2']]
+          role: 'Kiyo G·GX의 풀폭 랙 섀시형 제너레이터부. 바퀴 카트 대신 바닥에 밀착된 다크 랙 섀시 정면에 원형 쿨링 팬 그릴 3열이 있고, 상판·좌측면에 CB11~CB15 차단기 패널과 3D 차단기 핸들·AC PWR 스위치·경고 라벨이 붙는다. 정면 도어를 열면 3U 랙 마운트 Bias Gen 1·2(Paramount 3013 계열)가 나란히 있다.',
+          specs: [['형식', '바닥 밀착 풀폭 다크 랙 섀시'], ['쿨링', '정면 원형 쿨링 팬 그릴 ×3열'], ['차단기 패널', 'CB11~CB15 + 측면 CB1~CB5'], ['도어', '정면 도어 (힌지·래치)'], ['내부', '3U 랙 마운트 Bias Gen 1 · Bias Gen 2']]
         },
         lvbp: {
           ko: 'GEN · Bias Gen 1 (AE Paramount 3013 · 듀얼 랙)', en: 'Rack-mount bias RF generator 1 — Paramount 3013 class',
-          role: 'Kiyo G·GX 듀얼 랙의 첫 번째 RF 전원 장치(3 kW).',
-          specs: [['모델', 'AE Paramount 3013 계열 랙 모듈'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상 (4핀 AC)'], ['형식', '3U 랙 마운트']]
+          role: 'Kiyo G·GX 풀폭 랙 섀시의 첫 번째 바이어스 RF 제너레이터. AE Paramount 3013 계열(3 kW · 13.56 MHz · 208 V 3상)의 3U 랙 마운트 모듈로, 루버 통풍 전면 패널·LCD·상태 LED·상단 커넥터 데크(AC 입력·수냉·N형 RF 출력·D-Sub/CEX)를 갖춘다. RF 동축과 냉각 호스가 CB 하부로 이어진다.',
+          specs: [['모델', 'AE Paramount 3013 계열 랙 모듈'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상 (4핀 AC 입력)'], ['형식', '3U 랙 마운트 · 루버 전면 패널'], ['커넥터', 'N형 RF OUT · 수냉 · D-Sub/CEX']]
         },
         hvbp: {
           ko: 'GEN · Bias Gen 2 (AE Paramount 3013 · 듀얼 랙)', en: 'Rack-mount bias RF generator 2 — Paramount 3013 class',
-          role: 'Kiyo G·GX 듀얼 랙의 두 번째 RF 전원 장치. 추가 바이어스 채널을 맡는다.',
-          specs: [['모델', 'AE Paramount 3013 계열 랙 모듈'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상 (4핀 AC)'], ['형식', '3U 랙 마운트']]
+          role: 'Kiyo G·GX 풀폭 랙 섀시의 두 번째 바이어스 RF 제너레이터. Bias Gen 1과 같은 AE Paramount 3013 계열(3 kW · 13.56 MHz · 208 V 3상) 3U 랙 마운트 모듈로, 듀얼 바이어스 구성에서 추가 RF 채널을 담당한다. 루버 전면 패널·LCD·상태 LED·상단 커넥터 데크를 갖추고 RF 동축·냉각 호스가 CB 하부로 이어진다.',
+          specs: [['모델', 'AE Paramount 3013 계열 랙 모듈'], ['출력', '3 kW · 13.56 MHz'], ['전원', '208 V 3상 (4핀 AC 입력)'], ['형식', '3U 랙 마운트 · 루버 전면 패널'], ['위치', '풀폭 랙 섀시 Bias Gen 1 옆']]
         }
       }
     }
