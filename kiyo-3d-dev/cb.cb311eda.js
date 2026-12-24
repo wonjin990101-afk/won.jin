@@ -3105,27 +3105,30 @@
         });
         K.decal(vg, K.dynText('VAT', { w: 256, h: 128, color: '#c8ccd0', weight: '900', size: 84, dy: 6 }), 0.056, 0.026, 0, 0.012, 0.0568, { part: 'forelineValves' });
         K.decal(vg, K.tex('labelStrip'), 0.050, 0.012, 0, -0.022, 0.0568, { part: 'forelineValves' });
-        // pneumatic cylinder actuator on top (local +Y)
-        K.cyl(vg, 0.023, 0.023, 0.058, M.tmpSteel, 0, 0.080, 0, { seg: 18, part: 'forelineValves' });
-        K.cyl(vg, 0.027, 0.027, 0.011, M.vatBlack, 0, 0.113, 0, { seg: 18, part: 'forelineValves' });
-        K.cyl(vg, 0.027, 0.027, 0.011, M.vatBlack, 0, 0.047, 0, { seg: 18, part: 'forelineValves' });
-        [[-0.031, 0], [0.031, 0], [0, -0.031], [0, 0.031]].forEach(function (o) {
-          K.cyl(vg, 0.0036, 0.0036, 0.072, M.steel, o[0], 0.080, o[1], { seg: 8, part: 'forelineValves' });
+        // pneumatic cylinder actuator on top (local +Y) — v46 enlarged (Ø88 × 112 mm barrel, Ø100 caps)
+        K.cyl(vg, 0.052, 0.052, 0.010, M.vatBlack, 0, 0.058, 0, { seg: 22, part: 'forelineValves' });
+        K.cyl(vg, 0.044, 0.044, 0.112, M.tmpSteel, 0, 0.119, 0, { seg: 24, part: 'forelineValves' });
+        K.cyl(vg, 0.050, 0.050, 0.012, M.vatBlack, 0, 0.176, 0, { seg: 24, part: 'forelineValves' });
+        K.cyl(vg, 0.050, 0.050, 0.012, M.vatBlack, 0, 0.066, 0, { seg: 24, part: 'forelineValves' });
+        [[-0.043, 0], [0.043, 0], [0, -0.043], [0, 0.043]].forEach(function (o) {
+          K.cyl(vg, 0.0032, 0.0032, 0.128, M.steel, o[0], 0.119, o[1], { seg: 8, part: 'forelineValves' });
         });
-        K.cyl(vg, 0.0080, 0.0080, 0.016, M.steel, 0, 0.043, 0, { seg: 12, part: 'forelineValves' });
+        K.cyl(vg, 0.012, 0.012, 0.020, M.steel, 0, 0.046, 0, { seg: 14, part: 'forelineValves' });
         // yellow position indicator flag + scale plate on the cylinder side
-        K.pbox(vg, 0.010, 0.032, 0.014, M.vatBlack, 0.038, 0.084, 0, { r: 0.003, b: 0.001, part: 'forelineValves' });
-        K.pbox(vg, 0.012, 0.010, 0.018, M.yellow, 0.038, 0.094, 0, { r: 0.002, b: 0.001, part: 'forelineValves' });
-        // solenoid manifold block + coils + blue air tubes on the left of the actuator (local −X)
-        const sx = -0.086, sy = 0.086, sz = 0.010;
+        K.pbox(vg, 0.010, 0.044, 0.016, M.vatBlack, 0.056, 0.120, 0, { r: 0.003, b: 0.001, part: 'forelineValves' });
+        K.pbox(vg, 0.012, 0.012, 0.020, M.yellow, 0.056, 0.136, 0, { r: 0.002, b: 0.001, part: 'forelineValves' });
+        // solenoid manifold block + coils + blue air tubes on the +Z side (local +Z, clear of the vertical jacket pipe)
+        const sx = 0.010, sy = 0.086, sz = 0.100;
         K.pbox(vg, 0.050, 0.042, 0.050, M.steelDark, sx, sy, sz, { r: 0.006, b: 0.002, part: 'forelineValves' });
         K.cyl(vg, 0.014, 0.014, 0.032, M.airBlue, sx - 0.008, sy + 0.034, sz, { seg: 14, part: 'forelineValves' });
         K.cyl(vg, 0.014, 0.014, 0.032, M.steelDark, sx + 0.012, sy + 0.034, sz, { seg: 14, part: 'forelineValves' });
-        K.tube(vg, [[sx + 0.012, sy + 0.050, sz], [sx + 0.030, 0.130, sz + 0.028], [-0.024, 0.140, 0.020], [-0.018, 0.144, 0.010]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
-        K.tube(vg, [[sx - 0.008, sy + 0.050, sz], [sx - 0.028, 0.118, sz - 0.018], [-0.018, 0.098, -0.026], [-0.012, 0.088, -0.022]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
+        K.cyl(vg, 0.007, 0.007, 0.016, M.brass, 0.018, 0.148, 0.052, { rx: Math.PI / 2, seg: 12, part: 'forelineValves' });
+        K.cyl(vg, 0.007, 0.007, 0.016, M.brass, -0.018, 0.148, 0.052, { rx: Math.PI / 2, seg: 12, part: 'forelineValves' });
+        K.tube(vg, [[0.022, 0.138, 0.100], [0.026, 0.158, 0.084], [0.024, 0.158, 0.066], [0.018, 0.148, 0.052]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
+        K.tube(vg, [[0.002, 0.138, 0.100], [0.000, 0.164, 0.086], [-0.022, 0.160, 0.066], [-0.018, 0.148, 0.052]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
       })();
-      // actuator supply air tube : gate-valve solenoid → TMP controller top (y 0.455)
-      K.tube(core, [[0.228, 0.238, 0.262], [0.214, 0.250, 0.232], [0.198, 0.300, 0.206], [0.186, 0.380, 0.190], [0.192, 0.440, 0.165], [0.196, 0.456, 0.135]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: 'forelineValves' });
+      // actuator supply air tube : gate-valve solenoid (rear-right, new position) → TMP controller top (y 0.455)
+      K.tube(core, [[0.290, 0.260, -0.288], [0.290, 0.300, -0.276], [0.286, 0.350, -0.255], [0.278, 0.400, -0.228], [0.262, 0.438, -0.198], [0.244, 0.452, -0.175], [0.236, 0.455, -0.120], [0.234, 0.456, -0.040], [0.228, 0.457, 0.040], [0.220, 0.458, 0.095], [0.196, 0.456, 0.135]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: 'forelineValves' });
 
       // exhaust manifold tee (SS machined block) on the front rail axis :
       //   main inlet (toward the main run) + roughing inlet (+X) + down outlet into the drop flange
@@ -3193,21 +3196,21 @@
       K.cyl(core, 0.044, 0.044, 0.012, M.brushAlu, RX, VY + 0.048, RZ, { seg: 24, part: 'forelineValves' });      // top bonnet flange
       K.torus(core, 0.034, 0.0055, M.steelDark, RX, VY + 0.056, RZ, { rx: Math.PI / 2, seg: 22, tub: 8, part: 'forelineValves' });
       K.pbox(core, 0.094, 0.084, 0.092, M.aluDark, RX, VY, RZ, { r: 0.012, b: 0.005, part: 'forelineValves' });
-      // silver pneumatic actuator cylinder on the front (+Z) face, axis along Z
-      const AY = VY + 0.004, AZc = RZ + 0.095;
-      K.pbox(core, 0.070, 0.058, 0.014, M.alu, RX, AY, RZ + 0.053, { r: 0.008, b: 0.003, part: 'forelineValves' });          // mount block
-      K.pbox(core, 0.022, 0.022, 0.020, M.steelDark, RX, AY, RZ + 0.050, { r: 0.004, b: 0.002, part: 'forelineValves' });     // piston rod
-      K.cyl(core, 0.024, 0.024, 0.066, M.tmpSteel, RX, AY, AZc, { rx: Math.PI / 2, seg: 20, part: 'forelineValves' });        // barrel
-      K.cyl(core, 0.028, 0.028, 0.010, M.vatBlack, RX, AY, RZ + 0.058, { rx: Math.PI / 2, seg: 20, part: 'forelineValves' }); // rear cap
-      K.cyl(core, 0.028, 0.028, 0.010, M.vatBlack, RX, AY, RZ + 0.132, { rx: Math.PI / 2, seg: 20, part: 'forelineValves' }); // front cap
-      [[-0.030, 0], [0.030, 0], [0, -0.030], [0, 0.030]].forEach(function (o) {
-        K.cyl(core, 0.0036, 0.0036, 0.080, M.steel, RX + o[0], AY + o[1], AZc, { rx: Math.PI / 2, seg: 8, part: 'forelineValves' });
+      // silver pneumatic actuator cylinder on the front (+Z) face, axis along Z — v46 enlarged (Ø100 × 112 mm barrel, Ø110 caps)
+      const AY = VY + 0.004, AZc = RZ + 0.118;
+      K.pbox(core, 0.120, 0.100, 0.016, M.alu, RX, AY, RZ + 0.054, { r: 0.010, b: 0.004, part: 'forelineValves' });          // mount block
+      K.pbox(core, 0.028, 0.028, 0.022, M.steelDark, RX, AY, RZ + 0.050, { r: 0.005, b: 0.002, part: 'forelineValves' });   // piston rod
+      K.cyl(core, 0.050, 0.050, 0.112, M.tmpSteel, RX, AY, AZc, { rx: Math.PI / 2, seg: 26, part: 'forelineValves' });      // barrel
+      K.cyl(core, 0.055, 0.055, 0.012, M.vatBlack, RX, AY, RZ + 0.062, { rx: Math.PI / 2, seg: 26, part: 'forelineValves' }); // rear cap
+      K.cyl(core, 0.055, 0.055, 0.012, M.vatBlack, RX, AY, RZ + 0.180, { rx: Math.PI / 2, seg: 26, part: 'forelineValves' }); // front cap
+      [[-0.044, 0], [0.044, 0], [0, -0.044], [0, 0.044]].forEach(function (o) {
+        K.cyl(core, 0.0038, 0.0038, 0.128, M.steel, RX + o[0], AY + o[1], AZc, { rx: Math.PI / 2, seg: 8, part: 'forelineValves' });
       });
       // yellow OPEN/CLOSE position indicator: black scale plate on top of the cylinder + yellow pointer
-      K.pbox(core, 0.030, 0.005, 0.050, M.vatBlack, RX, AY + 0.0295, AZc, { r: 0.002, b: 0.001, part: 'forelineValves' });
-      K.pbox(core, 0.014, 0.008, 0.014, M.yellow, RX, AY + 0.035, AZc + 0.010, { r: 0.002, b: 0.001, part: 'forelineValves' });
+      K.pbox(core, 0.072, 0.006, 0.040, M.vatBlack, RX, AY + 0.053, AZc + 0.006, { r: 0.002, b: 0.001, part: 'forelineValves' });
+      K.pbox(core, 0.016, 0.010, 0.016, M.yellow, RX, AY + 0.060, AZc + 0.018, { r: 0.002, b: 0.001, part: 'forelineValves' });
       if (!lod) {
-        K.decal(core, K.dynText('OPEN - CLOSE', { w: 384, h: 64, bg: '#1c1f23', color: '#e8ecef', size: 40, weight: '800' }), 0.044, 0.0073, RX, AY + 0.0322, AZc, { rx: -Math.PI / 2, part: 'forelineValves' });
+        K.decal(core, K.dynText('OPEN - CLOSE', { w: 384, h: 64, bg: '#1c1f23', color: '#e8ecef', size: 40, weight: '800' }), 0.060, 0.010, RX, AY + 0.0565, AZc + 0.006, { rx: -Math.PI / 2, part: 'forelineValves' });
       }
       // solenoid manifold block on the left (−X) side of the valve body + two coils + blue air tubes
       const SX = RX - 0.074, SY = VY - 0.004, SZ = RZ + 0.012;
@@ -3216,10 +3219,12 @@
       K.cyl(core, 0.013, 0.013, 0.030, M.airBlue, SX - 0.010, SY + 0.040, SZ, { seg: 14, part: 'forelineValves' });
       K.cyl(core, 0.013, 0.013, 0.030, M.vatBlack, SX + 0.012, SY + 0.040, SZ, { seg: 14, part: 'forelineValves' });
       K.cyl(core, 0.006, 0.006, 0.010, M.yellow, SX - 0.010, SY + 0.059, SZ, { seg: 10, part: 'forelineValves' });
-      K.tube(core, [[SX + 0.012, SY + 0.056, SZ], [SX + 0.026, 0.594, SZ + 0.020], [RX - 0.022, 0.584, RZ + 0.070], [RX - 0.014, 0.560, RZ + 0.082], [RX - 0.008, 0.548, RZ + 0.090]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
-      K.tube(core, [[SX - 0.010, SY + 0.056, SZ], [SX - 0.006, 0.602, SZ - 0.006], [RX - 0.010, 0.594, RZ + 0.050], [RX - 0.006, 0.558, RZ + 0.088], [RX - 0.004, 0.546, RZ + 0.100]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
+      K.cyl(core, 0.007, 0.007, 0.016, M.brass, RX - 0.052, AY + 0.024, AZc + 0.030, { rz: Math.PI / 2, seg: 12, part: 'forelineValves' });
+      K.cyl(core, 0.007, 0.007, 0.016, M.brass, RX - 0.052, AY - 0.024, AZc + 0.030, { rz: Math.PI / 2, seg: 12, part: 'forelineValves' });
+      K.tube(core, [[SX + 0.012, SY + 0.056, SZ], [SX + 0.006, 0.604, SZ + 0.030], [RX - 0.076, 0.580, RZ + 0.070], [RX - 0.068, 0.556, AZc + 0.034], [RX - 0.058, AY + 0.028, AZc + 0.030]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
+      K.tube(core, [[SX - 0.010, SY + 0.056, SZ], [SX - 0.012, 0.570, SZ + 0.034], [RX - 0.072, 0.520, RZ + 0.086], [RX - 0.066, 0.500, AZc + 0.034], [RX - 0.058, AY - 0.028, AZc + 0.030]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
       // air supply tube from the solenoid around the right flank of the valve up to the ceiling (y 0.905)
-      K.tube(core, [[SX + 0.006, SY + 0.030, SZ - 0.006], [RX + 0.050, 0.580, RZ + 0.020], [RX + 0.056, 0.640, RZ + 0.000], [RX + 0.050, 0.740, RZ - 0.004], [RX + 0.048, 0.850, RZ - 0.008], [RX + 0.046, 0.905, RZ - 0.008]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: 'forelineValves' });
+      K.tube(core, [[SX + 0.006, SY + 0.030, SZ - 0.006], [SX + 0.004, 0.600, SZ - 0.010], [RX + 0.048, 0.614, RZ + 0.010], [RX + 0.056, 0.660, RZ + 0.000], [RX + 0.050, 0.740, RZ - 0.004], [RX + 0.048, 0.850, RZ - 0.008], [RX + 0.046, 0.905, RZ - 0.008]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: 'forelineValves' });
       // 'ROUGHING VLV' label plate on the lower front of the body
       K.pbox(core, 0.090, 0.016, 0.004, M.vatBlack, RX, VY - 0.033, RZ + 0.048, { r: 0.003, b: 0.001, part: 'forelineValves' });
       K.decal(core, K.dynText('ROUGHING VLV', { w: 512, h: 96, bg: '#1c1f23', color: '#f2c21c', size: 60, weight: '800' }), 0.084, 0.0158, RX, VY - 0.033, RZ + 0.0502, { part: 'forelineValves' });
@@ -3799,8 +3804,8 @@
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '깨끗한 공기를 데워 보내는 인라인 히터 ×2 · ∪자형 커버 내장', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '웨이퍼 쪽 RF 전기 흐름을 맞추는 장치 · VVC 2개 + 황동 인덕터 내장 · Lam 832-038915-101' },
       { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(스로틀·아이솔레이션) + Edwards STP-iXA3306C TMP(3,200 L/s · 27,700 rpm) + KF40 벨로우즈 포라인' },
-      { p: [0.230, 0.262, -0.354], t: '포라인 격리 게이트 밸브 (Isolation Gate Valve)', s: 'VAT 스타일 공압 · 바디 104×98×112 mm · TMP 후면(-Z) KF40 포트에서 내려온 포라인에 직결 · 상부 공압 실린더 + 4타이로드 + 노란 위치 표시기 · TMP ↔ EXHAUST 매니폴드 티 차단' },
-      { p: [0.375, 0.530, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '공압 앵글 밸브 ROUGHING VLV · 바디 98×84×92 mm · 전면 실버 공압 실린더(Ø48×66 mm) + OPEN-CLOSE 표시기 · 챔버 러핑 포트 → 매니폴드 티(+X) 우회' },
+      { p: [0.230, 0.332, -0.354], t: '포라인 격리 게이트 밸브 (Isolation Gate Valve)', s: 'VAT 스타일 공압 · 바디 104×98×112 mm · TMP 후면(-Z) KF40 포트에서 내려온 포라인에 직결 · 상부 공압 실린더(Ø88×112 mm) + 4타이로드 + 노란 위치 표시기 · TMP ↔ EXHAUST 매니폴드 티 차단' },
+      { p: [0.375, 0.545, 0.012], t: '러핑 밸브 (Roughing Valve)', s: '공압 앵글 밸브 ROUGHING VLV · 바디 98×84×92 mm · 전면 실버 공압 실린더 Ø100×112 mm + OPEN-CLOSE 표시기 · 챔버 러핑 포트 → 매니폴드 티(+X) 우회' },
       { p: [-0.240, 0.472, 0.075], t: 'N2 퍼지 밸브 (N2 Purge Valve)', s: 'TMP 좌하단 KF10 포트용 소형 솔레노이드 밸브(50×62×44 mm) · 수동 노브 + N2 PURGE 라벨 · 스테인리스 퍼지 라인' , left: true },
       { p: [-0.600, 1.282, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · 왼쪽 챔버 압력 센서 · 45°C 가열', left: true },
       { p: [0.600, 1.220, 0.030], t: 'CM2 (우측 챔버)', s: 'MKS Baratron E27H · 10 Torr · 오른쪽 챔버 압력 센서 · 45°C 가열' },
