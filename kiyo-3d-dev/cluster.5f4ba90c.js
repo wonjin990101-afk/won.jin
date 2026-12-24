@@ -23,55 +23,55 @@
       id: 'kiyo', chip: '2300 Kiyo', sub: '2004–2006 · 65 nm~', name: '2300® Versys® Kiyo®', era: '2004–2006',
       paint: 'ivory', accentMat: 'navy', accentHex: '#2a4a8f', lp: 3, pmAngles: [90, 30, -30, -90], model: '2300', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'simple',
       pmR: 2.10, llAngle: 30,
-      blurb: 'Lam의 1세대 2300 Kiyo. 200/300mm 겸용 브릿지 세대(65nm급)로 대칭형 TCP 챔버와 3 로드포트·4 챔버 구성을 갖춘 초기형.',
-      apps: ['STI', 'Poly-Si 게이트', '하드마스크 오픈', 'HK/MG'],
-      samsung: '2000년대 후반 DRAM·낸드·로직 라인의 65nm급 도체 식각 초기 투입 세대.',
-      sig: ['아이보리 패널 + 네이비 수평 띠', '3-wide EFEM · 클래식 FFU', '4-PM(좌·우·후좌·후우) · 3색 타워램프']
+      blurb: 'Lam의 1세대 2300 Kiyo(2004년). 대칭형 TCP 챔버·정전 척·독립 공정 튜닝을 기반으로 65nm급 전도체 식각을 겨냥한 클러스터 식각 시스템이다.',
+      apps: ['STI', '게이트 / 폴리-Si 식각', '하드마스크', 'HK/MG'],
+      samsung: 'Lam 공식 제품군의 1세대 Kiyo로, 65nm급 전도체 식각 라인에 공급된 세대다.',
+      sig: ['아이보리 패널 + 네이비 포인트 띠', '3-wide EFEM + 클래식 FFU', '4-PM(좌·좌·우·우) + 3단 타워']
     },
     {
       id: 'k45', chip: 'Versys Kiyo45', sub: '2006–2007 · 45 nm~', name: '2300® Versys® Kiyo45™', era: '2006–2007',
       paint: 'ivory', accentMat: 'navy', accentHex: '#263f7d', lp: 3, pmAngles: [90, 30, -30, -90], model: '2300 e4', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'sidepods',
       pmR: 2.10, llAngle: 30,
-      blurb: '45nm 대응으로 대칭 배기(Symmetrical Pumping)를 강화한 모델. 200/300mm를 모두 지원한 마지막 세대.',
-      apps: ['STI', '게이트', '하드마스크', '메탈 게이트'],
-      samsung: '45nm급 DRAM·로직 라인의 대칭 배기 개선형. 200mm 잔존 라인에도 폭넓게 투입.',
-      sig: ['아이보리 패널 + 네이비 띠 (e4 메인프레임)', '2-zone ESC · center+edge 인젝터', '4-PM · 3 로드포트']
+      blurb: 'Versys Kiyo45 — 45nm급 전도체 식각용 모델. Kiyo의 대칭 챔버·ESC·독립 튜닝을 계승하고, 하부 전원부를 좌·우 AC 타워와 소형 RF 카트로 분리했다.',
+      apps: ['STI', '게이트', '하드마스크', '소스/드레인'],
+      samsung: 'Lam 공식 제품군(Versys Kiyo45)에 포함된 45nm급 전도체 식각 세대다.',
+      sig: ['아이보리 패널 + 네이비 띠', '좌·우 수직 AC 타워 + 소형 RF 카트', '2-zone ESC · center+edge 인젝터', '4-PM + 3 로드포트']
     },
     {
       id: 'c', chip: 'Kiyo C', sub: '2008~ · 3x nm', name: '2300® Kiyo® C Series', era: '2008~',
       paint: 'light', accentMat: 'teal', accentHex: '#1597a3', lp: 3, pmAngles: [90, 30, -30, -90], model: '2300 e4', ffu: 'classic', tower: 3, gen: 'lvbp', genKind: 'sloped',
       pmR: 2.10, llAngle: 30,
-      blurb: '4세대 Kiyo("C" = Control/CD). 1nm CDU·Radial Tuning을 위해 내외측 TCP 코일 전류비(TCU) 제어와 Center/Edge 듀얼존 가스 분배를 표준화.',
-      apps: ['더블 패터닝', 'HK/MG', '하드마스크', 'STI'],
-      samsung: '3x nm DRAM 커패시터·게이트 리세스와 낸드 하드마스크 식각의 주력 세대.',
-      sig: ['라이트그레이 + 청록(Teal) 스트라이프', '듀얼 코일 · 2-zone ESC', '4-PM · 3 로드포트']
+      blurb: 'Kiyo C Series — 3x nm급 전도체 식각 세대. 동심 TCP 코일·2-zone ESC·Center/Edge 가스 분배로 CD 균일도와 멀티패터닝 대응력을 높였다.',
+      apps: ['멀티패터닝', 'HK/MG', '하드마스크', 'STI'],
+      samsung: 'Lam 공식 제품군(Kiyo C Series)에 포함된 3x nm 세대로, 멀티패터닝·HK/MG 공정을 겨냥했다.',
+      sig: ['라이트그레이 + 청록(Teal) 포인트', '경사 전면 RF 카트 + 수직 제어 랙', '2-zone ESC · 동심 TCP 코일', '4-PM + 3 로드포트']
     },
     {
       id: 'e', chip: 'Kiyo E', sub: '2010~ · 32/22 nm', name: '2300® Kiyo® E Series', era: '2010~',
       paint: 'white', accentMat: 'teal', accentHex: '#2aa3c9', lp: 3, pmAngles: [90, 30, -30, -90], model: '2300 e5', ffu: 'classic', tower: 3, gen: 'hvbp', genKind: 'wheeled',
       pmR: 2.10, llAngle: 30,
-      blurb: '4세대 "Enhanced". 32/22nm 멀티패터닝(SADP/SAQP) 대응으로 펄스 플라즈마와 고속 매칭 네트워크, 고속 가스 스위칭 직결 인젝터를 도입.',
-      apps: ['멀티패터닝', 'FinFET 초기', '게이트', 'STI'],
-      samsung: '28/20nm DRAM·낸드 세대의 멀티패터닝 스페이서·게이트 식각에 폭넓게 투입.',
-      sig: ['화이트 + 청록 스트라이프 · 2300e5 EFEM', '고속 매처박스 · 아치형 RF 동축 하네스', '4-zone ESC · 돔 윈도우']
+      blurb: '2300 Kiyo E Series — Enhanced 세대. 32/22nm 멀티패터닝(SADP/SAQP)을 위해 펄스 플라즈마·고속 매칭·고속 가스 스위칭을 강화했다.',
+      apps: ['멀티패터닝(SADP/SAQP)', 'FinFET', '게이트', 'STI'],
+      samsung: 'Lam 공식 제품군에 포함된 E Series로, 32/22nm 멀티패터닝 공정의 CD 균일도와 생산성을 겨냥했다.',
+      sig: ['화이트 + 청록 포인트 · 2300e5 EFEM', '고속 매처 + 아치형 RF 하네스', '4-zone ESC + 후면 He 냉각']
     },
     {
       id: 'f', chip: 'Kiyo F', sub: '2014~ · 3D NAND', name: '2300® Kiyo® F Series', era: '2014~',
       paint: 'white', accentMat: 'orange', accentHex: '#e08a2e', lp: 3, pmAngles: [90, 30, -30, -90], model: '2300 e5', ffu: 'classic', tower: 3, gen: 'hvbp', genKind: 'integrated',
       pmR: 2.10, llAngle: 30,
-      blurb: '3D NAND·DRAM 메모리 부흥의 주력기. Hydra™ Uniformity System + MMP(Mixed-Mode Pulsing) + ALE. 3D NAND 스태어케이스·HAR 마스크 오픈, DRAM HAR 게이트 Tool of Record.',
-      apps: ['3D NAND 스태어케이스', 'HAR 채널 마스크 오픈', 'DRAM HAR 게이트', '메탈 리세스', 'ALE'],
-      samsung: '모든 주요 메모리 업체의 3D NAND 스태어케이스·HAR 마스크 오픈과 DRAM HAR 게이트에 Tool of Record로 대량 투입.',
-      sig: ['화이트 + 오렌지 스트라이프 · 2300e5 EFEM', 'Hydra™ 마이크로존 히터 하네스', 'JetStream 가스박스 · 4-zone ESC']
+      blurb: '2300 Kiyo F Series(2014년) — 3D NAND·멀티패터닝용 세대. 양산 가능한 원자층 식각(ALE)을 도입하고 Hydra™ 균일도·인시추 식각·Waferless Auto-Clean 등을 통합했다.',
+      apps: ['3D NAND', '멀티패터닝', 'ALE(원자층 식각)', 'DRAM 고종횡비'],
+      samsung: 'Lam 공식 연혁 기준, 양산 가능한 ALE를 도입한 3D NAND·멀티패터닝 대응 세대다.',
+      sig: ['화이트 + 오렌지 포인트 · 2300e5 EFEM', 'Hydra™ Uniformity System 마이크로존 히터', 'ALE(원자층 식각) 대응 · 4-zone ESC', '853-038269-624 통합 하부 섀시']
     },
     {
       id: 'gx', chip: 'Kiyo G · GX', sub: '2018~ · 5/7 nm FinFET', name: '2300® Kiyo® GX', era: '2018~2021',
       paint: 'white', accentMat: 'violet', accentHex: '#8a7dff', lp: 4, pmAngles: [45, 90, 135, -45, -90, -135], model: '2300 e6', ffu: 'n2', tower: 4, gen: 'hvbp', genKind: 'dualrack',
       pmR: 2.40, llAngle: 14, rackD: 0.58, rackZ: -0.25,
-      blurb: '2300e6 6-챔버 고생산성 아키텍처의 최상위 모델. ARIA Presto TCP·EPC 온도제어 윈도우, Hydra G ESC, Corvus T 에지링, Aegis(BTBAS), JetStream 2, 통합 2700 L/s TMP.',
-      apps: ['FinFET 핀/게이트', 'SAC', 'DRAM 1a/1b', '3D NAND 고생산성'],
-      samsung: '파운드리 5/7/10nm FinFET 핀·더미게이트 식각과 메모리 최신 노드의 고생산성 라인에 투입.',
-      sig: ['4-wide N2 Purge EFEM + 로드포트 4기', '6-챔버(좌3·우3) + 금속 팔각 VTM · 원형 로봇 리드', 'R-O-G-B 4색 타워램프 ×2 · 2300e6']
+      blurb: '2300 Kiyo GX — 2300e6 기반 6-챔버 고생산성 세대. 4-wide EFEM·4 로드포트와 6-PM 클러스터로 처리량을 높이고 Hydra™·Corvus™·plasma-enhanced ALE를 통합했다.',
+      apps: ['FinFET 핀/게이트', 'SAC(Self-Aligned Contact)', 'DRAM 1a/1b', '3D NAND 고생산성'],
+      samsung: 'Lam 공식 제품군(Kiyo G Series)의 고생산성 6-PM 구성으로, FinFET·차세대 DRAM·3D NAND의 고종횡비 식각을 겨냥한다.',
+      sig: ['4-wide N2 Purge EFEM + 4 로드포트', '6-PM(좌 3 · 우 3) + 금속 다각 VTM', '풀폭 랙 섀시 + Bias Gen 1·2 듀얼 랙', 'R-O-G-B 4단 타워 · 2300e6']
     }
   ];
 

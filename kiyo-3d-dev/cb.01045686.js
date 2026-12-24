@@ -3791,16 +3791,16 @@
     /* ---- callouts ---- */
     if (global.KiyoGen && !out.genFocus) out.genFocus = global.KiyoGen.focusOf(genRoot);
     out.callouts = [
-      { p: [-0.36, 2.13, 0.20], t: 'TCP Match', s: '1.06 m 풀사이즈 브러시드 스테인리스 매처 · 쿨링 팬 · 은색 L자 배기구', left: true },
-      { p: [-0.34, 1.46, 0.56], t: 'Cb (3-Stack Chamber)', s: 'TCP Coil 상자 + 3단 하단 커버', left: true },
-      { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (∪-커버 내장)', s: '평평한 상판 + 둥근 ∪자형 판금 커버 안쪽에 내장된 원통형 CDA 히터', left: true },
-      { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '2단 전면 직사각 도어 · Lam 832-038915-101' },
-      { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(Ø 0.46 m, Cb 천장 직결) · Edwards STP-iXA3306C 브러시드 스테인리스 일체형 TMP · 이그져스트 포라인 + 공압 러핑 밸브 + KF10 N2 퍼지' },
-      { p: [0.375, 0.530, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '챔버 러핑 포트 → 공압 러핑 밸브 바이패스 → 이그져스트 매니폴드 티 → 드롭 플랜지' },
-      { p: [-0.600, 1.282, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · L3 좌측 챔버 진공 포트 · 격리 밸브', left: true },
-      { p: [0.600, 1.220, 0.030], t: 'CM2 (우측 챔버)', s: 'MKS Baratron E27H · 10 Torr · R3 우측 챔버 진공 포트 · 격리 밸브' },
-      { p: [-0.270, 0.440, 0.372], t: 'CM3 (포라인)', s: 'MKS Baratron E27H · 1000 Torr · 하부 포라인 임펄스 라인 · 격리 밸브', left: true },
-      out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (바퀴형 카트)', s: 'LVBP Apex 1513 / HVBP Paramount 3013' }
+      { p: [-0.36, 2.13, 0.20], t: 'TCP Match', s: 'TCP 소스 RF(13.56 MHz) 자동 임피던스 매칭 네트워크 · 쿨링 팬 · 배기 덕트', left: true },
+      { p: [-0.34, 1.46, 0.56], t: 'Cb (3-Stack Chamber)', s: 'TCP Match → TCP Coil Box → Cb 하부 커버 3단 적층', left: true },
+      { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '가열된 CDA(청정 건조 공기) 공급용 인라인 히터 · ∪자형 커버 내장', left: true },
+      { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '바이어스 RF 자동 매칭 네트워크 · Lam 832-038915-101' },
+      { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(스로틀·아이솔레이션) + Edwards STP-iXA3306C 마그레브 TMP + KF40 포트 · 히터 재킷 포라인 · KF10 N2 퍼지' },
+      { p: [0.375, 0.530, -0.075], t: '러핑 밸브 (Roughing Valve)', s: '챔버 초기 감압·러핑용 공압 바이패스 밸브 · 포라인 합류' },
+      { p: [-0.600, 1.282, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · 좌측 챔버 압력 · 45°C 가열', left: true },
+      { p: [0.600, 1.220, 0.030], t: 'CM2 (우측 챔버)', s: 'MKS Baratron E27H · 10 Torr · 우측 챔버 압력 · 45°C 가열' },
+      { p: [-0.270, 0.440, 0.372], t: 'CM3 (포라인)', s: 'MKS Baratron E27H · 1000 Torr · 하부 포라인 압력 · 45°C 가열', left: true },
+      out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (제너레이터 커버)', s: 'Bias RF 제너레이터(LVBP Apex 1513 / HVBP Paramount 3013) 수납·보호·냉각' }
     ];
 
     out.height = TOP;
