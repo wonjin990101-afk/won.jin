@@ -2683,8 +2683,9 @@
              0.682..0.725, main cylinder r 0.1855 0.571..0.682, groove, lower ring band r 0.1865 0.536..0.566
              with 2 socket screws, window ring r 0.163 0.502..0.536 with 16 oblong windows, bolted skirt
              r 0.162 0.457..0.502 with HOT SURFACE bracket, connector feedthrough, KF40 port y 0.512, KF10 port
-             y 0.470), black base 0.435..0.457 + red integrated controller 0.344 × 0.070 × 0.338 (0.365..0.435)
-             with recessed connector panel (v42 tmpPanel texture), water tees on both sides of the base
+             y 0.470), black base plate 0.435..0.457 only; v47: the TMP controller (red housing 0.344 × 0.070 × 0.338
+             with the recessed tmpPanel connector panel) is NOT under the pump — it sits under the GEN cart deck,
+             water tees on both sides of the TMP base plate
          · (4A) EXHAUST / FORELINE: KF40 exhaust port (32°, y 0.490) → KF40 bellows → silver elbow →
              MKS terracotta heater-jacket vertical pipe (r 0.053, straps + leads + MKS label) →
              lower elbow → horizontal run (y 0.150) heading to the right rail → foreline isolation
@@ -2699,8 +2700,9 @@
          · KF10 N2 PURGE: KF10 port fitting on the TMP lower-left flank (y 0.470) → small purge valve
              ('N2 PURGE') → thin SS N2 purge line down to a bulkhead fitting on the front white base rail
          · left flank foreline manometer / Baratron cluster (impulse line tapped at the foreline jacket,
-             standoff from the new controller flank), 5-strand harness leaves the controller top (y 0.455),
-             v31 process line tucked into the TMP body (y ~0.706)
+             standoff from the TMP black base plate left flank), v47: 5-strand harness runs from the TMP
+             controller under the GEN cart deck out the cart's right side, across the lower frame and up to
+             the ceiling (≤0.908), v31 process line tucked into the TMP body (y ~0.706)
        ============================================================ */
     const core = new THREE.Group(); low.add(core); out.core = core;
     const BX = 0.04, BZ = -0.02, TP = 'turbopump';
@@ -2770,10 +2772,11 @@
       if (!lod) K.pbox(core, 0.030 * AS, 0.006 * AS, 0.010 * AS, M.deep, AX, AY + 0.139 * AS, AZ + 0.010 * AS, { r: 0.002, b: 0.001, part: TP });
       // VAT fabrication tag on the front face
       K.decal(core, K.tex('vatTag'), 0.070 * AS, 0.040 * AS, AX - 0.004 * AS, AY - 0.010 * AS, AZ + 0.0658 * AS, { part: TP });
-      // cable gland on +X side + armoured control cable down to the TMP controller top (y 0.455)
+      // cable gland on +X side + armoured control cable : down the right flank, under the front base rail (floor
+      // gap y 0.060), beneath the GEN cart and into the TMP controller rear (under the GEN cart deck, z 0.766)
       K.cyl(core, 0.013 * AS, 0.013 * AS, 0.028 * AS, M.steelDark, AX + 0.056 * AS, AY - 0.036 * AS, AZ, { rz: Math.PI / 2, seg: 14, part: TP });
       K.cyl(core, 0.016 * AS, 0.016 * AS, 0.014 * AS, M.brass, AX + 0.064 * AS, AY - 0.036 * AS, AZ, { rz: Math.PI / 2, seg: 14, part: TP });
-      K.tube(core, [[AX + 0.070 * AS, AY - 0.036 * AS, AZ], [0.360, 0.760, -0.040], [0.348, 0.700, -0.055], [0.325, 0.620, -0.070], [0.295, 0.540, -0.085], [0.255, 0.478, -0.092], [0.218, 0.456, -0.092]], 0.0060, M.rubber, { segLen: 0.05, radial: 10, part: TP });
+      K.tube(core, [[AX + 0.070 * AS, AY - 0.036 * AS, AZ], [0.360, 0.760, -0.040], [0.345, 0.690, -0.060], [0.325, 0.590, -0.060], [0.310, 0.480, -0.040], [0.303, 0.360, -0.005], [0.300, 0.240, 0.030], [0.300, 0.130, 0.055], [0.300, 0.062, 0.085], [0.300, 0.060, 0.220], [0.300, 0.060, 0.380], [0.298, 0.060, 0.470], [0.292, 0.060, 0.560], [0.245, 0.060, 0.640], [0.120, 0.060, 0.700], [-0.050, 0.060, 0.733], [-0.200, 0.060, 0.755], [-0.285, 0.060, 0.763]], 0.0060, M.rubber, { segLen: 0.05, radial: 10, part: TP });
       // small grey label strip on the housing side
       K.decal(core, K.tex('labelStrip'), 0.050 * AS, 0.014 * AS, AX + 0.0505 * AS, AY + 0.030 * AS, AZ + 0.030 * AS, { ry: Math.PI / 2, part: TP });
     })();
@@ -2792,8 +2795,8 @@
       K.cyl(core, 0.013, 0.013, 0.034, M.airBlue, sx + 0.016, sy + 0.056, sz, { seg: 14, part: TP });
       K.tube(core, [[sx + 0.016, sy + 0.074, sz], [sx + 0.024, 0.892, sz + 0.014], [px + 0.020, py + 0.050, pz - 0.002], [px + 0.014, py + 0.048, pz + 0.006]], 0.0052, M.airBlue, { segLen: 0.04, radial: 8, part: TP });
       K.tube(core, [[sx - 0.012, sy + 0.074, sz], [sx - 0.018, 0.892, sz + 0.016], [px - 0.020, py + 0.054, pz - 0.004], [px - 0.014, py + 0.048, pz + 0.004]], 0.0052, M.airBlue, { segLen: 0.04, radial: 8, part: TP });
-      // supply tube from the manifold down the left side to the TMP controller top (y 0.455)
-      K.tube(core, [[sx - 0.024, sy + 0.010, sz + 0.010], [sx - 0.042, 0.760, sz - 0.010], [sx - 0.046, 0.680, sz - 0.032], [sx - 0.030, 0.600, sz - 0.010], [-0.190, 0.520, 0.080], [-0.150, 0.480, 0.098], [-0.115, 0.462, 0.102], [-0.085, 0.456, 0.100]], 0.0052, M.airBlue, { segLen: 0.05, radial: 8, part: TP });
+      // v47: CDA supply tube from the manifold straight up the left flank to the ceiling frame (y 0.905)
+      K.tube(core, [[sx - 0.024, sy + 0.010, sz + 0.010], [sx - 0.040, 0.842, sz + 0.014], [-0.246, 0.868, 0.066], [-0.256, 0.892, 0.082], [-0.260, 0.905, 0.090]], 0.0052, M.airBlue, { segLen: 0.05, radial: 8, part: TP });
       if (!lod) {
         K.bolt(core, sx - 0.022, sy + 0.027, sz + 0.0265, 0.0042, { part: TP });
         K.bolt(core, sx + 0.022, sy + 0.027, sz + 0.0265, 0.0042, { part: TP });
@@ -2957,55 +2960,10 @@
       }
     })();
 
-    /* ---- black anodised base plate (0.435..0.457) + red integrated controller (0.365..0.435) ---- */
+    /* ---- v47: black anodised base plate (0.435..0.457) ONLY under the TMP.
+       The red TMP controller (0.344 × 0.070 × 0.338 + tmpPanel connector panel) is relocated
+       under the GEN cart deck — see the 'TMP controller under GEN cart' block in the GEN section. ---- */
     K.pbox(core, 0.360, 0.022, 0.352, M.vatBlack, BX, 0.446, BZ, { r: 0.020, b: 0.007, part: TP });
-    K.pbox(core, 0.344, 0.070, 0.338, M.tmpRed, BX, 0.400, BZ, { r: 0.018, b: 0.006, part: TP });
-    // recessed black connector panel strip across the red controller front (v42 tmpPanel texture)
-    K.pbox(core, 0.318, 0.0545, 0.006, M.black, BX, 0.402, BZ + 0.1705, { r: 0.005, b: 0.002, part: TP });
-    K.decal(core, K.tex('tmpPanel'), 0.310, 0.0509, BX, 0.402, BZ + 0.1743, { part: TP });
-    (function () {
-      // panel coordinate helpers: texture (u,v in 0..1, v from top) → world x,y on the front face
-      function pX(u) { return BX - 0.155 + u * 0.310; }
-      function pY(v) { return 0.42545 - v * 0.0509; }
-      const FZ = BZ + 0.1752;
-      // [left panel] main power rocker switch (u 0.088, v 0.50)
-      K.pbox(core, 0.032, 0.030, 0.008, M.vatBlack, pX(0.088), pY(0.50), FZ - 0.001, { r: 0.004, b: 0.002, part: TP });
-      K.pbox(core, 0.016, 0.020, 0.006, M.steel, pX(0.088), pY(0.50), FZ + 0.004, { r: 0.002, b: 0.001, part: TP });
-      K.pbox(core, 0.007, 0.014, 0.003, M.dark, pX(0.088), pY(0.50) - 0.005, FZ + 0.0075, { r: 0.001, b: 0.0006, part: TP });
-      // [left panel] AC power inlet (u 0.195, v 0.50) — silver flange + 3-pin socket
-      K.pbox(core, 0.032, 0.024, 0.008, M.steelDark, pX(0.195), pY(0.50), FZ - 0.001, { r: 0.005, b: 0.002, part: TP });
-      K.pbox(core, 0.024, 0.017, 0.006, M.deep, pX(0.195), pY(0.50), FZ + 0.0045, { r: 0.003, b: 0.0012, part: TP });
-      [[-0.006, 0.003], [0.006, 0.003], [0, -0.004]].forEach(function (o) {
-        K.pbox(core, 0.0028, 0.005, 0.004, M.steel, pX(0.195) + o[0], pY(0.50) + o[1], FZ + 0.0075, { r: 0.0008, b: 0.0004, part: TP });
-      });
-      // [left panel] X3 round connector (u 0.313, v 0.49)
-      K.cyl(core, 0.012, 0.012, 0.012, M.steelDark, pX(0.313), pY(0.49), FZ + 0.002, { rx: Math.PI / 2, seg: 16, part: TP });
-      K.cyl(core, 0.008, 0.008, 0.008, M.deep, pX(0.313), pY(0.49), FZ + 0.0075, { rx: Math.PI / 2, seg: 14, part: TP });
-      // [right panel] K1 REMOTE 25-pin D-Sub (u 0.576, v 0.39)
-      K.pbox(core, 0.056, 0.015, 0.009, M.steelDark, pX(0.576), pY(0.39), FZ, { r: 0.004, b: 0.0018, part: TP });
-      K.pbox(core, 0.043, 0.008, 0.008, M.deep, pX(0.576), pY(0.39), FZ + 0.0038, { r: 0.002, b: 0.001, part: TP });
-      // [right panel] K4 COM2 / K5 COM1 9-pin D-Sub (u 0.532 / 0.664, v 0.67)
-      [[0.532], [0.664]].forEach(function (u) {
-        K.pbox(core, 0.028, 0.011, 0.007, M.steelDark, pX(u[0]), pY(0.67), FZ - 0.001, { r: 0.003, b: 0.0014, part: TP });
-        K.pbox(core, 0.020, 0.0055, 0.007, M.deep, pX(u[0]), pY(0.67), FZ + 0.0022, { r: 0.0015, b: 0.0008, part: TP });
-      });
-      // [right panel] POWER FAILURE DETECTION LEDs (u 0.771 / 0.797 / 0.822, v 0.31)
-      [[M.ledGreen, 0.771], [M.ledAmber, 0.797], [M.ledRed, 0.822]].forEach(function (l) {
-        K.cyl(core, 0.0045, 0.0045, 0.007, l[0], pX(l[1]), pY(0.31), FZ - 0.0005, { rx: Math.PI / 2, seg: 10, part: TP });
-      });
-      // [right panel] E1 STP-LINK (u 0.796, v 0.73) + X4 OPTION key switch (u 0.913, v 0.73)
-      K.cyl(core, 0.010, 0.010, 0.012, M.steelDark, pX(0.796), pY(0.73), FZ + 0.002, { rx: Math.PI / 2, seg: 14, part: TP });
-      K.cyl(core, 0.0065, 0.0065, 0.008, M.deep, pX(0.796), pY(0.73), FZ + 0.0075, { rx: Math.PI / 2, seg: 12, part: TP });
-      K.cyl(core, 0.011, 0.011, 0.010, M.lightSteel, pX(0.913), pY(0.73), FZ + 0.002, { rx: Math.PI / 2, seg: 16, part: TP });
-      K.cyl(core, 0.0055, 0.0055, 0.010, M.steelDark, pX(0.913), pY(0.73), FZ + 0.008, { rx: Math.PI / 2, seg: 10, part: TP });
-      if (!lod) {
-        // PE earth stud + four panel fixing screws
-        K.cyl(core, 0.0055, 0.0055, 0.012, M.brass, BX - 0.158, 0.380, FZ + 0.002, { rx: Math.PI / 2, seg: 10, part: TP });
-        [[-0.145, 0.4235], [0.145, 0.4235], [-0.145, 0.3805], [0.145, 0.3805]].forEach(function (p) {
-          K.bolt(core, BX + p[0], p[1], BZ + 0.1738, 0.0034, { part: TP });
-        });
-      }
-    })();
 
     // water cooling: stainless tee blocks on BOTH sides of the black base (photo), left block carries the
     // blue/red coolant hoses rising along the left flank to the ceiling (y 0.902)
@@ -3127,8 +3085,8 @@
         K.tube(vg, [[0.022, 0.138, 0.100], [0.026, 0.158, 0.084], [0.024, 0.158, 0.066], [0.018, 0.148, 0.052]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
         K.tube(vg, [[0.002, 0.138, 0.100], [0.000, 0.164, 0.086], [-0.022, 0.160, 0.066], [-0.018, 0.148, 0.052]], 0.0050, M.airBlue, { segLen: 0.035, radial: 8, part: 'forelineValves' });
       })();
-      // actuator supply air tube : gate-valve solenoid (rear-right, new position) → TMP controller top (y 0.455)
-      K.tube(core, [[0.290, 0.260, -0.288], [0.290, 0.300, -0.276], [0.286, 0.350, -0.255], [0.278, 0.400, -0.228], [0.262, 0.438, -0.198], [0.244, 0.452, -0.175], [0.236, 0.455, -0.120], [0.234, 0.456, -0.040], [0.228, 0.457, 0.040], [0.220, 0.458, 0.095], [0.196, 0.456, 0.135]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: 'forelineValves' });
+      // v47: actuator supply air tube — gate-valve solenoid (rear-right) up behind the TMP to the CDA ceiling frame (y 0.905)
+      K.tube(core, [[0.290, 0.260, -0.288], [0.297, 0.310, -0.310], [0.310, 0.380, -0.335], [0.328, 0.460, -0.362], [0.342, 0.560, -0.385], [0.350, 0.680, -0.400], [0.352, 0.800, -0.408], [0.350, 0.870, -0.412], [0.348, 0.905, -0.412]], 0.0050, M.airBlue, { segLen: 0.05, radial: 8, part: 'forelineValves' });
 
       // exhaust manifold tee (SS machined block) on the front rail axis :
       //   main inlet (toward the main run) + roughing inlet (+X) + down outlet into the drop flange
@@ -3238,8 +3196,8 @@
 
     /* ---- (5) v44: CM3 · FORELINE — MKS Baratron E27H heated capacitance manometer on the foreline
        impulse-line riser beside the TMP (920815): tee off the riser below the dial gauge →
-       diagonal stub → elbow → standing E27H (Ø 0.080 × 0.098 m, top band, 15-pin D-Sub, cable back
-       to the TMP controller) + the existing hand isolation valve and Ø 112 mm dial manometer.
+       diagonal stub → elbow → standing E27H (Ø 0.080 × 0.098 m, top band, 15-pin D-Sub, v47 cable down
+       the left-front flank and under the front base rail to the TMP controller under the GEN cart)
        All tagged part 'manometers' (CM3). ---- */
     (function () {
       const GX = -0.185, GZ = 0.352;
@@ -3266,16 +3224,17 @@
       K.tube(core, [[GX - 0.010, 0.318, GZ], [GX - 0.040, 0.318, GZ + 0.002], [CX + 0.016, 0.317, CZ - 0.001], [CX, 0.318, CZ]], 0.0078, M.steel, { segLen: 0.04, radial: 10, part: CMP });
       K.mesh(new THREE.SphereGeometry(0.0130, 16, 10), M.steel, CX, 0.318, CZ, { parent: core, part: CMP });
       K.cyl(core, 0.0165, 0.0165, 0.010, M.polishSteel, CX, 0.323, CZ, { seg: 6, part: CMP });
-      // CM3 transducer (band label, CM3 · FORELINE sticker, 15-pin D-Sub, cable to the TMP controller top-left)
+      // CM3 transducer (band label, CM3 · FORELINE sticker, 15-pin D-Sub, v47 cable down the left-front flank
+      // and under the GEN cart deck to the TMP controller rear at z 0.766)
       buildCmTransducer(core, CX, CY, CZ, {
         idx: 3, lod: false, thetaC: -0.30, xDOff: 0.010, ferrule: M.gndGreen,
-        cable: [[-0.260, 0.504, 0.372], [-0.262, 0.528, 0.350], [-0.250, 0.535, 0.300], [-0.220, 0.515, 0.240], [-0.180, 0.490, 0.195], [-0.140, 0.468, 0.165], [-0.112, 0.458, 0.145]]
+        cable: [[-0.260, 0.504, 0.372], [-0.268, 0.470, 0.392], [-0.273, 0.400, 0.412], [-0.273, 0.300, 0.430], [-0.271, 0.200, 0.445], [-0.268, 0.110, 0.452], [-0.265, 0.066, 0.462], [-0.262, 0.060, 0.500], [-0.260, 0.060, 0.560], [-0.255, 0.060, 0.650], [-0.248, 0.060, 0.730], [-0.240, 0.060, 0.762]]
       });
-      // stainless standoff bracket from the TMP controller left flank (y ~0.43) + U-clamp around the riser
-      // (unchanged, clears the offset CM3 body at x −0.310 … −0.230)
-      K.pbox(core, 0.016, 0.042, 0.042, M.steelDark, -0.140, 0.430, 0.152, { r: 0.004, b: 0.002, part: CMP });
-      K.pbox(core, 0.022, 0.020, 0.205, M.steelDark, -0.163, 0.430, 0.250, { r: 0.004, b: 0.002, ry: -0.14, part: CMP });
-      K.torus(core, 0.014, 0.0035, M.steelDark, GX, 0.430, GZ, { rx: Math.PI / 2, seg: 16, tub: 6, part: CMP });
+      // stainless standoff bracket from the TMP black base plate left flank (y 0.446) + U-clamp around the riser
+      // (v47: re-anchored to the remaining black base plate after the controller moved under the GEN cart)
+      K.pbox(core, 0.016, 0.042, 0.042, M.steelDark, -0.140, 0.446, 0.152, { r: 0.004, b: 0.002, part: CMP });
+      K.pbox(core, 0.022, 0.020, 0.205, M.steelDark, -0.163, 0.446, 0.250, { r: 0.004, b: 0.002, ry: -0.14, part: CMP });
+      K.torus(core, 0.014, 0.0035, M.steelDark, GX, 0.446, GZ, { rx: Math.PI / 2, seg: 16, tub: 6, part: CMP });
     })();
 
     /* ---- v31 slim insulated process line behind the lower-left enclosure ---- */
@@ -3290,21 +3249,25 @@
     ringsAt(core, pipe2, 0.0190, 0.0030, M.steel, [0.25, 0.75], { part: 'pipe', seg: 14 });
 
     /* ---- interior cable bundle of the lower frame ---- */
-    // v41: the 5-strand harness leaves the TMP controller top (y 0.455) at the corners beyond the
-    // bottom-flange radius (0.212) and climbs around the right / rear flank of the stack (clear of
-    // the Ø 0.46 TGV flanges, the stepper actuator and the roughing line at x 0.432) to the ceiling (<= 0.908).
+    // v47: the 5-strand harness leaves the TMP controller right flank under the GEN cart deck (x -0.166,
+    // y 0.055..0.066), hugs the underside of the deck out to the cart's right side (x > 0), climbs outside
+    // the cart right wall, crosses the front base rail above y 0.12 into the CB frame opening, then follows
+    // the right / rear flank of the pump stack (clear of the Ø 0.46 TGV flanges, the stepper actuator and
+    // the roughing line at x 0.432) up to the ceiling (<= 0.908). Strand 5 (red) branches inside the frame
+    // and crosses under the TMP toward the left-rear ceiling port.
     [
-      [[0.210, 0.456, 0.125], [0.255, 0.470, 0.110], [0.290, 0.505, 0.070], [0.302, 0.560, 0.015], [0.306, 0.640, -0.045], [0.310, 0.720, -0.115], [0.312, 0.800, -0.195], [0.311, 0.840, -0.270], [0.310, 0.875, -0.305], [0.310, 0.892, -0.310], [0.310, 0.905, -0.310]],
-      [[0.170, 0.456, 0.140], [0.225, 0.466, 0.135], [0.268, 0.495, 0.100], [0.288, 0.550, 0.045], [0.294, 0.630, -0.015], [0.298, 0.710, -0.085], [0.300, 0.790, -0.165], [0.298, 0.830, -0.235], [0.297, 0.870, -0.268], [0.296, 0.890, -0.272], [0.296, 0.905, -0.272]],
-      [[0.215, 0.456, -0.185], [0.262, 0.472, -0.205], [0.298, 0.510, -0.230], [0.316, 0.580, -0.265], [0.322, 0.660, -0.300], [0.322, 0.750, -0.335], [0.318, 0.820, -0.360], [0.312, 0.870, -0.383], [0.310, 0.890, -0.388], [0.310, 0.905, -0.388]],
-      [[0.185, 0.456, -0.190], [0.240, 0.470, -0.215], [0.282, 0.508, -0.245], [0.304, 0.575, -0.280], [0.312, 0.655, -0.315], [0.314, 0.745, -0.350], [0.310, 0.810, -0.375], [0.305, 0.865, -0.390], [0.303, 0.890, -0.393], [0.303, 0.905, -0.393]],
-      [[-0.130, 0.456, -0.185], [-0.172, 0.470, -0.212], [-0.205, 0.510, -0.245], [-0.220, 0.580, -0.280], [-0.224, 0.660, -0.305], [-0.222, 0.750, -0.315], [-0.218, 0.850, -0.312], [-0.216, 0.890, -0.310], [-0.216, 0.905, -0.310]]
+      [[-0.166, 0.058, 0.930], [-0.100, 0.060, 0.895], [-0.020, 0.060, 0.855], [0.035, 0.062, 0.805], [0.055, 0.085, 0.750], [0.070, 0.130, 0.690], [0.085, 0.175, 0.600], [0.115, 0.205, 0.530], [0.155, 0.245, 0.460], [0.205, 0.315, 0.365], [0.250, 0.395, 0.255], [0.286, 0.468, 0.145], [0.302, 0.535, 0.045], [0.306, 0.605, -0.045], [0.310, 0.700, -0.120], [0.312, 0.800, -0.200], [0.311, 0.860, -0.275], [0.310, 0.905, -0.310]],
+      [[-0.166, 0.055, 0.885], [-0.100, 0.057, 0.855], [-0.020, 0.057, 0.820], [0.030, 0.059, 0.775], [0.048, 0.080, 0.725], [0.062, 0.125, 0.670], [0.078, 0.170, 0.590], [0.108, 0.202, 0.520], [0.148, 0.242, 0.452], [0.196, 0.310, 0.360], [0.240, 0.388, 0.252], [0.274, 0.458, 0.142], [0.289, 0.522, 0.050], [0.293, 0.592, -0.040], [0.297, 0.692, -0.110], [0.300, 0.790, -0.185], [0.297, 0.855, -0.255], [0.296, 0.905, -0.272]],
+      [[-0.166, 0.060, 0.990], [-0.100, 0.062, 0.950], [-0.020, 0.062, 0.900], [0.038, 0.064, 0.845], [0.060, 0.085, 0.785], [0.076, 0.130, 0.710], [0.092, 0.172, 0.615], [0.122, 0.202, 0.540], [0.162, 0.242, 0.462], [0.212, 0.310, 0.362], [0.258, 0.386, 0.250], [0.292, 0.456, 0.140], [0.305, 0.520, 0.052], [0.318, 0.600, -0.075], [0.324, 0.700, -0.190], [0.322, 0.800, -0.300], [0.316, 0.865, -0.365], [0.310, 0.905, -0.388]],
+      [[-0.166, 0.063, 1.035], [-0.100, 0.065, 0.995], [-0.020, 0.065, 0.940], [0.042, 0.067, 0.880], [0.066, 0.088, 0.810], [0.082, 0.134, 0.720], [0.098, 0.176, 0.620], [0.128, 0.206, 0.545], [0.168, 0.246, 0.462], [0.218, 0.314, 0.360], [0.265, 0.390, 0.245], [0.297, 0.460, 0.136], [0.309, 0.530, 0.045], [0.318, 0.610, -0.085], [0.322, 0.710, -0.205], [0.316, 0.805, -0.320], [0.306, 0.868, -0.378], [0.303, 0.905, -0.393]],
+      [[-0.166, 0.066, 0.960], [-0.100, 0.068, 0.925], [-0.020, 0.068, 0.880], [0.040, 0.070, 0.825], [0.062, 0.092, 0.770], [0.078, 0.138, 0.700], [0.094, 0.178, 0.605], [0.120, 0.205, 0.535], [0.150, 0.232, 0.470], [0.130, 0.245, 0.410], [0.060, 0.250, 0.335], [-0.050, 0.262, 0.235], [-0.135, 0.285, 0.115], [-0.195, 0.320, -0.040], [-0.222, 0.365, -0.165], [-0.228, 0.460, -0.240], [-0.223, 0.600, -0.285], [-0.219, 0.750, -0.305], [-0.216, 0.865, -0.310], [-0.216, 0.905, -0.310]]
     ].forEach(function (pts, i) {
-      K.tube(core, pts, i < 2 ? 0.020 : (i === 4 ? 0.014 : 0.016), i === 5 ? M.redCable : (i < 2 ? M.greyPanel : M.rubber),
+      K.tube(core, pts, i < 2 ? 0.020 : (i === 4 ? 0.014 : 0.016), i === 4 ? M.redCable : (i < 2 ? M.greyPanel : M.rubber),
         { segLen: 0.07, radial: 10, part: TP });
     });
-    // black/red loose cables looping inside the frame (tucked into the controller left flank, y 0.42)
-    K.tube(core, [[-0.300, 0.860, -0.090], [-0.285, 0.720, -0.070], [-0.250, 0.600, -0.090], [-0.200, 0.500, -0.110], [-0.165, 0.440, -0.115], [-0.145, 0.420, -0.115]], 0.028, M.insulation, { segLen: 0.05, radial: 10, part: 'pipe' });
+    // black/red loose cables looping inside the frame down to the lower-left floor corner
+    // (v47: no longer tucked into a TMP-side controller flank — the controller is under the GEN cart)
+    K.tube(core, [[-0.300, 0.860, -0.090], [-0.285, 0.720, -0.070], [-0.250, 0.600, -0.090], [-0.220, 0.520, -0.110], [-0.270, 0.440, -0.130], [-0.300, 0.340, -0.160], [-0.310, 0.230, -0.190], [-0.305, 0.140, -0.220], [-0.295, 0.090, -0.240]], 0.028, M.insulation, { segLen: 0.05, radial: 10, part: 'pipe' });
 
     /* ============================================================
        v26 GEN — wheeled mobile-cart cover + AE Apex 1513 (LVBP) /
@@ -3367,6 +3330,59 @@
     addCaster(genRoot, GX1 - 0.068, DECK_Y - DECK_T / 2, GZ1 - 0.080, -0.42, { brake: true, simple: lod });
     addCaster(genRoot, GX0 + 0.068, DECK_Y - DECK_T / 2, GZ0 + 0.080, 0.52, { simple: lod });
     addCaster(genRoot, GX1 - 0.068, DECK_Y - DECK_T / 2, GZ0 + 0.080, -0.20, { simple: lod });
+
+    /* ---- v47: TMP controller under the GEN cart deck (user field info: 'GEN 카트 아래에 있음')
+       0.344 × 0.070 × 0.338 red housing (the v42 Edwards box removed from the TMP base) hanging
+       under the deck (deck underside y 0.091, box y 0.017..0.087), centred between the casters
+       (x -0.34, z 0.935, front panel +Z facing the cart front). All tagged part 'genCover'. ---- */
+    (function () {
+      const TCX = -0.340, TCY = 0.052, TCZ = 0.935;
+      K.pbox(genRoot, 0.344, 0.070, 0.338, M.tmpRed, TCX, TCY, TCZ, { r: 0.018, b: 0.006, part: 'genCover', name: 'TmpController' });
+      // recessed black connector panel strip across the red controller front (v42 tmpPanel texture)
+      K.pbox(genRoot, 0.318, 0.0545, 0.006, M.black, TCX, TCY + 0.002, TCZ + 0.1705, { r: 0.005, b: 0.002, part: 'genCover' });
+      K.decal(genRoot, K.tex('tmpPanel'), 0.310, 0.0509, TCX, TCY + 0.002, TCZ + 0.1743, { part: 'genCover' });
+      // panel coordinate helpers: texture (u,v in 0..1, v from top) → world x,y on the front face
+      function pX(u) { return TCX - 0.155 + u * 0.310; }
+      function pY(v) { return TCY + 0.02745 - v * 0.0509; }
+      const FZ = TCZ + 0.1752;
+      // [left panel] main power rocker switch (u 0.088, v 0.50)
+      K.pbox(genRoot, 0.032, 0.030, 0.008, M.vatBlack, pX(0.088), pY(0.50), FZ - 0.001, { r: 0.004, b: 0.002, part: 'genCover' });
+      K.pbox(genRoot, 0.016, 0.020, 0.006, M.steel, pX(0.088), pY(0.50), FZ + 0.004, { r: 0.002, b: 0.001, part: 'genCover' });
+      K.pbox(genRoot, 0.007, 0.014, 0.003, M.dark, pX(0.088), pY(0.50) - 0.005, FZ + 0.0075, { r: 0.001, b: 0.0006, part: 'genCover' });
+      // [left panel] AC power inlet (u 0.195, v 0.50) — silver flange + 3-pin socket
+      K.pbox(genRoot, 0.032, 0.024, 0.008, M.steelDark, pX(0.195), pY(0.50), FZ - 0.001, { r: 0.005, b: 0.002, part: 'genCover' });
+      K.pbox(genRoot, 0.024, 0.017, 0.006, M.deep, pX(0.195), pY(0.50), FZ + 0.0045, { r: 0.003, b: 0.0012, part: 'genCover' });
+      [[-0.006, 0.003], [0.006, 0.003], [0, -0.004]].forEach(function (o) {
+        K.pbox(genRoot, 0.0028, 0.005, 0.004, M.steel, pX(0.195) + o[0], pY(0.50) + o[1], FZ + 0.0075, { r: 0.0008, b: 0.0004, part: 'genCover' });
+      });
+      // [left panel] X3 round connector (u 0.313, v 0.49)
+      K.cyl(genRoot, 0.012, 0.012, 0.012, M.steelDark, pX(0.313), pY(0.49), FZ + 0.002, { rx: Math.PI / 2, seg: 16, part: 'genCover' });
+      K.cyl(genRoot, 0.008, 0.008, 0.008, M.deep, pX(0.313), pY(0.49), FZ + 0.0075, { rx: Math.PI / 2, seg: 14, part: 'genCover' });
+      // [right panel] K1 REMOTE 25-pin D-Sub (u 0.576, v 0.39)
+      K.pbox(genRoot, 0.056, 0.015, 0.009, M.steelDark, pX(0.576), pY(0.39), FZ, { r: 0.004, b: 0.0018, part: 'genCover' });
+      K.pbox(genRoot, 0.043, 0.008, 0.008, M.deep, pX(0.576), pY(0.39), FZ + 0.0038, { r: 0.002, b: 0.001, part: 'genCover' });
+      // [right panel] K4 COM2 / K5 COM1 9-pin D-Sub (u 0.532 / 0.664, v 0.67)
+      [[0.532], [0.664]].forEach(function (u) {
+        K.pbox(genRoot, 0.028, 0.011, 0.007, M.steelDark, pX(u[0]), pY(0.67), FZ - 0.001, { r: 0.003, b: 0.0014, part: 'genCover' });
+        K.pbox(genRoot, 0.020, 0.0055, 0.007, M.deep, pX(u[0]), pY(0.67), FZ + 0.0022, { r: 0.0015, b: 0.0008, part: 'genCover' });
+      });
+      // [right panel] POWER FAILURE DETECTION LEDs (u 0.771 / 0.797 / 0.822, v 0.31)
+      [[M.ledGreen, 0.771], [M.ledAmber, 0.797], [M.ledRed, 0.822]].forEach(function (l) {
+        K.cyl(genRoot, 0.0045, 0.0045, 0.007, l[0], pX(l[1]), pY(0.31), FZ - 0.0005, { rx: Math.PI / 2, seg: 10, part: 'genCover' });
+      });
+      // [right panel] E1 STP-LINK (u 0.796, v 0.73) + X4 OPTION key switch (u 0.913, v 0.73)
+      K.cyl(genRoot, 0.010, 0.010, 0.012, M.steelDark, pX(0.796), pY(0.73), FZ + 0.002, { rx: Math.PI / 2, seg: 14, part: 'genCover' });
+      K.cyl(genRoot, 0.0065, 0.0065, 0.008, M.deep, pX(0.796), pY(0.73), FZ + 0.0075, { rx: Math.PI / 2, seg: 12, part: 'genCover' });
+      K.cyl(genRoot, 0.011, 0.011, 0.010, M.lightSteel, pX(0.913), pY(0.73), FZ + 0.002, { rx: Math.PI / 2, seg: 16, part: 'genCover' });
+      K.cyl(genRoot, 0.0055, 0.0055, 0.010, M.steelDark, pX(0.913), pY(0.73), FZ + 0.008, { rx: Math.PI / 2, seg: 10, part: 'genCover' });
+      if (!lod) {
+        // PE earth stud + four panel fixing screws
+        K.cyl(genRoot, 0.0055, 0.0055, 0.012, M.brass, TCX - 0.158, TCY - 0.020, FZ + 0.002, { rx: Math.PI / 2, seg: 10, part: 'genCover' });
+        [[-0.145, TCY + 0.0215], [0.145, TCY + 0.0215], [-0.145, TCY - 0.0215], [0.145, TCY - 0.0215]].forEach(function (p) {
+          K.bolt(genRoot, TCX + p[0], p[1], TCZ + 0.1738, 0.0034, { part: 'genCover' });
+        });
+      }
+    })();
 
     /* ============================================================
        LVBP — Advanced Energy Apex 1513 (Lam 660-032596-014)
@@ -3803,14 +3819,14 @@
       { p: [-0.34, 1.46, 0.56], t: 'CB (3-Stack Chamber)', s: 'TCP Match → TCP Coil Box → CB 하부 커버 3층 구조', left: true },
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '깨끗한 공기를 데워 보내는 인라인 히터 ×2 · ∪자형 커버 내장', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '웨이퍼 쪽 RF 전기 흐름을 맞추는 장치 · VVC 2개 + 황동 인덕터 내장 · Lam 832-038915-101' },
-      { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(스로틀·아이솔레이션) + Edwards STP-iXA3306C TMP(3,200 L/s · 27,700 rpm) + KF40 벨로우즈 포라인' },
+      { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(스로틀·아이솔레이션) + Edwards STP-iXA3306C TMP(3,200 L/s · 27,700 rpm) + KF40 벨로우즈 포라인 · TMP 컨트롤러는 GEN 카트 하부 수납' },
       { p: [0.230, 0.332, -0.354], t: '포라인 격리 게이트 밸브 (Isolation Gate Valve)', s: 'VAT 스타일 공압 · 바디 104×98×112 mm · TMP 후면(-Z) KF40 포트에서 내려온 포라인에 직결 · 상부 공압 실린더(Ø88×112 mm) + 4타이로드 + 노란 위치 표시기 · TMP ↔ EXHAUST 매니폴드 티 차단' },
       { p: [0.375, 0.545, 0.012], t: '러핑 밸브 (Roughing Valve)', s: '공압 앵글 밸브 ROUGHING VLV · 바디 98×84×92 mm · 전면 실버 공압 실린더 Ø100×112 mm + OPEN-CLOSE 표시기 · 챔버 러핑 포트 → 매니폴드 티(+X) 우회' },
       { p: [-0.240, 0.472, 0.075], t: 'N2 퍼지 밸브 (N2 Purge Valve)', s: 'TMP 좌하단 KF10 포트용 소형 솔레노이드 밸브(50×62×44 mm) · 수동 노브 + N2 PURGE 라벨 · 스테인리스 퍼지 라인' , left: true },
       { p: [-0.600, 1.282, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · 왼쪽 챔버 압력 센서 · 45°C 가열', left: true },
       { p: [0.600, 1.220, 0.030], t: 'CM2 (우측 챔버)', s: 'MKS Baratron E27H · 10 Torr · 오른쪽 챔버 압력 센서 · 45°C 가열' },
       { p: [-0.270, 0.440, 0.372], t: 'CM3 (포라인)', s: 'MKS Baratron E27H · 1000 Torr · 배기관 압력 센서 · 45°C 가열', left: true },
-      out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (제너레이터 커버)', s: 'LVBP Apex 1513 / HVBP Paramount 3013 수납·보호·냉각 커버' }
+      out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (제너레이터 커버)', s: 'LVBP Apex 1513 / HVBP Paramount 3013 수납·보호·냉각 커버 · 하부에 TMP 컨트롤러' }
     ];
 
     out.height = TOP;
