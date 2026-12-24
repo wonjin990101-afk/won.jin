@@ -2670,13 +2670,13 @@
     /* ============================================================
        v41 — TMP FULL-HEIGHT BODY + REAR EXHAUST / ROUGHING VALVE BYPASS + KF10 N2 PURGE
          user: "TMP는 어디감 TMP 하고 뒷단에 이그져스트 러핑밸브 등등 만들어줘야지 인터넷에서 자료 조사 ㄱ"
-         (Lam 2300 Kiyo + VAT Series 65.0 TGV + Edwards STP-XA3203CV / iXA3306C maglev TMP +
+         (Lam 2300 Kiyo + VAT Series 65.3 (65340-JHUH) TGV + Edwards STP-XA3203CV / iXA3306C maglev TMP +
           back-end exhaust/foreline + pneumatic roughing valve + KF10 N2 purge line)
-         · VAT Series 65.0 pendulum TGV (y 0.770 .. 0.910, h 0.140, Ø 0.46 m):
+         · VAT Series 65.3 (65340-JHUH) pendulum TGV (y 0.770 .. 0.910, h 0.140, Ø 0.46 m):
              top ISO-F flange 0.892..0.910 (12-bolt ring on the underside rim, flush to the Cb
              ceiling plate y 0.910), bottom ISO-F flange 0.770..0.786 (bolted to the TMP inlet),
              hard-anodised barrel + offset shaft housing 0.786..0.892, VAT logo / opening
-             indicator / socket screws centred y 0.839, +X FULL-SIZE stepper actuator ACT 135×122×230 mm (top 0.905),
+             indicator / socket screws centred y 0.839, +X VAT 65.3 CAD-based stepper actuator ACT (footprint 117×165 mm, top 0.902),
              pneumatic lift cylinder + solenoid + blue air tubes on the front-left
          · Edwards STP-iXA3306C maglev TMP (y 0.365 .. 0.770, h 0.405 m, Ø 0.42 flange / 0.37 body) — v42
              rebuilt from the real photo: smooth brushed stainless cylinder (neck r 0.174, conical shoulder
@@ -2721,7 +2721,7 @@
     function orientY(mesh, dx, dy, dz) { mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize()); return mesh; }
     function orientZ(mesh, dx, dy, dz) { mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(dx, dy, dz).normalize()); return mesh; }
 
-    /* ---- (1) VAT Series 65.0 pendulum throttle gate valve (TGV) y 0.770 .. 0.910 ---- */
+    /* ---- (1) VAT Series 65.3 (65340-JHUH) pendulum throttle gate valve (TGV) y 0.770 .. 0.910 ---- */
     // v41: Ø 0.46 m flanges (r 0.230), height 0.140. Top face y 0.910 bears flush on the Cb ceiling
     // plate underside (STACK_BOT 0.95 - 0.06/2 = 0.910); bottom flange (0.770..0.786) mates the TMP inlet.
     K.lathe(core, [[0.001, 0.892], [0.214, 0.892], [0.230, 0.896], [0.230, 0.906], [0.222, 0.910], [0.001, 0.910]], 44, M.brushAlu, BX, 0, BZ, { part: TP });
@@ -2757,30 +2757,75 @@
       K.decal(core, K.tex('tgvScale'), 0.032, 0.078, ix + Math.sin(ang) * 0.0075, 0.839, iz + Math.cos(ang) * 0.0075, { ry: ang, part: TP });
       if (!lod) K.bolt(core, ix - Math.cos(ang) * 0.012, 0.886, iz + Math.sin(ang) * 0.012, 0.0038, { axis: 'y', part: TP });
     })();
-    // offset stepper actuator housing (ACT, +X beside the TGV): v48 FULL-SIZE — 135 × 122 × 230 mm gearbox
-    // + large round front stepper motor can with cooling fins + ACT motor-end label. Top stays <= 0.905 (ceiling).
+    // offset stepper actuator housing (ACT, +X beside the TGV): v49 — VAT Series 65.3 (65340-JHUH)
+    // real CAD (1280174A.stp) ACT: elongated diamond/kite drive housing 110 x 160.5 mm + stacked
+    // integrated controller 107 x 140 mm (z 94.5 mm) + top service nub. Footprint 1:1 CAD mm,
+    // vertical stack 132 mm (0.878 scale) so top stays at 0.902 <= 0.905 ceiling.
     (function () {
-      const AX = BX + 0.322, AY = 0.831, AZ = BZ;   // housing x 0.2945..0.4295, y 0.770..0.892, z -0.135..0.095
-      // cast gearbox housing attached to the offset shaft housing (+X)
-      K.pbox(core, 0.135, 0.122, 0.230, M.vatBlack, AX, AY, AZ, { r: 0.018, b: 0.006, part: TP });
-      K.pbox(core, 0.140, 0.012, 0.236, M.lightSteel, AX, 0.896, AZ, { r: 0.004, b: 0.002, part: TP });
-      K.pbox(core, 0.024, 0.076, 0.180, M.vatBody, AX - 0.066, 0.836, AZ, { r: 0.008, b: 0.003, part: TP }); // joining collar to shaft housing
-      // large round stepper motor can on the FRONT (+Z) face with cooling fin rings
-      K.cyl(core, 0.064, 0.064, 0.056, M.vatBlack, AX - 0.004, 0.824, AZ + 0.135, { rx: Math.PI / 2, seg: 30, part: TP });
-      [0.104, 0.114, 0.124, 0.134, 0.144].forEach(function (zz) {
-        K.cyl(core, 0.070, 0.070, 0.005, M.vatBlack, AX - 0.004, 0.824, AZ + zz + 0.014, { rx: Math.PI / 2, seg: 30, part: TP });
+      const ACX = BX + 0.322, ACZ = BZ;   // x 0.3035..0.4205, drive z -0.1025..0.0625, controller z -0.1025..0.0436 (clear of roughing bypass at z=-0.170)
+      const SC = 0.001;
+      const YD = 0.8058, YT = 0.8102, YC = 0.8906, YT2 = 0.8932, YTOP = 0.9020;
+      // VAT 65340-JHUH CAD footprint hulls mapped to Kiyo (u = lateral +X, v = longitudinal +Z), mm
+      const DRIVE_PTS = [[21.1,-82.5],[-41.3,-69.3],[-47.4,-64.4],[-55.3,-52.5],[-58.5,-42.7],[-47.1,9.5],[4.2,78.5],[11.5,82.5],[33.3,78.2],[38.6,73.6],[58.5,-13.0],[47.7,-65.3],[42.9,-71.4],[31.0,-79.3]];
+      const CTRL_PTS = [[-43.5,-67.9],[-55.3,-52.5],[-58.5,-42.7],[-49.7,2.1],[-45.1,12.8],[0.7,61.8],[6.5,63.0],[34.1,56.7],[38.8,51.0],[58.5,-13.0],[49.5,-60.3],[46.4,-67.5],[31.0,-79.3],[21.1,-82.5],[-36.3,-71.0]];
+      function prism(pts, h, mat, yc, o) {
+        o = o || {};
+        const sh = o.shrink != null ? o.shrink : 0.97;
+        const sc = SC * sh;
+        const geo = K.plate(K.shapeFromPts(pts.map(function (p) { return [p[0] * sc, p[1] * sc]; })), h, { b: o.b != null ? o.b : 0.003, seg: 2, curveSeg: 2 });
+        geo.rotateX(Math.PI / 2);
+        geo.computeVertexNormals();
+        return K.mesh(geo, mat, ACX, yc, ACZ, { part: TP, parent: core });
+      }
+      function at(u, v) { return [ACX + u * SC, ACZ + v * SC]; }
+      // 1062232 drive housing (0.770 .. 0.8058) + 1062241 top mounting plate (0.8058 .. 0.8102)
+      prism(DRIVE_PTS, YD - 0.7700, M.vatBlack, (0.7700 + YD) / 2, { shrink: 0.97, b: 0.004 });
+      prism(CTRL_PTS, YT - YD, M.vatBody, (YD + YT) / 2, { shrink: 0.96, b: 0.0015 });
+      // 1062214 controller housing (0.8102 .. 0.8906) + 1062830/915758 top cover (0.8906 .. 0.8932)
+      prism(CTRL_PTS, YC - YT, M.vatBlack, (YT + YC) / 2, { shrink: 0.97, b: 0.0025 });
+      prism(CTRL_PTS, YT2 - YC, M.vatBody, (YC + YT2) / 2, { shrink: 0.975, b: 0.0005 });
+      // joining collar to the TGV offset shaft housing (+X face at x = BX + 0.260 = 0.300)
+      K.pbox(core, 0.022, 0.060, 0.044, M.vatBody, ACX - 0.064, 0.834, ACZ - 0.035, { r: 0.006, b: 0.003, part: TP });
+      // 904475 drive front head (42 x 31 x 29 mm), same position as CAD: in front of the controller nose
+      K.pbox(core, 0.042, 0.029, 0.031, M.vatBody, ACX + 0.0189, 0.8203, ACZ + 0.067, { r: 0.009, b: 0.0035, part: TP });
+      // top service / vent nub (CAD 915542 + N-6053/N-6171/507510 stack): top = 0.902
+      const NP = at(-45.0, -36.4);
+      K.pbox(core, 0.018, 0.0022, 0.018, M.steelDark, NP[0], YT2 + 0.0011, NP[1], { r: 0.004, b: 0.001, part: TP });
+      K.cyl(core, 0.0075, 0.0075, 0.0066, M.vatBlack, NP[0], YT2 + 0.0022 + 0.0033, NP[1], { seg: 16, part: TP });
+      if (!lod) {
+        // top cover socket screws (4) + top labels
+        [[-32, -46], [30, -46], [-27, 20], [27, 20]].forEach(function (p) {
+          const q = at(p[0], p[1]);
+          K.bolt(core, q[0], YT2 + 0.0004, q[1], 0.0038, { axis: 'y', part: TP });
+        });
+        const pAct = at(0, -40), pVat = at(0, 22);
+        K.decal(core, K.dynText('ACT', { w: 256, h: 128, bg: '#1b1e21', color: '#f1d24a', weight: '900', size: 92 }), 0.050, 0.025, pAct[0], YT2 + 0.0008, pAct[1], { rx: -Math.PI / 2, part: TP });
+        K.decal(core, K.dynText('VAT', { w: 256, h: 128, bg: '#24282d', color: '#c9d0d6', weight: '900', size: 100 }), 0.046, 0.023, pVat[0], YT2 + 0.0008, pVat[1], { rx: -Math.PI / 2, part: TP });
+      }
+      // controller outer +X flank (CAD hull edge J->I): tangent / outward normal and face helpers
+      const CF = { u: 48.65, v: 19.0, tx: -0.29419079, tz: 0.95574671, nx: 0.95574671, nz: 0.29419079 };
+      const DF = { u: 48.55, v: 30.3, tx: -0.22395529, tz: 0.97459942, nx: 0.97459942, nz: 0.22395529 };
+      function faceW(F, t, off) { return [ACX + F.u * SC + F.tx * t + F.nx * off, ACZ + F.v * SC + F.tz * t + F.nz * off]; }
+      const RY_BOX_C = -Math.atan2(CF.nz, CF.nx), RY_DEC_C = Math.atan2(CF.nx, CF.nz);
+      function cbox(t, y, w, h, d, mat, off) {
+        const q = faceW(CF, t, off);
+        return K.pbox(core, w, h, d, mat, q[0], y, q[1], { r: Math.min(0.003, w * 0.3), b: Math.min(0.001, w * 0.15), ry: RY_BOX_C, part: TP });
+      }
+      // integrated pressure controller I/O panel: POWER/DIO D-Sub15 + SENSOR D-Sub15 + SERVICE USB-B
+      cbox(0.012, 0.876, 0.010, 0.014, 0.040, M.steelDark, 0.0035); cbox(0.012, 0.876, 0.003, 0.0075, 0.031, M.deep, 0.0083);
+      cbox(0.012, 0.846, 0.010, 0.014, 0.040, M.steelDark, 0.0035); cbox(0.012, 0.846, 0.003, 0.0075, 0.031, M.deep, 0.0083);
+      cbox(-0.020, 0.877, 0.008, 0.012, 0.020, M.steelDark, 0.0030); cbox(-0.020, 0.877, 0.0025, 0.0065, 0.013, M.deep, 0.0068);
+      const dv = faceW(CF, -0.015, 0.0020);
+      K.decal(core, K.tex('vatTag'), 0.035, 0.016, dv[0], 0.826, dv[1], { ry: RY_DEC_C, part: TP });
+      // drive outer +X flank: cable gland + armoured ACT control cable (existing route) + 2 socket screws
+      const gp0 = faceW(DF, -0.040, 0.008), gp1 = faceW(DF, -0.040, 0.022), gs = faceW(DF, -0.040, 0.029);
+      orientY(K.cyl(core, 0.0125, 0.0125, 0.026, M.steelDark, gp0[0], 0.790, gp0[1], { seg: 14, part: TP }), DF.nx, 0, DF.nz);
+      orientY(K.cyl(core, 0.0155, 0.0155, 0.012, M.brass, gp1[0], 0.790, gp1[1], { seg: 14, part: TP }), DF.nx, 0, DF.nz);
+      [[0.000, 0.792], [0.024, 0.792]].forEach(function (p) {
+        const q = faceW(DF, p[0], 0.003);
+        orientY(K.cyl(core, 0.0038, 0.0038, 0.006, M.steelDark, q[0], p[1], q[1], { seg: 10, part: TP }), DF.nx, 0, DF.nz);
       });
-      K.cyl(core, 0.036, 0.036, 0.008, M.steelDark, AX - 0.004, 0.824, AZ + 0.169, { rx: Math.PI / 2, seg: 24, part: TP });
-      // ACT label on the motor end cap (yellow on black) + VAT tag / label strip on the +X housing side
-      K.decal(core, K.dynText('ACT', { w: 256, h: 128, bg: '#1b1e21', color: '#f1d24a', weight: '900', size: 92 }), 0.062, 0.031, AX - 0.004, 0.824, AZ + 0.174, { part: TP });
-      K.decal(core, K.tex('vatTag'), 0.072, 0.032, AX + 0.068, 0.792, AZ + 0.020, { ry: Math.PI / 2, part: TP });
-      K.decal(core, K.tex('labelStrip'), 0.070, 0.018, AX + 0.068, 0.852, AZ + 0.030, { ry: Math.PI / 2, part: TP });
-      // side D-Sub 15 connector (+X, upper) + cable gland + armoured control cable
-      K.pbox(core, 0.014, 0.026, 0.060, M.steelDark, AX + 0.071, 0.872, AZ + 0.030, { r: 0.003, b: 0.0015, part: TP });
-      if (!lod) K.pbox(core, 0.008, 0.014, 0.040, M.deep, AX + 0.079, 0.872, AZ + 0.030, { r: 0.002, b: 0.001, part: TP });
-      K.cyl(core, 0.013, 0.013, 0.028, M.steelDark, AX + 0.079, 0.790, AZ, { rz: Math.PI / 2, seg: 14, part: TP });
-      K.cyl(core, 0.016, 0.016, 0.014, M.brass, AX + 0.088, 0.790, AZ, { rz: Math.PI / 2, seg: 14, part: TP });
-      K.tube(core, [[AX + 0.094, 0.790, AZ], [0.440, 0.752, -0.032], [0.380, 0.706, -0.050], [0.310, 0.648, -0.058], [0.266, 0.594, -0.058], [0.248, 0.500, -0.050], [0.250, 0.400, -0.030], [0.256, 0.300, 0.000], [0.262, 0.250, 0.080], [0.264, 0.185, 0.210], [0.266, 0.145, 0.340], [0.268, 0.127, 0.455], [0.220, 0.126, 0.490], [0.140, 0.126, 0.492], [0.080, 0.128, 0.520], [0.055, 0.155, 0.560], [0.032, 0.186, 0.584]], 0.0060, M.rubber, { segLen: 0.05, radial: 10, part: TP });
+      K.tube(core, [[gs[0], 0.790, gs[1]], [0.444, 0.752, -0.038], [0.380, 0.706, -0.050], [0.310, 0.648, -0.058], [0.266, 0.594, -0.058], [0.248, 0.500, -0.050], [0.250, 0.400, -0.030], [0.256, 0.300, 0.000], [0.262, 0.250, 0.080], [0.264, 0.185, 0.210], [0.266, 0.145, 0.340], [0.268, 0.127, 0.455], [0.220, 0.126, 0.490], [0.140, 0.126, 0.492], [0.080, 0.128, 0.520], [0.055, 0.155, 0.560], [0.032, 0.186, 0.584]], 0.0060, M.rubber, { segLen: 0.05, radial: 10, part: TP });
     })();
     // pneumatic lift actuator + solenoid block + blue air tubes on the front-left (y ~0.77..0.90)
     (function () {
@@ -3837,8 +3882,8 @@
       { p: [-0.34, 1.46, 0.56], t: 'CB (3-Stack Chamber)', s: 'TCP Match → TCP Coil Box → CB 하부 커버 3층 구조', left: true },
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '깨끗한 공기를 데워 보내는 인라인 히터 ×2 · ∪자형 커버 내장', left: true },
       { p: [0.30, 1.74, 0.51], t: 'Bias Match', s: '웨이퍼 쪽 RF 전기 흐름을 맞추는 장치 · VVC 2개 + 황동 인덕터 내장 · Lam 832-038915-101' },
-      { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 펜듈럼 TGV(스로틀·아이솔레이션) + 옆(+X) 대형 ACT 스텝퍼 액추에이터 + Edwards STP-iXA3306C TMP(3,200 L/s · 27,700 rpm) + KF40 벨로우즈 포라인 · TMP 컨트롤러는 GEN 카트 하부 수납' },
-      { p: [0.362, 0.828, 0.149], t: 'ACT (TGV 스텝퍼 액추에이터)', s: 'TGV 옆(+X)에 붙은 대형 스텝퍼 모터 액추에이터 · 기어박스 135×122×230 mm + 전면 원형 모터/냉각 핀 · TGV 펜듈럼 개도를 0~100% 제어' },
+      { p: [0.04, 0.839, 0.22], t: 'TGV + TMP', s: 'VAT 65.3 펜듈럼 TGV(스로틀·아이솔레이션) + 옆(+X) VAT 65.3 CAD 기반 ACT 스텝퍼 액추에이터 + Edwards STP-iXA3306C TMP(3,200 L/s · 27,700 rpm) + KF40 벨로우즈 포라인 · TMP 컨트롤러는 GEN 카트 하부 수납' },
+            { p: [0.416, 0.842, -0.001], t: 'ACT (TGV 스텝퍼 액추에이터)', s: 'TGV 옆(+X)에 붙은 VAT 65.3 CAD 기반 스텝퍼 액추에이터 · 다이아몬드형 드라이브(110×160.5 mm) + 일체형 컨트롤러(107×140×94.5 mm) + D-Sub 전원/센서·서비스 포트 · TGV 펜듈럼 개도를 0~100% 제어' },
       { p: [0.230, 0.332, -0.354], t: '포라인 격리 게이트 밸브 (Isolation Gate Valve)', s: 'VAT 스타일 공압 · 바디 104×98×112 mm · TMP 후면(-Z) KF40 포트에서 내려온 포라인에 직결 · 상부 공압 실린더(Ø88×112 mm) + 4타이로드 + 노란 위치 표시기 · TMP ↔ EXHAUST 매니폴드 티 차단' },
       { p: [0.375, 0.545, 0.012], t: '러핑 밸브 (Roughing Valve)', s: '공압 앵글 밸브 ROUGHING VLV · 바디 98×84×92 mm · 전면 실버 공압 실린더 Ø100×112 mm + OPEN-CLOSE 표시기 · 챔버 러핑 포트 → 매니폴드 티(+X) 우회' },
       { p: [-0.240, 0.472, 0.075], t: 'N2 퍼지 밸브 (N2 Purge Valve)', s: 'TMP 좌하단 KF10 포트용 소형 솔레노이드 밸브(50×62×44 mm) · 수동 노브 + N2 PURGE 라벨 · 스테인리스 퍼지 라인' , left: true },
