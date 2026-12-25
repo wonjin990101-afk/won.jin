@@ -24,10 +24,10 @@
 | 첫 뷰포트 844px 핵심 루프 완결 | H1·금액입력·슬라이더·판정·전력계·주홍 도장·월 추가 청구액 모두 ≤844: PASS | — |
 | 스위치 ON 후 라벨 반전 1줄 #lfInline (법정 라벨 → 한전 고지서) | block · "법정 라벨 7,790원 → 한전 고지서 +19,990원/월" · #deltaVal 하단 y 841.9 (≤844: PASS) | — |
 | 종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y | 1710.8 (top 1666.8) | 1769.7 |
-| #revisitBar 하단 y | 1964.8 (top 1855.8) | 2038.9 |
+| #revisitBar 하단 y | 1978.8 (top 1855.8) | 2052.9 |
 | 액션 2열 1행 하단 y | 1228.6 (top 1184.6) | 1287.5 |
-| 인라인 SVG ① #cliffGaugeSvg 하단 y (#combo 안 · 문서 기준) | 2176.5 (top 2112.5) | 2245.2 |
-| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 2812.9 (top 2714.9) | 2873.4 |
+| 인라인 SVG ① #cliffGaugeSvg 하단 y (#combo 안 · 문서 기준) | 2190.5 (top 2126.5) | 2259.2 |
+| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 2826.9 (top 2728.9) | 2887.4 |
 
 ### 폭별 실측 — 320 · 360 · 390 · 430 · 768 · 1440 (같은 첫 화면)
 
@@ -64,9 +64,9 @@
 | #bill / #billOut y | 254.8 → 300.8 / 304.8 → 325.6 |
 | #verdict y (top→bottom) | 461 → 657.6 |
 | #meterSvg / #stamp y | 558.3 → 648.3 / 621.1 → 656.8 |
-| #cliffGaugeSvg y (#combo 안) | 2112.5 → 2176.5 |
+| #cliffGaugeSvg y (#combo 안) | 2126.5 → 2190.5 |
 | #receiptCard y (top→bottom) | 663.6 → 1080.5 |
 | #deltaVal / #annualDelta 하단 | 820.5 / 865.5 |
-| summary 하단 / #labelFlip y / #nextActions y / #sharePngBtn 하단 / #revisitBar y | 1071.5 / 894.2 → 1018.5 / 1088.5 → 1852.8 / 1710.8 / 1855.8 → 1964.8 |
+| summary 하단 / #labelFlip y / #nextActions y / #sharePngBtn 하단 / #revisitBar y | 1071.5 / 894.2 → 1018.5 / 1088.5 → 1852.8 / 1710.8 / 1855.8 → 1978.8 |
 
 PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 핵심 루프 완결 (H1·금액 역산·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액) · 스위치 ON 후 라벨 반전 1줄 #lfInline도 ≤844

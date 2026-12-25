@@ -1,8 +1,8 @@
 {
- "total": 329,
- "passed": 329,
+ "total": 330,
+ "passed": 330,
  "failed": 0,
- "at": "2026-12-26 04:50:22",
+ "at": "2026-12-26 05:02:00",
  "results": [
   {
    "name": "금지어 0건 — server.js",
@@ -177,7 +177,7 @@
   {
    "name": "README 순서 고정: 최상단 이미지 → Quick Start(≤1600자) → API → 실제 화면 → v2.5 벤치마킹 → 모바일 실측 감사 → 페이지별 메타 → 오류 → 디자인 → 검증",
    "ok": true,
-   "detail": "(1178, 2130, 3352, 5291, 10583, 14791, 18658, 19428, 20155)"
+   "detail": "(1178, 2130, 3352, 5291, 10913, 15121, 18988, 19758, 20485)"
   },
   {
    "name": "README 배포·소스·디자인 명세·영상 1줄: 배포 URL · GitHub citation-lens · /design · v2.3 유튜브 + v2.5 합본(docs/demo-v2.5-final.mp4)·개별(mobile/desktop) MP4",
@@ -190,7 +190,7 @@
    "detail": ""
   },
   {
-   "name": "README 390×844 실측 배치표: #heroLead y=89.4→108 · H1 116→167.2 · #revisit 171.2→203.2 · #control 212.2→457 · #verdict 456.1→657.6 · #ddayLine 539.9→554.3 · #labelFlip 894.2→1018.5 · #nextActions 1088.5→1852.8 · #sharePngBtn 1710.8 · #revisitBar 1855.8→1964.8 · #cliffGaugeSvg 2112.5→2176.5 · #receiptCompareSvg 2714.9→2812.9 · #deltaVal 820.5 · scrollWidth 390",
+   "name": "README 390×844 실측 배치표: #heroLead y=89.4→108 · H1 116→167.2 · #revisit 171.2→203.2 · #control 212.2→457 · #verdict 456.1→657.6 · #ddayLine 539.9→554.3 · #labelFlip 894.2→1018.5 · #nextActions 1088.5→1852.8 · #sharePngBtn 1710.8 · #revisitBar 1855.8→1978.8 · #cliffGaugeSvg 2126.5→2190.5 · #receiptCompareSvg 2728.9→2826.9 · #deltaVal 820.5 · scrollWidth 390",
    "ok": true,
    "detail": ""
   },
@@ -230,7 +230,7 @@
    "detail": ""
   },
   {
-   "name": "README 검증: tests/verify.py 통과 건수 하나로 통일(329/329) · kepco_tariff.test.js 60 passed · phone-audit PASS · 9장 · 15장 · 구버전 279/279 없음",
+   "name": "README 검증: tests/verify.py 통과 건수 하나로 통일(330/330) · kepco_tariff.test.js 60 passed · phone-audit PASS · 9장 · 15장 · 구버전 279/279 없음",
    "ok": true,
    "detail": ""
   },
@@ -442,7 +442,7 @@
   {
    "name": "주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
    "ok": true,
-   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-25T19:49:54.242Z'}, [])"
+   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-25T20:01:31.371Z'}, [])"
   },
   {
    "name": "주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
@@ -485,7 +485,7 @@
    "detail": ""
   },
   {
-   "name": "서브(제습기): 공시 131개 브랜드 중 AI 언급 7곳(5.3%)뿐 · LG전자 평균(+19,990원/월)과 미언급 최저 뉴페이스인터내셔널 SCF-1A-12L(1등급, 2025-05-27 공시, +4,900원/월) 공시 실측 비교 — 영수증 details 안",
+   "name": "서브(제습기): LG전자 평균(+19,990원/월)과 미언급 최저 뉴페이스인터내셔널 SCF-1A-12L(1등급, 2025-05-27 공시, +4,900원/월) 공시 실측 비교 — 영수증 details 안 (v2.5.2: 언급 커버리지 문구 중복 제거)",
    "ok": true,
    "detail": ""
   },
@@ -675,14 +675,19 @@
    "detail": ""
   },
   {
-   "name": "data-fact 3줄(coverage·grade·live): 131개 브랜드 중 7곳(5.3%)·72곳 0회·대우컴프레셔 18.75kWh / 1등급 712개 8배·5등급 146개(77.2%) / 1위 LG전자는 1순위 4/6·언급 5/6·평균 1.4위·360→409kWh·+19,990원(400kWh 문턱 돌파)·cells_4w 18/26",
+   "name": "data-fact 3줄(coverage·grade·live): 언급 커버리지 산식 7 ÷ 131 = 5.3%·72곳 0회·대우컴프레셔 18.75kWh / 1등급 712개 8배·5등급 146개(77.2%) / 1위 LG전자는 1순위 4/6·언급 5/6·평균 1.4위·360→409kWh·+19,990원(400kWh 문턱 돌파)·cells_4w 18/26",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "data-defense 3개: 주간 판 저장·/runs 새 주 자동 갱신 · 'GenRank 응답 엔티티(responses[].entities[]) × KEA 공시의 교차 통계' · 9.38>8.18 사례 · API 응답 없이는 산출되지 않음 문장",
+   "name": "data-defense 2개(방어 문구 제거): 주간 판 저장·/runs 새 주 자동 갱신 · 라벨 160원/kWh vs 고지서 363원/kWh 2.27배 · API 응답 없이는 산출되지 않음 문장 · 금융·카드·쇼핑 문구·타 품목(공기청정기 9.38) 예시 0건",
    "ok": true,
    "detail": ""
+  },
+  {
+   "name": "v2.5.2 반복 문구 중복 제거: 교차 카드 ① 제목 'AI가 언급한 제습기 브랜드는 131곳 중 7곳(5.3%)' 1회 · 서브에 '공시 131개' 0건 · 근거 1줄은 산식(7 ÷ 131 = 5.3%)로만 표기",
+   "ok": true,
+   "detail": "(5, 4)"
   },
   {
    "name": "홈 data-evidence 0개 (증거 문장은 README와 /design 페지지에만 유지)",
@@ -715,7 +720,7 @@
    "detail": ""
   },
   {
-   "name": "공기청정기 서브: 공시 228개 브랜드 중 AI 언급은 8곳(3.5%)뿐 · 위닉스 평균(+2,060원/월)과 자사 최저 AT5W200-MWK(2.60kWh, 2023-10-24, +770원/월)는 연간 15,480원 격차",
+   "name": "공기청정기 서브: 위닉스 평균(+2,060원/월)과 자사 최저 AT5W200-MWK(2.60kWh, 2023-10-24, +770원/월)는 연간 15,480원 격차",
    "ok": true,
    "detail": ""
   },
@@ -745,7 +750,7 @@
    "detail": ""
   },
   {
-   "name": "청소기 서브: 공시 24개 브랜드 중 AI 언급은 6곳(25%) · LG전자 평균(+1,800원/월)과 2016년 공시 최저 CJ99 800-100(+770원/월) 실측 비교 (최근 24개월 최저 삼성 VC33M7142LW 5.73kWh, +1,550원/월)",
+   "name": "청소기 서브: LG전자 평균(+1,800원/월)과 2016년 공시 최저 CJ99 800-100(+770원/월) 실측 비교 (최근 24개월 최저 삼성 VC33M7142LW 5.73kWh, +1,550원/월)",
    "ok": true,
    "detail": ""
   },
@@ -970,7 +975,7 @@
    "detail": "(200, 'text/plain; charset=utf-8', 5285)"
   },
   {
-   "name": "실물 실측 재현(v2.5): docs/phone-audit.txt 좌표가 verify 390×844 단언값과 일치 (H1 167.2 · control 457 · bill 300.8/325.6 · verdict 657.6 · meter 558.3→648.3 · stamp 635.9 · deltaVal 820.5 · annualDelta 865.5 · labelFlip 894.2→1018.5 · summary 1071.5 · nextActions 1088.5→1852.8 · pngBtn 1710.8 · revisitBar 1855.8→1964.8 · cliffGauge 2112.5→2176.5 · compare 2714.9→2812.9)",
+   "name": "실물 실측 재현(v2.5): docs/phone-audit.txt 좌표가 verify 390×844 단언값과 일치 (H1 167.2 · control 457 · bill 300.8/325.6 · verdict 657.6 · meter 558.3→648.3 · stamp 635.9 · deltaVal 820.5 · annualDelta 865.5 · labelFlip 894.2→1018.5 · summary 1071.5 · nextActions 1088.5→1852.8 · pngBtn 1710.8 · revisitBar 1855.8→1978.8 · cliffGauge 2126.5→2190.5 · compare 2728.9→2826.9)",
    "ok": true,
    "detail": ""
   },
@@ -1050,7 +1055,7 @@
    "detail": ""
   },
   {
-   "name": "/design: 실제 스크린샷 <img src=\"/docs/...png\"> 9장 + ASCII 배치도 <pre> (┌ · #heroLead · #billForm · #meterSvg · #stamp · #verdict · #ddayLine · #labelFlip · #nextActions · #cliffGaugeSvg · #deltaVal · #annualDelta · #revisitBar · #combo · y=167.2/457/657.6/820.5/865.5/1071.5/894.2→1018.5/1088.5→1852.8/1710.8/1855.8→1964.8/1332.6/2176.5/2812.9)",
+   "name": "/design: 실제 스크린샷 <img src=\"/docs/...png\"> 9장 + ASCII 배치도 <pre> (┌ · #heroLead · #billForm · #meterSvg · #stamp · #verdict · #ddayLine · #labelFlip · #nextActions · #cliffGaugeSvg · #deltaVal · #annualDelta · #revisitBar · #combo · y=167.2/457/657.6/820.5/865.5/1071.5/894.2→1018.5/1088.5→1852.8/1710.8/1855.8→1978.8/1332.6/2190.5/2826.9)",
    "ok": true,
    "detail": ""
   },
@@ -1175,7 +1180,7 @@
    "detail": ""
   },
   {
-   "name": "v2.4 첫 HTML: #swapLine '직전 판 2026-12-13 1위 LG 휘센(+19,990원/월) → 이번 주 LG전자(+19,990원/월) · 고지서 변동 0원 (같은 공시 전력)' · #reversal '인기 급상승의 역설 — 이번 주 ▲2 오른 신일(51.34kWh)은 +20,710원/월, AI 1위 LG전자(+19,990원/월)보다 720원 더 비쌉니다.' data-reversal-diff=720 · ② 1등급 배지의 배신",
+   "name": "v2.5.2 첫 HTML: #swapLine '직전 판 2026-12-13 1위 LG 휘센(+19,990원/월) → 이번 주 LG전자(+19,990원/월) · 고지서 변동 0원 (같은 회사 별칭 간 교체 — 공시 전력·요금 동일)' · #reversal '인기 급상승의 역설 — 이번 주 ▲2 오른 신일(51.34kWh)은 +20,710원/월, AI 1위 LG전자(+19,990원/월)보다 720원 더 비쌉니다.' data-reversal-diff=720 · ② 1등급 배지의 배신",
    "ok": true,
    "detail": ""
   },
@@ -1435,19 +1440,19 @@
    "detail": "[]"
   },
   {
-   "name": "v2.5.1 390×844 첫 뷰포트 실측: heroLead 1줄 하단 108 · H1 하단 167.2(2줄) · #control 457 · #verdict 657.6 (#meter 558.3→648.3 · #power 604.3 · #stamp 656.8) · #deltaVal 820.5(≤844) · #annualDelta 865.5 · #labelFlip 894.2→1018.5 · summary 1071.5 · #nextActions 1088.5→1852.8 · #sharePngBtn 1710.8 · #revisitBar 1855.8→1964.8 · 2열 액션 행 1332.6 · SVG ① 2176.5 · SVG ② 2812.9 · scrollWidth 390",
+   "name": "v2.5.1 390×844 첫 뷰포트 실측: heroLead 1줄 하단 108 · H1 하단 167.2(2줄) · #control 457 · #verdict 657.6 (#meter 558.3→648.3 · #power 604.3 · #stamp 656.8) · #deltaVal 820.5(≤844) · #annualDelta 865.5 · #labelFlip 894.2→1018.5 · summary 1071.5 · #nextActions 1088.5→1852.8 · #sharePngBtn 1710.8 · #revisitBar 1855.8→1978.8 · 2열 액션 행 1332.6 · SVG ① 2190.5 · SVG ② 2826.9 · scrollWidth 390",
    "ok": true,
-   "detail": "{'heroLeadLines': 1, 'heroLeadBottom': 108, 'h1Lines': 2, 'h1Bottom': 167.2, 'controlBottom': 457, 'billBottom': 300.8, 'billOutBottom': 325.6, 'verdictBottom': 657.6, 'meterTop': 558.3, 'meterBottom': 648.3, 'powerBtnBottom': 604.3, 'stampBottom': 656.8, 'deltaValBottom': 820.5, 'annualDeltaBottom': 865.5, 'summaryBottom': 1071.5, 'pngBtnBottom': 1710.8, 'cliffGaugeSvgBottom': 2176.5, 'compareSvgBottom': 2812.9, 'revisitBarTop': 1855.8, 'revisitBarBottom': 1964.8, 'actionRow1Bottom': 1332.6, 'scrollWidth': 390}"
+   "detail": "{'heroLeadLines': 1, 'heroLeadBottom': 108, 'h1Lines': 2, 'h1Bottom': 167.2, 'controlBottom': 457, 'billBottom': 300.8, 'billOutBottom': 325.6, 'verdictBottom': 657.6, 'meterTop': 558.3, 'meterBottom': 648.3, 'powerBtnBottom': 604.3, 'stampBottom': 656.8, 'deltaValBottom': 820.5, 'annualDeltaBottom': 865.5, 'summaryBottom': 1071.5, 'pngBtnBottom': 1710.8, 'cliffGaugeSvgBottom': 2190.5, 'compareSvgBottom': 2826.9, 'revisitBarTop': 1855.8, 'revisitBarBottom': 1978.8, 'actionRow1Bottom': 1332.6, 'scrollWidth': 390}"
   },
   {
    "name": "v2.4 초기 상태: #bill 73220 · #billOut '= 360kWh · 400kWh까지 40kWh 남음' · #meterSvg data-base=360 data-after=409 data-cliff=400 data-crossed=1 · 바늘 rotate(-8 48 50) · #stamp data-stamped=0 · 스위치 'AI 1위 LG전자 제습기 켜기 ▶' aria-pressed=false",
    "ok": true,
-   "detail": "{'bill': '73220', 'billOut': '= 360kWh · 400kWh까지 40kWh 남음', 'needle': 'rotate(-8 48 50)', 'stamp': '0', 'stampText': '400kWh 돌파 · +19,990원/월', 'readout': '360 → 409kWh · 400kWh 돌파', 'pressed': 'false', 'base': '360', 'after': '409', 'cliff': '400', 'crossed': '1', 'powerLabel': 'AI 1위 LG전자 제습기 켜기 ▶', 'visit': 'first', 'visitText': '첫 방문 — 이 기기에 우리 집 고지서를 저장해 두면 다음 측정주(새 판)에 AI 1위가 바뀔 때 고지서 차이를 알려 드립니다.', 'swap': '주간 1위 교체 델타 · 직전 판 2026-12-13 1위 LG 휘센(+19,990원/월) → 이번 주 LG전자(+19,990원/월) · 고지서 변동 0원 (같은 공시 전력)', 'swapDiff': '0', 'reversal': '인기 급상승의 역설 — 이번 주 ▲2 오른 신일(51.34kWh)은 +20,710원/월, AI"
+   "detail": "{'bill': '73220', 'billOut': '= 360kWh · 400kWh까지 40kWh 남음', 'needle': 'rotate(-8 48 50)', 'stamp': '0', 'stampText': '400kWh 돌파 · +19,990원/월', 'readout': '360 → 409kWh · 400kWh 돌파', 'pressed': 'false', 'base': '360', 'after': '409', 'cliff': '400', 'crossed': '1', 'powerLabel': 'AI 1위 LG전자 제습기 켜기 ▶', 'visit': 'first', 'visitText': '첫 방문 — 이 기기에 우리 집 고지서를 저장해 두면 다음 측정주(새 판)에 AI 1위가 바뀔 때 고지서 차이를 알려 드립니다.', 'swap': '주간 1위 교체 델타 · 직전 판 2026-12-13 1위 LG 휘센(+19,990원/월) → 이번 주 LG전자(+19,990원/월) · 고지서 변동 0원 (같은 회사 별칭 간 교체 — 공시 전력·요금 동일)', 'swapDiff': '0', 'reversal': '인기 급상승의 역설 — 이번 주 ▲2 오른 신일(51.34k"
   },
   {
-   "name": "v2.4 초기 상태: #visitLine data-visit=first 첫 방문 안내 · #swapLine 주간 1위 교체 델타(LG 휘센 → LG전자 · 변동 0원 · 같은 공시 전력) · #reversal 인기 급상승의 역설(신일 ▲2 +20,710 vs LG전자 +19,990 → 720원 더 비쌈) · #sharePngBtn '가족에게 보낼 종이 고지서 저장 (PNG)' 48px",
+   "name": "v2.5.2 초기 상태: #visitLine data-visit=first 첫 방문 안내 · #swapLine 주간 1위 교체 델타(LG 휘센 → LG전자 · 변동 0원 · 같은 회사 별칭 간 교체) · #reversal 인기 급상승의 역설(신일 ▲2 +20,710 vs LG전자 +19,990 → 720원 더 비쌈) · #sharePngBtn '가족에게 보낼 종이 고지서 저장 (PNG)' 48px",
    "ok": true,
-   "detail": "{'bill': '73220', 'billOut': '= 360kWh · 400kWh까지 40kWh 남음', 'needle': 'rotate(-8 48 50)', 'stamp': '0', 'stampText': '400kWh 돌파 · +19,990원/월', 'readout': '360 → 409kWh · 400kWh 돌파', 'pressed': 'false', 'base': '360', 'after': '409', 'cliff': '400', 'crossed': '1', 'powerLabel': 'AI 1위 LG전자 제습기 켜기 ▶', 'visit': 'first', 'visitText': '첫 방문 — 이 기기에 우리 집 고지서를 저장해 두면 다음 측정주(새 판)에 AI 1위가 바뀔 때 고지서 차이를 알려 드립니다.', 'swap': '주간 1위 교체 델타 · 직전 판 2026-12-13 1위 LG 휘센(+19,990원/월) → 이번 주 LG전자(+19,990원/월) · 고지서 변동 0원 (같은 공시 전력)', 'swapDiff': '0', 'reversal': '인기 급상승의 역설 — 이번 주 ▲2 오른 신일(51.34kWh)은 +20,710원/월, AI"
+   "detail": "{'bill': '73220', 'billOut': '= 360kWh · 400kWh까지 40kWh 남음', 'needle': 'rotate(-8 48 50)', 'stamp': '0', 'stampText': '400kWh 돌파 · +19,990원/월', 'readout': '360 → 409kWh · 400kWh 돌파', 'pressed': 'false', 'base': '360', 'after': '409', 'cliff': '400', 'crossed': '1', 'powerLabel': 'AI 1위 LG전자 제습기 켜기 ▶', 'visit': 'first', 'visitText': '첫 방문 — 이 기기에 우리 집 고지서를 저장해 두면 다음 측정주(새 판)에 AI 1위가 바뀔 때 고지서 차이를 알려 드립니다.', 'swap': '주간 1위 교체 델타 · 직전 판 2026-12-13 1위 LG 휘센(+19,990원/월) → 이번 주 LG전자(+19,990원/월) · 고지서 변동 0원 (같은 회사 별칭 간 교체 — 공시 전력·요금 동일)', 'swapDiff': '0', 'reversal': '인기 급상승의 역설 — 이번 주 ▲2 오른 신일(51.34k"
   },
   {
    "name": "v2.4 스위치 클릭 E2E: 바늘 rotate(-8 48 50)→rotate(18.1 48 50) (409kWh) · #stamp data-stamped=1 · class is-stamped · aria-pressed=true · #meterBox data-powered=1 · data-stamp=1 · 토스트 '주홍 도장 — 360 → 409kWh, 400kWh 돌파 +19,990원/월'",
@@ -1467,7 +1472,7 @@
   {
    "name": "v2.4 SSR ?bill=73220 브라우저: #kwh 360 · #bill 73220 · #billFrom '지난달 고지서 73,220원에서 역산' · 재방문 same-week 스냅샷 '지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로' · ttg.snap 저장",
    "ok": true,
-   "detail": "{'kwh': '360', 'bill': '73220', 'billFrom': '지난달 고지서 73,220원에서 역산', 'visit': 'same-week', 'visitText': '지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로', 'snap': '{\"week\":\"2026-12-20\",\"kwh\":360,\"topName\":\"LG전자\",\"deltaBill\":19990,\"brand\":\"LG전자\",\"at\":1798228212282}'}"
+   "detail": "{'kwh': '360', 'bill': '73220', 'billFrom': '지난달 고지서 73,220원에서 역산', 'visit': 'same-week', 'visitText': '지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로', 'snap': '{\"week\":\"2026-12-20\",\"kwh\":360,\"topName\":\"LG전자\",\"deltaBill\":19990,\"brand\":\"LG전자\",\"at\":1798228909126}'}"
   },
   {
    "name": "v2.4 같은 주 재방문 · 사용량을 바꿨을 때: 지난 방문(360kWh)과 지금(386kWh)을 구분해 '지난 방문(2026-12-20 판) 360kWh → 지금 386kWh · AI 1위 LG전자 유지 · 고지서 +19,990원/월 → +22,700원/월' (그대로 문구 오용 0)",
@@ -1547,7 +1552,7 @@
   {
    "name": "v2.5 [살 후보에 담기] E2E: aria-pressed=true · 버튼 '살 후보에 담김 (누르면 빼기)' · localStorage ttg.cand {slug, week:2026-12-20, model:DQ136MWRA, brand:LG전자, kwh:31.25, saveYear:144120} · #candLine '살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다.' · 토스트",
    "ok": true,
-   "detail": "{'btn': '살 후보에 담김 (누르면 빼기)', 'pressed': 'true', 'line': '살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다.', 'ls': '{\"slug\":\"home-air-best-humidity\",\"week\":\"2026-12-20\",\"model\":\"DQ136MWRA\",\"brand\":\"LG전자\",\"kwh\":31.25,\"saveYear\":144120,\"at\":1798228220942}', 'toast': '살 후보에 담았습니다 — 다음에 다시 오면 이 후보와 새 주 고지서를 같이 보여 드립니다'}"
+   "detail": "{'btn': '살 후보에 담김 (누르면 빼기)', 'pressed': 'true', 'line': '살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다.', 'ls': '{\"slug\":\"home-air-best-humidity\",\"week\":\"2026-12-20\",\"model\":\"DQ136MWRA\",\"brand\":\"LG전자\",\"kwh\":31.25,\"saveYear\":144120,\"at\":1798228917695}', 'toast': '살 후보에 담았습니다 — 다음에 다시 오면 이 후보와 새 주 고지서를 같이 보여 드립니다'}"
   },
   {
    "name": "v2.5 [살 후보에 담기] 재클릭 → 빼기: aria-pressed=false · ttg.cand 삭제(null) · #candLine 비움 · 토스트 '살 후보에서 뺐습니다'",
@@ -1582,7 +1587,7 @@
   {
    "name": "스크린샷 생성 — desktop-02-landing-open.png",
    "ok": true,
-   "detail": "224454"
+   "detail": "221865"
   },
   {
    "name": "스크린샷 생성 — desktop-03-question-airpurifier.png",
@@ -1597,7 +1602,7 @@
   {
    "name": "스크린샷 생성 — desktop-05-states.png",
    "ok": true,
-   "detail": "111871"
+   "detail": "109756"
   },
   {
    "name": "스크린샷 생성 — desktop-06-design.png",
@@ -1622,7 +1627,7 @@
   {
    "name": "스크린샷 생성 — mobile-02-landing-open.png",
    "ok": true,
-   "detail": "94008"
+   "detail": "95666"
   },
   {
    "name": "스크린샷 생성 — mobile-03-question-airpurifier.png",
@@ -1632,7 +1637,7 @@
   {
    "name": "스크린샷 생성 — mobile-04-states.png",
    "ok": true,
-   "detail": "77547"
+   "detail": "77725"
   },
   {
    "name": "스크린샷 생성 — mobile-05-design.png",

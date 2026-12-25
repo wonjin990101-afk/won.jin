@@ -18,7 +18,7 @@ AI 추천이 숨긴 누진세 고지서 판독기. 지난달 고지서 금액(�
 
 ```bash
 GENRANK_API_KEY=... node server.js          # http://localhost:8787 (PORT로 변경)
-python3 tests/verify.py                      # 정적·단위·HTTP·브라우저 검증 329/329 passed
+python3 tests/verify.py                      # 정적·단위·HTTP·브라우저 검증 330/330 passed
 node tests/kepco_tariff.test.js              # 한전 요금표 단위 검증 60 passed
 python3 scripts/capture_mobile.py            # 390×844·1440×900 실제 화면 캡처 9장 (docs/)
 node scripts/phone-audit.cjs                 # 6폭 실측 감사 · docs/phone-audit.txt
@@ -103,7 +103,8 @@ python3 scripts/build_page_og.py             # 카테고리·브랜드·모델·
 - **홈 `/` self-canonical 분리**: `/`의 `<link rel="canonical">`·`og:url`을 `https://citation-lens.onrender.com/`로 고정(이전에는 `/q/home-air-best-humidity`를 가리켜 중복 페이지로 보였습니다). `/q/<slug>`는 자기 주소 유지. 홈 `BreadcrumbList`는 1단계, `/q/`는 2단계.
 - **첫 뷰포트 라벨 반전 1줄 `#lfInline`**: 스위치 ON(또는 라벨 뒤집기) 순간 `#verdict` 안에 "법정 라벨 7,790원 → 한전 고지서 +19,990원/월"이 나타나고, 그 상태에서도 `#deltaVal` 하단 y = **841.9 (≤844)**로 첫 화면 안에 완결됩니다(초기 상태 820.5).
 - **1~5위 별칭 행 배지**: 3위 엘지·5위 LG 휘센 행 옆에 `[LG전자 동일 KEA 매칭]` 배지를 달아 같은 회사·같은 공시 48.70kWh가 3번 반복돼 보이던 혼선을 없앴습니다(GenRank API 원문 순위 1·3·5위는 그대로 보존).
-- **반복 문구 정리**: `#revisitBar`의 교차 티저를 "주간 순위 급변·등급별 전력 분포·언급 편중의 근거"로 줄이고, "131개 브랜드 중 7곳(5.3%)"·"1등급 8배" 반복을 교차 카드 ①·②와 근거 블록으로 모았습니다(근거 블록은 그대로 유지).
+- **반복 문구 정리**: `#revisitBar`의 교차 티저를 "주간 순위 급변·등급별 전력 분포·언급 편중의 근거"로 줄였습니다. v2.5.2에서 "공시 131개 브랜드 중 AI 언급은 7곳(5.3%)뿐" 문구를 교차 카드 ① 한 곳에만 두고, 영수증 `#sub`·`#facts` 근거 1줄은 산식(7 ÷ 131 = 5.3%)만 적도록 정리했습니다.
+- **v2.5.2 (동둥이 비서 2차 모의평가 반영)**: ① "이 서비스가 하는 일"의 방어 문구("금융·카드·쇼핑 할인이 아닌 …")와 제습기 홈에 섞여 있던 타 품목 예시(공기청정기 9.38kWh > 8.18kWh) 제거 → `data-defense` 2개(API 출처·라벨 160원/kWh vs 고지서 363원/kWh). ② `#swapLine` "고지서 변동 0원" 옆에 "(같은 회사 별칭 간 교체 — 공시 전력·요금 동일)"을 붙여 LG 휘센→LG전자 교체가 버그로 오해되지 않게 했다.
 - **모바일 본문 좌우 여백 16px**: `.wrap` 패딩을 16px로 바로잡아 390px 화면에서 글자·카드가 화면 가장자리에 붙지 않게 했습니다(본문 폭 358px · `#h1` left 16 / right 374).
 - **모델 페이지 `/m/:cat/:model` [살 후보에 담기]**: 모델 제원표에서도 `localStorage ttg.cand`에 담아 홈의 AI 1위 고지서와 비교할 수 있고, "공시 모델명 기준 — 실제 판매명·재고는 최저가 검색에서 확인" 안내를 추가했습니다(홈 품목 최저 SCF-1A-12L 옆에도 같은 안내).
 - **README 최상단 대표 이미지 절대 URL**·**phone-audit 문구 정정**("최소 터치 높이 44px · 폭 70px · 본문 좌우 여백 16px") · **desc_v16.txt**의 영상 표기 정직화(현재 링크는 14차 v2.3 화면 1:52임을 명시) + 대표 라우트별 고유 메타 1문장 추가.
@@ -124,9 +125,9 @@ python3 scripts/build_page_og.py             # 카테고리·브랜드·모델·
 | `summary` | 1028.5 → 1071.5 | 고지서 상세 내역 접기 · 44px |
 | `#nextActions` | 1088.5 → 1852.8 | ① 대안: 네이버 full · 살 후보 full · 다음/KEA 2열 하단 1332.6 ② 한전 ③ 가족 공유 · 액션 9개 전부 ≥44px |
 | `#sharePngBtn` | 1666.8 → 1710.8 | 가족에게 보낼 종이 고지서 저장 (PNG) · 48px |
-| `#revisitBar` | 1855.8 → 1964.8 | 합산 담기 · 살 후보 재방문 문구 · 7~8월 예고 · 첫 방문/새 측정주 안내 · 교차 티저 |
-| `#cliffGaugeSvg` | 2112.5 → 2176.5 | 인라인 SVG ① `viewBox 0 0 358 64` — 150~600 축 · 200 점선 · 400 절벽 · 기준/KEA/AI 3층 막대 |
-| `#receiptCompareSvg` | 2714.9 → 2812.9 | 인라인 SVG ② `viewBox 0 0 358 98` — 1년 고지서 막대 비교 · `차이 237,000원` |
+| `#revisitBar` | 1855.8 → 1978.8 | 합산 담기 · 살 후보 재방문 문구 · 7~8월 예고 · 첫 방문/새 측정주 안내 · 교차 티저 |
+| `#cliffGaugeSvg` | 2126.5 → 2190.5 | 인라인 SVG ① `viewBox 0 0 358 64` — 150~600 축 · 200 점선 · 400 절벽 · 기준/KEA/AI 3층 막대 |
+| `#receiptCompareSvg` | 2728.9 → 2826.9 | 인라인 SVG ② `viewBox 0 0 358 98` — 1년 고지서 막대 비교 · `차이 237,000원` |
 
 첫 뷰포트(844px) 핵심 루프(H1·금액 입력·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액 +19,990원/월) 모두 ≤844: **PASS**. 스위치 ON 순간 노출되는 라벨 반전 1줄 `#lfInline` 상태에서도 `#deltaVal` 하단 y **841.9 (≤844): PASS**. `scrollWidth 390` · `overflow-x: clip`.
 
@@ -156,10 +157,10 @@ python3 scripts/build_page_og.py             # 카테고리·브랜드·모델·
 | 첫 뷰포트 844px 핵심 루프 완결 | H1·금액입력·슬라이더·판정·전력계·주홍 도장·월 추가 청구액 모두 ≤844: PASS | — |
 | 스위치 ON 후 라벨 반전 1줄 #lfInline (법정 라벨 → 한전 고지서) | block · "법정 라벨 7,790원 → 한전 고지서 +19,990원/월" · #deltaVal 하단 y 841.9 (≤844: PASS) | — |
 | 종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y | 1710.8 (top 1666.8) | 1769.7 |
-| #revisitBar 하단 y | 1964.8 (top 1855.8) | 2038.9 |
+| #revisitBar 하단 y | 1978.8 (top 1855.8) | 2052.9 |
 | 액션 2열 1행 하단 y | 1228.6 (top 1184.6) | 1287.5 |
-| 인라인 SVG ① #cliffGaugeSvg 하단 y (#combo 안 · 문서 기준) | 2176.5 (top 2112.5) | 2245.2 |
-| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 2812.9 (top 2714.9) | 2873.4 |
+| 인라인 SVG ① #cliffGaugeSvg 하단 y (#combo 안 · 문서 기준) | 2190.5 (top 2126.5) | 2259.2 |
+| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 2826.9 (top 2728.9) | 2887.4 |
 
 ### 폭별 실측 — 320 · 360 · 390 · 430 · 768 · 1440 (같은 첫 화면)
 
@@ -196,10 +197,10 @@ python3 scripts/build_page_og.py             # 카테고리·브랜드·모델·
 | #bill / #billOut y | 254.8 → 300.8 / 304.8 → 325.6 |
 | #verdict y (top→bottom) | 461 → 657.6 |
 | #meterSvg / #stamp y | 558.3 → 648.3 / 621.1 → 656.8 |
-| #cliffGaugeSvg y (#combo 안) | 2112.5 → 2176.5 |
+| #cliffGaugeSvg y (#combo 안) | 2126.5 → 2190.5 |
 | #receiptCard y (top→bottom) | 663.6 → 1080.5 |
 | #deltaVal / #annualDelta 하단 | 820.5 / 865.5 |
-| summary 하단 / #labelFlip y / #nextActions y / #sharePngBtn 하단 / #revisitBar y | 1071.5 / 894.2 → 1018.5 / 1088.5 → 1852.8 / 1710.8 / 1855.8 → 1964.8 |
+| summary 하단 / #labelFlip y / #nextActions y / #sharePngBtn 하단 / #revisitBar y | 1071.5 / 894.2 → 1018.5 / 1088.5 → 1852.8 / 1710.8 / 1855.8 → 1978.8 |
 
 PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 핵심 루프 완결 (H1·금액 역산·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액) · 스위치 ON 후 라벨 반전 1줄 #lfInline도 ≤844 · 전체: `/docs/phone-audit.txt`
 
@@ -277,7 +278,7 @@ PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글
 
 | 검사 | 결과 |
 |---|---|
-| `python3 tests/verify.py` — 정적·단위·주간 판 캐시·HTTP 40여 경로·브라우저 E2E(데스크톱 1440 + 모바일 390×844) | **329/329 passed** |
+| `python3 tests/verify.py` — 정적·단위·주간 판 캐시·HTTP 40여 경로·브라우저 E2E(데스크톱 1440 + 모바일 390×844) | **330/330 passed** |
 | `node tests/kepco_tariff.test.js` — 한전 요금표·역산 왕복 | **60 passed** |
 | `node scripts/phone-audit.cjs` — 6폭 가로 넘침 0px · 최소 글꼴 11px · 터치 70×44 · 첫 뷰포트 핵심 루프 | **PASS** |
 | `python3 scripts/capture_mobile.py` — 390×844 8장 · 1440×900 1장 · 1080×1350 1장 · PNG 다운로드 | 9장 |
