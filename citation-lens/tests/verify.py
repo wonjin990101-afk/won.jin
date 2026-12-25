@@ -1542,6 +1542,10 @@ process.stdout.write(JSON.stringify({
                   v4_ssr["kwh"] == "360" and v4_ssr["bill"] == "73220" and v4_ssr["billFrom"] == "지난달 고지서 73,220원에서 역산"
                   and v4_ssr["visit"] == "same-week" and "지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로" in v4_ssr["visitText"]
                   and v4_ssr["snap"] and '"week":"2026-12-20"' in v4_ssr["snap"] and '"topName":"LG전자"' in v4_ssr["snap"], v4_ssr)
+            v4p.goto(BASE + "/q/home-air-best-humidity?kwh=386&month=12", wait_until="networkidle")
+            v4_chg = v4p.evaluate("""() => ({ visit: document.getElementById('visitLine').getAttribute('data-visit'), text: document.getElementById('visitLine').textContent })""")
+            check("v2.4 같은 주 재방문 · 사용량을 바꿨을 때: 지난 방문(360kWh)과 지금(386kWh)을 구분해 '지난 방문(2026-12-20 판) 360kWh → 지금 386kWh · AI 1위 LG전자 유지 · 고지서 +19,990원/월 → +22,700원/월' (그대로 문구 오용 0)",
+                  v4_chg["visit"] == "same-week" and v4_chg["text"] == "지난 방문(2026-12-20 판) 360kWh → 지금 386kWh · AI 1위 LG전자 유지 · 고지서 +19,990원/월 → +22,700원/월", v4_chg)
             v4p.evaluate("""() => localStorage.setItem('ttg.snap', JSON.stringify({week:'2026-12-13', kwh:360, topName:'삼성전자 블루스카이 3100', deltaBill:3090}))""")
             v4p.goto(BASE + "/q/air-purifiers-offer-value-money-ko", wait_until="networkidle")
             v4_air = v4p.evaluate("""() => ({ visit: document.getElementById('visitLine').getAttribute('data-visit'), visitText: document.getElementById('visitLine').textContent,

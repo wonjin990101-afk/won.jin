@@ -18,7 +18,7 @@ export GENRANK_API_KEY=...          # 서버 환경변수에만. HTML·JS·응�
 node server.js                      # http://127.0.0.1:8787/  (첫 HTML = 기본 질문 360kWh 결과, 200 OK SSR)
 node tests/kepco_tariff.test.js     # 한전 요금 엔진 단위 검증 60개 (kwhForBill 금액→kWh 역산 왕복 포함)
 python3 tests/build_kea_index.py    # KEA 공시 엑셀 재수집 → data/kea_power_index.json
-python3 tests/verify.py             # 로컬 E2E 검사 (모의 GenRank + Playwright + 주간 판 캐시 3경로) 310/310
+python3 tests/verify.py             # 로컬 E2E 검사 (모의 GenRank + Playwright + 주간 판 캐시 3경로) 311/311
 python3 scripts/capture_mobile.py   # (Node playwright 있으면 node scripts/capture_mobile.mjs) → docs/mobile-home.png·mobile-power.png·mobile-bill.png·desktop-1440.png·mobile-question.png·mobile-states.png·receipt-paper.png
 node scripts/phone-audit.cjs        # 모바일 실측 감사 → docs/phone-audit.txt
 python3 scripts/build_og_png.py     # /og/{slug}.png 사전 렌더 1200×630 (og/ 폴더)
@@ -449,7 +449,7 @@ const ogImage = origin + '/og/' + encodeURIComponent(slug) + '.png?kwh=' + kwh +
 6. **모바일 390×844 완성도**: 첫 뷰포트 844px 안에 **금액 입력(`#bill` 48px) → 슬라이더 → 판정 밴드(#verdict) → 아날로그 전력계 #meterSvg → 스위치 #powerBtn → 주홍 도장 #stamp → 월 추가 청구액 `#deltaVal` y=819(≤844)** 핵심 루프가 완결됩니다(1년 누적 y=870.9 바로 아래 · PNG 버튼 y=1017.1). 6폭(320×700 · 360×800 · 390×844 · 430×932 · 768×1024 · 1440×900) 스윕 가로 넘침 **0px** · 최소 글꼴 **11px**(SVG `<text>` 포함) · 최소 터치 **70×44**(주요 링크·버튼·입력 n=22 · 슬라이더 48px · 썸 48×48px). 데스크톱 1440은 `.col-left`(히어로·금액 역산기·슬라이더·판정 밴드·전력계) / `.col-right`(영수증·PNG 저장·#revisitBar·액션·#combo·A/B/C) 45/55 독립 흐름으로 바꿔 행 높이 공유로 생기던 빈 여백을 없앴습니다.
 7. **페이지별 동적 메타 보강**: `/q/` 3개(질문별 title·description·og:image `/og/{slug}.png`) + `/` · `/c/:key` · `/e/:slug` · `/states` · `/design` 모두 고유 `<title>`·`meta description`·`canonical`·`og:title`·`og:description`·`og:image`·`og:image:alt`·`twitter:card/title/description/image` 를 출력(v2.4에서 `/c/`·`/e/`·`/states`·`/design` 에 `/og/_default.png` 1200×630 추가). 표는 아래 「라우트별 메타 실측」.
 8. **실제 화면 자료 7장**: `docs/mobile-home.png` · `mobile-power.png`(스위치 클릭 후) · `mobile-bill.png` · `desktop-1440.png` · `mobile-question.png` · `mobile-states.png` · `receipt-paper.png`(가족 전송용 PNG 1080×1350) — 모두 `/docs/*.png` 정적 서빙 + README·`/design`·소개글 절대 URL.
-9. **검증** — `tests/verify.py` **310/310** · `node tests/kepco_tariff.test.js` 60 passed · `node scripts/phone-audit.cjs` PASS(6폭) · Render 라이브 교차 검증 3회(아래 「15차 라이브 검증 기록」) · 금지어 0건 · 그라데이션·backdrop-filter·box-shadow·border-radius·@font-face 0건.
+9. **검증** — `tests/verify.py` **311/311** · `node tests/kepco_tariff.test.js` 60 passed · `node scripts/phone-audit.cjs` PASS(6폭) · Render 라이브 교차 검증 3회(아래 「15차 라이브 검증 기록」) · 금지어 0건 · 그라데이션·backdrop-filter·box-shadow·border-radius·@font-face 0건.
 10. **`desc_v15.txt`** — 디버그 식별자(`#heroLead`·verify 건수 등)·외부 PNG URL 제거, 미색 종이·먹색 활자·400kWh 돌파 순간 주홍 도장의 시각 장면으로 시작 · 6폭 실측 문장 포함 · 2,000자 이내.
 11. **남은 것(제출 전 결정 필요)** — 시연 영상은 14차 v2.3 화면(https://youtu.be/vhk4fZs5MKM · 1:52) 그대로이며 v2.4 화면(금액 역산·스위치·도장·PNG 저장) 재촬영은 별도 작업입니다.
 

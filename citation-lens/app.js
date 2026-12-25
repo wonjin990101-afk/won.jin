@@ -121,10 +121,13 @@
       vl.textContent = '첫 방문 — 이 기기에 우리 집 고지서를 저장해 두면 다음 측정주(새 판)에 AI 1위가 바뀔 때 고지서 차이를 알려 드립니다.';
     } else if (snap.week === D.weekStart) {
       vl.setAttribute('data-visit', 'same-week');
-      if (snap.topName === D.topName) {
+      var topSame = snap.topName === D.topName;
+      var kwhSame = Number(snap.kwh) === m.base;
+      var billSame = snap.deltaBill != null && Number(snap.deltaBill) === dA.deltaBill;
+      if (topSame && kwhSame && billSame) {
         vl.textContent = '지난 방문(' + snap.week + ' 판) ' + snap.kwh + 'kWh 그대로 — AI 1위 ' + D.topName + ' 유지 · 고지서 +' + fmt(dA.deltaBill) + '원/월 그대로';
       } else {
-        vl.textContent = '지난 방문(' + snap.week + ' 판) 대비 AI 1위 ' + snap.topName + ' → ' + D.topName + ' 교체 · 고지서 ' + signedWonPlain(dA.deltaBill - (snap.deltaBill == null ? dA.deltaBill : snap.deltaBill)) + '원/월';
+        vl.textContent = '지난 방문(' + snap.week + ' 판) ' + snap.kwh + 'kWh → 지금 ' + m.base + 'kWh · AI 1위 ' + (topSame ? D.topName + ' 유지' : snap.topName + ' → ' + D.topName) + ' · 고지서 ' + ((snap.deltaBill != null ? '+' + fmt(snap.deltaBill) + '원/월 → ' : '') + '+' + fmt(dA.deltaBill) + '원/월' + (billSame ? ' 그대로' : ''));
       }
     } else {
       vl.setAttribute('data-visit', 'new-week');
