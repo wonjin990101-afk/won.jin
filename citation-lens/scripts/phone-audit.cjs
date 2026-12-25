@@ -59,7 +59,7 @@ MEASURE_JS = r"""() => {
   }
   out.minFont = R(minFont); out.minFontEl = minFontTag; out.minFontText = minFontText;
   // ③ 터치 타깃 — 주요 링크·버튼·입력
-  const sel = 'input[type="range"], input[type="number"], .act, button, details summary, .qnav a';
+  const sel = 'input[type="range"], input[type="number"], .act, button, details summary, .qnav a, .linkbtn, .na-minor a';
   const els = Array.from(document.querySelectorAll(sel));
   let minW = 999, minH = 999, worst = '', bad = [];
   for (const el of els) {
@@ -86,11 +86,15 @@ MEASURE_JS = r"""() => {
   out.meterSvg = rect(q('#meterSvg'));
   out.powerBtn = rect(q('#powerBtn'));
   out.stamp = rect(q('#stamp'));
+  out.ddayLine = rect(q('#ddayLine'));
   out.gaugeSvg = rect(q('#cliffGaugeSvg'));
   out.receipt = rect(q('#receiptCard'));
   out.deltaVal = rect(q('#deltaVal'));
   out.annualDelta = rect(q('#annualDelta'));
   out.summary = rect(q('details.bill-accordion summary'));
+  out.labelFlip = rect(q('#labelFlip'));
+  out.nextActions = rect(q('#nextActions'));
+  out.candBtn = rect(q('#candBtn'));
   out.pngBtn = rect(q('#sharePngBtn'));
   out.revisitBar = rect(q('#revisitBar'));
   out.actions = rect(q('.actions'));
@@ -171,9 +175,12 @@ print(row("금액 입력 #bill 하단 y · #billOut 하단 y", "%s · %s" % (a["
 print(row("판정 밴드 #verdict 하단 y", "%s (top %s · 본문 %d줄 + 서브 %d줄)" % (a["verdict"]["bottom"], a["verdict"]["top"], a["verdictLines"], a["verdictSubLines"]), "%s" % b["verdict"]["bottom"]))
 print(row("아날로그 전력계 #meterSvg 하단 y", "%s (top %s)" % (a["meterSvg"]["bottom"], a["meterSvg"]["top"]), "%s" % b["meterSvg"]["bottom"]))
 print(row("스위치 #powerBtn 하단 y · 주홍 도장 #stamp 하단 y", "%s · %s" % (a["powerBtn"]["bottom"], a["stamp"]["bottom"]), "%s · %s" % (b["powerBtn"]["bottom"], b["stamp"]["bottom"])))
+print(row("D-day #ddayLine 하단 y", "%s (top %s)" % (a["ddayLine"]["bottom"], a["ddayLine"]["top"]), "%s" % b["ddayLine"]["bottom"]))
 print(row("#deltaVal 하단 y", "%s" % a["deltaVal"]["bottom"], "%s" % b["deltaVal"]["bottom"]))
 print(row("#annualDelta 하단 y", "%s" % a["annualDelta"]["bottom"], "%s" % b["annualDelta"]["bottom"]))
+print(row("라벨 뒤집기 #labelFlip 하단 y", "%s (top %s)" % (a["labelFlip"]["bottom"], a["labelFlip"]["top"]), "%s" % b["labelFlip"]["bottom"]))
 print(row("영수증 summary 하단 y", "%s" % a["summary"]["bottom"], "%s" % b["summary"]["bottom"]))
+print(row("바로 할 일 #nextActions 하단 y", "%s (top %s)" % (a["nextActions"]["bottom"], a["nextActions"]["top"]), "%s" % b["nextActions"]["bottom"]))
 print(row("첫 뷰포트 844px 핵심 루프 완결", "H1·금액입력·슬라이더·판정·전력계·주홍 도장·월 추가 청구액 모두 ≤844: %s" % ("PASS" if all(a.get(k) and a[k]["bottom"] <= 844 for k in firstKeys) else "FAIL"), "—"))
 print(row("종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y", "%s (top %s)" % (a["pngBtn"]["bottom"], a["pngBtn"]["top"]), "%s" % b["pngBtn"]["bottom"]))
 print(row("#revisitBar 하단 y", "%s (top %s)" % (a["revisitBar"]["bottom"], a["revisitBar"]["top"]), "%s" % b["revisitBar"]["bottom"]))
@@ -218,7 +225,7 @@ print("| #meterSvg / #stamp y | %s → %s / %s → %s |" % (a["meterSvg"]["top"]
 print("| #cliffGaugeSvg y (#combo 안) | %s → %s |" % (a["gaugeSvg"]["top"], a["gaugeSvg"]["bottom"]))
 print("| #receiptCard y (top→bottom) | %s → %s |" % (a["receipt"]["top"], a["receipt"]["bottom"]))
 print("| #deltaVal / #annualDelta 하단 | %s / %s |" % (a["deltaVal"]["bottom"], a["annualDelta"]["bottom"]))
-print("| summary 하단 / #sharePngBtn 하단 / #revisitBar y / 액션 1행 하단 | %s / %s / %s → %s / %s |" % (a["summary"]["bottom"], a["pngBtn"]["bottom"], a["revisitBar"]["top"], a["revisitBar"]["bottom"], a["act0"]["bottom"]))
+print("| summary 하단 / #labelFlip y / #nextActions y / #sharePngBtn 하단 / #revisitBar y | %s / %s → %s / %s → %s / %s / %s → %s |" % (a["summary"]["bottom"], a["labelFlip"]["top"], a["labelFlip"]["bottom"], a["nextActions"]["top"], a["nextActions"]["bottom"], a["pngBtn"]["bottom"], a["revisitBar"]["top"], a["revisitBar"]["bottom"]))
 print("")
 if fails:
     print("FAIL:")

@@ -4,64 +4,67 @@
 | --- | --- | --- |
 | 가로 넘침 scrollWidth − clientWidth | 0px (scrollWidth 390) | 0px (scrollWidth 360) |
 | 최소 글꼴 (보이는 텍스트 요소 · SVG <text> 포함) | 11px (text) | 11px (text) |
-| 최소 터치 타깃 (주요 링크·버튼·입력, n=22) | 70×44 (worst summary[364×44]) | 70×44 (worst summary[334×44]) |
+| 최소 터치 타깃 (주요 링크·버튼·입력, n=31) | 70×44 (worst #labelFlipBtn[346×44]) | 70×44 (worst #labelFlipBtn[316×44]) |
 | 슬라이더 #kwh 높이 | 48px (썸 48×48px CSS) | 48px |
-| #heroLead 하단 y (줄수) | 123.9 (2줄) | 141.2 (3줄) |
-| H1 하단 y (줄수) | 179.3 (2줄) | 220.2 (3줄) |
-| #revisit 하단 y (줄수) | 232.9 (3줄) | 273.8 (3줄) |
-| #control 하단 y (금액 역산 폼 + 슬라이더) | 479.8 (top 241.9) | 520.7 |
-| 금액 입력 #bill 하단 y · #billOut 하단 y | 315.5 · 340.3 | 356.5 · 381.3 |
-| 판정 밴드 #verdict 하단 y | 649.1 (top 485.8 · 본문 2줄 + 서브 1줄) | 690.1 |
-| 아날로그 전력계 #meterSvg 하단 y | 639.8 (top 549.8) | 680.8 |
-| 스위치 #powerBtn 하단 y · 주홍 도장 #stamp 하단 y | 595.8 · 648.3 | 636.8 · 689.2 |
-| #deltaVal 하단 y | 819 | 860 |
-| #annualDelta 하단 y | 870.9 | 911.9 |
-| 영수증 summary 하단 y | 948.1 | 989.1 |
+| #heroLead 하단 y (줄수) | 108 (1줄) | 108 (1줄) |
+| H1 하단 y (줄수) | 167.2 (2줄) | 167.2 (2줄) |
+| #revisit 하단 y (줄수) | 203.2 (2줄) | 203.2 (2줄) |
+| #control 하단 y (금액 역산 폼 + 슬라이더) | 450.1 (top 212.2) | 450.1 |
+| 금액 입력 #bill 하단 y · #billOut 하단 y | 285.9 · 310.7 | 285.9 · 310.7 |
+| 판정 밴드 #verdict 하단 y | 636.8 (top 456.1 · 본문 2줄 + 서브 1줄) | 653.6 |
+| 아날로그 전력계 #meterSvg 하단 y | 627.4 (top 537.4) | 644.3 |
+| 스위치 #powerBtn 하단 y · 주홍 도장 #stamp 하단 y | 583.4 · 635.9 | 600.3 · 652.8 |
+| D-day #ddayLine 하단 y | 533.4 (top 519) | 550.3 |
+| #deltaVal 하단 y | 809.6 | 826.5 |
+| #annualDelta 하단 y | 861.7 | 878.6 |
+| 라벨 뒤집기 #labelFlip 하단 y | 1016.2 (top 891.9) | 1033 |
+| 영수증 summary 하단 y | 1069.2 | 1086 |
+| 바로 할 일 #nextActions 하단 y | 1820.3 (top 1090.2) | 1853.9 |
 | 첫 뷰포트 844px 핵심 루프 완결 | H1·금액입력·슬라이더·판정·전력계·주홍 도장·월 추가 청구액 모두 ≤844: PASS | — |
-| 종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y | 1017.1 (top 969.1) | 1058.1 |
-| #revisitBar 하단 y | 1143.1 (top 1020.1) | 1184.1 |
-| 액션 2열 1행 하단 y | 1201.1 (top 1153.1) | 1242.1 |
-| 인라인 SVG ① #cliffGaugeSvg 하단 y (#combo 안 · 문서 기준) | 1551.2 (top 1487.2) | 1592.1 |
-| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 2187.6 (top 2089.6) | 2228.6 |
+| 종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y | 1678.3 (top 1634.3) | 1711.9 |
+| #revisitBar 하단 y | 1946.3 (top 1823.3) | 1979.9 |
+| 액션 2열 1행 하단 y | 1230.3 (top 1186.3) | 1247.2 |
+| 인라인 SVG ① #cliffGaugeSvg 하단 y (#combo 안 · 문서 기준) | 2158 (top 2094) | 2191.6 |
+| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 2794.4 (top 2696.4) | 2828 |
 
 ### 폭별 실측 — 320 · 360 · 390 · 430 · 768 · 1440 (같은 첫 화면)
 
 | 뷰포트 | 가로 넘침 | 최소 글꼴 | 최소 터치 | H1 하단 y | #control 하단 y | #verdict 하단 y | #deltaVal 하단 y |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 320×700 | 0px | 11px (text) | 70×44 | 220.2 | 520.7 | 721.9 | 891.8 |
-| 360×800 | 0px | 11px (text) | 70×44 | 220.2 | 520.7 | 690.1 | 860 |
-| 390×844 | 0px | 11px (text) | 70×44 | 179.3 | 479.8 | 649.1 | 819 |
-| 430×932 | 0px | 11px (text) | 70×44 | 169.6 | 438.5 | 607.9 | 757 |
-| 768×1024 | 0px | 11px (text) | 74×44 | 221.3 | 519.6 | 682.5 | 822.8 |
-| 1440×900 | 0px | 11px (text) | 74×44 | 260.4 | 558.6 | 738.9 | 199.8 |
+| 320×700 | 0px | 11px (text) | 70×44 | 192.8 | 490.6 | 723.9 | 896.8 |
+| 360×800 | 0px | 11px (text) | 70×44 | 167.2 | 450.1 | 653.6 | 826.5 |
+| 390×844 | 0px | 11px (text) | 70×44 | 167.2 | 450.1 | 636.8 | 809.6 |
+| 430×932 | 0px | 11px (text) | 70×44 | 153.6 | 420.8 | 607.5 | 756.5 |
+| 768×1024 | 0px | 11px (text) | 74×44 | 199.5 | 477.9 | 658.9 | 799.1 |
+| 1440×900 | 0px | 11px (text) | 74×44 | 199.5 | 497.8 | 696 | 199.8 |
 
 ### 좌표·색·글꼴·여백 실측 (390×844)
 
 | 항목 | 실측값 |
 | --- | --- |
 | body 배경 / 글자 | rgb(242, 238, 229) / rgb(25, 28, 29) |
-| H1 색 / 글꼴 / 줄높이 / 줄수 | rgb(25, 28, 29) / 18.5px / 23.68px (2줄) |
+| H1 색 / 글꼴 / 줄높이 / 줄수 | rgb(25, 28, 29) / 20px / 25.6px (2줄) |
 | 판정 밴드 배경 / 상단 테두리 | rgb(251, 248, 241) / rgb(158, 54, 24) |
 | 판정 태그 배경 / 글자 | rgb(158, 54, 24) / rgb(242, 238, 229) |
 | 주홍 도장 글자 / 테두리 | rgb(158, 54, 24) / rgb(158, 54, 24) |
 | 스위치 #powerBtn 배경 / 글자 | rgb(25, 28, 29) / rgb(242, 238, 229) |
 | 게이지 막대 fill — 기준 / KEA / AI | rgb(59, 64, 66) / rgb(47, 93, 58) / rgb(201, 74, 38) |
 | 조합 카드 A / B 상단 테두리 | rgb(158, 54, 24) / rgb(47, 93, 58) |
-| 글꼴 크기 — heroLead / revisit / verdictText / verdictSub / 상태줄 / GenRank 링크 / SVG text | 12.8px / 11.68px / 12.48px / 11.52px / 12px / 12px / 11px |
+| 글꼴 크기 — heroLead / revisit / verdictText / verdictSub / 상태줄 / GenRank 링크 / SVG text | 13.76px / 11.52px / 12.8px / 11.68px / 12px / 12px / 11px |
 | 글꼴 크기 — 금액 입력 #bill / 아날로그 전력계 SVG text / 주홍 도장 #stamp / #meterReadout | 17.28px / 11px / 12.8px / 11.52px |
 | 본문 글꼴 / 줄높이 | 15px / 23.25px |
 | H1 글꼴 패밀리 | Georgia |
 | main 좌우 여백 / body margin | 0px 0px / 0px |
-| #heroLead y (top→bottom) | 89.4 → 123.9 |
-| H1 y (top→bottom) | 131.9 → 179.3 |
-| #revisit y (top→bottom) | 184.3 → 232.9 |
-| #control y (top→bottom) | 241.9 → 479.8 |
-| #bill / #billOut y | 269.5 → 315.5 / 319.5 → 340.3 |
-| #verdict y (top→bottom) | 485.8 → 649.1 |
-| #meterSvg / #stamp y | 549.8 → 639.8 / 612.6 → 648.3 |
-| #cliffGaugeSvg y (#combo 안) | 1487.2 → 1551.2 |
-| #receiptCard y (top→bottom) | 655.1 → 961.1 |
-| #deltaVal / #annualDelta 하단 | 819 / 870.9 |
-| summary 하단 / #sharePngBtn 하단 / #revisitBar y / 액션 1행 하단 | 948.1 / 1017.1 / 1020.1 → 1143.1 / 1201.1 |
+| #heroLead y (top→bottom) | 89.4 → 108 |
+| H1 y (top→bottom) | 116 → 167.2 |
+| #revisit y (top→bottom) | 171.2 → 203.2 |
+| #control y (top→bottom) | 212.2 → 450.1 |
+| #bill / #billOut y | 239.9 → 285.9 / 289.9 → 310.7 |
+| #verdict y (top→bottom) | 456.1 → 636.8 |
+| #meterSvg / #stamp y | 537.4 → 627.4 / 600.2 → 635.9 |
+| #cliffGaugeSvg y (#combo 안) | 2094 → 2158 |
+| #receiptCard y (top→bottom) | 642.8 → 1082.2 |
+| #deltaVal / #annualDelta 하단 | 809.6 / 861.7 |
+| summary 하단 / #labelFlip y / #nextActions y / #sharePngBtn 하단 / #revisitBar y | 1069.2 / 891.9 → 1016.2 / 1090.2 → 1820.3 / 1678.3 / 1823.3 → 1946.3 |
 
 PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 핵심 루프 완결 (H1·금액 역산·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액)

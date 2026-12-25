@@ -83,6 +83,31 @@
     }
     powerState.raf = requestAnimationFrame(step);
   }
+  // ── v2.5 에너지효율 라벨 뒤집기 (라벨 → 실제 고지서) ──
+  var labelFlipped = false;
+  function setLabelFlip(v) {
+    labelFlipped = !!v;
+    var box = $('labelFlip'), btn = $('labelFlipBtn');
+    if (box) box.setAttribute('data-flipped', labelFlipped ? '1' : '0');
+    if (btn) {
+      btn.setAttribute('aria-pressed', labelFlipped ? 'true' : 'false');
+      btn.textContent = labelFlipped ? '다시 라벨로 뒤집기 ◂' : '라벨 뒤집어 실제 고지서 보기 ▸';
+    }
+    document.body.setAttribute('data-label-flip', labelFlipped ? '1' : '0');
+  }
+  function updateLabelFlip(dA) {
+    if ($('lfLabel')) $('lfLabel').textContent = '월 ' + fmt(dA.labelMonthlyCost) + '원';
+    if ($('lfBill')) $('lfBill').textContent = '+' + fmt(dA.deltaBill) + '원/월';
+    if ($('lfGap')) $('lfGap').textContent = '라벨보다 월 ' + (dA.hiddenGap >= 0 ? '+' : '−') + fmt(Math.abs(dA.hiddenGap)) + '원';
+    if ($('lfBackSub')) {
+      var baseD = dA.after.baseFee - dA.before.baseFee;
+      var sub = (dA.crossedCliff && dA.cliff ? fmt(dA.cliff.kwh) + 'kWh 문턱 돌파(+1단계) · ' : (dA.cliff ? fmt(dA.cliff.kwh) + 'kWh까지 ' + dA.remainingToCliff + 'kWh · ' : '')) + tierAfterLabel(dA.tierAfter) + (baseD ? ' · 기본요금 ' + (baseD > 0 ? '+' : '−') + fmt(Math.abs(baseD)) + '원' : '');
+      $('lfBackSub').textContent = sub;
+    }
+  }
+  var labelFlipBtn = $('labelFlipBtn');
+  if (labelFlipBtn) labelFlipBtn.addEventListener('click', function () { setLabelFlip(!labelFlipped); });
+
   function setPower(on) {
     if (!powerBtn) return;
     var m = meterTargets();
@@ -97,10 +122,12 @@
       setTimeout(function () {
         if (!powerState.on) return;
         if (stamp && crossed) { stamp.classList.add('is-stamped'); stamp.setAttribute('data-stamped', '1'); document.body.setAttribute('data-stamp', '1'); }
+        setLabelFlip(true);
         toast(crossed ? ('주홍 도장 — ' + m.base + ' → ' + m.after + 'kWh, ' + m.d.cliff.kwh + 'kWh 돌파 +' + fmt(m.d.deltaBill) + '원/월') : (m.base + ' → ' + m.after + 'kWh'));
       }, crossed ? 780 : 1000);
     } else {
       if (stamp) { stamp.classList.remove('is-stamped'); stamp.setAttribute('data-stamped', '0'); document.body.removeAttribute('data-stamp'); }
+      setLabelFlip(false);
       animateNeedle(m.after, m.base);
     }
   }
@@ -158,7 +185,7 @@
 
   // #heroLead — 서버 SSR(heroLeadText)과 같은 템플릿, 슬라이더 조작 시 kWh·라벨·증가액을 함께 갱신
   function heroLeadText(item, base, label, deltaBill) {
-    return 'AI 추천이 숨긴 누진세 고지서 판독기 — ' + (item || '가전') + ' 결제 버튼 누르기 직전, 지난달 고지서(' + base + 'kWh)로 확인. 라벨 ' + fmt(label) + '원→고지서 +' + fmt(deltaBill) + '원.';
+    return 'AI 추천이 숨긴 누진세 고지서 판독기';
   }
 
   // v2.3 판정 밴드 · 인라인 SVG ① 게이지 · #combo 3종 세트 대조 (서버 SSR 과 같은 식·같은 문구)
@@ -203,14 +230,14 @@
       else if (dA.cliff) threshold = fmt(dA.cliff.kwh) + 'kWh 문턱까지 ' + dA.remainingToCliff + 'kWh';
       else threshold = '최고 구간';
       var diff = dC ? Math.abs(dA.deltaBill - dC.deltaBill) * 12 : 0;
-      return base + 'kWh에 AI 1위 ' + H.brand + ' ' + H.itemKo + '(' + fmt2(H.aKwh) + 'kWh) 더하면 ' + threshold + ' — 1년 ' + fmt(diff) + '원 차이';
+      return base + 'kWh에 AI 1위 ' + H.brand + ' ' + H.itemKo + ' 더하면 ' + threshold + ' — 1년 ' + fmt(diff) + '원 차이';
     }
     if (H.variant === 'air_purifier') {
-      return '우리 집 ' + base + 'kWh 기준, AI 추천 1위 ' + H.brand + '의 최근 1등급 최저 모델(' + fmt2(H.g1Kwh) + 'kWh)이 자사 평균(' + fmt2(H.aKwh) + 'kWh)보다 전력을 ' + pct1(H.pctMore) + '% 더 씀';
+      return 'AI 1위 ' + H.brand + '의 1등급 최저 모델, 자사 평균보다 전력 ' + pct1(H.pctMore) + '% 더 씀';
     }
     if (H.variant === 'vacuum') {
       var diff2 = dC ? Math.abs(dA.deltaBill - dC.deltaBill) * 12 : 0;
-      return '우리 집 ' + base + 'kWh 기준, AI 1위 ' + H.brand + ' 청소기 평균(' + fmt2(H.aKwh) + 'kWh)은 공시 최저 모델(' + H.cModel + ', ' + fmt2(H.cKwh) + 'kWh)과 1년 ' + fmt(diff2) + '원 차이 — 공시 ' + H.modelCount + '개 모델 중 1등급은 ' + H.grade1Count + '개';
+      return H.brand + ' 청소기 vs 공시 최저 모델 — 1년 ' + fmt(diff2) + '원 차이, 1등급 ' + H.grade1Count + '개';
     }
     return $('h1').textContent;
   }
@@ -257,6 +284,50 @@
     return '연 ' + fmt(-v) + '원 더 나옴';
   }
 
+  // ── v2.5 살 후보 담기 (localStorage ttg.cand) — 재방문하면 후보와 새 주 고지서를 다시 비교 ──
+  var CAND_KEY = 'ttg.cand';
+  function readCand() { try { var c = JSON.parse(localStorage.getItem(CAND_KEY) || 'null'); return (c && c.slug) ? c : null; } catch (e) { return null; } }
+  function writeCand(o) { try { if (o) localStorage.setItem(CAND_KEY, JSON.stringify(o)); else localStorage.removeItem(CAND_KEY); } catch (e) { /* 저장소 사용 불가 */ } }
+  function updateCand(dA) {
+    var btn = $('candBtn'), line = $('candLine');
+    var c = readCand();
+    var mine = c && c.slug === D.slug;
+    if (btn) {
+      btn.setAttribute('aria-pressed', mine ? 'true' : 'false');
+      btn.textContent = mine ? '살 후보에 담김 (누르면 빼기)' : '살 후보에 담기';
+    }
+    if (line) {
+      if (mine) {
+        var w = (dA && dA.deltaBill != null) ? dA.deltaBill : 0;
+        var sameWeek = c.week === D.weekStart;
+        line.setAttribute('data-cand', c.model || '');
+        line.textContent = '살 후보 ' + (c.brand ? c.brand + ' ' : '') + c.model + ' 담김 — ' + (sameWeek ? '이번 주' : '지난 방문(' + (c.week || '') + ') 이후 새 측정주 ' + D.weekStart) + ' AI 1위 ' + D.topName + ' 고지서 +' + fmt(w) + '원/월과 같이 비교합니다.';
+      } else {
+        line.setAttribute('data-cand', '');
+        line.textContent = '';
+      }
+    }
+    return mine;
+  }
+  var candBtn = $('candBtn');
+  if (candBtn) candBtn.addEventListener('click', function () {
+    var c = readCand();
+    if (c && c.slug === D.slug) {
+      writeCand(null);
+      toast('살 후보에서 뺐습니다');
+    } else {
+      var na = D.na || {};
+      var alt = na.kind === 'C' ? (D.compare && D.compare.C) : (D.compare && D.compare.B);
+      var base = (slider ? parseInt(slider.value, 10) : D.kwh) + (D.added || 0);
+      var dA = T.deltaForProduct(base, D.c, D.month);
+      var saveYear = 0;
+      if (alt) { var dd = T.deltaForProduct(base, alt.kwh, D.month); saveYear = Math.max(0, (dA.deltaBill - dd.deltaBill) * 12); }
+      writeCand({ slug: D.slug, week: D.weekStart, model: na.model || D.altModel, brand: na.brand || '', kwh: na.kwh || D.bKwh, saveYear: saveYear, at: Date.now() });
+      toast('살 후보에 담았습니다 — 다음에 다시 오면 이 후보와 새 주 고지서를 같이 보여 드립니다');
+    }
+    updateCand(meterTargets().d);
+  });
+
   function render() {
     var kwh = parseInt(slider.value, 10);
     if (!isFinite(kwh)) kwh = D.kwh;
@@ -296,6 +367,26 @@
       setNeedle(powerState.on ? dA.after.kwh : base);
       if (stampTextEl) stampTextEl.textContent = crossedNow ? (fmt(dA.cliff.kwh) + 'kWh 돌파 · +' + fmt(dA.deltaBill) + '원/월') : (dA.cliff ? (fmt(dA.cliff.kwh) + '까지 ' + dA.remainingToCliff + 'kWh 남음 · +' + fmt(dA.deltaBill) + '원/월') : ('+' + fmt(dA.deltaBill) + '원/월'));
       if (meterReadout) meterReadout.textContent = base + ' → ' + dA.after.kwh + 'kWh' + (crossedNow ? ' · ' + fmt(dA.cliff.kwh) + 'kWh 돌파' : (dA.cliff ? ' · ' + fmt(dA.cliff.kwh) + '까지 ' + dA.remainingToCliff + 'kWh 남음' : ''));
+    }
+
+    // v2.5 D-day 절벽 카운트다운 · 에너지효율 라벨 뒤집기 값 · 바로 할 일 절감액
+    var dl = $('ddayLine');
+    if (dl) {
+      var ncD = T.nextCliff(base, D.month);
+      if (ncD && D.c > 0 && ncD.kwh > base) {
+        var remD = ncD.kwh - base;
+        var daysD = Math.max(1, Math.round(remD / D.c * 30));
+        dl.style.display = '';
+        dl.setAttribute('data-days', String(daysD));
+        dl.innerHTML = '<strong>D-' + daysD + '</strong> 이 제품을 쓰면 ' + daysD + '일 뒤 ' + fmt(ncD.kwh) + 'kWh 돌파 · 하루 ' + fmt2(D.c / 30) + 'kWh';
+      } else {
+        dl.style.display = 'none';
+      }
+    }
+    updateLabelFlip(dA);
+    if ($('naSave') && D.na) {
+      var altD = D.na.kind === 'C' ? dC : dB;
+      if (altD) $('naSave').textContent = '연 ' + fmt(Math.max(0, (dA.deltaBill - altD.deltaBill) * 12)) + '원 절감';
     }
 
     // A/B/C 1년 고지서 맞대결 갱신
@@ -553,6 +644,31 @@
     } catch (e) { toast('이 브라우저에서는 PNG 저장을 지원하지 않습니다'); }
   });
 
+  // ── v2.5 폰으로 바로 공유 (Web Share API · 카톡·문자) — 없으면 공유 문장 복사 ──
+  var nativeShareBtn = $('nativeShareBtn');
+  if (nativeShareBtn) nativeShareBtn.addEventListener('click', function () {
+    var text = shareNow + ' ' + location.href;
+    if (navigator.share) {
+      try {
+        var cv = drawReceiptPng();
+        var name = '한달뒤고지서_' + (slider ? slider.value : D.kwh) + 'kWh.png';
+        if (cv.toBlob) {
+          cv.toBlob(function (blob) {
+            var file = null;
+            try { if (blob && window.File) file = new File([blob], name, { type: 'image/png' }); } catch (e) { file = null; }
+            var data = { title: '한 달 뒤 고지서', text: shareNow, url: location.href };
+            if (file && navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
+            navigator.share(data).then(function () { toast('고지서를 공유했습니다'); }, function () { /* 취소 */ });
+          }, 'image/png');
+          return;
+        }
+      } catch (e) { /* Web Share 실패 시 텍스트 공유로 폴백 */ }
+      navigator.share({ title: '한 달 뒤 고지서', text: shareNow, url: location.href }).catch(function () {});
+      return;
+    }
+    copyText(text, '이 브라우저는 폰 공유를 지원하지 않아 공유 문장을 복사했습니다');
+  });
+
   // 첫 페이지 값은 서버가 그린 것과 같은 식으로 한 번 맞춰 둔다 (숫자 어긋남 방지)
-  if (slider) { render(); updateVisit(); }
+  if (slider) { render(); updateVisit(); updateCand(meterTargets().d); }
 })();

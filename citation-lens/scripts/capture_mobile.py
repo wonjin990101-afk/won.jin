@@ -54,10 +54,16 @@ MEASURE_JS = """() => {
     meterBottom: rect(q('#meterSvg')).bottom,
     powerBtnBottom: rect(q('#powerBtn')).bottom,
     stampBottom: rect(q('#stamp')).bottom,
+    ddayTop: rect(q('#ddayLine')) ? rect(q('#ddayLine')).top : 0,
+    ddayBottom: rect(q('#ddayLine')) ? rect(q('#ddayLine')).bottom : 0,
     receiptCardTop: rect(document.getElementById('receiptCard')).top,
     deltaValBottom: rect(document.getElementById('deltaVal')).bottom,
     annualDeltaBottom: rect(document.getElementById('annualDelta')).bottom,
     summaryBottom: rect(q('details.bill-accordion summary')).bottom,
+    labelFlipTop: rect(q('#labelFlip')).top,
+    labelFlipBottom: rect(q('#labelFlip')).bottom,
+    nextActionsTop: rect(q('#nextActions')).top,
+    nextActionsBottom: rect(q('#nextActions')).bottom,
     pngBtnTop: rect(q('#sharePngBtn')).top,
     pngBtnBottom: rect(q('#sharePngBtn')).bottom,
     receiptCardBottom: rect(document.getElementById('receiptCard')).bottom,
@@ -97,6 +103,11 @@ def main():
         page.wait_for_timeout(1500)
         page.screenshot(path=str(DOCS / "mobile-power.png"))
         print("[measure] powerStamped=%s" % page.get_attribute("#stamp", "data-stamped"))
+        print("[measure] labelFlipped=%s" % page.get_attribute("#labelFlip", "data-flipped"))
+        # 1c) 스위치를 켜면 에너지효율 라벨이 뒤집혀 실제 고지서가 보인다 (v2.5)
+        page.evaluate("() => { const el = document.getElementById('labelFlip'); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 12); }")
+        page.wait_for_timeout(150)
+        page.screenshot(path=str(DOCS / "mobile-label.png"))
 
         # 2) 영수증 카드 + 2열 액션 + A/B/C (스크롤 위치) + 가족 전송용 종이 고지서 PNG 저장
         page.goto(BASE + "/q/home-air-best-humidity?kwh=360&month=12", wait_until="networkidle")
@@ -108,7 +119,15 @@ def main():
         )
         page.wait_for_timeout(200)
         page.screenshot(path=str(DOCS / "mobile-bill.png"))
+        # 2b) 결과를 본 뒤 바로 할 일 — 살 후보에 담기 클릭 후 (v2.5)
+        page.evaluate("() => { const el = document.getElementById('nextActions'); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 8); }")
+        page.wait_for_timeout(150)
+        page.click("#candBtn")
+        page.wait_for_timeout(150)
+        page.screenshot(path=str(DOCS / "mobile-actions.png"))
+        print("[measure] candPressed=%s" % page.get_attribute("#candBtn", "aria-pressed"))
         try:
+            page.evaluate("() => { const el = document.getElementById('sharePngBtn'); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200); }")
             with page.expect_download(timeout=10000) as dl:
                 page.click("#sharePngBtn")
             dl.value.save_as(str(DOCS / "receipt-paper.png"))
@@ -140,7 +159,7 @@ def main():
         dctx.close()
         browser.close()
 
-    for name in ("mobile-home.png", "mobile-power.png", "mobile-bill.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png", "receipt-paper.png"):
+    for name in ("mobile-home.png", "mobile-power.png", "mobile-label.png", "mobile-bill.png", "mobile-actions.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png", "receipt-paper.png"):
         fp = DOCS / name
         print("[capture_mobile.py] wrote docs/%s (%d bytes)" % (name, fp.stat().st_size))
 

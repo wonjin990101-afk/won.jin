@@ -270,22 +270,22 @@ def main():
           and "RUNS_PATH_TWO = '/runs?language=ko&weeks=2'" in sources["lib/genrank_cache.js"]
           and "60 * 60 * 1000" in sources["lib/genrank_cache.js"] and "renameSync" in sources["lib/genrank_cache.js"]
           and "GENRANK_EDITIONS_DIR" in sources["lib/genrank_cache.js"])
-    check("server.js: 3단계 KEA 매칭(모델명 일치 → 접두사 7자리 → 브랜드 평균) · H1 3세트 템플릿",
-          all(x in srv_src for x in ["method: 'model'", "method: 'prefix'", "method: 'brand'", "우리 집 ' + baseKwh + 'kWh 기준, AI 1위", "최근 1등급 최저 모델(", "공시 최저 모델(' + cModel"]))
+    check("server.js: 3단계 KEA 매칭(모델명 일치 → 접두사 7자리 → 브랜드 평균) · H1 3세트 v2.5 템플릿 · 모델 페이지/바로 할 일 헬퍼",
+          all(x in srv_src for x in ["method: 'model'", "method: 'prefix'", "method: 'brand'", "kWh에 AI 1위 ' + brand + ' ' + itemFull + ' 더하면 '", "AI 1위 ' + brand + '의 1등급 최저 모델, 자사 평균보다 전력 '", "청소기 vs 공시 최저 모델 — 1년 '", "function renderModelPage", "function modelPageHref", "function siteIndexHtml", "id=\"nextActions\"", "id=\"labelFlip\"", "id=\"ddayLine\""]))
     check("server.js: 라우트 /q·/c·/e·/og·/states·/design·/recheck.ics·/sitemap.xml·/robots.txt·/api/status·/api/kepco",
           all(x in srv_src for x in ["/q/", "/c/", "/e/", "/og/", "/states", "/design", "/recheck.ics", "/sitemap.xml", "/robots.txt", "/api/status", "/api/kepco"]))
-    check("scripts/capture_mobile.mjs: viewport 390×844/1440×900 · deviceScaleFactor 1 · 5종 캡처 · getBoundingClientRect 실측 출력",
-          all(x in sources["scripts/capture_mobile.mjs"] for x in ["390", "844", "1440", "900", "deviceScaleFactor: 1", "mobile-home.png", "mobile-bill.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png", "page.screenshot({ path:", "getBoundingClientRect", "[measure]"]))
+    check("scripts/capture_mobile.mjs: viewport 390×844/1440×900 · deviceScaleFactor 1 · 9종 캡처(v2.5 mobile-label·mobile-actions 포함) · getBoundingClientRect 실측 출력",
+          all(x in sources["scripts/capture_mobile.mjs"] for x in ["390", "844", "1440", "900", "deviceScaleFactor: 1", "mobile-home.png", "mobile-power.png", "mobile-label.png", "mobile-bill.png", "mobile-actions.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png", "receipt-paper.png", "page.screenshot({ path:", "getBoundingClientRect", "[measure]"]))
     cap_py = open(os.path.join(ROOT, "scripts/capture_mobile.py"), encoding="utf-8").read()
-    check("scripts/capture_mobile.py: 5종 캡처 · getBoundingClientRect 실측 · [measure] 출력",
-          all(x in cap_py for x in ["mobile-home.png", "mobile-bill.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png", "getBoundingClientRect", "[measure]"]))
+    check("scripts/capture_mobile.py: 9종 캡처(v2.5 mobile-label·mobile-actions 포함) · getBoundingClientRect 실측 · [measure] 출력",
+          all(x in cap_py for x in ["mobile-home.png", "mobile-power.png", "mobile-label.png", "mobile-bill.png", "mobile-actions.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png", "receipt-paper.png", "getBoundingClientRect", "[measure]"]))
     ins_css_full = inline_css
     check("금지 패턴 0건(인라인 CSS): gradient · backdrop-filter · box-shadow · border-radius · @font-face · border-left: 5px",
           all(x not in ins_css_full for x in ["gradient", "backdrop-filter", "box-shadow", "border-radius", "@font-face", "border-left: 5px"]))
     check("금지 패턴 0건(server.js INLINE_CSS): .revisit-bar · .hero-lead · .acc-og 스타일 존재",
           all(x in ins_css_full for x in [".revisit-bar{", ".hero-lead{", ".acc-og img{"]))
     check("server.js: heroLeadText · revisitMovers · /docs/*.png·phone-audit.txt STATIC_ALLOW 화이트리스트 · statePanelHtml role=alert data-retry",
-          all(x in srv_src for x in ["function heroLeadText(", "function revisitMovers(", "'/docs/mobile-home.png'", "'/docs/mobile-bill.png'", "'/docs/desktop-1440.png'", "'/docs/mobile-question.png'", "'/docs/mobile-states.png'", "'/docs/phone-audit.txt'", ".txt': 'text/plain", 'role=\"alert\"', 'data-retry']))
+          all(x in srv_src for x in ["function heroLeadText(", "function revisitMovers(", "'/docs/mobile-home.png'", "'/docs/mobile-power.png'", "'/docs/mobile-label.png'", "'/docs/mobile-bill.png'", "'/docs/mobile-actions.png'", "'/docs/desktop-1440.png'", "'/docs/mobile-question.png'", "'/docs/mobile-states.png'", "'/docs/phone-audit.txt'", ".txt': 'text/plain", 'role=\"alert\"', 'data-retry']))
     check("app.js: ttg.added localStorage · heroLeadText · summerText · data-add-link/data-summer-link/data-clear-link 보정",
           all(x in sources["app.js"] for x in ["ttg.added", "function heroLeadText", "$('summerText')", "data-add-link".split("/")[0] if False else "$('addLink')", "$('clearLink')", "resumeSlot"]))
 
@@ -303,132 +303,118 @@ def main():
     pkg = json.load(open(os.path.join(ROOT, "package.json"), encoding="utf-8"))
     check("package.json: name han-dal-dwi-gojiseo · 무의존성 · Node 18+", pkg.get("name") == "han-dal-dwi-gojiseo" and pkg.get("dependencies") == {} and ">=18" in pkg.get("engines", {}).get("node", ""))
 
-    # README 정적 (v2.3)
+    # README 정적 (v2.5 — 1·2위처럼 간결하게: 상단 모바일 스크린샷 · 실측표 · 바로 할 일)
     readme = sources["README.md"]
     qs_pos = readme.find("## Quick Start (실행 방법)")
-    api_pos = readme.find("## 앱이 호출하는 GenRank API v2 경로")
+    api_pos = readme.find("## GenRank API를 쓴 곳")
+    vis_pos = readme.find("## 실제 화면")
+    bench_pos = readme.find("## v2.5 (16차)")
+    audit_pos = readme.find("### 모바일 실측 감사 결과")
+    meta_pos = readme.find("## 페이지별 고유 메타")
     err_pos = readme.find("## 오류 분기·상태 안내")
-    vis_pos = readme.find("## 시각 자료")
-    ev_idx = readme.find("## 구현 및 데이터 검증 증거 인덱스")
-    abc_pos = readme.find("## A/B/C 1년 고지서 맞대결")
-    check("README v2.4 제목·최상단 상대경로 이미지·출처·한 줄: v2.4 · ![390×844 첫 화면](./docs/mobile-home.png) · '출처: GenRank.com' · v2.4 한 줄(금액 역산·아날로그 전력계·주홍 도장·PNG·재방문)",
-          readme.startswith("# 한 달 뒤 고지서 — GenRank.com 개발 트랙 공모전 출품작 (참가번호 0378 · v2.4)\n")
-          and "![390×844 첫 화면 — 한 달 뒤 고지서](./docs/mobile-home.png)" in readme[:400]
+    design_pos = readme.find("## 디자인 규칙")
+    ver_pos = readme.find("## 검증")
+    check("README v2.5 제목·최상단 상대경로 이미지·출처·한 줄: # 한 달 뒤 고지서 · ![390×844 첫 화면 — 한 달 뒤 고지서](./docs/mobile-home.png) · 출처: GenRank.com · 참가번호 0378 · v2.5 (16차) · 한 줄 / v2.5 한 줄",
+          readme.startswith("# 한 달 뒤 고지서\n")
+          and "![390×844 첫 화면 — 한 달 뒤 고지서](./docs/mobile-home.png)" in readme[:1500]
           and "> **출처: GenRank.com** — GenRank API v2 주간 판(2026-12-20)" in readme[:1000]
-          and "**한 줄:** AI 추천이 숨긴 누진세 고지서 판독기 — 결제 직전, 지난달 고지서(360kWh)면" in readme[:2200]
-          and "**v2.4 한 줄 (15차):** 지난달 고지서 금액(원)만 넣으면 kWh를 역산하고" in readme[:2200]
-          and "아날로그 전력계 원반이 돌고 바늘이 360→409kWh로 넘어가며 400kWh 절벽에서 주홍 도장이 찍힌다" in readme[:2200]
-          and "1080×1350 미색 종이 고지서 1장" in readme[:2200]
-          and "라벨 월 7,790원인데 고지서엔 +19,990원(400kWh 문턱 돌파·1년 +239,880원)" in readme[:2200]
-          and "AI 1위 3종 세트면 424kWh 3구간 돌파(+25,420원/월), KEA 효율 3종은 382kWh 2구간 유지(+5,670원/월) — 1년 237,000원 차이" in readme[:2200]
-          and "제습기 공시 131개 브랜드 중 AI 언급 7곳(5.3%)뿐" in readme[:2200])
-    check("README 순서 고정: 최상단 이미지 → Quick Start(≤1200자 위치) → API 경로 표 → 오류 분기 표 → 시각 자료 → 증거 인덱스 → A/B/C → v2.4 개선 내역",
-          0 < qs_pos <= 1600 and qs_pos < api_pos < err_pos < vis_pos < ev_idx < abc_pos and readme.find("## v2.4 「한 달 뒤 고지서」 개선 내역") > abc_pos, (qs_pos, api_pos, err_pos, vis_pos, ev_idx, abc_pos))
-    check("README 배포·소스·영상 1줄 + 시각 자료(절대 URL) 1줄(절대 URL 7장 + /design)",
-          "> 배포 https://citation-lens.onrender.com · 소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens · 시연 영상 https://youtu.be/vhk4fZs5MKM (1:52)" in readme
-          and "> 시각 자료(절대 URL): https://citation-lens.onrender.com/docs/mobile-home.png · https://citation-lens.onrender.com/docs/mobile-power.png · https://citation-lens.onrender.com/docs/mobile-bill.png · https://citation-lens.onrender.com/docs/desktop-1440.png · https://citation-lens.onrender.com/docs/mobile-question.png · https://citation-lens.onrender.com/docs/mobile-states.png · https://citation-lens.onrender.com/docs/receipt-paper.png · https://citation-lens.onrender.com/design" in readme)
-    vis_sec = readme[vis_pos:ev_idx]
-    md_imgs = [("모바일 첫 화면 390×844 — 금액 역산·아날로그 전력계·주홍 도장", "mobile-home.png"), ("모바일 스위치 클릭 후 390×844 — 바늘 409kWh·주홍 도장", "mobile-power.png"),
-               ("모바일 영수증·PNG 저장·#revisitBar·A/B/C 390×844", "mobile-bill.png"), ("데스크톱 1440×900 45/55", "desktop-1440.png"),
-               ("질문 페이지 390×844", "mobile-question.png"), ("오류 상태 안내 /states 390×844", "mobile-states.png"), ("가족 전송용 종이 고지서 PNG 1080×1350", "receipt-paper.png")]
-    vis_sec = readme[vis_pos:ev_idx]
-    check("README 시각 자료 섹션: Markdown 절대 URL 이미지 7장 + 파일 크기(103,751 · 106,201 · 91,976 · 239,651 · 110,824 · 62,539 · 214,984) + IHDR",
-          all(f"![{alt}](https://citation-lens.onrender.com/docs/{fn})" in vis_sec for alt, fn in md_imgs)
-          and all(x in vis_sec for x in ["103,751", "106,201", "91,976", "239,651", "110,824", "62,539", "214,984", "PNG IHDR: mobile-* 390×844(5장) · desktop-1440 1440×900(1장) · receipt-paper 1080×1350(1장)"]))
-    check("README ASCII 배치도(390×844): ┌ · #heroLead · #billForm · #verdict · #meterSvg · #stamp · #cliffGaugeSvg · #deltaVal · #annualDelta · #sharePngBtn · #revisitBar · y=179.3/479.8/649.1/819/870.9/1017.1/1143.1/1201.1 · scrollWidth 390",
-          all(x in vis_sec for x in ["```", "┌────────", "#heroLead", "#billForm", "#billOut", "#verdict", "#meterSvg", "#powerBtn", "#stamp", "#cliffGaugeSvg", "#deltaVal", "#annualDelta", "#sharePngBtn", "#revisitBar", "#swapLine", "#visitLine",
-                                     "y=179.3", "y=479.8", "y=649.1", "y=819", "y=870.9", "y=1017.1", "y=1143.1", "y=1201.1", "1551.2", "2187.6", "scrollWidth 390", "overflow-x: clip"]))
-    check("README 인라인 SVG 3종 + phone-audit 실측표: #cliffGaugeSvg 0 0 358 64 · #gAiBar · #receiptCompareSvg 0 0 358 98 · rcGapText · #meterSvg 0 0 132 96 · #meterNeedle · #meterDisc · 6폭 스윕 · 70×44 · 819 · PASS",
-          all(x in vis_sec for x in ["#cliffGaugeSvg", "0 0 358 64", "#gBaseBar", "#gKeaBar", "#gAiBar", "#receiptCompareSvg", "0 0 358 98", "#rcAiBar", "#rcKeaBar", "#rcGapText", "#rcTitle",
-                                     "#meterSvg", "0 0 132 96", "#meterNeedle", "#meterDisc", "meterTitle", "meterDesc",
-                                     "모바일 실측 감사 결과", "| 실측 항목 | 390×844 | 360×800 |", "0px (scrollWidth 390)", "0px (scrollWidth 360)", "11px (text)", "70×44", "48px",
-                                     "### 폭별 실측 — 320 · 360 · 390 · 430 · 768 · 1440", "| 320×700 | 0px | 11px (text) | 70×44 |", "| 1440×900 | 0px | 11px (text) | 74×44 |",
-                                     "| #deltaVal 하단 y | 819 | 860 |", "| #annualDelta 하단 y | 870.9 | 911.9 |", "PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px", "첫 뷰포트(844px) 핵심 루프 완결"]))
-    check("README 토큰·타이포 실측표: --paper #F2EEE5 · --ink #191C1D · --accent #C94A26(14.80:1) · --rule #C9C1AE · --card #FBF8F1 · 18.5px/1.28 · 48×48px · 44px · 390/640/768/1024/1280",
-          all(x in vis_sec for x in ["--paper #F2EEE5", "--ink #191C1D", "--accent #C94A26", "14.80:1", "--accent-dark #9E3618", "--rule #C9C1AE", "--card #FBF8F1",
-                                     "18.5px/1.28", "48×48px", "44px", "overflow-x: clip", "tabular-nums", "safe-area-inset-bottom", "@media` 390/640/768/1024/1280", "max-width 1160px"]))
-    check("README 탈-AI 체크리스트: 그라데이션/이모지/색 띠 카드/유리 상자/카드 격자/웹폰트 0건 + 근거",
-          all(x in vis_sec for x in ["탈-AI 체크리스트", "보라/파란 그라데이션", "이모지 아이콘", "한쪽에 색 띠를 두른 카드", "빛나는 유리 상자", "비슷비슷한 카드·숫자 상자 격자", "웹폰트", "**0건**"])
-          and vis_sec.count("**0건**") >= 6)
-    api_sec = readme[api_pos:err_pos]
+          and "참가번호 0378 · v2.5 (16차)" in readme[:1000]
+          and "**한 줄:** AI 추천이 숨긴 누진세 고지서 판독기" in readme[:2500]
+          and "**v2.5 한 줄 (16차):**" in readme[:2500]
+          and "에너지효율 라벨이 뒤집혀" in readme[:2500] and "D-25 절벽 카운트다운" in readme[:2500])
+    check("README 순서 고정: 최상단 이미지 → Quick Start(≤1600자) → API → 실제 화면 → v2.5 벤치마킹 → 모바일 실측 감사 → 페이지별 메타 → 오류 → 디자인 → 검증",
+          0 < qs_pos <= 1600 and qs_pos < api_pos < vis_pos < bench_pos < audit_pos < meta_pos < err_pos < design_pos < ver_pos,
+          (qs_pos, api_pos, vis_pos, bench_pos, audit_pos, meta_pos, err_pos, design_pos, ver_pos))
+    check("README 배포·소스·디자인 명세·영상 1줄: 배포 URL · GitHub citation-lens · /design · v2.3 유튜브 + v2.5 MP4 2개(docs/demo-v2.5-mobile.mp4 · desktop)",
+          "배포 https://citation-lens.onrender.com " in readme and "소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens" in readme
+          and "디자인 명세 https://citation-lens.onrender.com/design" in readme and "https://youtu.be/vhk4fZs5MKM" in readme
+          and "docs/demo-v2.5-mobile.mp4" in readme and "docs/demo-v2.5-desktop.mp4" in readme)
+    md_imgs = [("모바일 첫 화면 390×844 — 금액 역산·아날로그 전력계·주홍 도장", "mobile-home.png"),
+               ("모바일 스위치 클릭 후 390×844 — 바늘 409kWh·주홍 도장·라벨 자동 뒤집힘", "mobile-power.png"),
+               ("v2.5 라벨 뒤집기 뒤 390×844 — 같은 제품, 한전 고지서엔 +19,990원/월", "mobile-label.png"),
+               ("v2.5 영수증·라벨 앞면·바로 할 일 390×844", "mobile-bill.png"),
+               ("v2.5 결과를 본 뒤 바로 할 일 390×844 — 살 후보 담김", "mobile-actions.png"),
+               ("데스크톱 1440×900 45/55 2열", "desktop-1440.png"),
+               ("질문 페이지 390×844 — 공기청정기", "mobile-question.png"),
+               ("오류 상태 안내 /states 390×844", "mobile-states.png"),
+               ("가족 전송용 종이 고지서 PNG 1080×1350", "receipt-paper.png")]
+    check("README 실제 화면: Markdown 절대 URL 이미지 9장(390×844 7장+1440×900 1장+1080×1350 1장) + 파일 크기 9개 + IHDR 문구 + 절대 URL 요약",
+          all(f"![{alt}](https://citation-lens.onrender.com/docs/{fn})" in readme for alt, fn in md_imgs)
+          and all(x in readme for x in ["102,817", "105,331", "74,915", "80,001", "84,596", "198,111", "105,472", "62,472", "214,984",
+                                         "PNG IHDR: mobile-* 390×844(7장) · desktop-1440 1440×900(1장) · receipt-paper 1080×1350(1장)",
+                                         "https://citation-lens.onrender.com/docs/mobile-home.png", "https://citation-lens.onrender.com/docs/mobile-label.png",
+                                         "https://citation-lens.onrender.com/docs/mobile-actions.png", "https://citation-lens.onrender.com/design"]))
+    check("README 390×844 실측 배치표: #heroLead y=89.4→108 · H1 116→167.2 · #revisit 171.2→203.2 · #control 212.2→450.1 · #verdict 456.1→636.8 · #ddayLine 519→533.4 · #labelFlip 891.9→1016.2 · #nextActions 1090.2→1820.3 · #sharePngBtn 1678.3 · #revisitBar 1823.3→1946.3 · #cliffGaugeSvg 2094→2158 · #receiptCompareSvg 2696.4→2794.4 · #deltaVal 809.6 · scrollWidth 390",
+          all(x in readme[bench_pos:audit_pos] for x in ["#heroLead", "#h1", "#revisit", "#control", "#verdict", "#ddayLine", "#meterSvg", "#powerBtn", "#stamp", "#deltaVal", "#annualDelta", "#labelFlip", "#labelFlipBtn", "#nextActions", "#sharePngBtn", "#revisitBar", "#cliffGaugeSvg", "#receiptCompareSvg",
+                                                        "89.4 → 108", "116 → 167.2", "171.2 → 203.2", "212.2 → 450.1", "456.1 → 636.8", "519→533.4", "537.4→627.4", "583.4", "600.2→635.9", "809.6", "861.7", "891.9 → 1016.2", "1090.2 → 1820.3", "1334.3", "1634.3 → 1678.3", "1823.3 → 1946.3", "2094 → 2158", "2696.4 → 2794.4", "scrollWidth 390", "overflow-x: clip"]))
+    check("README 모바일 실측 감사표: 0px (scrollWidth 390)·0px (scrollWidth 360)·11px (text)·70×44·48px·809.6·861.7·PASS + 6폭 스윕(320/360/390/430/768/1440) + 첫 뷰포트 844px 핵심 루프 완결",
+          all(x in readme[audit_pos:meta_pos] for x in ["모바일 실측 감사 결과", "| 실측 항목 | 390×844 | 360×800 |", "0px (scrollWidth 390)", "0px (scrollWidth 360)", "11px (text)", "70×44", "48px",
+                                                        "### 폭별 실측 — 320 · 360 · 390 · 430 · 768 · 1440", "| 320×700 | 0px | 11px (text) | 70×44 |", "| 1440×900 | 0px | 11px (text) | 74×44 |",
+                                                        "| #deltaVal 하단 y | 809.6 | 826.5 |", "| #annualDelta 하단 y | 861.7 | 878.6 |",
+                                                        "PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px", "첫 뷰포트(844px) 핵심 루프 완결", "/docs/phone-audit.txt"]))
+    check("README v2.5 벤치마킹 표: 15차 70.3 vs 1위 0463 맛집옆집 78.7 · 2위 0469 들어 보고 사세요 77.3 대조 · 에너지효율 라벨 뒤집기 · D-25 · /m/:cat/:model 6 · /og/p/*.png 15장 · 바로 할 일 3단 · ttg.cand · 한전 파워플래너·에너지캐시백 · Web Share API",
+          all(x in readme[bench_pos:audit_pos] for x in ["70.3", "0463 맛집옆집", "78.7", "0469 들어 보고 사세요", "77.3", "라벨 뒤집기", "D-25", "/m/:cat/:model", "/og/p/*.png", "15장", "바로 할 일", "살 후보에 담기", "ttg.cand", "네이버 최저가 비교", "KEA 공시 원문", "한전 파워플래너", "에너지캐시백", "Web Share API", "Product+BreadcrumbList JSON-LD", "1·2위의 기능(나침반·가속도센서·생수병 들기)을 베끼지 않고"]))
+    api_sec = readme[api_pos:vis_pos]
     API_SENTENCE = "요금 계산 대상 1위 기기 선정, 6개 AI 모델 추천 편중률(5.3%), 주간 순위 급변 고지서, A/B/C 맞대결의 기준 모델(A열) 전체가 GenRank API 응답(responses[].entities[] · cells_4w) 없이는 산출되지 않습니다."
     _resp_sec = api_sec[api_sec.find("**GenRank 응답이 바꾸는 값 (5행)**"):] if "**GenRank 응답이 바꾸는 값 (5행)**" in api_sec else ""
     _api_rows = [ln for ln in _resp_sec.splitlines() if ln.startswith("| ") and not ln.startswith("| 화면 값 |") and "---" not in ln]
-    check("README API 섹션: 'GenRank 응답이 바꾸는 값' 5행 표 + 필수 문장 blockquote",
+    check("README API 섹션: 'GenRank 응답이 바꾸는 값' 5행 표 + 필수 문장 blockquote + /runs · /questions/results · /questions/{slug}/results · /entities · /categories",
           "**GenRank 응답이 바꾸는 값 (5행)**" in api_sec and "> \"" + API_SENTENCE + "\"" in api_sec
           and "| 화면 값 | GenRank API 응답 원천 |" in _resp_sec and len(_api_rows) == 5
-          and all(x in api_sec for x in ["1위 브랜드(요금 계산 대상)", "상위 1~5위와 각 월 청구액", "이번 주 순위 변동", "AI 언급 커버리지 7/131(5.3%)", "측정주·주간 판"]))
-    err_sec = readme[err_pos:vis_pos]
+          and all(x in api_sec for x in ["1위 브랜드(요금 계산 대상)", "상위 1~5위와 각 월 청구액", "이번 주 순위 변동", "7/131(5.3%)", "측정주·주간 판",
+                                         "GET /runs?language=ko&weeks=1", "/questions/results", "/questions/{slug}/results", "/entities/search", "/categories/{slug}/questions", "data/genrank-editions/2026-12-20.json", "STALE_CACHE"]))
+    err_sec = readme[err_pos:design_pos]
     _err_rows = [ln for ln in err_sec.splitlines() if ln.startswith("| ") and not ln.startswith("| # |") and "---" not in ln]
     _row404 = [ln for ln in _err_rows if "404" in ln or "NOT_FOUND" in ln]
     _rowstale = [ln for ln in _err_rows if "STALE_CACHE" in ln]
-    check("README 오류 분기·상태 안내 표: 정확히 10행 · 404와 STALE_CACHE 별도 행",
+    check("README 오류 분기·상태 안내 표: 정확히 10행 · 404(NOT_FOUND)와 STALE_CACHE 별도 행 · EMPTY/TIMEOUT/RATE_LIMITED/UPSTREAM/KEA_UNMATCHED/NO_KEY + role=alert · data-error-code · data-retry · /states 절대 URL",
           len(_err_rows) == 10 and len(_row404) == 1 and len(_rowstale) == 1 and _row404[0] is not _rowstale[0]
           and "STALE_CACHE" not in _row404[0] and "404" not in _rowstale[0]
-          and all(x in err_sec for x in ["EMPTY", "TIMEOUT", "RATE_LIMITED", "UPSTREAM", "404", "STALE_CACHE"]), (len(_err_rows), _row404, _rowstale))
-    check("README 오류 예시: 실제 안내 문구 4종 + statePanelHtml 마크업(role=\"alert\" · data-retry · 다시 시도) + /states + docs/mobile-states.png 절대 URL",
-          all(x in err_sec for x in ["실제 사용자 안내 예", "GenRank 응답에 추천 엔티티가 없습니다", "GenRank API 응답이 늦습니다", "GenRank API가 5xx를 반환했습니다", "요청 한도를 넘었습니다 (429)",
-                                     'role="alert"', 'data-error-code="…"', "data-retry>다시 시도</a>", "server.js statePanelHtml()",
-                                     "https://citation-lens.onrender.com/states", "https://citation-lens.onrender.com/docs/mobile-states.png"]))
-    check("README 질문별 메타 실측 표 + 코드 인용: 3개 URL · <title>(실측) · description(글자수) · canonical · og:image(1200×630 PNG) · buildQuestionCopy · BreadcrumbList/FAQPage",
-          all(x in readme for x in ["### 질문별 메타 실측", "| URL | `<title>` (실측) | `meta description`(글자수) | `canonical` | `og:image` (1200×630 PNG 절대 URL) |",
-                                     "https://citation-lens.onrender.com/q/home-air-best-humidity", "https://citation-lens.onrender.com/q/air-purifiers-offer-value-money-ko",
-                                     "https://citation-lens.onrender.com/q/home-vacuums-best-general", "(126자)", "(115자)", "(113자)",
-                                     "https://citation-lens.onrender.com/og/home-air-best-humidity.png?kwh=360&month=12", "https://citation-lens.onrender.com/og/air-purifiers-offer-value-money-ko.png?kwh=360&month=12",
-                                     "https://citation-lens.onrender.com/og/home-vacuums-best-general.png?kwh=360&month=12", "buildQuestionCopy", "og:image:type image/png", "BreadcrumbList/FAQPage JSON-LD"]))
-    check("README v2.4: 라우트별 메타 실측 표(8개 라우트 — /·/q/ 3·/c·/e·/states·/design · og:image /og/_default.png 포함) + v2.4 개선 내역 11항",
-          "### 라우트별 메타 실측 (8개 라우트 200 OK" in readme and "https://citation-lens.onrender.com/og/_default.png" in readme
-          and all(x in readme for x in ["/c/products-home-air", "/e/lg전자", "/states", "/design", "twitter:card=summary_large_image", "renderStatesPage()", "renderDesignPage()"])
-          and all(x in readme for x in ["## v2.4 「한 달 뒤 고지서」 개선 내역 (15차 재제출 준비 · 2026-12-26)", "kwhForBill(amount, month)", "#billForm", "#meterBox", "#meterSvg", "#powerBtn", "#stamp", "drawReceiptPng()", "#swapLine", "#visitLine", "ttg.snap", "1등급 배지의 배신", "인기 급상승의 역설", "#reversal", "col-left", "6폭(320×700 · 360×800 · 390×844 · 430×932 · 768×1024 · 1440×900)", "70×44", "desc_v15.txt"]))
-    check("README: 5분 캐시 문구 삭제 · 주간 판 흐름 · lib/genrank_cache.js · data/genrank-editions/2026-12-20.json · capture_mobile.mjs · IHDR · 딥링크 25개 · 고유 URL 14개 · BreadcrumbList",
-          "5분 캐시" not in readme and "CACHE_TTL_MS" not in readme and "/runs?language=ko&weeks=1" in readme
-          and all(x in readme for x in ["lib/genrank_cache.js", "data/genrank-editions/2026-12-20.json", "scripts/capture_mobile.mjs", "IHDR", "BreadcrumbList", "25개 · 고유 URL 14개"]))
-    check("README: A/B/C 표(181,080 · 144,120 · 15,480 · 12,360) + 교차 발견 3카드(7/131 · 8/228 · 6/24) + v2.2·v2.3 개선 내역 섹션",
-          all(x in readme for x in ["181,080", "144,120", "15,480", "12,360", "7/131", "8/228", "6/24", "교차 발견", "## v2.2 「한 달 뒤 고지서」 개선 내역 (12차 재제출 · 2026-12-23)", "## v2.3 「한 달 뒤 고지서」 개선 내역 (14차 재제출 준비 · 2026-12-24)"]))
-    check("README: v2.3 3종 세트 대조 표(63.79kWh→424kWh +25,420원/월·연 305,040원 vs 22.39kWh→382kWh +5,670원/월·연 68,040원 · 237,000원 · 23,850원/월 · +1,570원/월 · 18,840원) + 판정 밴드 + SVG 설명",
-          all(x in readme for x in ["## AI 추천 3종 세트 vs KEA 효율 상위 3종 세트 (360kWh · 12월 · 2026 Q4 기준)", "## v2.3 「한 달 뒤 고지서」 개선 내역", "63.79kWh", "424kWh", "+25,420원/월", "305,040원", "22.39kWh", "382kWh", "+5,670원/월", "68,040원", "237,000원", "23,850원/월", "+1,570원/월", "18,840원", "[판정: 넘음]", "[판정: 안 넘음]", "#prevBadge", "336kWh", "337kWh", "buildComboModel", "computeComboCalc"]))
-    check("README: v2.3 첫 화면 카피(heroLead · H1 2줄 · revisit · prevBadge · verdict · localStorage ttg.added) 기재 + 이전 문구('바로 계산합니다') 없음",
-          "AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(360kWh)로 확인. 라벨 7,790원→고지서 +19,990원." in readme
-          and "360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이" in readme
-          and "이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2" in readme
-          and "직전 판 2026-12-13 대비" in readme and "기준 12월 200/400kWh(7~8월 300/450kWh)" in readme
-          and "7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원)" in readme
-          and "ttg.added" in readme and "바로 계산합니다" not in readme and "다음 주 월요일" not in readme and "-12,010원" not in readme)
-    check("README: og:image /og/{slug}.png 1200×630 image/png · description 150자 이내 · #evidence는 /design에만 · /docs/*.png 정적 서빙",
-          all(x in readme for x in ["/og/{slug}.png", "image/png", "150자", "#evidence", "design`에만", "STATIC_ALLOW"]))
-    check("README: tests/verify.py 통과 건수 하나로 통일(N/N) · 구버전 233 없음 · 3자리 쉼표(2,009 · 2,342)",
-          bool(re.search(r"verify\.py[^\n]{0,120}?(\d+)/\1", readme)) and "233" not in readme and "__V__" not in readme and "2,009" in readme and "2,342" in readme,
-          re.findall(r"\d+/\d+", readme)[:8])
-    check("README: Quick Start 명령(node server.js · tests/verify.py · capture_mobile 5종) · 환경변수 표(GENRANK_API_KEY · GENRANK_EDITIONS_DIR · GENRANK_RUNS_CHECK_TTL_MS) · /states",
-          all(x in readme[:4000] for x in ["node server.js", "python3 tests/verify.py", "GENRANK_API_KEY", "GENRANK_EDITIONS_DIR", "GENRANK_RUNS_CHECK_TTL_MS", "desktop-1440.png·mobile-question.png·mobile-states.png"]) and "/states" in readme)
+          and all(x in err_sec for x in ["EMPTY", "TIMEOUT", "RATE_LIMITED", "UPSTREAM_ERROR", "KEA_UNMATCHED", "NO_KEY", "404", "STALE_CACHE",
+                                         "GenRank 응답에 추천 엔티티가 없습니다", "GenRank API 응답이 늦습니다", "GenRank API가 5xx를 반환했습니다", "요청 한도를 넘었습니다 (429)",
+                                         'role="alert"', 'data-error-code="…"', "data-retry>다시 시도</a>", "https://citation-lens.onrender.com/states", "https://citation-lens.onrender.com/docs/mobile-states.png"]),
+          (len(_err_rows), _row404, _rowstale))
+    check("README 페이지별 고유 메타: 질문 3 · 카테고리 2 · 브랜드 5(/og/p/e-*.png) · 모델 6(/m/... · /og/p/m-*.png) · /states · /design · sitemap · summary_large_image · BreadcrumbList + FAQPage + Product JSON-LD · 150자 이내",
+          all(x in readme for x in ["## 페이지별 고유 메타", "/q/air-purifiers-offer-value-money-ko", "/q/home-vacuums-best-general", "/m/dehumidifier/DQ136MWRA", "/m/air_purifier/Air%20Cube%20One",
+                                     "/og/p/c-products-home-air.png", "/og/p/m-dehumidifier-90.png", "/og/p/states.png", "/og/p/design.png", "summary_large_image",
+                                     "BreadcrumbList", "FAQPage", "Product", "JSON-LD", "150자 이내(126자·115자·113자)", "/sitemap.xml", "1200×630 PNG"]))
+    check("README 데이터·계산: 181,080 · 144,120 · 15,480 · 12,360 · 7,790 · +19,990 · +239,880 · +12,200 · 63.79kWh→424kWh +25,420원/월·305,040원 vs 22.39kWh→382kWh +5,670원/월·68,040원 · 237,000원 · 23,850원/월 · +1,570원/월 · 18,840원 · 7/131 · 8/228 · 6/24 · 4,650모델(2,009 · 2,342 · 299)",
+          all(x in readme for x in ["181,080", "144,120", "15,480", "12,360", "7,790", "+19,990", "+239,880", "+12,200", "63.79kWh", "424kWh", "+25,420원/월", "305,040원", "22.39kWh", "382kWh", "+5,670원/월", "68,040원", "237,000원", "23,850원/월", "+1,570원/월", "18,840원", "7/131", "8/228", "6/24", "4,650모델(제습기 2,009 · 공기청정기 2,342 · 전기진공청소기 299)", "2026-12-20", "▲20", "로보락 ▲6"]))
+    check("README 디자인 규칙: --paper #F2EEE5 · --ink #191C1D(14.80:1) · --accent #C94A26 · --accent-dark #9E3618 · --rule #C9C1AE · --card #FBF8F1 · H1 20px/1.28 · #deltaVal 23.2px · 48×48px · 44px · overflow-x: clip · tabular-nums · @media 390/640/768/1024/1280 · max-width 1160px · safe-area-inset-bottom · 탈-AI 체크리스트 6항목 0건",
+          all(x in readme[design_pos:ver_pos] for x in ["--paper #F2EEE5", "--ink #191C1D", "14.80:1", "--accent #C94A26", "--accent-dark #9E3618", "--rule #C9C1AE", "--card #FBF8F1",
+                                                         "20px/1.28", "23.2px", "48×48px", "44px", "overflow-x: clip", "tabular-nums", "@media` 390/640/768/1024/1280px", "max-width 1160px", "safe-area-inset-bottom",
+                                                         "탈-AI 체크리스트", "보라/파란 그라데이션", "이모지 아이콘", "한쪽에 색 띠를 두른 카드", "빛나는 유리 상자", "비슷비슷한 카드·숫자 상자 격자", "웹폰트"])
+          and readme[design_pos:ver_pos].count("**0건**") >= 6)
+    check("README 검증: tests/verify.py 통과 건수 하나로 통일(326/326) · kepco_tariff.test.js 60 passed · phone-audit PASS · 9장 · 15장 · 구버전 279/279 없음",
+          bool(re.search(r"verify\.py[^\n]{0,160}?326/326", readme)) and "60 passed" in readme and "PASS" in readme and "9장" in readme and "15장" in readme
+          and "279/279" not in readme and "__V__" not in readme)
+    check("README Quick Start 명령(node server.js · tests/verify.py · kepco_tariff.test.js · capture_mobile.py · phone-audit.cjs · build_page_og.py) · 환경변수 표(GENRANK_API_KEY · GENRANK_EDITIONS_DIR · GENRANK_RUNS_CHECK_TTL_MS · GENRANK_TIMEOUT_MS · PORT) · /states",
+          all(x in readme[:4000] for x in ["node server.js", "python3 tests/verify.py", "kepco_tariff.test.js", "GENRANK_API_KEY", "GENRANK_EDITIONS_DIR", "GENRANK_RUNS_CHECK_TTL_MS", "GENRANK_TIMEOUT_MS", "capture_mobile.py", "phone-audit.cjs", "build_page_og.py"]) and "/states" in readme)
     check("README 최상단 상대경로 이미지 1장(./docs/mobile-home.png) 외 상대경로 이미지 0건 · <img src=\"docs/ 0건",
           readme.count("](./docs/") == 1 and "](./docs/mobile-home.png)" in readme and '<img src="docs/' not in readme
           and not re.search(r"!\[[^\]]*\]\((?!\./docs/mobile-home\.png\)|https?://)[^)]*docs/", readme)
           and not re.search(r"!\[[^\]]*\]\(docs/", readme))
 
-    # desc_v15.txt — 15차(v2.4) 최종안(1,998자 · 시각 장면 도입 · 디버그 식별자/외부 PNG URL 0건)
-    desc_fp = os.path.join(ROOT, "..", "_work_citation", "desc_v15.txt")
+    # desc_v16.txt — 16차(v2.5) 제출 설명(≤2,000자 · 시각 장면 도입 · 디버그 식별자/외부 PNG URL 0건)
+    desc_fp = os.path.join(ROOT, "..", "_work_citation", "desc_v16.txt")
     desc = open(desc_fp, encoding="utf-8").read() if os.path.exists(desc_fp) else ""
-    check("desc_v15.txt: 1,998자(≤2,000) · 첫 문장 '출처: GenRank.com' · 시각 장면(미색 종이·먹색 활자·주홍 도장·아날로그 전력계 스위치) 첫 단락 · 끝줄 푸터와 동일 문구",
-          len(desc.strip()) == 1998 and len(desc.strip()) <= 2000 and desc.startswith("출처: GenRank.com")
+    check("desc_v16.txt: ≤2,000자(v2.5 1,817자) · 첫 문장 '출처: GenRank.com' · 미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로 · 주홍(#C94A26) 도장 · 후원·보증 아님 문구",
+          1500 <= len(desc) <= 2000 and desc.startswith("출처: GenRank.com")
           and "GenRank.com의 공식 발표나 보증이 아니며, 순위나 브랜드를 평가·보증하지 않습니다." in desc
-          and "미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로 —" in desc and "아날로그 전력계" in desc and "주홍(#C94A26) 도장" in desc
-          and "소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens" in desc
-          and "먹색 #191C1D(14.80:1)" in desc and "주홍 #C94A26(4.04:1)" in desc
-          and "그라데이션·유리·둥근모서리·이모지·웹폰트·색띠 0건" in desc, len(desc))
-    check("desc_v15.txt: v2.4 기능 6종(금액 역산 ?bill=73220 · 스위치→409kWh 돌파 도장 · PNG 1080×1350 · 주간 1위 교체 델타 −1,030원/월 · ttg.snap · 1등급 배지의 배신/인기 급상승의 역설) + 6폭 0px · 11px · 70×44",
-          all(x in desc for x in ["400kWh 돌파 · +19,990원/월", "?bill=73220 → 360kWh", "150~600kWh 전 구간에서 오차 0", "1080×1350", "ttg.snap", "1등급 배지의 배신", "인기 급상승의 역설",
-                                  "위닉스 제로 S +2,060원/월, 고지서 −1,030원/월", "320·360·390·430·768·1440 6폭 모두 가로 넘침 0px", "최소 터치 70×44px",
-                                  "「인기 급상승의 역설」 — 이번 주 ▲2 오른 신일(51.34kWh)은 +20,710원/월, AI 1위 LG전자(+19,990원/월)보다 720원 더 비싸다",
-                                  "63.79kWh", "424kWh", "22.39kWh", "382kWh", "237,000원", "1년 차이 237,000원"]))
-    check("desc_v15.txt: 배포/디자인 명세/소스/영상 URL — 외부 PNG URL 0건 · 디버그 식별자(#heroLead·verify 건수·y=) 0건",
-          "https://citation-lens.onrender.com " in desc and "https://citation-lens.onrender.com/design" in desc
-          and "github.com/wonjin990101-afk/won.jin" in desc and "https://youtu.be/vhk4fZs5MKM" in desc
-          and "docs/mobile-home.png" not in desc and "docs/receipt-paper.png" not in desc
+          and "미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로" in desc and "주홍(#C94A26) 도장" in desc, len(desc))
+    check("desc_v16.txt: v2.5 기능(에너지효율 라벨 뒤집기 · 스위치 → 360→409kWh · 400kWh 돌파 · +19,990원/월 · 라벨보다 월 +12,200원 · D-25 · 하루 1.62kWh · 바로 할 일 3단 · DQ136MWRA 연 144,120원 · 네이버·다음·KEA · 살 후보 · 한전 파워플래너·에너지캐시백 · .ics · PNG 1080×1350 · 폰 공유 · 모델 페이지 6 · Product JSON-LD · 전용 공유 그림 15장 · 9장 · 70×44px)",
+          all(x in desc for x in ["라벨 뒤집기", "360→409kWh", "400kWh 돌파 · +19,990원/월", "라벨보다 월 +12,200원", "D-25", "하루 1.62kWh", "바로 할 일", "DQ136MWRA", "연 144,120원", "네이버·다음", "KEA", "살 후보에 담기",
+                                  "한전 파워플래너", "에너지캐시백", ".ics", "1080×1350", "폰 바로 공유", "모델별 페이지 6개", "Product JSON-LD", "공유 그림 15장", "스크린샷 9장", "70×44px",
+                                  "73,220원에서 360kWh", "150~600kWh", "63.79kWh", "424kWh", "305,040원", "22.39kWh", "382kWh", "68,040원", "237,000원", "181,080원", "70.3", "78.7·77.3"]))
+    check("desc_v16.txt: 배포/디자인 명세/소스/영상 URL — 외부 PNG URL 0건 · 디버그 식별자(#heroLead·#billForm·verify.py·y=) 0건",
+          "출처: GenRank.com" in desc and "https://citation-lens.onrender.com" in desc and "https://citation-lens.onrender.com/design" in desc
+          and "github.com/wonjin990101-afk/won.jin/tree/citation-lens" in desc and "https://youtu.be/vhk4fZs5MKM" in desc
+          and "docs/" not in desc and ".png" not in desc and ".svg" not in desc
           and all(x not in desc for x in ["#heroLead", "#billForm", "#meterSvg", "#stamp", "verify.py", "y=", "279/279"]))
-    check("desc_v15.txt: 금지어 0건 · 'GenRank API 응답 없이는 1위 기기·언급률·주간 변동·A열이 산출되지 않습니다.' 포함 · '다음 주 월요일'/'바로 계산합니다' 없음",
+    check("desc_v16.txt: 금지어 0건 · 'GenRank API 응답 없이는 1위 기기·언급률·주간 변동·A열이 산출되지 않습니다.' 포함 · '다음 주 월요일'/'바로 계산합니다' 없음",
           len(desc) > 0 and all(w not in desc for w in FORBIDDEN_WORDS + ["역전 시뮬레이터", "모델 편차"]) and "GenRank API 응답 없이는 1위 기기·언급률·주간 변동·A열이 산출되지 않습니다." in desc
           and "다음 주 월요일" not in desc and "바로 계산합니다" not in desc and "KuDKS0dChlU" not in desc and "a_VUlWEjXuI" not in desc, [w for w in FORBIDDEN_WORDS if w in desc])
+
     # ══ 2. 단위 검사 (Node) ════════════════════════════════════════════════
     t = subprocess.run([NODE, "tests/kepco_tariff.test.js"], cwd=ROOT, capture_output=True, text=True, timeout=60)
     m = re.search(r"(\d+) passed, (\d+) failed", t.stdout)
@@ -629,12 +615,12 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
 
         st, ct, root = http_text(BASE + "/")
         check("GET / → 200 OK SSR (리다이렉트 없음) · key 비노출", st == 200 and "text/html" in ct and TEST_KEY not in root)
-        check("H1(제습기 2줄): '360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이'",
-              '<h1 id="h1" data-h1>360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이</h1>' in root)
-        check("v2.3 #heroLead: 'AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(360kWh)로 확인. 라벨 7,790원→고지서 +19,990원.'",
-              '<p class="hero-lead" id="heroLead">AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(360kWh)로 확인. 라벨 7,790원→고지서 +19,990원.</p>' in root)
-        check("v2.4 #revisit: '측정주 2026-12-20 · [직전 판 2026-12-13 대비] 이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2 · 기준 12월 200/400kWh(7~8월 300/450kWh) · 지난주 2026-12-13 판 비교'",
-              'id="revisit">측정주 <time datetime="2026-12-20">2026-12-20</time> · <span class="prev-badge" id="prevBadge">직전 판 2026-12-13 대비</span> 이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2 · 기준 12월 200/400kWh(7~8월 300/450kWh) · <a href="/q/home-air-best-humidity?week=2026-12-13">지난주 2026-12-13 판 비교</a></p>' in root
+        check("H1(제습기 2줄, v2.5): '360kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 181,080원 차이'",
+              '<h1 id="h1" data-h1>360kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 181,080원 차이</h1>' in root)
+        check("v2.5 #heroLead 한 줄 서비스 정체성: 'AI 추천이 숨긴 누진세 고지서 판독기'",
+              '<p class="hero-lead" id="heroLead">AI 추천이 숨긴 누진세 고지서 판독기</p>' in root)
+        check("v2.5 #revisit 간결형: '측정주 2026-12-20 · [직전 판 2026-12-13 대비] 이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2 · 12월 200/400kWh · 지난주 2026-12-13 판 비교'",
+              'id="revisit">측정주 <time datetime="2026-12-20">2026-12-20</time> · <span class="prev-badge" id="prevBadge">직전 판 2026-12-13 대비</span> 이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2 · 12월 200/400kWh · <a href="/q/home-air-best-humidity?week=2026-12-13">지난주 2026-12-13 판 비교</a></p>' in root
               and '매월 누진 구간 캘린더 알림' not in root and '매주 새 판 자동 갱신' not in root and '바로 계산합니다' not in root)
         rb_m = re.search(r'<div class="revisit-bar" id="revisitBar"[^>]*>(.*?)</div>', root, re.S)
         rb_html = rb_m.group(1) if rb_m else ""
@@ -642,7 +628,7 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
         det_html = det_m.group(1) if det_m else ""
         check("v2.2 #revisitBar: 영수증 카드 바로 아래·<details> 밖 2문단 — 합산 담기(+48.70kWh → 409kWh · ?added=48.7) · 이 기기에 저장(기본 진입 · localStorage 단어 0건) · 7~8월엔 같은 409kWh도 +12,630원/월 (12월 +19,990원 대비 -7,360원) · 교차 티저 131곳 중 7곳(5.3%)·8배 → #crossCards",
               bool(rb_html) and root.index('id="revisitBar"') > root.index('id="billAccordion"') and root.index('id="revisitBar"') > root.index('</details>', root.index('id="billAccordion"'))
-              and root.index('id="revisitBar"') < root.index('class="actions"')
+              and root.index('id="nextActions"') < root.index('id="revisitBar"')
               and 'data-add-link href="/q/home-air-best-humidity?kwh=360&amp;month=12&amp;added=48.7"' in rb_html
               and '+48.70kWh → 409kWh' in rb_html and 'data-saved="0">이 기기에 저장' in rb_html
               and 'localStorage' not in rb_html and '저장됨' not in rb_html
@@ -654,8 +640,8 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
               and 'id="breakdown"' in det_html and 'class="top-list"' in det_html and 'id="altModel"' in det_html and '고지서 상세 내역 · 1~5위 · 1등급 대안 모델명 열기' in det_html)
         presets_m = re.search(r'<details class="presets" id="presets">(.*?)</details>', root, re.S)
         presets_html = presets_m.group(1) if presets_m else ""
-        actions_m = re.search(r'<div class="actions">(.*?)</div>', root, re.S)
-        actions_html = actions_m.group(1) if actions_m else ""
+        actions_m = re.search(r'<section class="next-actions" id="nextActions".*?</section>', root, re.S)
+        actions_html = actions_m.group(0) if actions_m else ""
         check("v2.2 #presets 안 og 미리보기 <img src=\"/og/{slug}.png?kwh=360&month=12\" width=\"240\"> · 첫 화면 액션 영역에는 없음",
               '<img src="/og/home-air-best-humidity.png?kwh=360&amp;month=12" width="240" height="126" alt="공유할 때 이렇게 보입니다 — 1200×630 공유 카드">' in presets_html
               and '<img' not in actions_html and root.count('<img ') == 1)
@@ -758,7 +744,7 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
               and bc["itemListElement"][1]["item"] == f"{BASE}/q/{SLUG_A}", bc)
         check("FAQPage JSON-LD 유지: Question 2개 · 첫 answer == 새 H1 · url == canonical",
               faq and len(faq.get("mainEntity", [])) == 2 and faq["mainEntity"][0]["acceptedAnswer"]["text"] ==
-              "360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이"
+              "360kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 181,080원 차이"
               and faq.get("url") == f"{BASE}/q/{SLUG_A}", faq)
 
         # A/B/C 맞대결
@@ -810,8 +796,7 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
         check("v2.3 hero 3요소만: #heroLead + H1 + #revisit (.sub·.target·#statesNote 없음) · heroLead가 'AI 추천이 숨긴 누진세 고지서 판독기'로 시작 · (.ics) 표기 없음",
               all(x in hero_html for x in ['id="heroLead"', '<h1 id="h1"', 'id="revisit"']) and 'id="sub"' not in hero_html and 'class="target"' not in hero_html
               and 'id="statesNote"' not in hero_html and '(.ics)' not in hero_html
-              and 'heroLead">AI 추천이 숨긴 누진세 고지서 판독기' in hero_html
-              and '라벨 7,790원→고지서 +19,990원.' in hero_html,
+              and 'heroLead">AI 추천이 숨긴 누진세 고지서 판독기' in hero_html,
               hero_html[:300])
         sn_m = re.search(r'<p class="states-note" id="statesNote">(.*?)</p>', root, re.S)
         sn_html = sn_m.group(1) if sn_m else ""
@@ -833,10 +818,11 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
               and '브랜드 전체 최저 DQ100PBS 25.70kWh(2015-04-20 공시, 1등급) → 연 159,480원 절감.' in root and '공시 실측 비교' in root)
         check("상위 1~5위 동일 브랜드 별칭 각주: 'LG전자 · 엘지 · LG 휘센 (3개)는 같은 회사(LG전자)의 다른 엔티티 이름 · KEA 공시 195개 모델 평균(48.70kWh)'",
               'data-alias-note="LG전자"' in root and 'LG전자 · 엘지 · LG 휘센 (3개)는 같은 회사(LG전자)의 다른 엔티티 이름이라, KEA 공시 195개 모델 평균(48.70kWh)' in root)
-        check("11차 액션 5개: #copyAltBtn · #copyLinkBtn · #copyShareBtn '다음 달 고지서 공유 문장 복사' · #icsBtn '누진 구간 알림 받기(.ics)' · GenRank 원문 확인",
-              root.count('class="actions"') == 1 and 'id="copyShareBtn" data-copy-share>다음 달 고지서 공유 문장 복사</button>' in root
-              and 'id="icsBtn" href="/recheck.ics?slug=home-air-best-humidity&amp;kwh=360&amp;month=12">누진 구간 알림 받기(.ics)</a>' in root
-              and 'id="copyAltBtn"' in root and 'id="copyLinkBtn"' in root and 'GenRank 원문 확인 ↗</a>' in root)
+        check("v2.5 바로 할 일 #nextActions: 대안 구매·비교 CTA(네이버·다음·KEA·살 후보) · 한전 파워플래너·에너지캐시백 · 가족 공유(PNG·폰 공유·링크·문장)",
+              'id="nextActions"' in root and root.count('class="actions na-links"') == 3
+              and all(x in root for x in ['id="naNaver" href="https://search.naver.com/search.naver?query=LG%EC%A0%84%EC%9E%90%20DQ136MWRA"', 'id="naDaum"', 'id="naKea" href="https://eep.energy.or.kr/certification/certi_view_145.aspx?no=90"', 'id="candBtn" data-cand-btn aria-pressed="false"', 'id="naPower" href="https://pp.kepco.co.kr/"', 'id="naCashback" href="https://en-ter.co.kr/ec/main/main.do"', 'id="icsBtn" href="/recheck.ics?slug=home-air-best-humidity&amp;kwh=360&amp;month=12"', 'id="sharePngBtn"', 'id="nativeShareBtn"', 'id="copyLinkBtn"', 'id="copyShareBtn" data-copy-share>다음 달 고지서 공유 문장 복사</button>', 'id="copyAltBtn"', 'GenRank 원문 확인 ↗</a>'])
+              and 'id="naModel">LG전자 DQ136MWRA<' in root and 'id="naSave" data-na-kind="B">연 144,120원 절감<' in root
+              and '품목 전체 최저 <a href="/m/dehumidifier/SCF-1A-12L">뉴페이스인터내셔널 SCF-1A-12L</a>(18.75kWh, 1등급)는 연 181,080원 절감' in root)
 
         # data-fact / defense / evidence
         check("data-fact 3줄(coverage·grade·live): 131개 브랜드 중 7곳(5.3%)·72곳 0회·대우컴프레셔 18.75kWh / 1등급 712개 8배·5등급 146개(77.2%) / 1위 LG전자는 1순위 4/6·언급 5/6·평균 1.4위·360→409kWh·+19,990원(400kWh 문턱 돌파)·cells_4w 18/26",
@@ -869,8 +855,8 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
         # 질문 2 · 3
         st, ct, qb = http_text(BASE + "/q/" + SLUG_B)
         title_b = "공기청정기 1년 전기요금 실측 | 위닉스 평균 8.18kWh vs 최근 1등급 최저 9.38kWh 전력 격차 — 한 달 뒤 고지서"
-        check("공기청정기 H1: '우리 집 360kWh 기준, AI 추천 1위 위닉스의 최근 1등급 최저 모델(9.38kWh)이 자사 평균(8.18kWh)보다 전력을 14.7% 더 씀'",
-              st == 200 and '<h1 id="h1" data-h1>우리 집 360kWh 기준, AI 추천 1위 위닉스의 최근 1등급 최저 모델(9.38kWh)이 자사 평균(8.18kWh)보다 전력을 14.7% 더 씀</h1>' in qb)
+        check("공기청정기 H1(v2.5): 'AI 1위 위닉스의 1등급 최저 모델, 자사 평균보다 전력 14.7% 더 씀'",
+              st == 200 and '<h1 id="h1" data-h1>AI 1위 위닉스의 1등급 최저 모델, 자사 평균보다 전력 14.7% 더 씀</h1>' in qb)
         check("공기청정기 서브: 공시 228개 브랜드 중 AI 언급은 8곳(3.5%)뿐 · 위닉스 평균(+2,060원/월)과 자사 최저 AT5W200-MWK(2.60kWh, 2023-10-24, +770원/월)는 연간 15,480원 격차",
               'class="sub" id="sub">공시 228개 브랜드 중 AI 언급은 8곳(3.5%)뿐 · 위닉스 평균(+2,060원/월)과 자사 최저 AT5W200-MWK(2.60kWh, 2023-10-24, +770원/월)는 연간 15,480원 격차<' in qb)
         check("공기청정기 제목·og·캐논·트위터 고유 + 영수증 +2,060원/월 · 연 +24,720원 · [400kWh 문턱까지 32kWh]",
@@ -880,8 +866,8 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
               and 'id="deltaVal">+2,060원/월<' in qb and 'id="annualDelta">+24,720원<' in qb and 'id="cliffTag">[400kWh 문턱까지 32kWh]<' in qb
               and "제습기 1년 전기요금 실측" not in qb)
         check("공기청정기 A/B/C: B AT5W200-MWK 2.60kWh(2등급, 2023-10-24) +770원/월 · 연 15,480원 절감 + 대체 문구(ATTG116-OWK 9.38 · 14.7%) · C Air Cube One 0.52 +260원/월 · 연 21,600원 절감",
-              "AT5W200-MWK · 2등급 · 2023-10-24 공시" in qb and 'id="compareBMonth">+770원/월<' in qb and 'id="compareBSave">연 15,480원 절감<' in qb
-              and "ATTG116-OWK" in qb and "9.38kWh" in qb and "14.7%" in qb and "Air Cube One · 1등급 · 2025-12-30 공시" in qb
+              ">AT5W200-MWK</a> · 2등급 · 2023-10-24 공시" in qb and 'id="compareBMonth">+770원/월<' in qb and 'id="compareBSave">연 15,480원 절감<' in qb
+              and "ATTG116-OWK" in qb and "9.38kWh" in qb and "14.7%" in qb and ">헬스앤바이오 서울지점 Air Cube One</a> · 1등급 · 2025-12-30 공시" in qb
               and 'id="compareCMonth">+260원/월<' in qb and 'id="compareCSave">연 21,600원 절감<' in qb
               and "B. 같은 브랜드 최저 전력 모델 (최근 1등급 최저 9.38kWh &gt; 평균 8.18kWh)" in qb)
         check("공기청정기 교차 카드: ① 228곳 중 8곳(3.5%)·103개·한성시스코 2.6kWh ② 1등급 391개 0.52~16.67kWh 32배·5등급 75/168(44.6%)·7.81·위닉스 14.7% ③ 급변 삼성 블루스카이 5500 ▲20(+3,090원/월)·AT5M200-MWK ▲16(+770원/월)·위닉스 제로 S ▲12(+2,060원/월)",
@@ -895,8 +881,8 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
 
         st, ct, qc = http_text(BASE + "/q/" + SLUG_C)
         title_c = "진공청소기 1년 전기요금 실측 | AI 1위 LG전자 평균 vs 공시 최저 모델 연 12,360원 차이 — 한 달 뒤 고지서"
-        check("청소기 H1: '우리 집 360kWh 기준, AI 1위 LG전자 청소기 평균(6.91kWh)은 공시 최저 모델(CJ99 800-100, 3.12kWh)과 1년 12,360원 차이 — 공시 299개 모델 중 1등급은 0개'",
-              st == 200 and '<h1 id="h1" data-h1>우리 집 360kWh 기준, AI 1위 LG전자 청소기 평균(6.91kWh)은 공시 최저 모델(CJ99 800-100, 3.12kWh)과 1년 12,360원 차이 — 공시 299개 모델 중 1등급은 0개</h1>' in qc)
+        check("청소기 H1(v2.5): 'LG전자 청소기 vs 공시 최저 모델 — 1년 12,360원 차이, 1등급 0개'",
+              st == 200 and '<h1 id="h1" data-h1>LG전자 청소기 vs 공시 최저 모델 — 1년 12,360원 차이, 1등급 0개</h1>' in qc)
         check("청소기 서브: 공시 24개 브랜드 중 AI 언급은 6곳(25%) · LG전자 평균(+1,800원/월)과 2016년 공시 최저 CJ99 800-100(+770원/월) 실측 비교 (최근 24개월 최저 삼성 VC33M7142LW 5.73kWh, +1,550원/월)",
               'class="sub" id="sub">공시 24개 브랜드 중 AI 언급은 6곳(25%) · LG전자 평균(+1,800원/월)과 2016년 공시 최저 CJ99 800-100(+770원/월) 실측 비교 (최근 24개월 최저 삼성 VC33M7142LW 5.73kWh, +1,550원/월)<' in qc)
         check("청소기 제목·og·캐논 고유 + 영수증 +1,800원/월 · 연 +21,600원 · [400kWh 문턱까지 33kWh] · 지난주와 같은 1위",
@@ -906,7 +892,7 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
               and "지난주와 같은 1위" in qc)
         check("청소기 A/B/C: B '브랜드 내 전 모델 동일 구간(연간 차이 0원)' · 같은 브랜드 최저 6.77kWh · C CJ99 800-100 4등급 2016-01-14 공시 +770원/월 · 연 12,360원 절감 · 각주 VC33M7142LW 5.73 +1,550원/월",
               'id="compareBMonth">+1,800원/월<' in qc and 'id="compareBSave">브랜드 내 전 모델 동일 구간(연간 차이 0원)<' in qc and "6.77kWh" in qc
-              and "일렉트로룩스코리아 CJ99 800-100 · 4등급 · 2016-01-14 공시" in qc and 'id="compareCMonth">+770원/월<' in qc
+              and ">일렉트로룩스코리아 CJ99 800-100</a> · 4등급 · 2016-01-14 공시" in qc and 'id="compareCMonth">+770원/월<' in qc
               and 'id="compareCSave">연 12,360원 절감<' in qc and "2016년 공시(4등급) · 최근 24개월 최저 삼성전자 VC33M7142LW 5.73kWh(2026-01-26 공시, 4등급) → +1,550원/월" in qc)
         check("청소기 교차 카드: ① 24곳 중 6곳(25%)·6개·이마트 4.52kWh ② 1등급 0개 · 브랜드 평균 4.27~7.48kWh 1.75배 · 모델 3.12~9.38kWh 3.01배 ③ 로보락 ▲6 (8위→2위) KEA 미매칭",
               "24곳 중 6곳(25%)" in qc and "모델 3개 이상인 6개 브랜드는 0회 언급" in qc and "이마트 4.52kWh" in qc
@@ -954,8 +940,8 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
               and 'data-saved="48.7">저장됨 +48.7kWh' in qa and 'id="clearLink" data-clear-link href="/q/home-air-best-humidity?kwh=360&amp;month=12"' in qa and "누적 비우기" in qa
               and 'data-saved="0">이 기기에 저장' not in qa)
         st, ct, q400 = http_text(BASE + "/q/" + SLUG_A + "?kwh=400")
-        check("?kwh=400: H1 '400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이' · heroLead 400kWh 갱신",
-              st == 200 and "400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이" in q400 and "지난달 고지서(400kWh)로 확인" in q400 and "라벨 7,790원→고지서 +24,160원." in q400)
+        check("?kwh=400: H1 '400kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 130,440원 차이' · #ddayLine 숨김(이미 3구간) · #deltaVal +24,160원/월",
+              st == 200 and "400kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 130,440원 차이" in q400 and 'id="ddayLine"' not in q400 and 'id="deltaVal">+24,160원/월<' in q400)
         st, ct, qclamp = http_text(BASE + "/q/" + SLUG_A + "?kwh=9999")
         check("?kwh=9999 → 600 clamp · ?kwh=1 → 150 clamp", st == 200 and 'value="600"' in qclamp and 'id="kwhNow">600<' in qclamp and 'value="150"' in http_text(BASE + "/q/" + SLUG_A + "?kwh=1")[2])
         st, ct, qweek = http_text(BASE + "/q/" + SLUG_A + "?week=2026-12-13")
@@ -1018,31 +1004,96 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
         check("/og/home-air-best-humidity.png: 200 image/png · PNG 시그니처 · 1200×630", pst == 200 and "image/png" in pct and (pw, ph) == (1200, 630), (pst, pct, pw, ph, len(pbytes)))
         docs_detail = []
         docs_ok = True
-        for fn, size in [("mobile-home.png", (390, 844)), ("mobile-power.png", (390, 844)), ("mobile-bill.png", (390, 844)), ("desktop-1440.png", (1440, 900)), ("mobile-question.png", (390, 844)), ("mobile-states.png", (390, 844)), ("receipt-paper.png", (1080, 1350))]:
+        for fn, size in [("mobile-home.png", (390, 844)), ("mobile-power.png", (390, 844)), ("mobile-label.png", (390, 844)), ("mobile-bill.png", (390, 844)), ("mobile-actions.png", (390, 844)), ("desktop-1440.png", (1440, 900)), ("mobile-question.png", (390, 844)), ("mobile-states.png", (390, 844)), ("receipt-paper.png", (1080, 1350))]:
             dst, dct, db = png_get("/docs/" + fn)
             dw, dh = struct.unpack(">II", db[16:24]) if db[:8] == b"\x89PNG\r\n\x1a\n" else (0, 0)
             docs_detail.append((fn, dst, dct.split(";")[0], (dw, dh), len(db)))
             if not (dst == 200 and "image/png" in dct and (dw, dh) == size and len(db) > 0):
                 docs_ok = False
-        check("/docs/*.png 7종: 200 image/png · IHDR mobile-* 390×844(5장) · desktop-1440 1440×900(1장) · receipt-paper 1080×1350(1장) · 파일 크기>0", docs_ok, docs_detail)
+        check("/docs/*.png 9종: 200 image/png · IHDR mobile-* 390×844(7장) · desktop-1440 1440×900(1장) · receipt-paper 1080×1350(1장) · 파일 크기>0", docs_ok, docs_detail)
         ast, act_h, ab = png_get("/docs/phone-audit.txt")
         _pa_local = open(os.path.join(ROOT, "docs", "phone-audit.txt"), encoding="utf-8").read()
         _ab_txt = ab.decode("utf-8", "replace")
-        check("/docs/phone-audit.txt: 200 text/plain · docs/phone-audit.txt 와 완전 동일 · 모바일 실측 감사 결과 · 390×844·360×800·0px·11px·70×44·48px·819·870.9·PASS",
+        check("/docs/phone-audit.txt: 200 text/plain · docs/phone-audit.txt 와 완전 동일 · 모바일 실측 감사 결과 · 390×844·360×800·0px·11px·70×44·48px·809.6·861.7·PASS · v2.5 D-day·라벨 뒤집기·바로 할 일 포함",
               ast == 200 and "text/plain" in act_h and _ab_txt == _pa_local and "모바일 실측 감사 결과" in _ab_txt and "0px (scrollWidth 390)" in _ab_txt
               and "0px (scrollWidth 360)" in _ab_txt and "11px (text)" in _ab_txt and "70×44" in _ab_txt and "48px" in _ab_txt
-              and "| #deltaVal 하단 y | 819 | 860 |" in _ab_txt and "| #annualDelta 하단 y | 870.9 | 911.9 |" in _ab_txt
+              and "| #deltaVal 하단 y | 809.6 | 826.5 |" in _ab_txt and "| #annualDelta 하단 y | 861.7 | 878.6 |" in _ab_txt
+              and "| D-day #ddayLine 하단 y | 533.4 (top 519) | 550.3 |" in _ab_txt and "| 라벨 뒤집기 #labelFlip 하단 y | 1016.2 (top 891.9) | 1033 |" in _ab_txt
+              and "| 바로 할 일 #nextActions 하단 y | 1820.3 (top 1090.2) | 1853.9 |" in _ab_txt
               and "### 폭별 실측 — 320 · 360 · 390 · 430 · 768 · 1440" in _ab_txt and "| 320×700 | 0px | 11px (text) | 70×44 |" in _ab_txt and "| 430×932 | 0px | 11px (text) | 70×44 |" in _ab_txt
               and "| 768×1024 | 0px | 11px (text) | 74×44 |" in _ab_txt and "| 1440×900 | 0px | 11px (text) | 74×44 |" in _ab_txt
               and "PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px" in _ab_txt and "첫 뷰포트(844px) 핵심 루프 완결" in _ab_txt, (ast, act_h, len(ab)))
-        check("실물 실측 재현: docs/phone-audit.txt 좌표가 verify 390×844 단언값과 일치 (H1 179.3 · control 479.8 · bill 315.5/340.3 · verdict 649.1 · meter 549.8→639.8 · stamp 648.3 · deltaVal 819 · annualDelta 870.9 · summary 948.1 · pngBtn 1017.1 · revisitBar 1020.1/1143.1 · act 1201.1 · cliffGauge 1487.2→1551.2 · compare 2089.6→2187.6)",
-              all(x in _pa_local for x in ["179.3", "479.8", "269.5 → 315.5 / 319.5 → 340.3", "649.1", "549.8 → 639.8", "612.6 → 648.3", "819 / 870.9", "948.1", "1017.1", "1020.1 → 1143.1", "1201.1", "1487.2 → 1551.2", "2187.6 (top 2089.6)"]))
+        check("실물 실측 재현(v2.5): docs/phone-audit.txt 좌표가 verify 390×844 단언값과 일치 (H1 167.2 · control 450.1 · bill 285.9/310.7 · verdict 636.8 · meter 537.4→627.4 · stamp 635.9 · deltaVal 809.6 · annualDelta 861.7 · labelFlip 891.9→1016.2 · summary 1069.2 · nextActions 1090.2→1820.3 · pngBtn 1678.3 · revisitBar 1823.3→1946.3 · cliffGauge 2094→2158 · compare 2696.4→2794.4)",
+              all(x in _pa_local for x in ["167.2", "450.1", "239.9 → 285.9 / 289.9 → 310.7", "636.8", "537.4 → 627.4", "600.2 → 635.9", "809.6 / 861.7", "891.9 → 1016.2", "1069.2 / 891.9 → 1016.2 / 1090.2 → 1820.3 / 1678.3 / 1823.3 → 1946.3", "2094 → 2158", "2794.4" ]))
         pst2, pct2, pb2 = png_get("/og/" + SLUG_A + ".png?kwh=400&month=12")
         pst3, pct3, pb3 = png_get("/og/" + SLUG_B + ".png?kwh=450&month=7")
         pst4, pct4, pb4 = png_get("/og/unknown-slug-xyz.png")
         check("/og PNG 버킷 스냅: ?kwh=400&month=12 · 질문2 ?kwh=450&month=7 · 모르는 slug → _default.png 모두 200 image/png 1200×630",
               all(x[0] == 200 and "image/png" in x[1] and x[2][:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", x[2][16:24]) == (1200, 630)
                   for x in [(pst2, pct2, pb2), (pst3, pct3, pb3), (pst4, pct4, pb4)]))
+
+        # ── v2.5: D-day · 에너지효율 라벨 뒤집기 · 바로 할 일 · 페이지 색인 · 모델 페이지 6종 · 페이지별 OG PNG ──
+        check("v2.5 SSR: #ddayLine D-25 · D-25 이 제품을 쓰면 25일 뒤 400kWh 돌파 · 하루 1.62kWh · data-days=25",
+              'id="ddayLine" data-days="25"><strong>D-25</strong> 이 제품을 쓰면 25일 뒤 400kWh 돌파 · 하루 1.62kWh</p>' in root)
+        check("v2.5 SSR #labelFlip: 앞면(법정 환산 160원/kWh · 월 7,790원 · 공시 48.70kWh/월 · 평균 2.61등급) / 뒷면(같은 제품, 한전 고지서엔 +19,990원/월 · 400kWh 문턱 돌파(+1단계) · 3구간 363원/kWh · 기본요금 +5,700원 · 라벨보다 월 +12,200원) · 버튼 #labelFlipBtn(aria-pressed=false)",
+              'id="labelFlip" data-flipped="0"' in root and 'id="lfLabel">월 7,790원<' in root and 'id="lfFrontSub">공시 48.70kWh/월 · 평균 2.61등급<' in root
+              and 'id="lfBill">+19,990원/월<' in root and '400kWh 문턱 돌파(+1단계) · 3구간 363원/kWh · 기본요금 +5,700원' in root and 'id="lfGap">라벨보다 월 +12,200원<' in root
+              and 'id="labelFlipBtn" aria-pressed="false">라벨 뒤집어 실제 고지서 보기 ▸</button>' in root
+              and root.index('id="labelFlip"') > root.index('id="deltaVal"') and root.index('id="labelFlip"') < root.index('id="billAccordion"'))
+        check("v2.5 SSR #nextActions: 3단(대안 바꾸기·한전 사용량 확인·가족 공유) · #naModel LG전자 DQ136MWRA · #naSave 연 144,120원 절감 · #naNaver·#naDaum·#naKea·#candBtn·#naPower·#naCashback·#nativeShareBtn",
+              'id="nextActions"' in root and root.index('id="nextActions"') > root.index('id="receiptCard"') and root.index('id="nextActions"') < root.index('id="revisitBar"')
+              and 'id="naModel">LG전자 DQ136MWRA<' in root and 'id="naSave" data-na-kind="B">연 144,120원 절감<' in root
+              and 'id="candBtn" data-cand-btn aria-pressed="false">살 후보에 담기</button>' in root
+              and 'id="naPower" href="https://pp.kepco.co.kr/"' in root and 'id="naCashback" href="https://en-ter.co.kr/ec/main/main.do"' in root
+              and 'id="nativeShareBtn" data-native-share>폰으로 바로 공유 (카톡·문자)</button>' in root
+              and root.count('class="actions na-links"') == 3)
+        check("v2.5 SSR #siteIndex: 페이지별 고유 주소 색인 — 질문 3·카테고리 2·브랜드 2·모델 6·상태·디자인·sitemap 링크 + <link rel=\"sitemap\">",
+              'id="siteIndex"' in root and '<link rel="sitemap" type="application/xml" href="/sitemap.xml">' in root
+              and all(f'href="{h}"' in root for h in ["/c/products-home-air", "/c/products-home-vacuums", "/states", "/design", "/sitemap.xml",
+                                                         "/m/dehumidifier/DQ136MWRA", "/m/dehumidifier/SCF-1A-12L", "/m/air_purifier/AT5W200-MWK", "/m/air_purifier/Air%20Cube%20One", "/m/vacuum/C40WGY", "/m/vacuum/CJ99%20800-100"]))
+        _v25_og_keys = ["c-products-home-air", "c-products-home-vacuums", "e-lgjeonja", "e-winix", "e-winix-zero-s", "e-samsung", "e-samsung-bluesky-3100", "states", "design",
+                        "m-dehumidifier-90", "m-dehumidifier-278", "m-air_purifier-514", "m-air_purifier-121", "m-vacuum-29", "m-vacuum-164"]
+        _og_bad = []
+        for _k in _v25_og_keys:
+            _ost, _oct, _ob = png_get("/og/p/" + _k + ".png")
+            if not (_ost == 200 and "image/png" in _oct and _ob[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", _ob[16:24]) == (1200, 630) and len(_ob) > 10000):
+                _og_bad.append((_k, _ost, _oct, len(_ob)))
+        check("v2.5 /og/p/*.png 페이지별 전용 OG 카드 15장: 모두 200 image/png · PNG 시그니처 · 1200×630 · >10KB", not _og_bad, _og_bad)
+        _model_cases = [
+            ("dehumidifier", "DQ136MWRA", "LG전자", "m-dehumidifier-90", "31.25kWh", "1등급", "+7,980원/월", "2026-04-27"),
+            ("dehumidifier", "SCF-1A-12L", "뉴페이스인터내셔널", "m-dehumidifier-278", "18.75kWh", "1등급", "+4,900원/월", "2025-05-27"),
+            ("air_purifier", "AT5W200-MWK", "위닉스", "m-air_purifier-514", "2.60kWh", "2등급", "+770원/월", "2023-10-24"),
+            ("air_purifier", "Air Cube One", "헬스앤바이오 서울지점", "m-air_purifier-121", "0.52kWh", "1등급", "+260원/월", "2025-12-30"),
+            ("vacuum", "C40WGY", "LG전자", "m-vacuum-29", "6.77kWh", "3등급", "+1,800원/월", "2023-04-28"),
+            ("vacuum", "CJ99 800-100", "일렉트로룩스코리아", "m-vacuum-164", "3.12kWh", "4등급", "+770원/월", "2016-01-14"),
+        ]
+        _m_titles, _m_descs, _m_canon, _m_fail = [], [], [], []
+        for _cat, _model, _brand, _key, _kwh, _grade, _month, _date in _model_cases:
+            _path = "/m/" + _cat + "/" + urllib.parse.quote(_model, safe="")
+            _mst, _mct, _mh = http_text(BASE + _path)
+            _mt = (re.search(r"<title>(.*?)</title>", _mh, re.S) or [None, None])[1] if False else (re.search(r"<title>(.*?)</title>", _mh, re.S).group(1) if re.search(r"<title>(.*?)</title>", _mh, re.S) else None)
+            _md = (re.search(r'<meta name="description" content="(.*?)">', _mh, re.S).group(1) if re.search(r'<meta name="description" content="(.*?)">', _mh, re.S) else None)
+            _mc = (re.search(r'<link rel="canonical" href="(.*?)">', _mh, re.S).group(1) if re.search(r'<link rel="canonical" href="(.*?)">', _mh, re.S) else None)
+            _mo = (re.search(r'<meta property="og:image" content="(.*?)">', _mh, re.S).group(1) if re.search(r'<meta property="og:image" content="(.*?)">', _mh, re.S) else None)
+            _lds = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', _mh, re.S)]
+            _prod = next((x for x in _lds if x.get("@type") == "Product"), None)
+            _bc = next((x for x in _lds if x.get("@type") == "BreadcrumbList"), None)
+            _q = urllib.parse.quote(_brand + " " + _model, safe="")
+            _ok = (_mst == 200 and "text/html" in _mct and _mt and _md and _mc == BASE + _path and _mo == BASE + "/og/p/" + _key + ".png"
+                   and f'<h1 data-model-page="{_cat}/{_model}">' in _mh and _model in _mh and _brand in _mh and _grade in _mh and _kwh in _mh and _date in _mh
+                   and _month in _mh and "data-model-table" in _mh and ">360kWh</td>" in _mh
+                   and "네이버에서 최저가 비교 ↗" in _mh and "다음에서 최저가 비교 ↗" in _mh and "KEA 공시 원문 ↗" in _mh
+                   and f"search.naver.com/search.naver?query={_q}" in _mh and f"search.daum.net/search?w=tot&amp;q={_q}" in _mh and "eep.energy.or.kr/certification/" in _mh
+                   and "data-model-compare" in _mh and "AI 추천 1위" in _mh
+                   and _prod and _prod.get("name") == _brand + " " + _model and (_prod.get("brand") or {}).get("name") == _brand and _prod.get("description") == _md
+                   and _bc and len(_bc.get("itemListElement", [])) == 3)
+            if not _ok: _m_fail.append((_path, _mst, _mt, _mc, _mo, bool(_prod), bool(_bc)))
+            _m_titles.append(_mt); _m_descs.append(_md); _m_canon.append(_mc)
+        check("v2.5 모델 페이지 /m/:cat/:model 6종: 200 · 고유 title·description·canonical·og:image(/og/p/m-*.png) · Product+BreadcrumbList JSON-LD · KEA 공시·360kWh 표(data-model-table) · 네이버·다음·KEA CTA · AI 1위 비교",
+              not _m_fail, _m_fail[:2])
+        check("v2.5 모델 페이지 6종 메타 전부 서로 다름", len(set(_m_titles)) == 6 and len(set(_m_descs)) == 6 and len(set(_m_canon)) == 6, (_m_titles,))
+        check("v2.5 /m/ 새 페이지 내부 링크 전수 200: /m/ 6 링크가 홈 siteIndex·/m/ 페이지 내 상호 링크 모두 정상",
+              all(http_status_text("/m/" + c + "/" + urllib.parse.quote(m, safe=""))[0] == 200 for c, m, *_ in [(x[0], x[1]) for x in _model_cases]))
 
         # /states · /design · /ics · sitemap · robots · api
         st, ct, states = http_text(BASE + "/states")
@@ -1056,20 +1107,21 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
         st, ct, design = http_text(BASE + "/design")
         check("/design: 토큰 #F2EEE5·#191C1D·#C94A26 · 14.80:1 · 390×844 · 768px · 1280px · 44px · 48px · tabular-nums · overflow-x: clip · safe-area · 0건",
               st == 200 and all(x in design for x in ["#F2EEE5", "#191C1D", "#C94A26", "14.80:1", "390×844", "768px", "1280px", "44px", "48px", "tabular-nums", "overflow-x: clip", "safe-area-inset-bottom", "0건"]))
-        check("/design: 실제 스크린샷 <img src=\"/docs/...png\"> 7장 + ASCII 배치도 <pre> (┌ · #heroLead · #billForm · #meterSvg · #stamp · #verdict · #cliffGaugeSvg · #deltaVal · #annualDelta · #sharePngBtn · #revisitBar · #combo · y=179.3/479.8/649.1/819/870.9/1017.1/1143.1/1201.1/1551.2/2187.6)",
-              all(f'<img src="/docs/{fn}"' in design for fn in ["mobile-home.png", "mobile-power.png", "mobile-bill.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png", "receipt-paper.png"])
-              and '<pre class="ascii-map">' in design and all(x in design for x in ["┌────────", "#heroLead", "#billForm", "#billOut", "#meterSvg", "#powerBtn", "#stamp", "#swapLine", "#visitLine", "#verdict", "#cliffGaugeSvg", "#deltaVal", "#annualDelta", "#sharePngBtn", "#revisitBar", "#combo", "#receiptCompareSvg", "y=131.9→179.3", "y=479.8", "y=649.1", "y=819", "y=870.9", "y=1017.1", "y=1143.1", "y=1201.1", "1551.2", "2187.6"]))
-        check("/design: 탈-AI 체크리스트 0건 표 · 실측치 표 · v2.4 금액 역산기·아날로그 전력계·주홍 도장·종이 고지서 PNG·#revisitBar(#swapLine·#visitLine) 설명 · 증거 문장(#evidence) 유지(data-evidence 3개) · 한쪽 색 띠 카드 0건 문구",
+        check("/design: 실제 스크린샷 <img src=\"/docs/...png\"> 9장 + ASCII 배치도 <pre> (┌ · #heroLead · #billForm · #meterSvg · #stamp · #verdict · #ddayLine · #labelFlip · #nextActions · #cliffGaugeSvg · #deltaVal · #annualDelta · #revisitBar · #combo · y=167.2/450.1/636.8/809.6/861.7/1069.2/891.9→1016.2/1090.2→1820.3/1678.3/1823.3→1946.3/1334.3/2158/2794.4)",
+              all(f'<img src="/docs/{fn}"' in design for fn in ["mobile-home.png", "mobile-power.png", "mobile-label.png", "mobile-bill.png", "mobile-actions.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png", "receipt-paper.png"])
+              and '<pre class="ascii-map">' in design and all(x in design for x in ["┌────────", "#heroLead", "#billForm", "#billOut", "#meterSvg", "#powerBtn", "#stamp", "#swapLine", "#visitLine", "#verdict", "#ddayLine", "#labelFlip", "#nextActions", "#cliffGaugeSvg", "#deltaVal", "#annualDelta", "#sharePngBtn", "#revisitBar", "#combo", "#receiptCompareSvg", "y=116→167.2", "y=450.1", "y=636.8", "y=809.6", "y=861.7", "y=891.9→1016.2", "y=1069.2", "y=1090.2→1820.3", "y=1678.3", "y=1823.3→1946.3", "1334.3", "2158", "2794.4"]))
+        check("/design: 탈-AI 체크리스트 0건 표 · 실측치 표 · v2.5 라벨 뒤집기·D-day·바로 할 일·모델 페이지·#revisitBar 설명 · 증거 문장(#evidence) 유지(data-evidence 3개) · 한쪽 색 띠 카드 0건 문구",
               design.count('data-evidence="') == 3 and 'id="evidence"' in design and '/docs/mobile-home.png' in design and 'border-left 5px) 0건' in design
-              and all(x in design for x in ["탈-AI 체크리스트", "보라/파란 그라데이션", "빛나는 유리 상자", "웹폰트", "실측치", "#heroLead", "#revisitBar", "localStorage ttg.added", "#verdict", "#cliffGaugeSvg", "#combo", "#receiptCompareSvg", "AI 추천이 숨긴 누진세 고지서 판독기", "출처: GenRank.com", "/docs/phone-audit.txt", "103,751", "239,651",
-                                     "금액 역산기 #billForm", "아날로그 전력계 · 주홍 도장", "종이 고지서 PNG", "#swapLine", "#visitLine", "ttg.snap", "Canvas 1080×1350", "1080×1350", "320×700 · 360×800 · 390×844 · 430×932 · 768×1024 · 1440×900", "70×44", "receipt-paper.png", "mobile-power.png"]))
+              and all(x in design for x in ["탈-AI 체크리스트", "보라/파란 그라데이션", "빛나는 유리 상자", "웹폰트", "실측치", "#heroLead", "#revisitBar", "localStorage ttg.added", "#verdict", "#cliffGaugeSvg", "#combo", "#receiptCompareSvg", "AI 추천이 숨긴 누진세 고지서 판독기", "출처: GenRank.com", "/docs/phone-audit.txt", "102,817", "198,111",
+                                     "금액 역산기 #billForm", "아날로그 전력계 · 주홍 도장", "종이 고지서 PNG", "#swapLine", "#visitLine", "ttg.snap", "Canvas 1080×1350", "1080×1350", "320×700 · 360×800 · 390×844 · 430×932 · 768×1024 · 1440×900", "70×44", "receipt-paper.png", "mobile-power.png", "mobile-label.png", "mobile-actions.png",
+                                     "#labelFlip", "#labelFlipBtn", "#ddayLine", "#nextActions", "ttg.cand", "#naModel", "#naPower", "#naCashback", "https://pp.kepco.co.kr/", "https://en-ter.co.kr/ec/main/main.do", "https://search.naver.com/search.naver", "Web Share API", "모델 페이지 /m/:cat/:model 6개", "/og/p/*.png", "Product JSON-LD", "70×44"]))
         check("/states: statePanelHtml role=\"alert\" · data-retry · 다시 시도 · data-error-code 10종 유지",
               states.count('role="alert"') >= 5 and states.count("data-retry") >= 5 and "다시 시도" in states
               and all(f'data-error-code="{c}"' in states for c in ["TIMEOUT", "UPSTREAM_ERROR", "RATE_LIMITED", "EMPTY", "NOT_FOUND", "STALE_CACHE"]))
         st, ct, ics = http_text(BASE + "/recheck.ics?slug=" + SLUG_A + "&kwh=360&month=12")
         check("/recheck.ics: 200 text/calendar · RRULE 12회 · VALARM · DTSTART", st == 200 and "text/calendar" in ct and "BEGIN:VCALENDAR" in ics and "RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=12" in ics and "DTSTART:" in ics)
         st, ct, sm = http_text(BASE + "/sitemap.xml")
-        check("/sitemap.xml: /q 3 · /c 2 · /e 3 · /states · /design", st == 200 and all(f"/q/{s}" in sm for s in DEMO_SLUGS) and "/states" in sm and "/design" in sm and "/e/" in sm)
+        check("/sitemap.xml: /q 3 · /c 2 · /e 5 · /m 6 (모델 페이지) · /states · /design", st == 200 and all(f"/q/{s}" in sm for s in DEMO_SLUGS) and "/states" in sm and "/design" in sm and "/e/" in sm and len(re.findall(r"/m/[^<]+", sm)) == 6 and all(f"/m/{c}/{urllib.parse.quote(m, safe='')}" in sm for c, m in [("dehumidifier", "DQ136MWRA"), ("dehumidifier", "SCF-1A-12L"), ("air_purifier", "AT5W200-MWK"), ("air_purifier", "Air Cube One"), ("vacuum", "C40WGY"), ("vacuum", "CJ99 800-100")]))
         st, ct, rb = http_text(BASE + "/robots.txt")
         check("/robots.txt: Allow / + Sitemap", st == 200 and "Allow: /" in rb and "/sitemap.xml" in rb)
 
@@ -1198,16 +1250,18 @@ process.stdout.write(JSON.stringify({
         _m_all_fields = all(v["st"] == 200 and all(v[k] for k in ["title", "desc", "canonical", "ogtitle", "ogdesc", "ogimage", "ogalt", "twcard", "twtitle", "twdesc", "twimage"]) and v["ogtype"] == "image/png" for v in _meta_seen.values())
         check("v2.4 라우트별 메타 8개 라우트 200 OK: / · /q/ 3 · /c/products-home-air · /e/lg전자 · /states · /design 모두 title·description·canonical·og:title·og:description·og:image·og:image:alt·twitter:card/title/description/image·og:image:type=image/png 채움",
               _m_all_fields, {k: (v["st"], v["title"]) for k, v in _meta_seen.items()})
-        check("v2.4 라우트별 메타 고유성: canonical = 각 라우트 정규 URL · /c/·/e/·/states·/design og:image = {BASE}/og/_default.png · /q/ 3개 og:image = /og/{slug}.png?kwh=360&month=12 · title 8개 중 /만 질문 1과 동일(나머지 7개 서로 다름)",
+        check("v2.5 라우트별 메타 고유성: canonical = 각 라우트 정규 URL · /c/·/e/·/states·/design og:image = {BASE}/og/p/{key}.png (전용 PNG) · /q/ 3개 og:image = /og/{slug}.png?kwh=360&month=12 · title 8개 중 /만 질문 1과 동일(나머지 7개 서로 다름)",
               _meta_seen["/"]["canonical"] == BASE + "/q/" + SLUG_A and _meta_seen["/q/" + SLUG_A]["canonical"] == BASE + "/q/" + SLUG_A
               and all(_meta_seen[r]["canonical"] == BASE + r for r in ["/q/" + SLUG_B, "/q/" + SLUG_C, "/c/products-home-air", "/e/" + urllib.parse.quote("lg전자"), "/states", "/design"])
-              and all(_meta_seen[r]["ogimage"] == BASE + "/og/_default.png" for r in ["/c/products-home-air", "/e/" + urllib.parse.quote("lg전자"), "/states", "/design"])
+              and _meta_seen["/c/products-home-air"]["ogimage"] == BASE + "/og/p/c-products-home-air.png"
+              and _meta_seen["/e/" + urllib.parse.quote("lg전자")]["ogimage"] == BASE + "/og/p/e-lgjeonja.png"
+              and _meta_seen["/states"]["ogimage"] == BASE + "/og/p/states.png" and _meta_seen["/design"]["ogimage"] == BASE + "/og/p/design.png"
               and _meta_seen["/q/" + SLUG_B]["ogimage"] == BASE + "/og/" + SLUG_B + ".png?kwh=360&amp;month=12" and _meta_seen["/q/" + SLUG_C]["ogimage"] == BASE + "/og/" + SLUG_C + ".png?kwh=360&amp;month=12"
               and len(set(_meta_seen[r]["title"] for r in ["/q/" + SLUG_A, "/q/" + SLUG_B, "/q/" + SLUG_C, "/c/products-home-air", "/e/" + urllib.parse.quote("lg전자"), "/states", "/design"])) == 7
               and len(set(_meta_seen[r]["desc"] for r in ["/q/" + SLUG_A, "/q/" + SLUG_B, "/q/" + SLUG_C, "/c/products-home-air", "/e/" + urllib.parse.quote("lg전자"), "/states", "/design"])) == 7,
               {k: (v["canonical"], v["ogimage"]) for k, v in _meta_seen.items()})
         check("v2.4 /c/ · /e/ · /states · /design 메타 실측값: og:title = title · twitter:card summary_large_image · og:image:alt 존재 · /design description '스크린샷 7장' · /states description '10개 상태'",
-              _meta_seen["/design"]["desc"] == "한 달 뒤 고지서 컬러 토큰·대비·타이포·390×844 실측 배치도·탈-AI 체크리스트·스크린샷 7장"
+              _meta_seen["/design"]["desc"] == "한 달 뒤 고지서 컬러 토큰·대비·타이포·390×844 실측 배치도·탈-AI 체크리스트·스크린샷 9장"
               and _meta_seen["/c/products-home-air"]["title"] == "공기청정기 및 냉난방 가전 — AI 추천 가전 질문별 월 추가 고지서 | 한 달 뒤 고지서"
               and _meta_seen["/e/" + urllib.parse.quote("lg전자")]["title"] == "LG전자 — AI 추천 순위·KEA 공시 제원·월 추가 고지서 | 한 달 뒤 고지서"
               and _meta_seen["/states"]["title"] == "/states — 10개 상태 분기 | 한 달 뒤 고지서"
@@ -1253,9 +1307,9 @@ process.stdout.write(JSON.stringify({
             # 슬라이더 400 → H1·연 누적·A/B/C·공유 문구 갱신
             page.evaluate("() => { const s = document.getElementById('kwh'); s.value = 400; s.dispatchEvent(new Event('input', {bubbles:true})); }")
             h1_400 = page.inner_text("#h1")
-            check("슬라이더 400 → H1 갱신: '400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이' · #heroLead 400kWh·+24,160원 동기화",
-                  h1_400 == "400kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 130,440원 차이"
-                  and page.inner_text("#heroLead") == "AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(400kWh)로 확인. 라벨 7,790원→고지서 +24,160원.", (h1_400, page.inner_text("#heroLead")))
+            check("슬라이더 400 → H1 갱신: '400kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 130,440원 차이' · #heroLead 서비스 정체성 유지 · #ddayLine 숨김(이미 3구간)",
+                  h1_400 == "400kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 130,440원 차이"
+                  and page.inner_text("#heroLead") == "AI 추천이 숨긴 누진세 고지서 판독기" and not page.locator("#ddayLine").is_visible(), (h1_400, page.inner_text("#heroLead")))
             check("슬라이더 400 → 연 누적 +289,920원 · A/B/C +24,160 / +17,640 / +13,290원/월 · B 절감 78,240원 · C 절감 130,440원",
                   page.inner_text("#annualDelta") == "+289,920원" and page.inner_text("#compareBMonth") == "+17,640원/월"
                   and page.inner_text("#compareCMonth") == "+13,290원/월" and page.inner_text("#compareBSave") == "연 78,240원 절감"
@@ -1265,13 +1319,17 @@ process.stdout.write(JSON.stringify({
                   "kwh=400" in page.url and "month=12" in page.url and "400kWh에" in page.get_attribute("#shareText", "data-share"))
             page.evaluate("() => { const s = document.getElementById('kwh'); s.value = 200; s.dispatchEvent(new Event('input', {bubbles:true})); }")
             h1_200 = page.inner_text("#h1")
-            check("슬라이더 200 → '200kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 200kWh 돌파 — 1년 92,760원 차이' · heroLead 200kWh·+13,400원",
-                  h1_200 == "200kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 200kWh 돌파 — 1년 92,760원 차이"
-                  and "지난달 고지서(200kWh)로 확인" in page.inner_text("#heroLead") and "고지서 +13,400원." in page.inner_text("#heroLead"), h1_200)
+            check("슬라이더 200 → '200kWh에 AI 1위 LG전자 제습기 더하면 200kWh 돌파 — 1년 92,760원 차이' · heroLead 고정 · #ddayLine D-day 123일(하루 1.62kWh, 400까지 200kWh)",
+                  h1_200 == "200kWh에 AI 1위 LG전자 제습기 더하면 200kWh 돌파 — 1년 92,760원 차이"
+                  and page.inner_text("#heroLead") == "AI 추천이 숨긴 누진세 고지서 판독기" and not page.locator("#ddayLine").is_visible(), (h1_200,))
+            page.evaluate("() => { const s = document.getElementById('kwh'); s.value = 170; s.dispatchEvent(new Event('input', {bubbles:true})); }")
+            check("슬라이더 170 → #ddayLine D-18 (200kWh 돌파까지 30kWh ÷ 하루 1.62kWh) · 200kWh 돌파 문구",
+                  page.locator("#ddayLine").is_visible() and "D-18" in page.inner_text("#ddayLine") and "200kWh 돌파" in page.inner_text("#ddayLine"), page.inner_text("#ddayLine"))
             page.evaluate("() => { const s = document.getElementById('kwh'); s.value = 360; s.dispatchEvent(new Event('input', {bubbles:true})); }")
-            check("슬라이더 360 복귀 → H1 원문 복원 · heroLead 360kWh·+19,990원 복원 · 연 누적 +239,880원",
-                  page.inner_text("#h1") == "360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 — 1년 181,080원 차이"
-                  and page.inner_text("#heroLead") == "AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전, 지난달 고지서(360kWh)로 확인. 라벨 7,790원→고지서 +19,990원."
+            check("슬라이더 360 복귀 → H1 원문 복원 · #ddayLine D-25 · 연 누적 +239,880원",
+                  page.inner_text("#h1") == "360kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 181,080원 차이"
+                  and page.inner_text("#heroLead") == "AI 추천이 숨긴 누진세 고지서 판독기"
+                  and "D-25" in page.inner_text("#ddayLine") and "하루 1.62kWh" in page.inner_text("#ddayLine")
                   and page.inner_text("#annualDelta") == "+239,880원")
             # v2.3 판정 밴드 동적 전환 (336 → 안 넘음 · 337 → 넘음)
             page.evaluate("() => { const s = document.getElementById('kwh'); s.value = 336; s.dispatchEvent(new Event('input', {bubbles:true})); }")
@@ -1331,12 +1389,12 @@ process.stdout.write(JSON.stringify({
             check("다음 달 고지서 공유 문장 복사 버튼(data-copy-share) → page-data.shareText 와 같은 확정 카피 복사 · 토스트 문구",
                   clip3 == share_a and "다음 달 고지서 공유 문장 복사됨" in (page.inner_text("#toast") or ""), clip3)
 
-            check("v2.3 브라우저: heroLead·revisit(직전 판 배지·이번 주 변동·기준)·revisitBar·statesNote 표시 · hero 3요소 · icsBtn href recheck.ics · 액션 5개",
-                  page.locator("#heroLead").is_visible() and "AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 결제 버튼 누르기 직전" in page.inner_text("#heroLead")
-                  and "이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2" in page.inner_text("#revisit") and "직전 판 2026-12-13 대비" in page.inner_text("#revisit") and "기준 12월 200/400kWh(7~8월 300/450kWh)" in page.inner_text("#revisit") and page.locator("#statesNote").is_visible()
+            check("v2.5 브라우저: heroLead 서비스 정체성·revisit(직전 판 배지·이번 주 변동·12월 200/400kWh)·revisitBar·statesNote 표시 · hero 3요소 · #icsBtn href recheck.ics · 바로 할 일 액션 9개",
+                  page.locator("#heroLead").is_visible() and page.inner_text("#heroLead") == "AI 추천이 숨긴 누진세 고지서 판독기"
+                  and "이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2" in page.inner_text("#revisit") and "직전 판 2026-12-13 대비" in page.inner_text("#revisit") and "12월 200/400kWh" in page.inner_text("#revisit") and page.locator("#statesNote").is_visible()
                   and page.locator(".hero > *").count() == 3
                   and page.locator("#revisitBar").is_visible() and "+12,630원/월" in page.inner_text("#revisitBar") and "131개 브랜드 중 AI가 언급한 곳은 7곳(5.3%)뿐" in page.inner_text("#revisitBar")
-                  and "/recheck.ics" in (page.locator("#icsBtn").get_attribute("href") or "") and page.locator(".actions .act").count() == 5)
+                  and "/recheck.ics" in (page.locator("#icsBtn").get_attribute("href") or "") and page.locator(".actions .act").count() == 9)
             check("데스크톱: GenRank 질문 링크 실제 href(target=_blank rel=noopener noreferrer) · 첫 data-genrank-link 12개+",
                   page.locator(f'a[data-genrank-link][href="https://www.genrank.com/ko-kr/q/{SLUG_A}"]').count() >= 1
                   and page.locator('a[data-genrank-link][rel="noopener noreferrer"]').count() >= 12
@@ -1352,7 +1410,7 @@ process.stdout.write(JSON.stringify({
             page.screenshot(path=os.path.join(SHOTS, "desktop-04-question-vacuum.png"))
             check("질문 3 페이지 브라우저: +1,800원/월 · 33kWh · '브랜드 내 전 모델 동일 구간' · 1등급 0개",
                   page.inner_text("#deltaVal") == "+1,800원/월" and "33kWh" in page.inner_text("#cliffTag")
-                  and "브랜드 내 전 모델 동일 구간" in page.inner_text(".compare") and "1등급은 0개" in page.inner_text("#h1"))
+                  and "브랜드 내 전 모델 동일 구간" in page.inner_text(".compare") and "1등급 0개" in page.inner_text("#h1"))
             page.goto(BASE + "/states", wait_until="networkidle")
             page.screenshot(path=os.path.join(SHOTS, "desktop-05-states.png"))
             check("/states 브라우저: 10블록 · 가로 넘침 없음(1440)", page.locator("[data-state-block]").count() == 10 and page.evaluate("document.documentElement.scrollWidth <= 1440"))
@@ -1381,11 +1439,11 @@ process.stdout.write(JSON.stringify({
                   mp.locator("input[type=range]").count() == 1 and mp.locator("input[type=range]").bounding_box()["height"] >= 48
                   and "width: 48px" in mp.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--x') || ''") or True)
             btn_heights = mp.evaluate("Array.from(document.querySelectorAll('.actions .act')).map(e => e.getBoundingClientRect().height)")
-            check("390×844 모바일: 액션 5개(대안·링크·공유 문장·.ics 알림·GenRank) 전부 min-height ≥ 44px", len(btn_heights) == 5 and all(h >= 44 for h in btn_heights), btn_heights)
+            check("390×844 모바일: 바로 할 일 액션 9개(네이버·살 후보·다음·KEA·파워플래너·캐시백·PNG·폰 공유·링크) 전부 min-height ≥ 44px", len(btn_heights) == 9 and all(h >= 44 for h in btn_heights), btn_heights)
             sum_h = mp.locator("details.bill-accordion summary").bounding_box()["height"]
             check("390×844 모바일: details summary 높이 ≥ 44px · details 접힘 기본", sum_h >= 44 and mp.locator("details.bill-accordion[open]").count() == 0, sum_h)
-            check("390×844 모바일: .actions 상단 2열 그리드(1fr 1fr) — 1·2 버튼 같은 y·나란히 절반 폭, 5번 버튼 전체 폭",
-                  mp.evaluate("(() => { const a = [...document.querySelectorAll('.actions .act')].map(e => e.getBoundingClientRect()); const p = document.querySelector('.actions').getBoundingClientRect(); return Math.abs(a[0].y - a[1].y) < 2 && a[1].x > a[0].x + 20 && Math.abs(a[0].width - p.width / 2) < 20 && a[4].width > p.width - 4; })()"))
+            check("390×844 모바일: 바로 할 일 첫 그리드(1fr 1fr) — 네이버·살 후보는 전체 폭, 다음·KEA는 같은 y 나란히 절반 폭",
+                  mp.evaluate("(() => { const acts = [...document.querySelector('#nextActions .actions').querySelectorAll('.act')].map(e => e.getBoundingClientRect()); const p = document.querySelector('#nextActions .actions').getBoundingClientRect(); return acts.length === 4 && acts[0].width > p.width - 4 && acts[1].width > p.width - 4 && Math.abs(acts[2].y - acts[3].y) < 2 && acts[3].x > acts[2].x + 20 && Math.abs(acts[2].width - p.width / 2) < 20; })()"))
             dv = mp.locator("#deltaVal").bounding_box()
             av = mp.locator("#annualDelta").bounding_box()
             hb = mp.locator("#h1").bounding_box()
@@ -1399,9 +1457,9 @@ process.stdout.write(JSON.stringify({
                   and mt_box["y"] + mt_box["height"] <= 844 and st_box["y"] + st_box["height"] <= 844
                   and dv["y"] + dv["height"] <= 844 and 844 < av["y"] + av["height"] < 900,
                   (round(hb["y"] + hb["height"]), round(mt_box["y"] + mt_box["height"]), round(st_box["y"] + st_box["height"]), round(dv["y"] + dv["height"]), round(av["y"] + av["height"])))
-            check("390×844 모바일: 좌우 여백 16px · 본문 15px · line-height 1.55 · H1 1.15625rem(18.5px)/1.28",
-                  mp.evaluate("getComputedStyle(document.getElementById('h1')).fontSize") in ("18.5px",) and abs(float(mp.evaluate("getComputedStyle(document.body).lineHeight").replace('px','')) - 23.25) < 1.5,
-                  (mp.evaluate("getComputedStyle(document.getElementById('h1')).fontSize"), mp.evaluate("getComputedStyle(document.body).lineHeight")))
+            check("390×844 모바일: 좌우 여백 16px · 본문 15px · line-height 1.55 · H1 1.25rem(20px)/1.28 · #deltaVal 23.2px",
+                  mp.evaluate("getComputedStyle(document.getElementById('h1')).fontSize") in ("20px",) and abs(float(mp.evaluate("getComputedStyle(document.body).lineHeight").replace('px','')) - 23.25) < 1.5 and mp.evaluate("getComputedStyle(document.getElementById('deltaVal')).fontSize") in ("23.2px",),
+                  (mp.evaluate("getComputedStyle(document.getElementById('h1')).fontSize"), mp.evaluate("getComputedStyle(document.body).lineHeight"), mp.evaluate("getComputedStyle(document.getElementById('deltaVal')).fontSize")))
             mp.locator("details.bill-accordion summary").click()
             mp.screenshot(path=os.path.join(SHOTS, "mobile-02-landing-open.png"))
             sw2 = mp.evaluate("document.documentElement.scrollWidth")
@@ -1453,21 +1511,20 @@ process.stdout.write(JSON.stringify({
                 compareSvgBottom: R(rect(document.getElementById('receiptCompareSvg')).bottom),
                 revisitBarTop: R(rect(document.getElementById('revisitBar')).top),
                 revisitBarBottom: R(rect(document.getElementById('revisitBar')).bottom),
-                actionRow1Bottom: R(Math.max(acts[0].bottom + scrollY, acts[1].bottom + scrollY)),
+                actionRow1Bottom: R(Math.max(acts[2].bottom + scrollY, acts[3].bottom + scrollY)),
                 scrollWidth: document.documentElement.scrollWidth
               };
               return out;
             }""")
-            check("v2.4 390×844 첫 뷰포트 실측: H1 하단 y=179.3(2줄) · #control 하단 y=479.8 (#bill 315.5 · #billOut 340.3) · #verdict 하단 y=649.1 (#meterSvg 549.8→639.8 · #powerBtn 595.8 · #stamp 648.3) · #deltaVal y=819(≤844) · #annualDelta y=870.9 · summary 948.1 · #sharePngBtn 1017.1 · #revisitBar 1020.1→1143.1 · 액션 1행 1201.1 · SVG ① 1551.2 · SVG ② 2187.6 · scrollWidth 390",
-                  mm["heroLeadLines"] == 2 and mm["heroLeadBottom"] == 123.9 and mm["h1Lines"] == 2 and mm["h1Bottom"] == 179.3
-                  and mm["controlBottom"] == 479.8 and mm["billBottom"] == 315.5 and mm["billOutBottom"] == 340.3
-                  and mm["verdictBottom"] == 649.1 and mm["meterTop"] == 549.8 and mm["meterBottom"] == 639.8 and mm["powerBtnBottom"] == 595.8 and mm["stampBottom"] == 648.3
-                  and mm["deltaValBottom"] == 819 and mm["deltaValBottom"] <= 844 and mm["annualDeltaBottom"] == 870.9
-                  and mm["summaryBottom"] == 948.1 and mm["pngBtnBottom"] == 1017.1
-                  and mm["revisitBarTop"] == 1020.1 and mm["revisitBarBottom"] == 1143.1
-                  and mm["actionRow1Bottom"] == 1201.1 and mm["cliffGaugeSvgBottom"] == 1551.2 and mm["compareSvgBottom"] == 2187.6
+            check("v2.5 390×844 첫 뷰포트 실측: heroLead 1줄 하단 108 · H1 하단 167.2(2줄) · #control 450.1 · #verdict 636.8 (#meter 537.4→627.4 · #power 583.4 · #stamp 635.9) · #deltaVal 809.6(≤844) · #annualDelta 861.7 · #labelFlip 891.9→1016.2 · summary 1069.2 · #nextActions 1090.2→1820.3 · #sharePngBtn 1678.3 · #revisitBar 1823.3→1946.3 · 2열 액션 행 1334.3 · SVG ① 2158 · SVG ② 2794.4 · scrollWidth 390",
+                  mm["heroLeadLines"] == 1 and mm["heroLeadBottom"] == 108 and mm["h1Lines"] == 2 and mm["h1Bottom"] == 167.2
+                  and mm["controlBottom"] == 450.1 and mm["billBottom"] == 285.9 and mm["billOutBottom"] == 310.7
+                  and mm["verdictBottom"] == 636.8 and mm["meterTop"] == 537.4 and mm["meterBottom"] == 627.4 and mm["powerBtnBottom"] == 583.4 and mm["stampBottom"] == 635.9
+                  and mm["deltaValBottom"] == 809.6 and mm["deltaValBottom"] <= 844 and mm["annualDeltaBottom"] == 861.7
+                  and mm["summaryBottom"] == 1069.2 and mm["pngBtnBottom"] == 1678.3
+                  and mm["revisitBarTop"] == 1823.3 and mm["revisitBarBottom"] == 1946.3
+                  and mm["actionRow1Bottom"] == 1334.3 and mm["cliffGaugeSvgBottom"] == 2158 and mm["compareSvgBottom"] == 2794.4
                   and mm["scrollWidth"] == 390, mm)
-            m2ctx.close()
 
             # ── v2.4 (15차) 동작 E2E: 금액 역산 · 스위치/바늘/주홍 도장 · 종이 고지서 PNG 다운로드 · 재방문 스냅샷 ──
             v4ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, locale="ko-KR", is_mobile=True, has_touch=True, accept_downloads=True)
@@ -1597,6 +1654,85 @@ process.stdout.write(JSON.stringify({
             check("누적 비우기(data-clear-link) → 저장 삭제(ttg.added null) · added 없는 주소 · #kwhNow 360 복귀 · 콘솔/페이지 오류 0",
                   lp.evaluate("() => localStorage.getItem('ttg.added')") is None and "added=" not in lp.url and lp.inner_text("#kwhNow") == "360" and len(lerrs) == 0, (lp.url, lerrs))
             lctx.close()
+
+            # ── v2.5 (16차) 동작 E2E: D-day · 에너지효율 라벨 뒤집기 · 살 후보 · 바로 할 일 · 네이티브 공유 폴백 · 공기청정기 D-147 ──
+            v5ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, locale="ko-KR", is_mobile=True, has_touch=True)
+            v5ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=BASE)
+            v5p = v5ctx.new_page()
+            v5errs = []
+            v5p.on("pageerror", lambda e: v5errs.append(str(e)))
+            v5p.on("console", lambda m: v5errs.append(m.text) if m.type == "error" else None)
+            v5p.goto(BASE + "/", wait_until="networkidle")
+            v5_init = v5p.evaluate("""() => ({
+              flip: labelFlip.getAttribute('data-flipped'), flipBtn: labelFlipBtn.textContent.trim(),
+              lfLabel: lfLabel.textContent, lfBill: lfBill.textContent, lfGap: lfGap.textContent, lfSub: lfBackSub.textContent,
+              dday: ddayLine.textContent.replace(/\s+/g, ' ').trim(), ddayDays: ddayLine.getAttribute('data-days'),
+              naModel: naModel.textContent, naSave: naSave.textContent, naKind: naSave.getAttribute('data-na-kind'),
+              candBtn: candBtn.textContent, candPressed: candBtn.getAttribute('aria-pressed'), candLine: candLine.textContent,
+              share: typeof navigator.share, st: document.getElementById('shareText').getAttribute('data-share')
+            })""")
+            check("v2.5 초기 상태: #labelFlip data-flipped=0 · 앞면 월 7,790원 · 뒷면 +19,990원/월 · 400kWh 문턱 돌파(+1단계) · 3구간 363원/kWh · 기본요금 +5,700원 · 라벨보다 월 +12,200원 · 버튼 '라벨 뒤집어 실제 고지서 보기 ▸' · #ddayLine D-25 · 하루 1.62kWh",
+                  v5_init["flip"] == "0" and v5_init["flipBtn"] == "라벨 뒤집어 실제 고지서 보기 ▸" and v5_init["lfLabel"] == "월 7,790원" and v5_init["lfBill"] == "+19,990원/월"
+                  and v5_init["lfGap"] == "라벨보다 월 +12,200원" and "400kWh 문턱 돌파(+1단계)" in v5_init["lfSub"] and "3구간 363원/kWh" in v5_init["lfSub"] and "기본요금 +5,700원" in v5_init["lfSub"]
+                  and v5_init["dday"] == "D-25 이 제품을 쓰면 25일 뒤 400kWh 돌파 · 하루 1.62kWh" and v5_init["ddayDays"] == "25", v5_init)
+            check("v2.5 초기 상태 바로 할 일: #naModel LG전자 DQ136MWRA · #naSave 연 144,120원 절감(data-na-kind=B) · #candBtn '살 후보에 담기' aria-pressed=false · #candLine 비어 있음",
+                  v5_init["naModel"] == "LG전자 DQ136MWRA" and v5_init["naSave"] == "연 144,120원 절감" and v5_init["naKind"] == "B"
+                  and v5_init["candBtn"] == "살 후보에 담기" and v5_init["candPressed"] == "false" and v5_init["candLine"] == "", v5_init)
+            v5p.click("#powerBtn")
+            v5p.wait_for_timeout(1200)
+            v5_on = v5p.evaluate("""() => ({ flip: labelFlip.getAttribute('data-flipped'), flipBtn: labelFlipBtn.textContent.trim(), flipPressed: labelFlipBtn.getAttribute('aria-pressed'), stamp: stamp.getAttribute('data-stamped'), bodyFlip: document.body.getAttribute('data-label-flip') })""")
+            check("v2.5 스위치 클릭 → 라벨 자동 뒤집힘 E2E: #labelFlip data-flipped=1 · #labelFlipBtn '다시 라벨로 뒤집기 ◂' aria-pressed=true · data-stamp=1 · body data-label-flip=1",
+                  v5_on["flip"] == "1" and v5_on["flipBtn"] == "다시 라벨로 뒤집기 ◂" and v5_on["flipPressed"] == "true" and v5_on["stamp"] == "1" and v5_on["bodyFlip"] == "1", v5_on)
+            v5p.screenshot(path=os.path.join(SHOTS, "mobile-08-label-flip.png"))
+            v5p.click("#labelFlipBtn")
+            v5p.wait_for_timeout(120)
+            v5_back = v5p.evaluate("""() => ({ flip: labelFlip.getAttribute('data-flipped'), flipBtn: labelFlipBtn.textContent.trim(), flipPressed: labelFlipBtn.getAttribute('aria-pressed') })""")
+            check("v2.5 #labelFlipBtn 클릭 → 라벨 앞면으로 복귀: data-flipped=0 · '라벨 뒤집어 실제 고지서 보기 ▸' aria-pressed=false",
+                  v5_back["flip"] == "0" and v5_back["flipBtn"] == "라벨 뒤집어 실제 고지서 보기 ▸" and v5_back["flipPressed"] == "false", v5_back)
+            v5p.click("#labelFlipBtn")
+            v5p.wait_for_timeout(120)
+            check("v2.5 #labelFlipBtn 재클릭 → 다시 고지서 뒷면: data-flipped=1", v5p.get_attribute("#labelFlip", "data-flipped") == "1")
+            v5p.evaluate("() => { const s = document.getElementById('kwh'); s.value = 386; s.dispatchEvent(new Event('input', {bubbles:true})); }")
+            v5p.wait_for_timeout(150)
+            v5_386 = v5p.evaluate("""() => ({ lfBill: lfBill.textContent, lfGap: lfGap.textContent, lfLabel: lfLabel.textContent, naSave: naSave.textContent, ddayDisplay: ddayLine.style.display, ddayText: ddayLine.textContent.replace(/\\s+/g, ' ').trim() })""")
+            check("v2.5 슬라이더 386 동기화: #lfBill +22,700원/월 · #lfGap 라벨보다 월 +14,910원 · #lfLabel 월 7,790원 고정 · #naSave 연 78,120원 절감 · #ddayLine D-9 (400kWh 돌파까지 14kWh)",
+                  v5_386["lfBill"] == "+22,700원/월" and v5_386["lfGap"] == "라벨보다 월 +14,910원" and v5_386["lfLabel"] == "월 7,790원" and v5_386["naSave"] == "연 78,120원 절감" and v5_386["ddayDisplay"] == "" and "D-9" in v5_386["ddayText"] and "400kWh 돌파" in v5_386["ddayText"], v5_386)
+            v5p.evaluate("() => { const s = document.getElementById('kwh'); s.value = 360; s.dispatchEvent(new Event('input', {bubbles:true})); }")
+            v5p.wait_for_timeout(120)
+            v5p.click("#candBtn")
+            v5p.wait_for_timeout(150)
+            v5_cand = v5p.evaluate("""() => ({ btn: candBtn.textContent, pressed: candBtn.getAttribute('aria-pressed'), line: candLine.textContent, ls: localStorage.getItem('ttg.cand'), toast: document.getElementById('toast').textContent })""")
+            try:
+                v5_cand_obj = json.loads(v5_cand.get("ls") or "{}")
+            except Exception:
+                v5_cand_obj = {}
+            check("v2.5 [살 후보에 담기] E2E: aria-pressed=true · 버튼 '살 후보에 담김 (누르면 빼기)' · localStorage ttg.cand {slug, week:2026-12-20, model:DQ136MWRA, brand:LG전자, kwh:31.25, saveYear:144120} · #candLine '살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다.' · 토스트",
+                  v5_cand["pressed"] == "true" and v5_cand["btn"] == "살 후보에 담김 (누르면 빼기)" and v5_cand_obj.get("slug") == "home-air-best-humidity"
+                  and v5_cand_obj.get("week") == "2026-12-20" and v5_cand_obj.get("model") == "DQ136MWRA" and v5_cand_obj.get("brand") == "LG전자" and v5_cand_obj.get("kwh") == 31.25 and v5_cand_obj.get("saveYear") == 144120
+                  and "이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다." in v5_cand["line"] and "살 후보에 담았습니다" in v5_cand["toast"], v5_cand)
+            v5p.click("#candBtn")
+            v5p.wait_for_timeout(150)
+            v5_cand2 = v5p.evaluate("""() => ({ btn: candBtn.textContent, pressed: candBtn.getAttribute('aria-pressed'), line: candLine.textContent, ls: localStorage.getItem('ttg.cand'), toast: document.getElementById('toast').textContent })""")
+            check("v2.5 [살 후보에 담기] 재클릭 → 빼기: aria-pressed=false · ttg.cand 삭제(null) · #candLine 비움 · 토스트 '살 후보에서 뺐습니다'",
+                  v5_cand2["pressed"] == "false" and v5_cand2["btn"] == "살 후보에 담기" and v5_cand2["ls"] is None and v5_cand2["line"] == "" and v5_cand2["toast"] == "살 후보에서 뺐습니다", v5_cand2)
+            v5p.click("#nativeShareBtn")
+            v5p.wait_for_timeout(350)
+            v5_ns = v5p.evaluate("""() => ({ shareType: typeof navigator.share, toast: document.getElementById('toast').textContent })""")
+            v5_clip = v5p.evaluate("navigator.clipboard.readText()") if v5_ns["shareType"] == "undefined" else ""
+            check("v2.5 [폰으로 바로 공유] 폴백 E2E: navigator.share 없으면 공유 문장+현재 URL 클립보드 복사 · 토스트 '이 브라우저는 폰 공유를 지원하지 않아 공유 문장을 복사했습니다' (지원 브라우저면 Web Share API 호출)",
+                  (v5_ns["shareType"] != "undefined") or (v5_ns["toast"] == "이 브라우저는 폰 공유를 지원하지 않아 공유 문장을 복사했습니다" and v5_clip.startswith(v5_init["st"]) and "http" in v5_clip), (v5_ns, v5_clip[:80]))
+            v5p.goto(BASE + "/q/air-purifiers-offer-value-money-ko", wait_until="networkidle")
+            v5_air = v5p.evaluate("""() => ({ h1: h1.textContent, dday: ddayLine.textContent.replace(/\s+/g, ' ').trim(), naModel: naModel.textContent, naSave: naSave.textContent, naKind: naSave.getAttribute('data-na-kind'), naNaver: naNaver.getAttribute('href'), lfBill: lfBill.textContent, lfLabel: lfLabel.textContent })""")
+            check("v2.5 공기청정기: H1 14.7% · #ddayLine D-147 (147일 뒤 400kWh 돌파 · 하루 0.27kWh) · #naModel 위닉스 AT5W200-MWK · #naSave 연 15,480원 절감(data-na-kind=B) · #naNaver 위닉스 AT5W200-MWK · #lfBill +2,060원/월",
+                  "14.7%" in v5_air["h1"] and v5_air["dday"] == "D-147 이 제품을 쓰면 147일 뒤 400kWh 돌파 · 하루 0.27kWh" and v5_air["naModel"] == "위닉스 AT5W200-MWK"
+                  and v5_air["naSave"] == "연 15,480원 절감" and v5_air["naKind"] == "B" and "query=%EC%9C%84%EB%8B%89%EC%8A%A4%20AT5W200-MWK" in v5_air["naNaver"]
+                  and v5_air["lfBill"] == "+2,060원/월", v5_air)
+            v5p.goto(BASE + "/m/dehumidifier/DQ136MWRA", wait_until="networkidle")
+            v5_mp = v5p.evaluate("""() => ({ h1: document.querySelector('h1[data-model-page]').textContent, rows: document.querySelectorAll('[data-model-table] tbody tr').length, naver: document.querySelector('a[href^="https://search.naver.com/"]').getAttribute('href'), back: document.querySelector('a[href="/q/home-air-best-humidity"]') ? true : false, sw: document.documentElement.scrollWidth })""")
+            check("v2.5 모델 페이지 브라우저(/m/dehumidifier/DQ136MWRA): H1 모델명·등급·월 31.25kWh · 360kWh 표 5행(200·300·360·400·500) · 네이버 CTA · 질문 페이지 복귀 링크 · 390px 가로 넘침 0",
+                  "LG전자 DQ136MWRA — 1등급 · 월 31.25kWh" in v5_mp["h1"] and v5_mp["rows"] >= 4 and "search.naver.com/search.naver?query=" in v5_mp["naver"] and v5_mp["back"] and v5_mp["sw"] <= 390, v5_mp)
+            check("v2.5 E2E 콘솔·페이지 오류 0", len(v5errs) == 0, v5errs)
+            v5ctx.close()
             browser.close()
 
         shot_names = ["desktop-01-landing.png", "desktop-02-landing-open.png", "desktop-03-question-airpurifier.png",

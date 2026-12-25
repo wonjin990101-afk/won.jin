@@ -29,7 +29,9 @@ const BASE = process.env.CAPTURE_BASE_URL || 'http://127.0.0.1:8787';
 const OUT = {
   home: path.join(DOCS, 'mobile-home.png'),
   power: path.join(DOCS, 'mobile-power.png'),
+  label: path.join(DOCS, 'mobile-label.png'),
   bill: path.join(DOCS, 'mobile-bill.png'),
+  actions: path.join(DOCS, 'mobile-actions.png'),
   desktop: path.join(DOCS, 'desktop-1440.png'),
   question: path.join(DOCS, 'mobile-question.png'),
   states: path.join(DOCS, 'mobile-states.png'),
@@ -67,10 +69,16 @@ const MEASURE_JS = `() => {
     meterBottom: rect(q('#meterSvg')).bottom,
     powerBtnBottom: rect(q('#powerBtn')).bottom,
     stampBottom: rect(q('#stamp')).bottom,
+    ddayTop: rect(q('#ddayLine')) ? rect(q('#ddayLine')).top : 0,
+    ddayBottom: rect(q('#ddayLine')) ? rect(q('#ddayLine')).bottom : 0,
     receiptCardTop: rect(document.getElementById('receiptCard')).top,
     deltaValBottom: rect(document.getElementById('deltaVal')).bottom,
     annualDeltaBottom: rect(document.getElementById('annualDelta')).bottom,
     summaryBottom: rect(q('details.bill-accordion summary')).bottom,
+    labelFlipTop: rect(q('#labelFlip')).top,
+    labelFlipBottom: rect(q('#labelFlip')).bottom,
+    nextActionsTop: rect(q('#nextActions')).top,
+    nextActionsBottom: rect(q('#nextActions')).bottom,
     pngBtnTop: rect(q('#sharePngBtn')).top,
     pngBtnBottom: rect(q('#sharePngBtn')).bottom,
     receiptCardBottom: rect(document.getElementById('receiptCard')).bottom,
@@ -101,6 +109,10 @@ async function captureWithNodePlaywright() {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: OUT.power });
   console.log('[measure] powerStamped=' + (await page.getAttribute('#stamp', 'data-stamped')));
+  console.log('[measure] labelFlipped=' + (await page.getAttribute('#labelFlip', 'data-flipped')));
+  await page.evaluate(() => { const el = document.getElementById('labelFlip'); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 12); });
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: OUT.label });
 
   // 2) 영수증 카드 + 2열 액션 + A/B/C — 스크롤 위치 + 가족 전송용 종이 고지서 PNG 저장
   await page.goto(BASE + '/q/home-air-best-humidity?kwh=360&month=12', { waitUntil: 'networkidle' });
@@ -110,7 +122,14 @@ async function captureWithNodePlaywright() {
   });
   await page.waitForTimeout(200);
   await page.screenshot({ path: OUT.bill });
+  await page.evaluate(() => { const el = document.getElementById('nextActions'); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 8); });
+  await page.waitForTimeout(150);
+  await page.click('#candBtn');
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: OUT.actions });
+  console.log('[measure] candPressed=' + (await page.getAttribute('#candBtn', 'aria-pressed')));
   try {
+    await page.evaluate(() => { const el = document.getElementById('sharePngBtn'); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200); });
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#sharePngBtn')]);
     await dl.saveAs(OUT.paper);
     console.log('[measure] receiptPng=' + fs.statSync(OUT.paper).size);
