@@ -2557,8 +2557,8 @@ function renderSitemap(origin) {
 // ── HTTP 서버 ────────────────────────────────────────────────────────────────
 const STATIC_ALLOW = new Set(['/app.js', '/lib/kepco_tariff.js', '/styles/tokens.css', '/favicon.svg',
   '/docs/mobile-home.png', '/docs/mobile-power.png', '/docs/mobile-label.png', '/docs/mobile-bill.png', '/docs/mobile-actions.png', '/docs/desktop-1440.png', '/docs/mobile-question.png', '/docs/mobile-states.png',
-  '/docs/receipt-paper.png', '/docs/phone-audit.txt']);
-const MIME = { '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
+  '/docs/receipt-paper.png', '/docs/phone-audit.txt', '/docs/demo-v2.5-final.mp4']);
+const MIME = { '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4' };
 // ── /og/:slug.png — 사전 렌더 PNG(1200×630, scripts/build_og_png.py) 버킷 스냅 ──
 const OG_PNG_DIR = path.join(ROOT, 'og');
 const OG_PNG_KWH_M12 = [150, 200, 250, 280, 300, 350, 360, 400, 450, 500, 550, 600];
