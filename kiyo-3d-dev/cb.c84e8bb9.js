@@ -1917,7 +1917,7 @@
     return g;
   }
 
-  /* ---- v49: GAS BOX — Lam 2300 Kiyo 16-Line IGS Gas Box (Block type, GIB V2)
+  /* ---- v49/v50: GAS BOX — Lam 2300 Kiyo 16-Line IGS Gas Box (Block type, GIB V2)
      Field data (2026-12 research): the real unit is the per-PM "571-033051-00x
      16-Line IGS Gas Box" (Type: Block — Lam GIB code "GIB,4PM,2X8 GAS,BOT INLET",
      ~84-115 kg, 16 gas channels, 2 banks x 8): white painted sheet-metal cabinet,
@@ -1926,10 +1926,17 @@
      control PCB, top exhaust collar, gas panel labels (Lam logo / P/N / barcode /
      yellow caution + INTERLOCKED), 16 facility gas inlets on the top rear strip.
      Position (CB local coords, +Z front, +X right, +Y up):
-       · cabinet 0.98 (X) x 0.60 (Y) x 0.50 (Z) on the TCP Match top lid
-         (x -0.49..0.49, y 2.310..2.910, z -0.50..0.00) — behind the two lift clamps
-         (z 0.03..0.09), inboard of the R1 scrubber riser (x 0.579..0.751); rear face
-         flush with the tier-1 rear plane z -0.50.
+       · v50: the cabinet is NOT seated on the TCP Match lid. It stands 0.14 m
+         above the lid (lid top 2.294 -> cabinet bottom 2.450) on its own open
+         bolted riser frame: 4 square-tube posts on base plates (x ±0.44,
+         z -0.446 / -0.054), a 4-member cradle channel under the cabinet floor
+         and crossed side braces. The gap shows the lid, lift clamps and the two
+         feed tubes / three control cables dropping to the lid fittings.
+         cabinet 0.98 (X) x 0.60 (Y) x 0.50 (Z): x -0.49..0.49, y 2.450..3.050,
+         z -0.50..0.00 — behind the two lift clamps (z 0.03..0.09), inboard of
+         the R1 scrubber riser (x 0.579..0.751); rear face flush with the tier-1
+         rear plane z -0.50. (All interior/stick Y values below are authored in
+         the v49 frame: the cabinet sub-group is translated +DY = +0.14.)
        · front service door on the RIGHT stile, swung open ~100 deg in detail view
          (closed in LOD): outer face Lam logo + "GIB · 16-LINE IGS GAS BOX" +
          P/N 571-033051-003 plate + barcode label + yellow CAUTION / INTERLOCKED;
@@ -1938,10 +1945,12 @@
          inlet 3-port valve (red actuator) -> filter -> transducer -> MFC -> outlet
          isolation valve (blue actuator) -> drop tube -> bank collector manifold
          (Al block x2) -> feed tube.
-       · outlet -> CB: 2 collector feed tubes leave the front bottom lip and land on
-         2 brass bulkhead fittings on the TCP Match lid (x +-0.22, z 0.060) feeding
+       · outlet -> CB: 2 collector feed tubes cross the cabinet floor through
+         bottom glands, drop through the open riser gap and land on 2 brass
+         bulkhead fittings on the TCP Match lid (x ±0.22, z 0.060) feeding
          the chamber Center/Edge injectors through the CB stack.
-       · right (+X): GAS BOX CTRL junction box + 3 cables to lid glands. ---- */
+       · right (+X): GAS BOX CTRL junction box on the cabinet side + 3 cables
+         dropping through the gap to lid glands. ---- */
   let _gbBarcodeTex = null;
   function gbBarcodeTex() {
     if (_gbBarcodeTex) return _gbBarcodeTex;
@@ -1966,6 +1975,8 @@
     const g = new THREE.Group(); g.name = 'GasBox'; t1.add(g);
     const part = 'gasBox';
     ensureSideMats();
+    const DY = 0.14;                             // v50: riser height above the TCP Match top lid
+    const cab = new THREE.Group(); cab.name = 'GasBoxCabinet'; cab.position.y = DY; g.add(cab);
     const GW = 0.98, GH = 0.60, GBD = 0.50;
     const GBOT = 2.310, GTOP = GBOT + GH;        // 2.310 .. 2.910
     const GCY = GBOT + GH / 2;                   // 2.610
@@ -1977,64 +1988,101 @@
     const IBZ = GZ0 + WL;                        // interior back face -0.486
     const paintM = M.white;                      // white painted sheet-metal shell
     const ZP = -0.405;                           // gas-stick centre plane
-    // 4 feet + 2 mounting rails on the TCP Match top lid (lid top 2.294)
-    [[-0.40, -0.10], [0.40, -0.10], [-0.40, -0.42], [0.40, -0.42]].forEach(function (f) {
-      K.pbox(g, 0.080, 0.014, 0.060, M.steelDark, f[0], 2.301, f[1], { r: 0.004, b: 0.002, part: part });
+    /* v50: open riser frame — the cabinet is NOT seated on the TCP Match lid.
+       It is carried 0.14 m above the lid (lid top 2.294 -> cabinet bottom 2.450)
+       on a bolted square-tube frame: 4 base-plate posts, a 4-member cradle under
+       the cabinet floor and crossed side braces. The TCP Match lid, its lift
+       clamps and the feed tubes / cables stay visible in the open gap. */
+    const LID = 2.294, GBW = 2.310 + DY;         // 2.450 world cabinet bottom
+    const FPX = [-0.44, 0.44], FPZ = [-0.446, -0.054];
+    FPX.forEach(function (x) {
+      FPZ.forEach(function (z) {
+        K.pbox(g, 0.110, 0.010, 0.110, M.steelDark, x, LID + 0.005, z, { r: 0.003, b: 0.002, part: part });
+        [[-0.036, -0.036], [0.036, -0.036], [-0.036, 0.036], [0.036, 0.036]].forEach(function (o) {
+          K.bolt(g, x + o[0], LID + 0.010, z + o[1], 0.0054, { axis: 'y', part: part });
+        });
+        K.pbox(g, 0.046, GBW - 0.030 - (LID + 0.010), 0.046, M.steelDark, x, (LID + 0.010 + GBW - 0.030) / 2, z, { r: 0.005, b: 0.002, part: part });
+        K.pbox(g, 0.086, 0.010, 0.086, M.steelDark, x, GBW - 0.035, z, { r: 0.003, b: 0.002, part: part });
+      });
+      // crossed side braces (X) between the rear and front posts
+      [1, -1].forEach(function (s) {
+        const dy = 0.102, dz = s * 0.330, len = Math.sqrt(dy * dy + dz * dz);
+        K.cyl(g, 0.0065, 0.0065, len, M.steel, x, 2.362, -0.250, { rx: Math.atan2(dz, dy), seg: 10, part: part });
+      });
     });
-    [-0.10, -0.42].forEach(function (rz) {
-      K.pbox(g, 0.94, 0.010, 0.028, M.steelDark, 0, 2.303, rz, { r: 0.003, b: 0.002, part: part });
+    // cradle channels under the cabinet floor (top face flush with cabinet bottom GBW)
+    FPZ.forEach(function (z) {
+      K.pbox(g, 0.960, 0.030, 0.048, M.steelDark, 0, GBW - 0.015, z, { r: 0.005, b: 0.002, part: part });
+    });
+    FPX.forEach(function (x) {
+      K.pbox(g, 0.048, 0.030, 0.500, M.steelDark, x, GBW - 0.015, -0.250, { r: 0.005, b: 0.002, part: part });
     });
     // white cabinet shell — back / sides / top / bottom (front open = door opening)
-    K.pbox(g, GW, GH, WL, paintM, 0, GCY, GZ0 + WL / 2, { r: 0.010, b: 0.004, part: part });
-    K.pbox(g, WL, GH, GBD, paintM, -GW / 2 + WL / 2, GCY, GZC, { r: 0.010, b: 0.004, part: part });
-    K.pbox(g, WL, GH, GBD, paintM, GW / 2 - WL / 2, GCY, GZC, { r: 0.010, b: 0.004, part: part });
-    K.pbox(g, GW, WL, GBD, paintM, 0, GTOP - WL / 2, GZC, { r: 0.010, b: 0.004, part: part });
-    K.pbox(g, GW, WL, GBD, paintM, 0, GBOT + WL / 2, GZC, { r: 0.010, b: 0.004, part: part });
+    K.pbox(cab, GW, GH, WL, paintM, 0, GCY, GZ0 + WL / 2, { r: 0.010, b: 0.004, part: part });
+    K.pbox(cab, WL, GH, GBD, paintM, -GW / 2 + WL / 2, GCY, GZC, { r: 0.010, b: 0.004, part: part });
+    K.pbox(cab, WL, GH, GBD, paintM, GW / 2 - WL / 2, GCY, GZC, { r: 0.010, b: 0.004, part: part });
+    K.pbox(cab, GW, WL, GBD, paintM, 0, GTOP - WL / 2, GZC, { r: 0.010, b: 0.004, part: part });
+    K.pbox(cab, GW, WL, GBD, paintM, 0, GBOT + WL / 2, GZC, { r: 0.010, b: 0.004, part: part });
     // front frame bars around the door opening (x +-0.462, y 2.338..2.882)
-    K.pbox(g, GW, 0.030, 0.020, paintM, 0, GTOP - 0.015, GZ1 - 0.010, { r: 0.006, b: 0.003, part: part });
-    K.pbox(g, GW, 0.030, 0.020, paintM, 0, GBOT + 0.015, GZ1 - 0.010, { r: 0.006, b: 0.003, part: part });
-    K.pbox(g, 0.032, GH - 0.060, 0.020, paintM, -(GW / 2 - 0.016), GCY, GZ1 - 0.010, { r: 0.006, b: 0.003, part: part });
-    K.pbox(g, 0.032, GH - 0.060, 0.020, paintM, (GW / 2 - 0.016), GCY, GZ1 - 0.010, { r: 0.006, b: 0.003, part: part });
+    K.pbox(cab, GW, 0.030, 0.020, paintM, 0, GTOP - 0.015, GZ1 - 0.010, { r: 0.006, b: 0.003, part: part });
+    K.pbox(cab, GW, 0.030, 0.020, paintM, 0, GBOT + 0.015, GZ1 - 0.010, { r: 0.006, b: 0.003, part: part });
+    K.pbox(cab, 0.032, GH - 0.060, 0.020, paintM, -(GW / 2 - 0.016), GCY, GZ1 - 0.010, { r: 0.006, b: 0.003, part: part });
+    K.pbox(cab, 0.032, GH - 0.060, 0.020, paintM, (GW / 2 - 0.016), GCY, GZ1 - 0.010, { r: 0.006, b: 0.003, part: part });
     // shadow seams inside the opening + frame corner bolts
-    K.b(g, 0.924, 0.004, 0.004, M.seam, 0, 2.881, GZ1 - 0.0205, { cast: false, part: part });
-    K.b(g, 0.924, 0.004, 0.004, M.seam, 0, 2.339, GZ1 - 0.0205, { cast: false, part: part });
+    K.b(cab, 0.924, 0.004, 0.004, M.seam, 0, 2.881, GZ1 - 0.0205, { cast: false, part: part });
+    K.b(cab, 0.924, 0.004, 0.004, M.seam, 0, 2.339, GZ1 - 0.0205, { cast: false, part: part });
     // top exhaust gas system collar (rear centre-right) + lifting eyebolts x2
-    K.cyl(g, 0.090, 0.090, 0.012, M.steelDark, 0.20, GTOP + 0.005, -0.235, { seg: lod ? 16 : 28, part: part });
-    K.cyl(g, 0.066, 0.066, 0.085, M.lightSteel, 0.20, GTOP + 0.052, -0.235, { seg: lod ? 16 : 26, part: part });
-    K.torus(g, 0.066, 0.0048, M.steelDark, 0.20, GTOP + 0.094, -0.235, { rx: Math.PI / 2, seg: lod ? 16 : 24, tub: 6, part: part });
-    K.cyl(g, 0.056, 0.056, 0.003, M.deep, 0.20, GTOP + 0.093, -0.235, { seg: 20, part: part, cast: false });
+    K.cyl(cab, 0.090, 0.090, 0.012, M.steelDark, 0.20, GTOP + 0.005, -0.235, { seg: lod ? 16 : 28, part: part });
+    K.cyl(cab, 0.066, 0.066, 0.085, M.lightSteel, 0.20, GTOP + 0.052, -0.235, { seg: lod ? 16 : 26, part: part });
+    K.torus(cab, 0.066, 0.0048, M.steelDark, 0.20, GTOP + 0.094, -0.235, { rx: Math.PI / 2, seg: lod ? 16 : 24, tub: 6, part: part });
+    K.cyl(cab, 0.056, 0.056, 0.003, M.deep, 0.20, GTOP + 0.093, -0.235, { seg: 20, part: part, cast: false });
     [-0.43, 0.43].forEach(function (ex) {
-      K.cyl(g, 0.011, 0.012, 0.016, M.steel, ex, GTOP + 0.008, -0.075, { seg: 10, part: part });
-      K.torus(g, 0.020, 0.0062, M.steel, ex, GTOP + 0.032, -0.075, { seg: 16, tub: 8, part: part });
+      K.cyl(cab, 0.011, 0.012, 0.016, M.steel, ex, GTOP + 0.008, -0.075, { seg: 10, part: part });
+      K.torus(cab, 0.020, 0.0062, M.steel, ex, GTOP + 0.032, -0.075, { seg: 16, tub: 8, part: part });
     });
     // right (+X) GAS BOX CTRL junction box + label + 3 cables to lid glands
     const JX = GW / 2 + 0.012;
-    K.pbox(g, 0.024, 0.240, 0.150, M.greyPanel, JX, 2.520, -0.280, { r: 0.005, b: 0.002, part: part });
-    K.decal(g, K.dynText('GAS BOX CTRL', { w: 512, h: 96, bg: '#eceae3', color: '#15171a', size: 46, weight: '800', border: '#8a8f94', borderW: 5 }),
+    K.pbox(cab, 0.024, 0.240, 0.150, M.greyPanel, JX, 2.520, -0.280, { r: 0.005, b: 0.002, part: part });
+    K.decal(cab, K.dynText('GAS BOX CTRL', { w: 512, h: 96, bg: '#eceae3', color: '#15171a', size: 46, weight: '800', border: '#8a8f94', borderW: 5 }),
       0.100, 0.0188, JX + 0.0128, 2.605, -0.280, { ry: Math.PI / 2, part: part, opaque: true });
     [[-0.330, M.rubber, 0.0052], [-0.280, M.regBlue, 0.0048], [-0.230, M.rubber, 0.0052]].forEach(function (c) {
       const cz = c[0];
-      K.cyl(g, 0.0080, 0.0080, 0.012, M.steelDark, JX + 0.004, 2.392, cz, { seg: 10, part: part });
+      K.cyl(cab, 0.0080, 0.0080, 0.012, M.steelDark, JX + 0.004, 2.392, cz, { seg: 10, part: part });
+      // v50: lid gland + cable dropping through the open riser gap (world coords)
       K.cyl(g, 0.0105, 0.0105, 0.010, M.steelDark, 0.442, 2.300, cz, { seg: 10, part: part });
-      K.tube(g, [[JX + 0.004, 2.388, cz], [0.520, 2.345, cz], [0.510, 2.312, cz], [0.470, 2.298, cz], [0.446, 2.303, cz]],
+      K.tube(g, [[JX + 0.004, 2.388 + DY, cz], [0.526, 2.470, cz], [0.527, 2.420, cz], [0.520, 2.372, cz], [0.504, 2.330, cz], [0.474, 2.304, cz], [0.446, 2.301, cz]],
         c[2], c[1], { segLen: 0.045, radial: 8, part: part });
+    });
+    /* ---------- v50: cabinet-to-lid feed connections through the open riser gap ---------- */
+    [-0.22, 0.22].forEach(function (xc) {
+      // bottom-panel gland where the feed tube leaves the raised cabinet floor
+      K.cyl(g, 0.0210, 0.0210, 0.020, M.steelDark, xc, GBW - 0.006, -0.19, { seg: 14, part: part });
+      K.torus(g, 0.0215, 0.0036, M.steel, xc, GBW - 0.017, -0.19, { rx: Math.PI / 2, seg: 16, tub: 6, part: part });
+      // outlet feed tube: collector boss -> floor gland -> drop through the gap -> lid bulkhead
+      K.tube(g, [[xc, 2.402 + DY, ZP], [xc, 2.384 + DY, ZP + 0.007], [xc, 2.360 + DY, ZP + 0.037], [xc, 2.486, -0.30],
+        [xc, 2.474, -0.24], [xc, 2.442, -0.19], [xc, 2.416, -0.13], [xc, 2.398, -0.07], [xc, 2.390, -0.01],
+        [xc, 2.372, 0.028], [xc, 2.350, 0.050], [xc, 2.328, 0.058], [xc, 2.315, 0.060], [xc, 2.310, 0.060]],
+        0.0130, M.steel, { segLen: 0.05, radial: 12, part: part, tension: 0.35 });
+      // brass bulkhead fitting on the TCP Match top lid (chamber injector feed)
+      K.cyl(g, 0.0110, 0.0110, 0.022, M.brass, xc, 2.301, 0.060, { seg: 12, part: part });
+      K.cyl(g, 0.0180, 0.0180, 0.008, M.brass, xc, 2.298, 0.060, { seg: 12, part: part });
     });
     if (lod) {
       // LOD (cluster / overview): closed white cabinet + door + exhaust + junction
-      K.pbox(g, 0.940, 0.555, 0.020, paintM, 0, GCY, GZ1 + 0.012, { r: 0.010, b: 0.004, part: part });
-      K.decal(g, K.tex('lamLogo'), 0.13, 0.057, -0.30, 2.775, GZ1 + 0.0228, { part: part });
+      K.pbox(cab, 0.940, 0.555, 0.020, paintM, 0, GCY, GZ1 + 0.012, { r: 0.010, b: 0.004, part: part });
+      K.decal(cab, K.tex('lamLogo'), 0.13, 0.057, -0.30, 2.775, GZ1 + 0.0228, { part: part });
       return g;
     }
 
     /* ---------- interior gas panel ---------- */
     // grey gas-panel backplate + centre partition + bottom cable raceway cover lip
-    K.pbox(g, 0.904, 0.556, 0.008, M.greyPanel, 0, GCY, IBZ + 0.006, { r: 0.004, b: 0.002, part: part });
-    K.pbox(g, 0.020, 0.556, 0.016, M.alu, 0, GCY, IBZ + 0.018, { r: 0.004, b: 0.002, part: part });
+    K.pbox(cab, 0.904, 0.556, 0.008, M.greyPanel, 0, GCY, IBZ + 0.006, { r: 0.004, b: 0.002, part: part });
+    K.pbox(cab, 0.020, 0.556, 0.016, M.alu, 0, GCY, IBZ + 0.018, { r: 0.004, b: 0.002, part: part });
     // front bottom frame label (visible beside the open door)
-    K.decal(g, K.dynText('INTERLOCKED GAS PANEL', { w: 640, h: 96, bg: '#f1c21d', color: '#141414', size: 44, weight: '800' }),
+    K.decal(cab, K.dynText('INTERLOCKED GAS PANEL', { w: 640, h: 96, bg: '#f1c21d', color: '#141414', size: 44, weight: '800' }),
       0.170, 0.0225, -0.30, GBOT + 0.015, GZ1 + 0.0008, { part: part, opaque: true });
     // door interlock switch on the right stile
-    K.pbox(g, 0.016, 0.036, 0.022, M.black, 0.468, 2.470, 0.008, { r: 0.004, b: 0.002, part: part });
+    K.pbox(cab, 0.016, 0.036, 0.022, M.black, 0.468, 2.470, 0.008, { r: 0.004, b: 0.002, part: part });
 
     const P = 0.055;
     const SX = []; for (let i = 0; i < 16; i++) SX.push((i - 7.5) * P);   // -0.4125 .. +0.4125 (2 banks x 8)
@@ -2043,77 +2091,70 @@
     const NUTC = [M.teal, M.yellow, M.gndGreen, M.gndGreen, M.red, M.orange, M.red, M.red, M.orange, M.nickel, M.gndGreen, M.yellow, M.teal, M.red, M.nickel, M.yellow];
     SX.forEach(function (x, i) {
       // facility gas supply stub on the top panel rear strip (coloured union nut + VCR cap)
-      K.cyl(g, 0.0090, 0.0090, 0.012, M.steelDark, x, GTOP + 0.005, -0.440, { seg: 12, part: part });
-      K.cyl(g, 0.0062, 0.0062, 0.072, M.steel, x, GTOP + 0.044, -0.440, { seg: 10, part: part });
-      K.cyl(g, 0.0105, 0.0105, 0.016, NUTC[i], x, GTOP + 0.066, -0.440, { seg: 12, part: part });
-      K.cyl(g, 0.0075, 0.0075, 0.010, M.steelDark, x, GTOP + 0.080, -0.440, { seg: 10, part: part });
+      K.cyl(cab, 0.0090, 0.0090, 0.012, M.steelDark, x, GTOP + 0.005, -0.440, { seg: 12, part: part });
+      K.cyl(cab, 0.0062, 0.0062, 0.072, M.steel, x, GTOP + 0.044, -0.440, { seg: 10, part: part });
+      K.cyl(cab, 0.0105, 0.0105, 0.016, NUTC[i], x, GTOP + 0.066, -0.440, { seg: 12, part: part });
+      K.cyl(cab, 0.0075, 0.0075, 0.010, M.steelDark, x, GTOP + 0.080, -0.440, { seg: 10, part: part });
       // inlet drop tube from the top bulkhead into the inlet valve (inside cabinet)
-      K.tube(g, [[x, 2.900, -0.440], [x, 2.884, -0.438], [x, 2.874, -0.426], [x, 2.868, ZP - 0.012]],
+      K.tube(cab, [[x, 2.900, -0.440], [x, 2.884, -0.438], [x, 2.874, -0.426], [x, 2.868, ZP - 0.012]],
         0.0050, M.steel, { segLen: 0.03, radial: 8, part: part, tension: 0.4 });
       // inlet 3-port Veriflo block valve + red pneumatic actuator + 2 bolts
-      K.pbox(g, 0.044, 0.040, 0.060, M.alu, x, 2.864, ZP, { r: 0.006, b: 0.002, part: part });
-      K.pbox(g, 0.026, 0.026, 0.014, M.red, x - 0.005, 2.864, ZP + 0.036, { r: 0.005, b: 0.002, part: part });
-      K.bolt(g, x + 0.014, 2.876, ZP + 0.0295, 0.0046, { part: part });
-      K.bolt(g, x + 0.014, 2.852, ZP + 0.0295, 0.0046, { part: part });
+      K.pbox(cab, 0.044, 0.040, 0.060, M.alu, x, 2.864, ZP, { r: 0.006, b: 0.002, part: part });
+      K.pbox(cab, 0.026, 0.026, 0.014, M.red, x - 0.005, 2.864, ZP + 0.036, { r: 0.005, b: 0.002, part: part });
+      K.bolt(cab, x + 0.014, 2.876, ZP + 0.0295, 0.0046, { part: part });
+      K.bolt(cab, x + 0.014, 2.852, ZP + 0.0295, 0.0046, { part: part });
       // filter block (WGSLNFCIL) + nickel cap
-      K.pbox(g, 0.038, 0.036, 0.050, M.steel, x, 2.826, ZP, { r: 0.006, b: 0.002, part: part });
-      K.cyl(g, 0.0125, 0.0125, 0.010, M.nickel, x, 2.826, ZP + 0.028, { rx: Math.PI / 2, seg: 12, part: part });
+      K.pbox(cab, 0.038, 0.036, 0.050, M.steel, x, 2.826, ZP, { r: 0.006, b: 0.002, part: part });
+      K.cyl(cab, 0.0125, 0.0125, 0.010, M.nickel, x, 2.826, ZP + 0.028, { rx: Math.PI / 2, seg: 12, part: part });
       // pressure transducer (2271Z02PCE5ZZZZFT3) + teal connector
-      K.pbox(g, 0.034, 0.030, 0.046, M.panelSilver, x, 2.793, ZP, { r: 0.005, b: 0.002, part: part });
-      K.pbox(g, 0.014, 0.018, 0.014, M.teal, x + 0.007, 2.793, ZP + 0.028, { r: 0.003, b: 0.001, part: part });
+      K.pbox(cab, 0.034, 0.030, 0.046, M.panelSilver, x, 2.793, ZP, { r: 0.005, b: 0.002, part: part });
+      K.pbox(cab, 0.014, 0.018, 0.014, M.teal, x + 0.007, 2.793, ZP + 0.028, { r: 0.003, b: 0.001, part: part });
       // MFC body (STEC SEC-Z313M) + gas tag + flow readout + status LED + connector
-      K.pbox(g, 0.042, 0.106, 0.070, M.panelSilver, x, 2.721, ZP + 0.002, { r: 0.008, b: 0.003, part: part });
-      K.decal(g, K.dynText(STK[i], { w: 256, h: 128, bg: '#f4f1e8', color: '#14171a', size: 70, weight: '800', border: '#a83226', borderW: 8 }),
+      K.pbox(cab, 0.042, 0.106, 0.070, M.panelSilver, x, 2.721, ZP + 0.002, { r: 0.008, b: 0.003, part: part });
+      K.decal(cab, K.dynText(STK[i], { w: 256, h: 128, bg: '#f4f1e8', color: '#14171a', size: 70, weight: '800', border: '#a83226', borderW: 8 }),
         0.034, 0.017, x, 2.755, ZP + 0.0380, { part: part, opaque: true });
-      K.decal(g, K.dynText(SCCM[i] + ' sccm', { w: 256, h: 64, bg: '#101418', color: '#7de3b0', size: 34, weight: '700' }),
+      K.decal(cab, K.dynText(SCCM[i] + ' sccm', { w: 256, h: 64, bg: '#101418', color: '#7de3b0', size: 34, weight: '700' }),
         0.032, 0.008, x, 2.738, ZP + 0.0380, { part: part, opaque: true });
-      K.cyl(g, 0.0032, 0.0032, 0.005, M.ledGreen, x - 0.014, 2.690, ZP + 0.0385, { rx: Math.PI / 2, seg: 8, part: part, cast: false });
-      K.pbox(g, 0.018, 0.010, 0.018, M.black, x, 2.663, ZP + 0.010, { r: 0.003, b: 0.001, part: part });
+      K.cyl(cab, 0.0032, 0.0032, 0.005, M.ledGreen, x - 0.014, 2.690, ZP + 0.0385, { rx: Math.PI / 2, seg: 8, part: part, cast: false });
+      K.pbox(cab, 0.018, 0.010, 0.018, M.black, x, 2.663, ZP + 0.010, { r: 0.003, b: 0.001, part: part });
       // outlet isolation 2-port valve + blue pneumatic actuator + bolt
-      K.pbox(g, 0.044, 0.038, 0.058, M.alu, x, 2.640, ZP, { r: 0.006, b: 0.002, part: part });
-      K.pbox(g, 0.024, 0.022, 0.012, M.regBlue, x + 0.005, 2.640, ZP + 0.034, { r: 0.004, b: 0.002, part: part });
-      K.bolt(g, x - 0.014, 2.640, ZP + 0.0285, 0.0046, { part: part });
+      K.pbox(cab, 0.044, 0.038, 0.058, M.alu, x, 2.640, ZP, { r: 0.006, b: 0.002, part: part });
+      K.pbox(cab, 0.024, 0.022, 0.012, M.regBlue, x + 0.005, 2.640, ZP + 0.034, { r: 0.004, b: 0.002, part: part });
+      K.bolt(cab, x - 0.014, 2.640, ZP + 0.0285, 0.0046, { part: part });
       // outlet drop tube -> bank collector + brass fitting
-      K.cyl(g, 0.0046, 0.0046, 0.150, M.steel, x, 2.549, ZP + 0.006, { seg: 8, part: part });
-      K.cyl(g, 0.0082, 0.0082, 0.010, M.brass, x, 2.478, ZP + 0.006, { seg: 8, part: part });
+      K.cyl(cab, 0.0046, 0.0046, 0.150, M.steel, x, 2.549, ZP + 0.006, { seg: 8, part: part });
+      K.cyl(cab, 0.0082, 0.0082, 0.010, M.brass, x, 2.478, ZP + 0.006, { seg: 8, part: part });
       // teal signal wire from the MFC connector down to the collector harness
-      K.tube(g, [[x + 0.006, 2.660, ZP + 0.022], [x + 0.027, 2.612, ZP + 0.026], [x + 0.027, 2.530, ZP + 0.026], [x + 0.024, 2.480, ZP + 0.018]],
+      K.tube(cab, [[x + 0.006, 2.660, ZP + 0.022], [x + 0.027, 2.612, ZP + 0.026], [x + 0.027, 2.530, ZP + 0.026], [x + 0.024, 2.480, ZP + 0.018]],
         0.0032, M.teal, { segLen: 0.06, radial: 6, part: part });
     });
     // 2 bank collector manifolds (Al block, 2 banks x 8 lines) + end bolts + outlet boss
     [-0.22, 0.22].forEach(function (xc) {
-      K.pbox(g, 0.445, 0.060, 0.070, M.alu, xc, 2.445, ZP, { r: 0.010, b: 0.004, part: part });
+      K.pbox(cab, 0.445, 0.060, 0.070, M.alu, xc, 2.445, ZP, { r: 0.010, b: 0.004, part: part });
       [-0.196, 0.196].forEach(function (dx) {
-        K.bolt(g, xc + dx, 2.445, ZP + 0.0355, 0.0052, { part: part });
+        K.bolt(cab, xc + dx, 2.445, ZP + 0.0355, 0.0052, { part: part });
       });
-      K.cyl(g, 0.016, 0.016, 0.014, M.brass, xc, 2.408, ZP, { seg: 12, part: part });
-      // outlet feed tube -> bulkhead fitting on the TCP Match top lid (chamber injector feed)
-      K.tube(g, [[xc, 2.402, ZP], [xc, 2.384, ZP + 0.004], [xc, 2.360, ZP + 0.030], [xc, 2.346, ZP + 0.110],
-        [xc, 2.343, -0.16], [xc, 2.345, -0.09], [xc, 2.357, 0.008], [xc, 2.351, 0.036], [xc, 2.332, 0.054],
-        [xc, 2.318, 0.059], [xc, 2.310, 0.060]],
-        0.0130, M.steel, { segLen: 0.05, radial: 12, part: part, tension: 0.35 });
-      K.cyl(g, 0.0110, 0.0110, 0.022, M.brass, xc, 2.301, 0.060, { seg: 12, part: part });
-      K.cyl(g, 0.0180, 0.0180, 0.008, M.brass, xc, 2.298, 0.060, { seg: 12, part: part });
+      K.cyl(cab, 0.016, 0.016, 0.014, M.brass, xc, 2.408, ZP, { seg: 12, part: part });
     });
     // interior bottom teal harness + right-side solenoid bank (bank 3) + door harness loop
-    K.tube(g, [[-0.44, 2.352, -0.060], [-0.20, 2.348, -0.066], [0.10, 2.348, -0.066], [0.36, 2.352, -0.060], [0.445, 2.380, -0.085]],
+    K.tube(cab, [[-0.44, 2.352, -0.060], [-0.20, 2.348, -0.066], [0.10, 2.348, -0.066], [0.36, 2.352, -0.060], [0.445, 2.380, -0.085]],
       0.0065, M.teal, { segLen: 0.08, radial: 8, part: part, tension: 0.4 });
-    K.tube(g, [[0.445, 2.380, -0.085], [0.452, 2.420, -0.160], [0.443, 2.480, -0.240], [0.432, 2.580, -0.305], [0.432, 2.612, -0.330]],
+    K.tube(cab, [[0.445, 2.380, -0.085], [0.452, 2.420, -0.160], [0.443, 2.480, -0.240], [0.432, 2.580, -0.305], [0.432, 2.612, -0.330]],
       0.0055, M.teal, { segLen: 0.07, radial: 8, part: part, tension: 0.4 });
-    K.pbox(g, 0.030, 0.200, 0.050, M.alu, IX1 - 0.020, 2.510, -0.330, { r: 0.006, b: 0.002, part: part });
+    K.pbox(cab, 0.030, 0.200, 0.050, M.alu, IX1 - 0.020, 2.510, -0.330, { r: 0.006, b: 0.002, part: part });
     [2.440, 2.485, 2.530, 2.575].forEach(function (cy) {
-      K.pbox(g, 0.024, 0.034, 0.040, M.black, IX1 - 0.044, cy, -0.330, { r: 0.005, b: 0.002, part: part });
-      K.pbox(g, 0.014, 0.010, 0.018, M.teal, IX1 - 0.044, cy + 0.021, -0.330, { r: 0.003, b: 0.001, part: part });
+      K.pbox(cab, 0.024, 0.034, 0.040, M.black, IX1 - 0.044, cy, -0.330, { r: 0.005, b: 0.002, part: part });
+      K.pbox(cab, 0.014, 0.010, 0.018, M.teal, IX1 - 0.044, cy + 0.021, -0.330, { r: 0.003, b: 0.001, part: part });
     });
     // door hinge barrels + harness loop (world coords)
     [2.420, 2.800].forEach(function (hy) {
-      K.cyl(g, 0.0090, 0.0090, 0.070, M.steelDark, 0.468, hy, 0.010, { seg: 12, part: part });
+      K.cyl(cab, 0.0090, 0.0090, 0.070, M.steelDark, 0.468, hy, 0.010, { seg: 12, part: part });
     });
-    K.tube(g, [[0.436, 2.620, -0.050], [0.456, 2.600, -0.030], [0.463, 2.575, -0.004]], 0.0060, M.teal, { segLen: 0.04, radial: 8, part: part });
+    K.tube(cab, [[0.436, 2.620, -0.050], [0.456, 2.600, -0.030], [0.463, 2.575, -0.004]], 0.0060, M.teal, { segLen: 0.04, radial: 8, part: part });
 
     /* ---------- front service door (hinged right, swung open ~100 deg) ---------- */
     const gd = new THREE.Group(); gd.name = 'GasBoxDoor';
-    gd.position.set(0.468, GCY, GZ1 + 0.006); gd.rotation.y = 1.72; g.add(gd);
+    gd.position.set(0.468, GCY, GZ1 + 0.006); gd.rotation.y = 1.72; cab.add(gd);
     K.pbox(gd, 0.940, 0.555, 0.020, paintM, -0.470, 0, 0, { r: 0.010, b: 0.004, part: part });
     // outer face: Lam logo, title, P/N plate, barcode label, yellow caution stickers, handle, latches
     const DOZ = 0.0106;
@@ -2279,7 +2320,7 @@
     /* ---- v30/v34: left + right side bolted inspection panels (920817 / 920819) ---- */
     buildLeftT1Side(t1, lod, paint);
     buildRightT1Side(t1, lod, paint);
-    /* ---- v48: GAS BOX (MFC gas panel) on the TCP Match top lid, feeds down into the CB ---- */
+    /* ---- v48/v50: GAS BOX (16-line IGS) on its own riser frame 0.14 m above the TCP Match lid ---- */
     buildGasBox(t1, lod);
     /* ---- v32 R1 — silver L-shaped cylindrical scrubber exhaust (920819): round flange pad on the
        tier-1 right wall near the front edge, short stub out +X, 90° elbow, fat vertical pipe
@@ -4232,7 +4273,7 @@
     /* ---- callouts ---- */
     if (global.KiyoGen && !out.genFocus) out.genFocus = global.KiyoGen.focusOf(genRoot);
     out.callouts = [
-      { p: [-0.40, 2.88, 0.00], t: 'GAS BOX (16-Line IGS 가스 박스)', s: 'Lam 571-033051-003 · GIB V2 (IGS Block) · 16 가스 라인 2×8 뱅크 — Veriflo 3·2포트 블록 밸브 + 필터 + 트랜스듀서 + STEC SEC-Z313M MFC ×16 → 뱅크 콜렉터 → 하단 피드 튜브 2가닥이 TCP Match 상단 리드로 내려가 챔버 인젝터로 연결 · 상단 공급 스텁 16 + TOP 배기', left: true },
+      { p: [-0.40, 3.02, 0.00], t: 'GAS BOX (16-Line IGS 가스 박스)', s: 'Lam 571-033051-003 · GIB V2 (IGS Block) · 16 가스 라인 2×8 뱅크 — Veriflo 3·2포트 블록 밸브 + 필터 + 트랜스듀서 + STEC SEC-Z313M MFC ×16 → 뱅크 콜렉터 → 하단 피드 튜브 2가닥이 지지 프레임(0.14 m 띄움) 사이를 지나 TCP Match 상단 리드로 내려가 챔버 인젝터로 연결 · 상단 공급 스텁 16 + TOP 배기', left: true },
       { p: [-0.36, 2.13, 0.20], t: 'TCP Match', s: '플라즈마용 RF(13.56 MHz) 전기 흐름을 맞추는 장치 · 냉각 팬 내장', left: true },
       { p: [-0.34, 1.46, 0.56], t: 'CB (3-Stack Chamber)', s: 'TCP Match → TCP Coil Box → CB 하부 커버 3층 구조', left: true },
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '깨끗한 공기를 데워 보내는 인라인 히터 ×2 · ∪자형 커버 내장', left: true },
