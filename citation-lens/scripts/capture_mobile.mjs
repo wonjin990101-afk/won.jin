@@ -28,10 +28,12 @@ const DOCS = path.join(ROOT, 'docs');
 const BASE = process.env.CAPTURE_BASE_URL || 'http://127.0.0.1:8787';
 const OUT = {
   home: path.join(DOCS, 'mobile-home.png'),
+  power: path.join(DOCS, 'mobile-power.png'),
   bill: path.join(DOCS, 'mobile-bill.png'),
   desktop: path.join(DOCS, 'desktop-1440.png'),
   question: path.join(DOCS, 'mobile-question.png'),
-  states: path.join(DOCS, 'mobile-states.png')
+  states: path.join(DOCS, 'mobile-states.png'),
+  paper: path.join(DOCS, 'receipt-paper.png')
 };
 const VIEWPORT = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
@@ -56,10 +58,21 @@ const MEASURE_JS = `() => {
     revisitBottom: rect(revis).bottom,
     controlTop: rect(q('#control')).top,
     controlBottom: rect(q('#control')).bottom,
+    billTop: rect(q('#bill')).top,
+    billBottom: rect(q('#bill')).bottom,
+    billOutBottom: rect(q('#billOut')).bottom,
+    verdictTop: rect(q('#verdict')).top,
+    verdictBottom: rect(q('#verdict')).bottom,
+    meterTop: rect(q('#meterSvg')).top,
+    meterBottom: rect(q('#meterSvg')).bottom,
+    powerBtnBottom: rect(q('#powerBtn')).bottom,
+    stampBottom: rect(q('#stamp')).bottom,
     receiptCardTop: rect(document.getElementById('receiptCard')).top,
     deltaValBottom: rect(document.getElementById('deltaVal')).bottom,
     annualDeltaBottom: rect(document.getElementById('annualDelta')).bottom,
     summaryBottom: rect(q('details.bill-accordion summary')).bottom,
+    pngBtnTop: rect(q('#sharePngBtn')).top,
+    pngBtnBottom: rect(q('#sharePngBtn')).bottom,
     receiptCardBottom: rect(document.getElementById('receiptCard')).bottom,
     revisitBarTop: rect(document.getElementById('revisitBar')).top,
     revisitBarBottom: rect(document.getElementById('revisitBar')).bottom,
@@ -83,7 +96,13 @@ async function captureWithNodePlaywright() {
   await page.screenshot({ path: OUT.home });
   for (const k of Object.keys(m)) console.log('[measure] ' + k + '=' + m[k]);
 
-  // 2) 영수증 카드 + 2열 액션 + A/B/C — 스크롤 위치
+  // 1b) [AI 1위 제습기 켜기] 스위치 클릭 후 — 원반 회전 · 바늘 360→409 · 주홍 도장
+  await page.click('#powerBtn');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: OUT.power });
+  console.log('[measure] powerStamped=' + (await page.getAttribute('#stamp', 'data-stamped')));
+
+  // 2) 영수증 카드 + 2열 액션 + A/B/C — 스크롤 위치 + 가족 전송용 종이 고지서 PNG 저장
   await page.goto(BASE + '/q/home-air-best-humidity?kwh=360&month=12', { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     const el = document.getElementById('receipt');
@@ -91,6 +110,11 @@ async function captureWithNodePlaywright() {
   });
   await page.waitForTimeout(200);
   await page.screenshot({ path: OUT.bill });
+  try {
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), page.click('#sharePngBtn')]);
+    await dl.saveAs(OUT.paper);
+    console.log('[measure] receiptPng=' + fs.statSync(OUT.paper).size);
+  } catch (e) { console.error('[capture_mobile] PNG 다운로드 캡처 실패:', e && e.message ? e.message : e); }
 
   // 3) 질문 2 (/q/air-purifiers-offer-value-money-ko) 390×844
   await page.goto(BASE + '/q/air-purifiers-offer-value-money-ko', { waitUntil: 'networkidle' });

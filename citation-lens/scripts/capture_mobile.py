@@ -45,10 +45,21 @@ MEASURE_JS = """() => {
     revisitBottom: rect(revis).bottom,
     controlTop: rect(q('#control')).top,
     controlBottom: rect(q('#control')).bottom,
+    billTop: rect(q('#bill')).top,
+    billBottom: rect(q('#bill')).bottom,
+    billOutBottom: rect(q('#billOut')).bottom,
+    verdictTop: rect(q('#verdict')).top,
+    verdictBottom: rect(q('#verdict')).bottom,
+    meterTop: rect(q('#meterSvg')).top,
+    meterBottom: rect(q('#meterSvg')).bottom,
+    powerBtnBottom: rect(q('#powerBtn')).bottom,
+    stampBottom: rect(q('#stamp')).bottom,
     receiptCardTop: rect(document.getElementById('receiptCard')).top,
     deltaValBottom: rect(document.getElementById('deltaVal')).bottom,
     annualDeltaBottom: rect(document.getElementById('annualDelta')).bottom,
     summaryBottom: rect(q('details.bill-accordion summary')).bottom,
+    pngBtnTop: rect(q('#sharePngBtn')).top,
+    pngBtnBottom: rect(q('#sharePngBtn')).bottom,
     receiptCardBottom: rect(document.getElementById('receiptCard')).bottom,
     revisitBarTop: rect(document.getElementById('revisitBar')).top,
     revisitBarBottom: rect(document.getElementById('revisitBar')).bottom,
@@ -81,7 +92,13 @@ def main():
         for k, v in m.items():
             print("[measure] %s=%s" % (k, v))
 
-        # 2) 영수증 카드 + 2열 액션 + A/B/C (스크롤 위치)
+        # 1b) [AI 1위 제습기 켜기] 스위치 클릭 후 — 원반 회전 · 바늘 360→409 · 주홍 도장
+        page.click("#powerBtn")
+        page.wait_for_timeout(1500)
+        page.screenshot(path=str(DOCS / "mobile-power.png"))
+        print("[measure] powerStamped=%s" % page.get_attribute("#stamp", "data-stamped"))
+
+        # 2) 영수증 카드 + 2열 액션 + A/B/C (스크롤 위치) + 가족 전송용 종이 고지서 PNG 저장
         page.goto(BASE + "/q/home-air-best-humidity?kwh=360&month=12", wait_until="networkidle")
         page.evaluate(
             """() => {
@@ -91,6 +108,13 @@ def main():
         )
         page.wait_for_timeout(200)
         page.screenshot(path=str(DOCS / "mobile-bill.png"))
+        try:
+            with page.expect_download(timeout=10000) as dl:
+                page.click("#sharePngBtn")
+            dl.value.save_as(str(DOCS / "receipt-paper.png"))
+            print("[measure] receiptPng=%d" % (DOCS / "receipt-paper.png").stat().st_size)
+        except Exception as e:
+            print("[capture_mobile.py] PNG 다운로드 캡처 실패: %r" % (e,))
 
         # 3) 질문 2 (/q/air-purifiers-offer-value-money-ko) 390×844
         page.goto(BASE + "/q/air-purifiers-offer-value-money-ko", wait_until="networkidle")
@@ -116,7 +140,7 @@ def main():
         dctx.close()
         browser.close()
 
-    for name in ("mobile-home.png", "mobile-bill.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png"):
+    for name in ("mobile-home.png", "mobile-power.png", "mobile-bill.png", "desktop-1440.png", "mobile-question.png", "mobile-states.png", "receipt-paper.png"):
         fp = DOCS / name
         print("[capture_mobile.py] wrote docs/%s (%d bytes)" % (name, fp.stat().st_size))
 

@@ -89,5 +89,15 @@ eq('음수 kwh → 0kWh', T.calcKepcoBill(-50, 12).kwh, 0);
 // 8) 350kWh 검증값은 브라우저 UMD의 window.KepcoTariff 와 동일 함수
 eq('deltaForProduct(360,48.7).before.total = 73,220', d(360, 48.7, 12).before.total, 73220);
 
+// 9) v2.4 지난달 고지서 금액 → kWh 역산 (kwhForBill)
+eq('kwhForBill(73,220 · 12월) → 360kWh', T.kwhForBill(73220, 12).kwh, 360);
+eq('kwhForBill(73,220).total = 73,220 · diff 0', T.kwhForBill(73220, 12).total, 73220);
+eq('kwhForBill(83,530) → 400kWh (절벽 직전)', T.kwhForBill(83530, 12).kwh, 400);
+eq('kwhForBill(90,310) → 401kWh (절벽 돌파)', T.kwhForBill(90310, 12).kwh, 401);
+eq('kwhForBill(46,320 · 7월) → 300kWh (하계 300/450)', T.kwhForBill(46320, 7).kwh, 300);
+eq('kwhForBill(73,225) → 360kWh diff 5 (가장 가까운 값)', T.kwhForBill(73225, 12).diff, 5);
+eq('kwhForBill(150~600kWh 전 구간) 왕복 total 오차 0 · kwh 일치', (function () { for (var k = 150; k <= 600; k++) { var b0 = T.calcKepcoBill(k, 12); var r0 = T.kwhForBill(b0.total, 12); if (r0.total !== b0.total || r0.kwh !== k) return false; } return true; })(), true);
+eq('kwhForBill(숫자 아님) → null', T.kwhForBill('abc', 12), null);
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

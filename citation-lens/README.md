@@ -1,19 +1,25 @@
-# 한 달 뒤 고지서 — GenRank.com 개발 트랙 공모전 출품작 (참가번호 0378 · v2.3)
+# 한 달 뒤 고지서 — GenRank.com 개발 트랙 공모전 출품작 (참가번호 0378 · v2.4)
+
+![390×844 첫 화면 — 한 달 뒤 고지서](./docs/mobile-home.png)
+
+*390×844 첫 화면(실제 렌더): 미색 종이 `#F2EEE5` · 먹색 활자 `#191C1D` · 주홍 `#C94A26` — 지난달 고지서 금액 입력 → [AI 1위 LG전자 제습기 켜기 ▶] → 아날로그 전력계 바늘 360→409kWh → 주홍 도장 "400kWh 돌파 · +19,990원/월" → 월 추가 청구액 +19,990원/월. 그라데이션·둥근 모서리·이모지 0.*
+
 > **출처: GenRank.com** — GenRank API v2 주간 판(2026-12-20) · KEA 공시(2026-12-23) · 한전 4분기 요금표
 **한 줄:** AI 추천이 숨긴 누진세 고지서 판독기 — 결제 직전, 지난달 고지서(360kWh)면 라벨 월 7,790원인데 고지서엔 +19,990원(400kWh 문턱 돌파·1년 +239,880원). AI 1위 3종 세트면 424kWh 3구간 돌파(+25,420원/월), KEA 효율 3종은 382kWh 2구간 유지(+5,670원/월) — 1년 237,000원 차이. 제습기 공시 131개 브랜드 중 AI 언급 7곳(5.3%)뿐.
+**v2.4 한 줄 (15차):** 지난달 고지서 금액(원)만 넣으면 kWh를 역산하고(360kWh·"400kWh까지 40kWh 남음"), [AI 1위 LG전자 제습기 켜기 ▶] 스위치로 아날로그 전력계 원반이 돌고 바늘이 360→409kWh로 넘어가며 400kWh 절벽에서 주홍 도장이 찍힌다. [가족에게 보낼 종이 고지서 저장 (PNG)] 은 1080×1350 미색 종이 고지서 1장. 재방문하면 지난 방문 스냅샷과 주간 1위 교체 고지서 델타를 보여 준다.
 
 > 배포 https://citation-lens.onrender.com · 소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens · 시연 영상 https://youtu.be/vhk4fZs5MKM (1:52)
-> 시각 자료(절대 URL): https://citation-lens.onrender.com/docs/mobile-home.png · https://citation-lens.onrender.com/docs/mobile-bill.png · https://citation-lens.onrender.com/docs/desktop-1440.png · https://citation-lens.onrender.com/docs/mobile-question.png · https://citation-lens.onrender.com/docs/mobile-states.png · https://citation-lens.onrender.com/design
+> 시각 자료(절대 URL): https://citation-lens.onrender.com/docs/mobile-home.png · https://citation-lens.onrender.com/docs/mobile-power.png · https://citation-lens.onrender.com/docs/mobile-bill.png · https://citation-lens.onrender.com/docs/desktop-1440.png · https://citation-lens.onrender.com/docs/mobile-question.png · https://citation-lens.onrender.com/docs/mobile-states.png · https://citation-lens.onrender.com/docs/receipt-paper.png · https://citation-lens.onrender.com/design
 ## Quick Start (실행 방법)
 
 ```bash
 cd citation-lens
 export GENRANK_API_KEY=...          # 서버 환경변수에만. HTML·JS·응답 어디에도 출력하지 않음
 node server.js                      # http://127.0.0.1:8787/  (첫 HTML = 기본 질문 360kWh 결과, 200 OK SSR)
-node tests/kepco_tariff.test.js     # 한전 요금 엔진 단위 검증 52개
+node tests/kepco_tariff.test.js     # 한전 요금 엔진 단위 검증 60개 (kwhForBill 금액→kWh 역산 왕복 포함)
 python3 tests/build_kea_index.py    # KEA 공시 엑셀 재수집 → data/kea_power_index.json
-python3 tests/verify.py             # 로컬 E2E 검사 (모의 GenRank + Playwright + 주간 판 캐시 3경로) 279/279
-python3 scripts/capture_mobile.py   # (Node playwright 있으면 node scripts/capture_mobile.mjs) → docs/mobile-home.png·mobile-bill.png·desktop-1440.png·mobile-question.png·mobile-states.png
+python3 tests/verify.py             # 로컬 E2E 검사 (모의 GenRank + Playwright + 주간 판 캐시 3경로) 310/310
+python3 scripts/capture_mobile.py   # (Node playwright 있으면 node scripts/capture_mobile.mjs) → docs/mobile-home.png·mobile-power.png·mobile-bill.png·desktop-1440.png·mobile-question.png·mobile-states.png·receipt-paper.png
 node scripts/phone-audit.cjs        # 모바일 실측 감사 → docs/phone-audit.txt
 python3 scripts/build_og_png.py     # /og/{slug}.png 사전 렌더 1200×630 (og/ 폴더)
 ```
@@ -71,22 +77,25 @@ python3 scripts/build_og_png.py     # /og/{slug}.png 사전 렌더 1200×630 (og
 
 > 실제 사용자 안내 예: `EMPTY` → 「GenRank 응답에 추천 엔티티가 없습니다」 / `TIMEOUT` → 「GenRank API 응답이 늦습니다」 / `UPSTREAM_ERROR` → 「GenRank API가 5xx를 반환했습니다」 / `RATE_LIMITED` → 「요청 한도를 넘었습니다 (429)」 — 모두 `<div class="state-panel" role="alert" data-error-code="…"><h2>…</h2><p>…</p><p><a class="act" href="javascript:location.reload()" data-retry>다시 시도</a> <a class="act ghost" href="/">기본 질문으로</a></p></div>` (`server.js statePanelHtml()`). 실제 화면: https://citation-lens.onrender.com/states · 캡처 https://citation-lens.onrender.com/docs/mobile-states.png
 
-## 시각 자료 — 390×844 실측 배치도 · 인라인 SVG 2종 · phone-audit 실측표 · 탈-AI 디자인 명세
+## 시각 자료 — 390×844 실측 배치도 · 인라인 SVG 3종 · phone-audit 실측표 · 탈-AI 디자인 명세
 
-![모바일 첫 화면 390×844](https://citation-lens.onrender.com/docs/mobile-home.png)
-![모바일 영수증·A/B/C 390×844](https://citation-lens.onrender.com/docs/mobile-bill.png)
+![모바일 첫 화면 390×844 — 금액 역산·아날로그 전력계·주홍 도장](https://citation-lens.onrender.com/docs/mobile-home.png)
+![모바일 스위치 클릭 후 390×844 — 바늘 409kWh·주홍 도장](https://citation-lens.onrender.com/docs/mobile-power.png)
+![모바일 영수증·PNG 저장·#revisitBar·A/B/C 390×844](https://citation-lens.onrender.com/docs/mobile-bill.png)
 ![데스크톱 1440×900 45/55](https://citation-lens.onrender.com/docs/desktop-1440.png)
 ![질문 페이지 390×844](https://citation-lens.onrender.com/docs/mobile-question.png)
 ![오류 상태 안내 /states 390×844](https://citation-lens.onrender.com/docs/mobile-states.png)
+![가족 전송용 종이 고지서 PNG 1080×1350](https://citation-lens.onrender.com/docs/receipt-paper.png)
 
-파일 크기(bytes): mobile-home 106,594 · mobile-bill 89,267 · desktop-1440 213,534 · mobile-question 113,816 · mobile-states 62,539. PNG IHDR: mobile-* 390×844(4장) · desktop-1440 1440×900(1장). 모두 `/docs/*.png` 정적 서빙(`server.js STATIC_ALLOW` · `image/png`) — 200 OK.
+파일 크기(bytes): mobile-home 103,751 · mobile-power 106,201 · mobile-bill 91,976 · desktop-1440 239,651 · mobile-question 110,824 · mobile-states 62,539 · receipt-paper 214,984. PNG IHDR: mobile-* 390×844(5장) · desktop-1440 1440×900(1장) · receipt-paper 1080×1350(1장). 모두 `/docs/*.png` 정적 서빙(`server.js STATIC_ALLOW` · `image/png`) — 200 OK.
 
-**인라인 SVG 2종 — 첫 SSR HTML에 직접 렌더(외부 PNG 의존 0)**
+**인라인 SVG 3종 — 첫 SSR HTML에 직접 렌더(외부 PNG 의존 0)**
 
 | ID | viewBox | 내용 (실측 좌표 · 색) | 실데이터 (360kWh · 12월) |
 | --- | --- | --- | --- |
 | `#cliffGaugeSvg` ① 누진구간 절벽 게이지 | `0 0 358 64` | 150~600kWh 선형 축(x=16→342 · 0.724px/kWh) · 200kWh 점선(x=52.2) · 400kWh 절벽 실선(x=197.1 · `#9E3618` 2px) · 3층 막대: 기준 `#gBaseBar` `#3B4042` x=16 w=152.1 → KEA `#gKeaBar` `#2F5D3A` x=168.1 w=16 → AI `#gAiBar` `#C94A26` x=184.1 w=30.4 · 눈금 150/200/400 절벽/600 · 범례 `#gLegendBase` ■ 360 기준 · `#gLegendKea` ■ KEA 382 · `#gLegendAi` ■ AI 424 돌파 · `<title>`·`<desc>` | 기준 360 → KEA 효율 3종 382(2구간 유지) vs AI 추천 3종 424(400kWh 절벽 돌파) · 7~8월엔 축 경계 300/450 자동 |
 | `#receiptCompareSvg` ② 1년 고지서 막대 비교 | `0 0 358 98` | 2행 수평 막대 · 격자선 x=96/198/300 · `#rcAiBar` x=96 w=204 `#C94A26` · `#rcKeaBar` x=96 w=45.5 `#2F5D3A` · `#rcAiText` 월 +25,420원 · 연 305,040원 · `#rcKeaText` 월 +5,670원 · 연 68,040원 · `#rcGapText` 차이 237,000원 · `#rcHead` 1년 고지서 막대 비교 (360kWh · 12월) · `#rcTitle`(`<title>` 접근성 이름) 1년 고지서 막대 비교 — AI 추천 3종 vs KEA 효율 3종 (360kWh · 12월) | 연 305,040원 vs 68,040원 (1년 차이 237,000원) |
+| `#meterSvg` ③ 아날로그 전력계 (v2.4) | `0 0 132 96` | 원형 눈금 150~600kWh · 400 절벽 눈금 `#9E3618` · 바늘 `#meterNeedle` rotate(−8°→18.1° 중심 48,50) · 회전 원반 `#meterDisc` (106,52 r=11) · 원반 라벨 11px · `<title id="meterTitle">`/`<desc id="meterDesc">` · `data-base=360 data-after=409 data-cliff=400 data-crossed=1` | 스위치 클릭 시 360→409kWh·400kWh 돌파 → `#stamp` 주홍 도장 "400kWh 돌파 · +19,990원/월" |
 
 두 SVG 모두 슬라이더 조작 시 `app.js`가 막대 x·width·범례·`<desc>`·값을 SSR과 같은 식으로 다시 그립니다 (`tests/verify.py`가 350·450kWh에서 SSR↔CSR 문자열 완전 동일 단언).
 
@@ -104,30 +113,39 @@ python3 scripts/build_og_png.py     # /og/{slug}.png 사전 렌더 1200×630 (og
 │ 360kWh에 AI 1위 LG전자 제습기(48.70kWh) 더하면 400kWh 돌파 │  H1 18.5px/1.28 (2줄)
 │ — 1년 181,080원 차이                     │  y=131.9→179.3
 │ 측정주 2026-12-20 · [직전 판 2026-12-13 대비] 이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2 │  #revisit 11.68px (3줄)
-│ · 기준 12월 200/400kWh(7~8월 300/450kWh) · 새 측정주 나오면 자동 갱신 · 지난주 2026-12-13 판 비교 │  y=184.3→232.9
+│ · 기준 12월 200/400kWh(7~8월 300/450kWh) · 지난주 2026-12-13 판 비교 │  y=184.3→232.9
 ├─────────────────────────────────────────┤  y=241.9
-│ 우리 집 평소 월 전기요금: 73,220원 (360kWh) │  #control 15px
+│ 지난달 고지서 금액(원) [ 73220 ] [금액 역산] │  #billForm · #bill y=269.5→315.5 (48px 터치)
+│ = 360kWh · 400kWh까지 40kWh 남음          │  #billOut 13.44px · y=319.5→340.3
+│ 우리 집 평소 월 전기요금: 73,220원 (360kWh) │  #control label 14.08px (1줄)
 │ [========●==========================]    │  썸 48×48px
-│ *400kWh 초과 시 기본요금 +5,700원 & 단가 307.3원(세후 약 363원) 구간 진입 │  y=241.9→379.6
-├─────────────────────────────────────────┤  y=385.6
+│ *400kWh 초과 시 기본요금 +5,700원 & 단가 307.3원(세후 약 363원) 구간 진입 │  #control 하단 y=479.8
+├─────────────────────────────────────────┤  y=485.8
 │ [판정: 넘음] AI 추천 가전 3종 조합 63.79kWh를 그대로 들이면 424kWh — 400kWh 누진 절벽 돌파(+1단계, 3구간 363원/kWh) │  #verdict-line 12.48px (2줄)
 │ KEA 효율 3종 382kWh · 2구간 유지 · 1년 차이 237,000원 │  #verdict-sub 11.52px (1줄)
-│ ▲ 인라인 SVG ① #cliffGaugeSvg 358×64      │  y=449.6→513.6
-├─────────────────────────────────────────┤  y=520.6
-│ ┃ LG전자 ↗ (GenRank 추천 1위 · ▲1계단)    │  .receipt-card #FBF8F1
-│ ┃ ▶ 월 추가 청구액: +19,990원/월 [400kWh 누진 3구간 돌파] │  #deltaVal 하단 y=690.5
-│ ┃ ▶ 1년 누적: +239,880원                 │  #annualDelta 하단 y=742.5
-│ ┃ ▶ 라벨 표기(7,790원)보다 매달 +12,200원 더 청구됩니다. │
-│ ┃ [+] 고지서 상세 내역 · 1~5위 · 1등급 대안 모델명 열기 │  summary 44px · 하단 y=819.6 (≤844)
-├─────────────────────────────────────────┤  y=835.6 (#revisitBar 첫 뷰포트 아래)
-│ 우리 집 가전 합산에 담기 (+48.70kWh → 409kWh) · 이 기기에 저장 · 7~8월엔 같은 409kWh도 +12,630원/월 ... │  #revisitBar 2문단 · 하단 y=898.6
-├─────────────────────────────────────────┤  y=908.6
-│ [ 1등급 대안 모델명 복사 ] [ 고지서 링크 공유 ] │  .actions 2열 · 버튼 48px · 1행 하단 y=956.6
+│ ┌아날로그 전력계┐ [ AI 1위 LG전자 제습기 켜기 ▶ ] │  #meterSvg 124×90 · #powerBtn 46px · y=549.8→595.8
+│ │ 360 400 절벽 600│ 360 → 409kWh · 400kWh 돌파     │  #meterReadout 11.52px
+│ │  ◔ 원반   │ [ 400kWh 돌파 · +19,990원/월 ] 도장 │  #stamp rotate(-4deg) · 하단 y=648.3
+├─────────────────────────────────────────┤  y=649.1
+│ LG전자 ↗ (GenRank 추천 1위 · ▲1계단)      │  .receipt-card #FBF8F1 y=655.1→961.1
+│ ▶ 월 추가 청구액: +19,990원/월 [400kWh 누진 3구간 돌파] │  #deltaVal 하단 y=819 (≤844)
+│ ▶ 1년 누적: +239,880원                   │  #annualDelta 하단 y=870.9
+│ ▶ 라벨 표기(7,790원)보다 매달 +12,200원 더 청구됩니다. │
+│ [+] 고지서 상세 내역 · 1~5위 · 1등급 대안 모델명 열기 │  summary 44px · 하단 y=948.1
+├─────────────────────────────────────────┤  y=969.1
+│ [ ■ 가족에게 보낼 종이 고지서 저장 (PNG) ]  │  #sharePngBtn 48px · 하단 y=1017.1
+├─────────────────────────────────────────┤  y=1020.1
+│ 우리 집 가전 합산에 담기 (+48.70kWh → 409kWh) · 이 기기에 저장 · 7~8월엔 같은 409kWh도 +12,630원/월 │  #revisitBar 11.2px
+│ 주간 1위 교체 델타 · 직전 판 1위 LG 휘센 → 이번 주 LG전자 · 고지서 변동 0원 (같은 공시 전력) │  #swapLine
+│ 첫 방문 — 이 기기에 우리 집 고지서를 저장해 두면 다음 측정주에 1위가 바뀔 때 알려 드립니다 │  #visitLine (localStorage ttg.snap)
+│ 공시 131개 브랜드 중 AI가 언급한 곳은 7곳(5.3%)뿐 · 1등급 안에서도 전력 8배 차이 → 교차 발견 3가지 │  #revisitBar 하단 y=1143.1
+├─────────────────────────────────────────┤  y=1153.1
+│ [ 1등급 대안 모델명 복사 ] [ 고지서 링크 공유 ] │  .actions 2열 · 버튼 48px · 1행 하단 y=1201.1
 │ [ 다음 달 고지서 공유 문장 복사 ] [ 누진 구간 알림 받기(.ics) ] │
 │ [        GenRank 원문 확인 ↗        ]   │  5번 전체 폭
 ├─────────────────────────────────────────┤
-│ #combo AI 추천 3종 세트 vs KEA 효율 상위 3종 세트 — 1개월·1년 고지서 2장 대조 │  2열 카드 + SVG ② (#receiptCompareSvg 하단 y=1879.1)
-└─────────────────────────────────────────┘  scrollWidth 390
+│ #combo AI 추천 3종 세트 vs KEA 효율 상위 3종 세트 — 1개월·1년 고지서 2장 대조 │  2열 카드 · 인라인 SVG ① #cliffGaugeSvg y=1487.2→1551.2 · SVG ② #receiptCompareSvg y=2089.6→2187.6
+└─────────────────────────────────────────┘  scrollWidth 390 (320·360·430·768·1440 모두 넘침 0px)
 ```
 
 **모바일 실측 감사 결과** (`node scripts/phone-audit.cjs` · `docs/phone-audit.txt` 와 동일)
@@ -138,21 +156,36 @@ python3 scripts/build_og_png.py     # /og/{slug}.png 사전 렌더 1200×630 (og
 | --- | --- | --- |
 | 가로 넘침 scrollWidth − clientWidth | 0px (scrollWidth 390) | 0px (scrollWidth 360) |
 | 최소 글꼴 (보이는 텍스트 요소 · SVG <text> 포함) | 11px (text) | 11px (text) |
-| 최소 터치 타깃 (주요 링크·버튼·입력, n=18) | 116×44 (worst a[116×44]) | 116×44 (worst a[116×44]) |
+| 최소 터치 타깃 (주요 링크·버튼·입력, n=22) | 70×44 (worst summary[364×44]) | 70×44 (worst summary[334×44]) |
 | 슬라이더 #kwh 높이 | 48px (썸 48×48px CSS) | 48px |
 | #heroLead 하단 y (줄수) | 123.9 (2줄) | 141.2 (3줄) |
 | H1 하단 y (줄수) | 179.3 (2줄) | 220.2 (3줄) |
 | #revisit 하단 y (줄수) | 232.9 (3줄) | 273.8 (3줄) |
-| #control(슬라이더) 하단 y | 379.6 (top 241.9) | 440.1 |
-| 판정 밴드 #verdict 하단 y | 520.6 (top 385.6 · 본문 2줄 + 서브 1줄) | 577.9 |
-| 인라인 SVG ① #cliffGaugeSvg 하단 y | 513.6 (top 449.6) | 570.9 |
-| #deltaVal 하단 y | 690.5 | 747.8 |
-| #annualDelta 하단 y | 742.5 | 799.7 |
-| 영수증 summary 하단 y | 819.6 | 876.9 |
-| 첫 뷰포트 844px 완결 | H1·슬라이더·판정·SVG ①·영수증 summary 모두 ≤844: PASS | — |
-| #revisitBar 하단 y (첫 뷰포트 아래) | 898.6 (top 835.6) | 955.9 |
-| 액션 2열 1행 하단 y | 956.6 (top 908.6) | 1013.9 |
-| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 1879.1 (top 1781.1) | 1936.4 |
+| #control 하단 y (금액 역산 폼 + 슬라이더) | 479.8 (top 241.9) | 520.7 |
+| 금액 입력 #bill 하단 y · #billOut 하단 y | 315.5 · 340.3 | 356.5 · 381.3 |
+| 판정 밴드 #verdict 하단 y | 649.1 (top 485.8 · 본문 2줄 + 서브 1줄) | 690.1 |
+| 아날로그 전력계 #meterSvg 하단 y | 639.8 (top 549.8) | 680.8 |
+| 스위치 #powerBtn 하단 y · 주홍 도장 #stamp 하단 y | 595.8 · 648.3 | 636.8 · 689.2 |
+| #deltaVal 하단 y | 819 | 860 |
+| #annualDelta 하단 y | 870.9 | 911.9 |
+| 영수증 summary 하단 y | 948.1 | 989.1 |
+| 첫 뷰포트 844px 핵심 루프 완결 | H1·금액입력·슬라이더·판정·전력계·주홍 도장·월 추가 청구액 모두 ≤844: PASS | — |
+| 종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y | 1017.1 (top 969.1) | 1058.1 |
+| #revisitBar 하단 y | 1143.1 (top 1020.1) | 1184.1 |
+| 액션 2열 1행 하단 y | 1201.1 (top 1153.1) | 1242.1 |
+| 인라인 SVG ① #cliffGaugeSvg 하단 y (#combo 안 · 문서 기준) | 1551.2 (top 1487.2) | 1592.1 |
+| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 2187.6 (top 2089.6) | 2228.6 |
+
+### 폭별 실측 — 320 · 360 · 390 · 430 · 768 · 1440 (같은 첫 화면)
+
+| 뷰포트 | 가로 넘침 | 최소 글꼴 | 최소 터치 | H1 하단 y | #control 하단 y | #verdict 하단 y | #deltaVal 하단 y |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 320×700 | 0px | 11px (text) | 70×44 | 220.2 | 520.7 | 721.9 | 891.8 |
+| 360×800 | 0px | 11px (text) | 70×44 | 220.2 | 520.7 | 690.1 | 860 |
+| 390×844 | 0px | 11px (text) | 70×44 | 179.3 | 479.8 | 649.1 | 819 |
+| 430×932 | 0px | 11px (text) | 70×44 | 169.6 | 438.5 | 607.9 | 757 |
+| 768×1024 | 0px | 11px (text) | 74×44 | 221.3 | 519.6 | 682.5 | 822.8 |
+| 1440×900 | 0px | 11px (text) | 74×44 | 260.4 | 558.6 | 738.9 | 199.8 |
 
 ### 좌표·색·글꼴·여백 실측 (390×844)
 
@@ -162,23 +195,28 @@ python3 scripts/build_og_png.py     # /og/{slug}.png 사전 렌더 1200×630 (og
 | H1 색 / 글꼴 / 줄높이 / 줄수 | rgb(25, 28, 29) / 18.5px / 23.68px (2줄) |
 | 판정 밴드 배경 / 상단 테두리 | rgb(251, 248, 241) / rgb(158, 54, 24) |
 | 판정 태그 배경 / 글자 | rgb(158, 54, 24) / rgb(242, 238, 229) |
+| 주홍 도장 글자 / 테두리 | rgb(158, 54, 24) / rgb(158, 54, 24) |
+| 스위치 #powerBtn 배경 / 글자 | rgb(25, 28, 29) / rgb(242, 238, 229) |
 | 게이지 막대 fill — 기준 / KEA / AI | rgb(59, 64, 66) / rgb(47, 93, 58) / rgb(201, 74, 38) |
 | 조합 카드 A / B 상단 테두리 | rgb(158, 54, 24) / rgb(47, 93, 58) |
 | 글꼴 크기 — heroLead / revisit / verdictText / verdictSub / 상태줄 / GenRank 링크 / SVG text | 12.8px / 11.68px / 12.48px / 11.52px / 12px / 12px / 11px |
+| 글꼴 크기 — 금액 입력 #bill / 아날로그 전력계 SVG text / 주홍 도장 #stamp / #meterReadout | 17.28px / 11px / 12.8px / 11.52px |
 | 본문 글꼴 / 줄높이 | 15px / 23.25px |
 | H1 글꼴 패밀리 | Georgia |
 | main 좌우 여백 / body margin | 0px 0px / 0px |
 | #heroLead y (top→bottom) | 89.4 → 123.9 |
 | H1 y (top→bottom) | 131.9 → 179.3 |
 | #revisit y (top→bottom) | 184.3 → 232.9 |
-| #control y (top→bottom) | 241.9 → 379.6 |
-| #verdict y (top→bottom) | 385.6 → 520.6 |
-| #cliffGaugeSvg y (top→bottom) | 449.6 → 513.6 |
-| #receiptCard y (top→bottom) | 526.6 → 832.6 |
-| #deltaVal / #annualDelta 하단 | 690.5 / 742.5 |
-| summary 하단 / #revisitBar y / 액션 1행 하단 | 819.6 / 835.6 → 898.6 / 956.6 |
+| #control y (top→bottom) | 241.9 → 479.8 |
+| #bill / #billOut y | 269.5 → 315.5 / 319.5 → 340.3 |
+| #verdict y (top→bottom) | 485.8 → 649.1 |
+| #meterSvg / #stamp y | 549.8 → 639.8 / 612.6 → 648.3 |
+| #cliffGaugeSvg y (#combo 안) | 1487.2 → 1551.2 |
+| #receiptCard y (top→bottom) | 655.1 → 961.1 |
+| #deltaVal / #annualDelta 하단 | 819 / 870.9 |
+| summary 하단 / #sharePngBtn 하단 / #revisitBar y / 액션 1행 하단 | 948.1 / 1017.1 / 1020.1 → 1143.1 / 1201.1 |
 
-PASS — 390×844·360×800 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 완결 (H1·슬라이더·판정·SVG ①·영수증 summary)
+PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 핵심 루프 완결 (H1·금액 역산·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액)
 
 **토큰·타이포·간격 실측표**
 
@@ -202,25 +240,31 @@ PASS — 390×844·360×800 가로 넘침 0px · 최소 글꼴 ≥11px · 터치
 | 웹폰트 | **0건** | `@font-face` 0 · 시스템 폰트 스택 |
 | 기타 | — | 그라데이션·유리·이모지 없이 지로·영수증 용지 문법(직각 괘선·번호·tabular-nums) + 인라인 SVG 2종(#cliffGaugeSvg·#receiptCompareSvg) |
 
-**실측치 표** (`scripts/capture_mobile.mjs` · viewport 390×844 · `deviceScaleFactor: 1` · `getBoundingClientRect()`)
+**실측치 표** (`scripts/capture_mobile.py` · `scripts/phone-audit.cjs` · viewport 390×844 · `deviceScaleFactor: 1` · `getBoundingClientRect()`)
 
 | 요소 | 실측 | 목표 |
 | --- | --- | --- |
 | `#heroLead` | 2줄 · y=89.4 → 123.9 | ≤ 3줄 |
 | H1 하단 | y=179.3 (2줄 · 18.5px/1.28) | 2줄 · 844px 안 |
-| `#control` 하단 | y=379.6 (top y=241.9) | 844px 안 |
-| `#verdict` 하단 | y=520.6 (SVG ① 하단 y=513.6) | 844px 안 |
-| `#deltaVal` 하단 | y=690.5 (+19,990원/월 · 20px 주홍) | 844px 안 |
-| `#annualDelta` 하단 | y=742.5 (+239,880원) | 844px 안 |
-| summary 하단 | y=819.6 (44px) | ≤ 844px |
-| `#revisitBar` | top y=835.6 → 898.6 (첫 뷰포트 아래) | — |
-| 액션 2열 1행 하단 | y=956.6 (top y=908.6) | — |
-| SVG ② `#receiptCompareSvg` | y=1781.1 → 1879.1 | — |
-| 가로 넘침 | `scrollWidth 390` · `overflow-x: clip` | 390 |
-| PNG IHDR | mobile-home·mobile-bill·mobile-question·mobile-states **390×844** / desktop-1440 **1440×900** | IHDR 일치 |
-| 파일 크기(bytes) | 106,594 · 89,267 · 113,816 · 62,539 · 213,534 | > 0 |
+| `#revisit` | 3줄 · y=184.3 → 232.9 | ≤ 3줄 |
+| `#control` 하단 (금액 역산 폼 + 슬라이더) | y=479.8 (top y=241.9) · `#bill` 269.5→315.5 (48px) · `#billOut` 319.5→340.3 | 844px 안 |
+| `#verdict` 하단 | y=649.1 (top y=485.8 · 본문 2줄 + 서브 1줄) | 844px 안 |
+| 아날로그 전력계 `#meterSvg` · 스위치 `#powerBtn` · 주홍 도장 `#stamp` | 124×90 · y=549.8→639.8 · 스위치 하단 595.8 · 도장 하단 648.3 | 844px 안 |
+| `#deltaVal` 하단 | y=819 (+19,990원/월) | ≤ 844px |
+| `#annualDelta` 하단 | y=870.9 (+239,880원) | 첫 화면 바로 아래 |
+| summary 하단 | y=948.1 (44px) | — |
+| `#sharePngBtn` 하단 | y=1017.1 (top 969.1 · 48px) | — |
+| `#revisitBar` | top y=1020.1 → 1143.1 | — |
+| 액션 2열 1행 하단 | y=1201.1 (top y=1153.1) | — |
+| SVG ① `#cliffGaugeSvg` (#combo 안) | y=1487.2 → 1551.2 | — |
+| SVG ② `#receiptCompareSvg` | y=2089.6 → 2187.6 | — |
+| 가로 넘침 | `scrollWidth 390` (320·360·390·430·768·1440 6폭 모두 0px) · `overflow-x: clip` | 0px |
+| 최소 글꼴 / 최소 터치 | 11px(SVG text 포함) · 70×44 (n=22) · 슬라이더 48px | ≥11px · ≥44×44 |
+| PNG IHDR | mobile-home·mobile-power·mobile-bill·mobile-question·mobile-states **390×844** / desktop-1440 **1440×900** / receipt-paper **1080×1350** | IHDR 일치 |
+| 파일 크기(bytes) | 103,751 · 106,201 · 91,976 · 239,651 · 110,824 · 62,539 · 214,984 | > 0 |
 
 **`localStorage` 누적 규칙 (`ttg.added`)** — 기본 진입(무파라미터)에서는 서버 SSR 360kWh를 **절대 덮어쓰지 않음**. `?added=`가 URL에 있으면 `ttg.added`에 저장, 없으면 저장값이 있을 때만 `#revisitBar`에 「이전에 담은 가전(48.7kWh) 이어서 합산하기」(`?added=48.7`) 링크를 노출. `누적 비우기`(`data-clear-link`) 클릭 시 저장 삭제 후 `?kwh=360&month=12`로 이동. 질문 nav 링크에는 저장값이 있을 때만 `&added=`를 보정. `data-saved`는 없으면 `0`, 있으면 `48.7`.
+- `ttg.snap`(v2.4): `{week, kwh, topName, deltaBill}` 를 방문마다 저장 — 같은 주 재방문이면 `#visitLine` "지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로"(`data-visit=same-week`), 다른 주면 "새 측정주 2026-12-20 — 지난 방문(2026-12-13 판) 삼성전자 블루스카이 3100 → 이번 주 위닉스 제로 S · 우리 집 고지서 −1,030원/월"(`data-visit=new-week`), 첫 방문 "첫 방문 — 이 기기에 우리 집 고지서를 저장해 두면 다음 측정주(새 판)에 AI 1위가 바뀔 때 고지서 차이를 알려 드립니다."(`data-visit=first`).
 
 ## 구현 및 데이터 검증 증거 인덱스
 
@@ -312,6 +356,22 @@ const ogImage = origin + '/og/' + encodeURIComponent(slug) + '.png?kwh=' + kwh +
 // pageShell(): <link rel="canonical"> · og:image + og:image:type image/png · twitter:* · BreadcrumbList/FAQPage JSON-LD
 ```
 
+### 라우트별 메타 실측 (8개 라우트 200 OK · 고유 `<title>`·`meta description`·`canonical`·`og:*` — v2.4)
+
+| 라우트 | `<title>` (실측) | `meta description` | `canonical` | `og:image` (1200×630 PNG 절대 URL) |
+| --- | --- | --- | --- | --- |
+| `/` (질문 1과 동일 SSR) | 제습기 1년 전기요금 실측 \| AI 1위 LG전자 평균 vs 미언급 최저 모델 연 181,080원 차이 — 한 달 뒤 고지서 | 우리 집 360kWh 기준 AI 1위 LG전자 제습기 평균(48.70kWh)은 400kWh 문턱을 넘어 미언급 최저 모델(18.75kWh)과 1년 181,080원 차이. 공시 131개 브랜드 중 AI 언급은 7곳(5.3%)뿐. | https://citation-lens.onrender.com/q/home-air-best-humidity | https://citation-lens.onrender.com/og/home-air-best-humidity.png?kwh=360&month=12 |
+| `/q/home-air-best-humidity` | (위와 동일 — 질문 1) | (위와 동일) | https://citation-lens.onrender.com/q/home-air-best-humidity | https://citation-lens.onrender.com/og/home-air-best-humidity.png?kwh=360&month=12 |
+| `/q/air-purifiers-offer-value-money-ko` | 공기청정기 1년 전기요금 실측 \| 위닉스 평균 8.18kWh vs 최근 1등급 최저 9.38kWh 전력 격차 — 한 달 뒤 고지서 | 우리 집 360kWh 기준 AI 추천 1위 위닉스의 최근 1등급 최저 모델(9.38kWh)이 자사 평균(8.18kWh)보다 전력을 14.7% 더 씀. 공시 228개 브랜드 중 AI 언급은 8곳(3.5%)뿐. | https://citation-lens.onrender.com/q/air-purifiers-offer-value-money-ko | https://citation-lens.onrender.com/og/air-purifiers-offer-value-money-ko.png?kwh=360&month=12 |
+| `/q/home-vacuums-best-general` | 진공청소기 1년 전기요금 실측 \| AI 1위 LG전자 평균 vs 공시 최저 모델 연 12,360원 차이 — 한 달 뒤 고지서 | 우리 집 360kWh 기준 AI 1위 LG전자 청소기 평균(6.91kWh)은 공시 최저 모델(CJ99 800-100, 3.12kWh)과 1년 12,360원 차이 — 공시 299개 모델 중 1등급은 0개. | https://citation-lens.onrender.com/q/home-vacuums-best-general | https://citation-lens.onrender.com/og/home-vacuums-best-general.png?kwh=360&month=12 |
+| `/c/products-home-air` | 공기청정기 및 냉난방 가전 — AI 추천 가전 질문별 월 추가 고지서 \| 한 달 뒤 고지서 | 공기청정기 및 냉난방 가전 질문별 AI 추천 1위 가전의 공시 소비전력과 한전 누진 요금을 결합한 월 추가 고지서. | https://citation-lens.onrender.com/c/products-home-air | https://citation-lens.onrender.com/og/_default.png |
+| `/e/lg전자` | LG전자 — AI 추천 순위·KEA 공시 제원·월 추가 고지서 \| 한 달 뒤 고지서 | LG전자 — GenRank AI 추천 순위와 한국에너지공단 공시 전력량을 결합한 월 추가 전기요금. | https://citation-lens.onrender.com/e/lg%EC%A0%84%EC%9E%90 | https://citation-lens.onrender.com/og/_default.png |
+| `/states` | /states — 10개 상태 분기 \| 한 달 뒤 고지서 | 한 달 뒤 고지서가 처리하는 10개 상태: 정상·누진 절벽·슈퍼유저·하계 완화·비가전·API 오류·빈 응답·KEA 폴백·404·오프라인 캐시 폴백 | https://citation-lens.onrender.com/states | https://citation-lens.onrender.com/og/_default.png |
+| `/design` | /design — 디자인 명세 \| 한 달 뒤 고지서 | 한 달 뒤 고지서 컬러 토큰·대비·타이포·390×844 실측 배치도·탈-AI 체크리스트·스크린샷 7장 | https://citation-lens.onrender.com/design | https://citation-lens.onrender.com/og/_default.png |
+
+- 모든 라우트가 `og:title`·`og:description`·`og:image`·`og:image:alt`·`og:image:type=image/png`·`twitter:card=summary_large_image`·`twitter:title`·`twitter:description`·`twitter:image` 를 라우트별 고유 값으로 출력합니다. 구현: `server.js` `pageShell()`(ogImage/ogTitle/ogDescription/ogImageAlt/twitterDescription 인자) · `renderCategoryPage()` · `renderEntityPage()` · `renderStatesPage()` · `renderDesignPage()`. 검증: `tests/verify.py` 「v2.4 라우트별 메타」 블록.
+- `?bill=73220` 을 붙이면 `/`·`/q/` 모두 SSR에서 금액 역산 결과(360kWh)를 바로 렌더합니다(`#billFrom` "지난달 고지서 73,220원에서 역산").
+
 ## GenRank.com 딥링크 25개 · 고유 URL 14개 (첫 HTML에 직접 `<a href>` · `data-genrank-link` · `target="_blank" rel="noopener noreferrer"`)
 
 1. 상태줄 기준주 배지 → `/ko-kr/c/products-home-air` (현재 질문 카테고리) · 2~4. 질문 nav 배지 3 → `/ko-kr/q/home-air-best-humidity` · `/ko-kr/q/air-purifiers-offer-value-money-ko` · `/ko-kr/q/home-vacuums-best-general` · 5. A열·상위 1위 → `/ko-kr/e/lg%EC%A0%84%EC%9E%90` · 6. 공기청정기 A열 위닉스 → `/ko-kr/e/%EC%9C%84%EB%8B%89%EC%8A%A4` · 1위 제품 위닉스 제로 S → `/ko-kr/e/%EC%9C%84%EB%8B%89%EC%8A%A4-%EC%A0%9C%EB%A1%9C-s` · 7. 상위 3위 삼성전자 블루스카이 3100 → `/ko-kr/e/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EB%B8%94%EB%A3%A8%EC%8A%A4%EC%B9%B4%EC%9D%B4-3100` · 8. 상위 1~5위 각 행 → `/ko-kr/e/{entities[].slug}` · 9. 교차 카드 ① → `/ko-kr/c/products-home-air` · `/ko-kr/c/products-home-vacuums` · 10. 교차 카드 ② → 1위 브랜드 엔티티 · 11. 교차 카드 ③ 급변 항목 → 각 엔티티 · 12. 질문 nav·푸터 → `/ko-kr/q/{slug}` · 「GenRank 원문 확인」 버튼 → `/ko-kr/q/{slug}`. 루트 HTML 실측 `data-genrank-link` 25개 · 고유 URL 14개.
@@ -329,7 +389,7 @@ const ogImage = origin + '/og/' + encodeURIComponent(slug) + '.png?kwh=' + kwh +
 
 **KEA 정규화(공시 값 → 월간 kWh, 160원/kWh 환산단가 기준)** — 제습기: 월간에너지비용(원) ÷ 160 · 공기청정기·전기진공청소기: 연간에너지비용(원) ÷ 160 ÷ 12.
 
-## 한전 요금 엔진 검증값 (lib/kepco_tariff.js · tests/kepco_tariff.test.js 52개)
+## 한전 요금 엔진 검증값 (lib/kepco_tariff.js · tests/kepco_tariff.test.js 60개)
 
 | 항목 | 값 |
 | --- | --- |
@@ -376,6 +436,22 @@ const ogImage = origin + '/og/' + encodeURIComponent(slug) + '.png?kwh=' + kwh +
 | `GET /api/status` · `/api/kepco` | 상태(`connected`·`keySource`·`cacheEdition`·`fetchedAt`·`cacheFile`·`cacheStatus`·`latestRunWeek`·`keaModelCount`·`cacheTtlMs: null`·`editionStore: true`) · 요금 계산 응답 |
 
 **디자인**: 종이 `--paper #F2EEE5` · 잉크 `--ink #191C1D` · 주홍 `--accent #C94A26` · 잉크 #191C1D 대비 14.80:1(`styles/tokens.css`) · 그라데이션 0 · backdrop-filter 0 · border-radius 0 · 이모지 0 · 웹폰트 0(시스템 폰트) · 390×844 단일 열 · `overflow-x: clip` · 터치 44px/썸 48×48px · 한쪽 색 띠 카드(`border-left: 5px`) 0건 · 교차 카드는 `border-top: 4px solid var(--accent)` + 번호(①②③) · 모바일 액션 상단 2열(`1fr 1fr`).
+
+## v2.4 「한 달 뒤 고지서」 개선 내역 (15차 재제출 준비 · 2026-12-26)
+
+14차 공식 66.8/80 심사평(디자인 '모바일 완성도' +3.3 · 독창성 '새롭다' +3.3 · 재방문 +1.7 · 실제 화면 자료 +1 · 페이지별 메타 +1)을 제미나이·동둥이(@dongdungi6)님 비서와 상의해 확정한 개선안을 구현하고 실물로 검증했습니다. **GenRank 최종 제출 클릭은 하지 않았습니다.**
+
+1. **금액 역산기 — 「지난달 고지서 금액(원)」만 알면 kWh를 몰라도 된다**: 첫 화면 `#billForm` 에 number 입력 `#bill`(48px · 17.28px tabular-nums · inputmode=numeric) + [금액 역산] 버튼 → `lib/kepco_tariff.js` `kwhForBill(amount, month)` 이진 탐색(150~600kWh · 한전 2026 Q4 요금표 · 12월 150~600 전 구간 왕복 정확) → 슬라이더 이동 + 결과 줄 `#billOut` "= 360kWh · 400kWh까지 40kWh 남음". SSR `GET /?bill=73220` · `GET /q/home-air-best-humidity?bill=73220` → 200 OK 360kWh(역산 배지 "지난달 고지서 73,220원에서 역산") · `GET /api/kepco?bill=80000` → `inverse {kwh:386,total:79920,diff:80}` · 없는 금액은 가장 가까운 금액과 차액 표시. 슬라이더를 움직이면 입력값이 실제 청구액으로 동기화됩니다.
+2. **아날로그 전력계 · 전원 스위치 · 주홍 도장**: 판정 밴드 안 `#meterBox` — 인라인 SVG `#meterSvg`(viewBox 132×96 · 390px 124×90 · 원형 눈금 150~600kWh · 400 절벽 눈금 `#9E3618` · 바늘 `#meterNeedle` · 회전 원반 `#meterDisc` · `<title>`/`<desc>`). [AI 1위 LG전자 제습기 켜기 ▶] `#powerBtn`(46~48px · aria-pressed) 클릭 → 1초 rAF로 바늘 360→409kWh(`rotate(-8 48 50)` → `rotate(18.1 48 50)`) · 원반 회전 → 0.78초 뒤 `#stamp.is-stamped` 주홍 도장 "400kWh 돌파 · +19,990원/월"이 scale 2.6→0.9→1로 찍힘(`data-stamped=1` · `prefers-reduced-motion` 해제). 400kWh 미돌파 페이지(공기청정기 368kWh)는 도장 문구가 "400까지 32kWh 남음 · +2,060원/월"로 바뀌고 도장 애니메이션 없음. 정적 HTML에도 도장·판독 문구가 텍스트로 존재합니다.
+3. **가족에게 보낼 종이 고지서 PNG 저장**: 영수증 아래 `#sharePngBtn`(48px) → `app.js` `drawReceiptPng()` Canvas **1080×1350** — 미색 `#F2EEE5` · 먹색 `#191C1D` · 주홍 도장 `#C94A26`(rotate −0.13rad) · 현재 슬라이더 값으로 재계산 · 파일명 `한달뒤고지서_{kwh}kWh.png`(실측 214,984 bytes → `docs/receipt-paper.png`).
+4. **재방문 루프 강화**: `#revisitBar` 에 **주간 1위 교체 델타** `#swapLine`(직전 판 1위 → 이번 주 1위의 고지서 델타 · 전주 판 `matchKea`→`deltaForProduct` 재계산)과 **재방문 스냅샷** `#visitLine`(localStorage `ttg.snap` · data-visit=first|same-week|new-week)을 추가. 실측: 제습기 "직전 판 2026-12-13 1위 LG 휘센(+19,990원/월) → 이번 주 LG전자(+19,990원/월) · 고지서 변동 0원 (같은 공시 전력)" · 공기청정기 "삼성전자 블루스카이 3100(+3,090원/월) → 위닉스 제로 S(+2,060원/월) · 고지서 −1,030원/월" · 새 측정주 재방문 시 "새 측정주 2026-12-20 — 지난 방문(2026-12-13 판) 삼성전자 블루스카이 3100 → 이번 주 위닉스 제로 S · 우리 집 고지서 −1,030원/월". 기존 `.ics`(매월 1일) · `ttg.added` 누적 유지 · 기본 진입 덮어쓰기 금지 유지.
+5. **독창성 — 교차 카드 제목 승격**: ② **「1등급 배지의 배신」**(구 '등급 라벨의 격차' · 1등급 내 배수·위닉스 1등급 최저 9.38kWh > 자사 평균 8.18kWh·5등급 10.5%가 1등급 중간값보다 저전력 그대로) + ③ **「인기 급상승의 역설」** `#reversal`(data-reversal-diff) — 이번 주 가장 크게 오른 KEA 매칭 종목의 고지서가 AI 1위보다 비싼지 실측 계산: 제습기 "▲2 오른 신일(51.34kWh)은 +20,710원/월, AI 1위 LG전자(+19,990원/월)보다 720원 더 비쌉니다." · 공기청정기 "▲20 오른 삼성 블루스카이 5500(11.77kWh)은 +3,090원/월, AI 1위 위닉스 제로 S(+2,060원/월)보다 1,030원 더 비쌉니다." · 청소기는 상승 종목 0 → 문장 생략.
+6. **모바일 390×844 완성도**: 첫 뷰포트 844px 안에 **금액 입력(`#bill` 48px) → 슬라이더 → 판정 밴드(#verdict) → 아날로그 전력계 #meterSvg → 스위치 #powerBtn → 주홍 도장 #stamp → 월 추가 청구액 `#deltaVal` y=819(≤844)** 핵심 루프가 완결됩니다(1년 누적 y=870.9 바로 아래 · PNG 버튼 y=1017.1). 6폭(320×700 · 360×800 · 390×844 · 430×932 · 768×1024 · 1440×900) 스윕 가로 넘침 **0px** · 최소 글꼴 **11px**(SVG `<text>` 포함) · 최소 터치 **70×44**(주요 링크·버튼·입력 n=22 · 슬라이더 48px · 썸 48×48px). 데스크톱 1440은 `.col-left`(히어로·금액 역산기·슬라이더·판정 밴드·전력계) / `.col-right`(영수증·PNG 저장·#revisitBar·액션·#combo·A/B/C) 45/55 독립 흐름으로 바꿔 행 높이 공유로 생기던 빈 여백을 없앴습니다.
+7. **페이지별 동적 메타 보강**: `/q/` 3개(질문별 title·description·og:image `/og/{slug}.png`) + `/` · `/c/:key` · `/e/:slug` · `/states` · `/design` 모두 고유 `<title>`·`meta description`·`canonical`·`og:title`·`og:description`·`og:image`·`og:image:alt`·`twitter:card/title/description/image` 를 출력(v2.4에서 `/c/`·`/e/`·`/states`·`/design` 에 `/og/_default.png` 1200×630 추가). 표는 아래 「라우트별 메타 실측」.
+8. **실제 화면 자료 7장**: `docs/mobile-home.png` · `mobile-power.png`(스위치 클릭 후) · `mobile-bill.png` · `desktop-1440.png` · `mobile-question.png` · `mobile-states.png` · `receipt-paper.png`(가족 전송용 PNG 1080×1350) — 모두 `/docs/*.png` 정적 서빙 + README·`/design`·소개글 절대 URL.
+9. **검증** — `tests/verify.py` **310/310** · `node tests/kepco_tariff.test.js` 60 passed · `node scripts/phone-audit.cjs` PASS(6폭) · Render 라이브 교차 검증 3회(아래 「15차 라이브 검증 기록」) · 금지어 0건 · 그라데이션·backdrop-filter·box-shadow·border-radius·@font-face 0건.
+10. **`desc_v15.txt`** — 디버그 식별자(`#heroLead`·verify 건수 등)·외부 PNG URL 제거, 미색 종이·먹색 활자·400kWh 돌파 순간 주홍 도장의 시각 장면으로 시작 · 6폭 실측 문장 포함 · 2,000자 이내.
+11. **남은 것(제출 전 결정 필요)** — 시연 영상은 14차 v2.3 화면(https://youtu.be/vhk4fZs5MKM · 1:52) 그대로이며 v2.4 화면(금액 역산·스위치·도장·PNG 저장) 재촬영은 별도 작업입니다.
 
 ## v2.1 「한 달 뒤 고지서」 개선 내역 (11차 재제출 · 2026-12-23)
 

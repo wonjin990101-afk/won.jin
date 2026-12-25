@@ -7,10 +7,132 @@
   var T = window.KepcoTariff;
   var $ = function (id) { return document.getElementById(id); };
   var slider = $('kwh');
+  var billForm = $('billForm');
+  var billInput = $('bill');
+  var meterSvg = $('meterSvg');
+  var powerBtn = $('powerBtn');
+  var meterBox = $('meterBox');
+  var stamp = $('stamp');
+  var stampTextEl = $('stampText');
+  var meterNeedle = $('meterNeedle');
+  var meterReadout = $('meterReadout');
+  var sharePngBtn = $('sharePngBtn');
+  var powerState = { on: false, raf: 0 };
   var fmt = function (n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); };
   var fmt2 = function (n) { return Number(n).toFixed(2); };
   var pct1 = function (n) { return Number(n).toFixed(1); };
   var shareNow = D.shareText || '';
+  var clampKwh = function (k) { return Math.max(150, Math.min(600, Math.round(Number(k) || 360))); };
+
+  // ── v2.4 지난달 고지서 금액(원) → kWh 역산기 ──
+  function billNextText(kwhVal) {
+    var nc = T.nextCliff(kwhVal, D.month);
+    if (!nc) return '이미 최고 구간';
+    return nc.label + '까지 ' + Math.max(0, nc.kwh - kwhVal) + 'kWh 남음';
+  }
+  function updateBillOut(base) {
+    if ($('billKwh')) $('billKwh').textContent = String(base);
+    if ($('billNext')) $('billNext').textContent = billNextText(base);
+  }
+  function applyBill() {
+    if (!billInput || !slider) return false;
+    var raw = String(billInput.value || '').replace(/[^0-9]/g, '');
+    if (!raw) return false;
+    var inv = T.kwhForBill(Number(raw), D.month);
+    if (!inv) return false;
+    var k = clampKwh(inv.kwh);
+    slider.value = String(k);
+    render();
+    var f = $('billFrom');
+    if (!f && $('billOut')) { f = document.createElement('span'); f.id = 'billFrom'; f.className = 'bill-from'; $('billOut').appendChild(f); }
+    if (f) f.textContent = '지난달 고지서 ' + fmt(Number(raw)) + '원에서 역산' + (inv.diff > 0 ? ' · 가장 가까운 금액 ' + fmt(inv.total) + '원' : '');
+    toast('지난달 고지서 ' + fmt(Number(raw)) + '원 → ' + k + 'kWh로 역산했습니다');
+    return true;
+  }
+  if (billForm) billForm.addEventListener('submit', function (e) { if (applyBill()) e.preventDefault(); });
+  if (billInput) billInput.addEventListener('change', function () { applyBill(); });
+
+  // ── v2.4 아날로그 전력계 바늘 · 회전 원반 · 주홍 도장 ──
+  var METER_CX = 48, METER_CY = 50;
+  function meterAngle(k) {
+    var v = Math.max(150, Math.min(600, Number(k) || 150));
+    return -120 + (v - 150) * (240 / 450);
+  }
+  function setNeedle(k) {
+    if (meterNeedle) meterNeedle.setAttribute('transform', 'rotate(' + (Math.round(meterAngle(k) * 10) / 10) + ' ' + METER_CX + ' ' + METER_CY + ')');
+  }
+  function meterTargets() {
+    var kwhNow = slider ? parseInt(slider.value, 10) : D.kwh;
+    if (!isFinite(kwhNow)) kwhNow = D.kwh;
+    var base = kwhNow + (D.added || 0);
+    var c = powerBtn ? parseFloat(powerBtn.getAttribute('data-c')) : D.c;
+    if (!isFinite(c)) c = D.c;
+    var d = T.deltaForProduct(base, c, D.month);
+    return { base: base, after: d.after.kwh, d: d };
+  }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function animateNeedle(from, to, done) {
+    if (powerState.raf) cancelAnimationFrame(powerState.raf);
+    var t0 = null, dur = 1000;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      setNeedle(from + (to - from) * easeOut(p));
+      if (p < 1) powerState.raf = requestAnimationFrame(step);
+      else { powerState.raf = 0; if (done) done(); }
+    }
+    powerState.raf = requestAnimationFrame(step);
+  }
+  function setPower(on) {
+    if (!powerBtn) return;
+    var m = meterTargets();
+    powerState.on = !!on;
+    powerBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    powerBtn.setAttribute('data-power', on ? 'on' : 'off');
+    if (meterBox) { meterBox.classList.toggle('is-on', !!on); meterBox.setAttribute('data-powered', on ? '1' : '0'); }
+    var crossed = !!(m.d.crossedCliff && m.d.cliff);
+    if (on) {
+      if (stamp) { stamp.classList.remove('is-stamped'); stamp.setAttribute('data-stamped', '0'); void stamp.offsetWidth; }
+      animateNeedle(m.base, m.after);
+      setTimeout(function () {
+        if (!powerState.on) return;
+        if (stamp && crossed) { stamp.classList.add('is-stamped'); stamp.setAttribute('data-stamped', '1'); document.body.setAttribute('data-stamp', '1'); }
+        toast(crossed ? ('주홍 도장 — ' + m.base + ' → ' + m.after + 'kWh, ' + m.d.cliff.kwh + 'kWh 돌파 +' + fmt(m.d.deltaBill) + '원/월') : (m.base + ' → ' + m.after + 'kWh'));
+      }, crossed ? 780 : 1000);
+    } else {
+      if (stamp) { stamp.classList.remove('is-stamped'); stamp.setAttribute('data-stamped', '0'); document.body.removeAttribute('data-stamp'); }
+      animateNeedle(m.after, m.base);
+    }
+  }
+  if (powerBtn) powerBtn.addEventListener('click', function () { setPower(!powerState.on); });
+
+  // ── v2.4 재방문 스냅샷 (localStorage ttg.snap) — 다음 측정주에 1위가 바뀌면 고지서 차이를 알려 준다 ──
+  var SNAP_KEY = 'ttg.snap';
+  function readSnap() { try { var s = JSON.parse(localStorage.getItem(SNAP_KEY) || 'null'); return (s && s.week) ? s : null; } catch (e) { return null; } }
+  function writeSnap(o) { try { localStorage.setItem(SNAP_KEY, JSON.stringify(o)); } catch (e) { /* 저장소 사용 불가 */ } }
+  function signedWonPlain(v) { return (v >= 0 ? '+' : '−') + fmt(Math.abs(v)); }
+  function updateVisit() {
+    var vl = $('visitLine'); if (!vl) return;
+    var m = meterTargets();
+    var dA = m.d;
+    var snap = readSnap();
+    if (!snap) {
+      vl.setAttribute('data-visit', 'first');
+      vl.textContent = '첫 방문 — 이 기기에 우리 집 고지서를 저장해 두면 다음 측정주(새 판)에 AI 1위가 바뀔 때 고지서 차이를 알려 드립니다.';
+    } else if (snap.week === D.weekStart) {
+      vl.setAttribute('data-visit', 'same-week');
+      if (snap.topName === D.topName) {
+        vl.textContent = '지난 방문(' + snap.week + ' 판) ' + snap.kwh + 'kWh 그대로 — AI 1위 ' + D.topName + ' 유지 · 고지서 +' + fmt(dA.deltaBill) + '원/월 그대로';
+      } else {
+        vl.textContent = '지난 방문(' + snap.week + ' 판) 대비 AI 1위 ' + snap.topName + ' → ' + D.topName + ' 교체 · 고지서 ' + signedWonPlain(dA.deltaBill - (snap.deltaBill == null ? dA.deltaBill : snap.deltaBill)) + '원/월';
+      }
+    } else {
+      vl.setAttribute('data-visit', 'new-week');
+      var diff = dA.deltaBill - (snap.deltaBill == null ? dA.deltaBill : snap.deltaBill);
+      vl.textContent = '새 측정주 ' + D.weekStart + ' — 지난 방문(' + snap.week + ' 판) ' + snap.topName + ' → 이번 주 ' + D.topName + (snap.topName !== D.topName ? (' · 우리 집 고지서 ' + signedWonPlain(diff) + '원/월') : ' (1위 유지)');
+    }
+    writeSnap({ week: D.weekStart, kwh: m.base, topName: D.topName, deltaBill: dA.deltaBill, brand: D.h1 && D.h1.brand, at: Date.now() });
+  }
 
   // ── localStorage ttg.added (보유 가전 누적 kWh) — 기본 진입(무파라미터)에서는 SSR 렌더를 절대 덮어쓰지 않음 ──
   var LS_KEY = 'ttg.added';
@@ -162,6 +284,16 @@
     if ($('labelCost')) $('labelCost').textContent = fmt(dA.labelMonthlyCost) + '원';
     if ($('breakdown')) $('breakdown').innerHTML = breakdownHtml(dA);
     if ($('cliffNote')) $('cliffNote').innerHTML = cliffNote(dA.before);
+
+    // v2.4 금액 역산기 동기화 · 결과 줄 · 아날로그 전력계 바늘 · 도장 문구(SSR 과 같은 식)
+    updateBillOut(base);
+    if (billInput && document.activeElement !== billInput) billInput.value = String(dA.before.total);
+    if (meterSvg) {
+      var crossedNow = !!(dA.crossedCliff && dA.cliff);
+      setNeedle(powerState.on ? dA.after.kwh : base);
+      if (stampTextEl) stampTextEl.textContent = crossedNow ? (fmt(dA.cliff.kwh) + 'kWh 돌파 · +' + fmt(dA.deltaBill) + '원/월') : (dA.cliff ? (fmt(dA.cliff.kwh) + '까지 ' + dA.remainingToCliff + 'kWh 남음 · +' + fmt(dA.deltaBill) + '원/월') : ('+' + fmt(dA.deltaBill) + '원/월'));
+      if (meterReadout) meterReadout.textContent = base + ' → ' + dA.after.kwh + 'kWh' + (crossedNow ? ' · ' + fmt(dA.cliff.kwh) + 'kWh 돌파' : (dA.cliff ? ' · ' + fmt(dA.cliff.kwh) + '까지 ' + dA.remainingToCliff + 'kWh 남음' : ''));
+    }
 
     // A/B/C 1년 고지서 맞대결 갱신
     if ($('compareAMonth')) $('compareAMonth').textContent = '+' + fmt(dA.deltaBill) + '원/월';
@@ -358,6 +490,66 @@
     }
   })();
 
+  // ── v2.4 가족 전송용 종이 고지서 PNG 1장 저장 (Canvas 1080×1350) ──
+  function drawReceiptPng() {
+    var m = meterTargets();
+    var base = m.base, dA = m.d;
+    var W = 1080, H = 1350;
+    var FONT_KR = '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+    var FONT_SERIF = 'Georgia, "Nanum Myeongjo", "Noto Serif KR", serif';
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#F2EEE5'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#191C1D'; g.lineWidth = 8; g.strokeRect(40, 40, W - 80, H - 80);
+    g.fillStyle = '#191C1D'; g.textAlign = 'left';
+    g.font = '700 64px ' + FONT_SERIF; g.fillText('한 달 뒤 고지서', 90, 150);
+    g.font = '400 30px ' + FONT_KR; g.fillStyle = '#3B4042';
+    g.fillText('AI 추천이 숨긴 누진세 고지서 판독기 · 출처: GenRank.com', 90, 205);
+    g.fillText('측정주 ' + (D.weekStart || '') + ' · 2026년 4분기 기준 · 한국에너지공단 공시', 90, 250);
+    g.beginPath(); g.moveTo(90, 285); g.lineTo(W - 90, 285); g.strokeStyle = '#191C1D'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#9E3618'; g.font = '700 48px ' + FONT_SERIF;
+    g.fillText('월 추가 청구액  +' + fmt(dA.deltaBill) + '원/월', 90, 385);
+    g.fillStyle = '#191C1D'; g.font = '700 40px ' + FONT_SERIF;
+    g.fillText('1년 누적  +' + fmt(dA.deltaBill * 12) + '원', 90, 450);
+    g.font = '400 34px ' + FONT_KR;
+    g.fillText(D.topName + ' · 공시 ' + fmt2(D.c) + ' kWh/월 · GenRank 추천 1위', 90, 530);
+    g.fillText('지난달 ' + fmt(dA.before.total) + '원(' + dA.before.kwh + 'kWh) → 이번 달 ' + fmt(dA.after.total) + '원(' + dA.after.kwh + 'kWh)', 90, 590);
+    g.fillStyle = '#9E3618';
+    g.fillText('라벨 표기 ' + fmt(dA.labelMonthlyCost) + '원보다 매달 +' + fmt(dA.hiddenGap) + '원 더 청구', 90, 650);
+    for (var y = 700; y <= 980; y += 56) { g.beginPath(); g.moveTo(90, y); g.lineTo(W - 90, y); g.strokeStyle = '#C9C1AE'; g.lineWidth = 2; g.stroke(); }
+    g.font = '400 31px ' + FONT_KR; g.fillStyle = '#3B4042';
+    g.fillText('기본요금 ' + fmt(dA.before.baseFee) + ' → ' + fmt(dA.after.baseFee) + '원 · 전력량요금 ' + fmt(dA.before.energyFee) + ' → ' + fmt(dA.after.energyFee) + '원', 90, 745);
+    g.fillText('기후환경요금 +' + fmt(dA.after.climateFee - dA.before.climateFee) + '원 · 연료비조정 +' + fmt(dA.after.fuelFee - dA.before.fuelFee) + '원', 90, 801);
+    g.fillText('부가가치세 +' + fmt(dA.after.vat - dA.before.vat) + '원 · 전력산업기반기금 +' + fmt(dA.after.fund - dA.before.fund) + '원', 90, 857);
+    g.save();
+    g.translate(700, 1070); g.rotate(-0.13);
+    g.strokeStyle = '#C94A26'; g.lineWidth = 10; g.strokeRect(-310, -88, 620, 176);
+    g.fillStyle = '#C94A26'; g.textAlign = 'center';
+    g.font = '700 76px ' + FONT_SERIF;
+    g.fillText((dA.crossedCliff && dA.cliff) ? (dA.cliff.kwh + 'kWh 돌파') : (dA.cliff ? (dA.cliff.kwh + '까지 ' + dA.remainingToCliff + 'kWh') : '최고 구간'), 0, 5);
+    g.font = '700 40px ' + FONT_KR;
+    g.fillText(dA.crossedCliff ? ('3구간 +' + fmt(dA.deltaBill) + '원/월') : ('+' + fmt(dA.deltaBill) + '원/월'), 0, 62);
+    g.restore();
+    g.textAlign = 'left'; g.fillStyle = '#565C60'; g.font = '400 23px ' + FONT_KR;
+    g.fillText('GenRank.com ' + (D.weekStart || '') + ' 측정주 · 한전 주택용(저압) 2026 Q4 · KEA 4,650모델', 90, 1252);
+    g.fillText('GenRank.com 공식 발표·보증 아님 · 순위·브랜드를 평가·보증하지 않습니다.', 90, 1292);
+    return cv;
+  }
+  if (sharePngBtn) sharePngBtn.addEventListener('click', function () {
+    try {
+      var cv = drawReceiptPng();
+      var name = '한달뒤고지서_' + (slider ? slider.value : D.kwh) + 'kWh.png';
+      document.body.setAttribute('data-png-ready', '1');
+      function saveUrl(href, revoke) {
+        var a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        if (revoke) setTimeout(function () { URL.revokeObjectURL(href); }, 4000);
+        toast('종이 고지서 PNG 저장 — ' + name);
+      }
+      if (cv.toBlob) cv.toBlob(function (blob) { if (blob) saveUrl(URL.createObjectURL(blob), true); }, 'image/png');
+      else saveUrl(cv.toDataURL('image/png'), false);
+    } catch (e) { toast('이 브라우저에서는 PNG 저장을 지원하지 않습니다'); }
+  });
+
   // 첫 페이지 값은 서버가 그린 것과 같은 식으로 한 번 맞춰 둔다 (숫자 어긋남 방지)
-  if (slider) render();
+  if (slider) { render(); updateVisit(); }
 })();

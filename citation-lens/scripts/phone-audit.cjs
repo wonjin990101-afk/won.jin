@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 /* ============================================================================
- * scripts/phone-audit.cjs — 모바일 실측 감사 (390×844 · 360×800) · v2.3
+ * scripts/phone-audit.cjs — 모바일 실측 감사 (390×844 · 360×800 + 6폭 스윕) · v2.4
  * ----------------------------------------------------------------------------
  * 실행: 로컬 서버(node server.js, 기본 http://127.0.0.1:8787)를 띄운 뒤
  *       node scripts/phone-audit.cjs            (BASE_URL=... 로 주소 변경 가능)
  *
  * 실측 항목 (모두 실제 브라우저 getComputedStyle / getBoundingClientRect):
- *   ① 가로 넘침: document.documentElement.scrollWidth − clientWidth === 0px (390×844 · 360×800)
+ *   ① 가로 넘침: document.documentElement.scrollWidth − clientWidth === 0px
+ *      (390×844 · 360×800 + 320×700 · 430×932 · 768×1024 · 1440×900 6폭 스윕)
  *   ② 최소 본문 글꼴: 화면에 보이는 모든 텍스트 요소(인라인 SVG <text> 포함)의 computed font-size ≥ 11px
  *   ③ 터치 타깃: input[type=range] · .act · button · details summary · .qnav a 가 ≥ 44×44px (슬라이더 높이 48px, 썸 48×48px CSS)
- *   ④ 첫 뷰포트(390×844, y ≤ 844px) 안에 H1 · 슬라이더 · 판정 밴드 #verdict · 인라인 SVG ① #cliffGaugeSvg ·
- *      영수증 #deltaVal · #annualDelta · summary 가 완결되는지 — 각 요소의 rect.bottom 실측
+ *   ④ 첫 뷰포트(390×844, y ≤ 844px) 핵심 루프: H1 · 금액 역산 입력 #bill + #billOut · 슬라이더 #kwh ·
+ *      판정 밴드 #verdict · 아날로그 전력계 #meterSvg · 주홍 도장 #stamp · 월 추가 청구액 #deltaVal 완결
  *   ⑤ 좌표·색·글꼴·여백 실측표 출력 (README 「모바일 실측 감사 결과」에 그대로 기재)
  * 실패가 1개라도 있으면 exit 1.
  *
@@ -58,7 +59,7 @@ MEASURE_JS = r"""() => {
   }
   out.minFont = R(minFont); out.minFontEl = minFontTag; out.minFontText = minFontText;
   // ③ 터치 타깃 — 주요 링크·버튼·입력
-  const sel = 'input[type="range"], .act, button, details summary, .qnav a';
+  const sel = 'input[type="range"], input[type="number"], .act, button, details summary, .qnav a';
   const els = Array.from(document.querySelectorAll(sel));
   let minW = 999, minH = 999, worst = '', bad = [];
   for (const el of els) {
@@ -73,23 +74,30 @@ MEASURE_JS = r"""() => {
   out.touchCount = els.length;
   out.minTouchW = R(minW); out.minTouchH = R(minH); out.minTouchWorst = worst; out.touchBad = bad;
   // ④ 첫 뷰포트 완결
+  out.masthead = rect(q('.masthead'));
   out.heroLead = rect(q('#heroLead'));
   out.h1 = rect(q('#h1'));
   out.revisit = rect(q('#revisit'));
   out.control = rect(q('#control'));
+  out.bill = rect(q('#bill'));
+  out.billOut = rect(q('#billOut'));
   out.slider = rect(q('#kwh'));
   out.verdict = rect(q('#verdict'));
+  out.meterSvg = rect(q('#meterSvg'));
+  out.powerBtn = rect(q('#powerBtn'));
+  out.stamp = rect(q('#stamp'));
   out.gaugeSvg = rect(q('#cliffGaugeSvg'));
   out.receipt = rect(q('#receiptCard'));
   out.deltaVal = rect(q('#deltaVal'));
   out.annualDelta = rect(q('#annualDelta'));
   out.summary = rect(q('details.bill-accordion summary'));
+  out.pngBtn = rect(q('#sharePngBtn'));
   out.revisitBar = rect(q('#revisitBar'));
   out.actions = rect(q('.actions'));
   out.act0 = rect(q('.actions .act'));
   out.combo = rect(q('#combo'));
   out.compareSvg = rect(q('#receiptCompareSvg'));
-  const lh = (el) => el ? parseFloat(getComputedStyle(el).lineHeight) : 1;
+  const lh = (el) => parseFloat(getComputedStyle(el).lineHeight);
   out.heroLeadLines = Math.round(out.heroLead.height / lh(q('#heroLead')));
   out.h1Lines = Math.round(out.h1.height / lh(q('#h1')));
   out.revisitLines = Math.round(out.revisit.height / lh(q('#revisit')));
@@ -103,7 +111,9 @@ MEASURE_JS = r"""() => {
     heroLead: cs(q('#heroLead'), 'fontSize'), revisit: cs(q('#revisit'), 'fontSize'),
     verdictText: cs(q('#verdictText'), 'fontSize'), verdictSub: cs(q('#verdictSub'), 'fontSize'),
     statusLine: cs(q('#cacheStatusLine'), 'fontSize'), genrankLink: cs(q('a[data-genrank-link]'), 'fontSize'),
-    svgText: cs(q('#cliffGaugeSvg text'), 'fontSize')
+    svgText: cs(q('#cliffGaugeSvg text'), 'fontSize'),
+    meterText: cs(q('#meterSvg text'), 'fontSize'), billInput: cs(q('#bill'), 'fontSize'),
+    stamp: cs(q('#stamp'), 'fontSize'), readout: cs(q('#meterReadout'), 'fontSize')
   };
   out.colors = {
     bodyBg: cs(document.body, 'backgroundColor'), bodyColor: cs(document.body, 'color'),
@@ -111,7 +121,9 @@ MEASURE_JS = r"""() => {
     verdictBg: cs(q('#verdict'), 'backgroundColor'), verdictBorderTop: cs(q('#verdict'), 'borderTopColor'),
     verdictTagBg: cs(q('#verdictTag'), 'backgroundColor'), verdictTagColor: cs(q('#verdictTag'), 'color'),
     baseBar: cs(q('#gBaseBar'), 'fill'), keaBar: cs(q('#gKeaBar'), 'fill'), aiBar: cs(q('#gAiBar'), 'fill'),
-    comboABorder: cs(q('.combo-a'), 'borderTopColor'), comboBBorder: cs(q('.combo-b'), 'borderTopColor')
+    comboABorder: cs(q('.combo-a'), 'borderTopColor'), comboBBorder: cs(q('.combo-b'), 'borderTopColor'),
+    stampColor: cs(q('#stamp'), 'color'), stampBorder: cs(q('#stamp'), 'borderTopColor'),
+    powerBtnBg: cs(q('#powerBtn'), 'backgroundColor'), powerBtnColor: cs(q('#powerBtn'), 'color')
   };
   out.spacing = { mainPaddingLeft: cs(q('main'), 'paddingLeft'), mainPaddingRight: cs(q('main'), 'paddingRight'), bodyMargin: cs(document.body, 'margin') };
   return out;
@@ -120,8 +132,8 @@ MEASURE_JS = r"""() => {
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     results = {}
-    for (w, h) in [(390, 844), (360, 800)]:
-        ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=True, has_touch=True, locale="ko-KR")
+    for (w, h) in [(390, 844), (360, 800), (320, 700), (430, 932), (768, 1024), (1440, 900)]:
+        ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, is_mobile=(w < 768), has_touch=(w < 768), locale="ko-KR")
         page = ctx.new_page()
         page.goto(BASE + "/", wait_until="networkidle")
         results[str(w) + "x" + str(h)] = page.evaluate(MEASURE_JS)
@@ -129,14 +141,14 @@ with sync_playwright() as p:
     browser.close()
 
 a = results["390x844"]; b = results["360x800"]
+sweep_keys = ["320x700", "360x800", "390x844", "430x932", "768x1024", "1440x900"]
 fails = []
-if a["overflow"] != 0: fails.append("390x844 overflow %spx" % a["overflow"])
-if b["overflow"] != 0: fails.append("360x800 overflow %spx" % b["overflow"])
-if a["minFont"] < 11: fails.append("390x844 minFont %spx (%s)" % (a["minFont"], a["minFontEl"]))
-if b["minFont"] < 11: fails.append("360x800 minFont %spx (%s)" % (b["minFont"], b["minFontEl"]))
-for tag, m in (("390x844", a), ("360x800", b)):
-    if m["touchBad"]: fails.append(tag + " touch<44: " + ", ".join(m["touchBad"][:4]))
-firstKeys = ["h1", "control", "verdict", "gaugeSvg", "deltaVal", "annualDelta", "summary"]
+for k in sweep_keys:
+    m = results[k]
+    if m["overflow"] != 0: fails.append(k + " overflow %spx" % m["overflow"])
+    if m["minFont"] < 11: fails.append(k + " minFont %spx (%s)" % (m["minFont"], m["minFontEl"]))
+    if m["touchBad"]: fails.append(k + " touch<44: " + ", ".join(m["touchBad"][:4]))
+firstKeys = ["h1", "bill", "billOut", "control", "verdict", "meterSvg", "stamp", "deltaVal"]
 for k in firstKeys:
     if not a.get(k) or a[k]["bottom"] > 844: fails.append("390x844 first viewport " + k + " bottom=" + str(a.get(k) and a[k]["bottom"]))
 
@@ -154,16 +166,30 @@ print(row("슬라이더 #kwh 높이", "%spx (썸 48×48px CSS)" % a["slider"]["h
 print(row("#heroLead 하단 y (줄수)", "%s (%d줄)" % (a["heroLead"]["bottom"], a["heroLeadLines"]), "%s (%d줄)" % (b["heroLead"]["bottom"], b["heroLeadLines"])))
 print(row("H1 하단 y (줄수)", "%s (%d줄)" % (a["h1"]["bottom"], a["h1Lines"]), "%s (%d줄)" % (b["h1"]["bottom"], b["h1Lines"])))
 print(row("#revisit 하단 y (줄수)", "%s (%d줄)" % (a["revisit"]["bottom"], a["revisitLines"]), "%s (%d줄)" % (b["revisit"]["bottom"], b["revisitLines"])))
-print(row("#control(슬라이더) 하단 y", "%s (top %s)" % (a["control"]["bottom"], a["control"]["top"]), "%s" % b["control"]["bottom"]))
+print(row("#control 하단 y (금액 역산 폼 + 슬라이더)", "%s (top %s)" % (a["control"]["bottom"], a["control"]["top"]), "%s" % b["control"]["bottom"]))
+print(row("금액 입력 #bill 하단 y · #billOut 하단 y", "%s · %s" % (a["bill"]["bottom"], a["billOut"]["bottom"]), "%s · %s" % (b["bill"]["bottom"], b["billOut"]["bottom"])))
 print(row("판정 밴드 #verdict 하단 y", "%s (top %s · 본문 %d줄 + 서브 %d줄)" % (a["verdict"]["bottom"], a["verdict"]["top"], a["verdictLines"], a["verdictSubLines"]), "%s" % b["verdict"]["bottom"]))
-print(row("인라인 SVG ① #cliffGaugeSvg 하단 y", "%s (top %s)" % (a["gaugeSvg"]["bottom"], a["gaugeSvg"]["top"]), "%s" % b["gaugeSvg"]["bottom"]))
+print(row("아날로그 전력계 #meterSvg 하단 y", "%s (top %s)" % (a["meterSvg"]["bottom"], a["meterSvg"]["top"]), "%s" % b["meterSvg"]["bottom"]))
+print(row("스위치 #powerBtn 하단 y · 주홍 도장 #stamp 하단 y", "%s · %s" % (a["powerBtn"]["bottom"], a["stamp"]["bottom"]), "%s · %s" % (b["powerBtn"]["bottom"], b["stamp"]["bottom"])))
 print(row("#deltaVal 하단 y", "%s" % a["deltaVal"]["bottom"], "%s" % b["deltaVal"]["bottom"]))
 print(row("#annualDelta 하단 y", "%s" % a["annualDelta"]["bottom"], "%s" % b["annualDelta"]["bottom"]))
 print(row("영수증 summary 하단 y", "%s" % a["summary"]["bottom"], "%s" % b["summary"]["bottom"]))
-print(row("첫 뷰포트 844px 완결", "H1·슬라이더·판정·SVG ①·영수증 summary 모두 ≤844: %s" % ("PASS" if all(a.get(k) and a[k]["bottom"] <= 844 for k in firstKeys) else "FAIL"), "—"))
-print(row("#revisitBar 하단 y (첫 뷰포트 아래)", "%s (top %s)" % (a["revisitBar"]["bottom"], a["revisitBar"]["top"]), "%s" % b["revisitBar"]["bottom"]))
+print(row("첫 뷰포트 844px 핵심 루프 완결", "H1·금액입력·슬라이더·판정·전력계·주홍 도장·월 추가 청구액 모두 ≤844: %s" % ("PASS" if all(a.get(k) and a[k]["bottom"] <= 844 for k in firstKeys) else "FAIL"), "—"))
+print(row("종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y", "%s (top %s)" % (a["pngBtn"]["bottom"], a["pngBtn"]["top"]), "%s" % b["pngBtn"]["bottom"]))
+print(row("#revisitBar 하단 y", "%s (top %s)" % (a["revisitBar"]["bottom"], a["revisitBar"]["top"]), "%s" % b["revisitBar"]["bottom"]))
 print(row("액션 2열 1행 하단 y", "%s (top %s)" % (a["act0"]["bottom"], a["actions"]["top"]), "%s" % b["act0"]["bottom"]))
+print(row("인라인 SVG ① #cliffGaugeSvg 하단 y (#combo 안 · 문서 기준)", "%s (top %s)" % (a["gaugeSvg"]["bottom"], a["gaugeSvg"]["top"]), "%s" % b["gaugeSvg"]["bottom"]))
 print(row("인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준)", "%s (top %s)" % (a["compareSvg"]["bottom"], a["compareSvg"]["top"]), "%s" % b["compareSvg"]["bottom"]))
+print("")
+print("### 폭별 실측 — 320 · 360 · 390 · 430 · 768 · 1440 (같은 첫 화면)")
+print("")
+print("| 뷰포트 | 가로 넘침 | 최소 글꼴 | 최소 터치 | H1 하단 y | #control 하단 y | #verdict 하단 y | #deltaVal 하단 y |")
+print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+for k in sweep_keys:
+    m = results[k]
+    print("| %s | %spx | %spx (%s) | %s×%s | %s | %s | %s | %s |" % (
+        k.replace("x", "×"), m["overflow"], m["minFont"], m["minFontEl"], m["minTouchW"], m["minTouchH"],
+        m["h1"]["bottom"], m["control"]["bottom"], m["verdict"]["bottom"], m["deltaVal"]["bottom"]))
 print("")
 print("### 좌표·색·글꼴·여백 실측 (390×844)")
 print("")
@@ -173,9 +199,12 @@ print("| body 배경 / 글자 | %s / %s |" % (a["colors"]["bodyBg"], a["colors"]
 print("| H1 색 / 글꼴 / 줄높이 / 줄수 | %s / %s / %s (%d줄) |" % (a["colors"]["h1Color"], a["fonts"]["h1"], a["fonts"]["h1LH"], a["h1Lines"]))
 print("| 판정 밴드 배경 / 상단 테두리 | %s / %s |" % (a["colors"]["verdictBg"], a["colors"]["verdictBorderTop"]))
 print("| 판정 태그 배경 / 글자 | %s / %s |" % (a["colors"]["verdictTagBg"], a["colors"]["verdictTagColor"]))
+print("| 주홍 도장 글자 / 테두리 | %s / %s |" % (a["colors"]["stampColor"], a["colors"]["stampBorder"]))
+print("| 스위치 #powerBtn 배경 / 글자 | %s / %s |" % (a["colors"]["powerBtnBg"], a["colors"]["powerBtnColor"]))
 print("| 게이지 막대 fill — 기준 / KEA / AI | %s / %s / %s |" % (a["colors"]["baseBar"], a["colors"]["keaBar"], a["colors"]["aiBar"]))
 print("| 조합 카드 A / B 상단 테두리 | %s / %s |" % (a["colors"]["comboABorder"], a["colors"]["comboBBorder"]))
 print("| 글꼴 크기 — heroLead / revisit / verdictText / verdictSub / 상태줄 / GenRank 링크 / SVG text | %s / %s / %s / %s / %s / %s / %s |" % (a["fonts"]["heroLead"], a["fonts"]["revisit"], a["fonts"]["verdictText"], a["fonts"]["verdictSub"], a["fonts"]["statusLine"], a["fonts"]["genrankLink"], a["fonts"]["svgText"]))
+print("| 글꼴 크기 — 금액 입력 #bill / 아날로그 전력계 SVG text / 주홍 도장 #stamp / #meterReadout | %s / %s / %s / %s |" % (a["fonts"]["billInput"], a["fonts"]["meterText"], a["fonts"]["stamp"], a["fonts"]["readout"]))
 print("| 본문 글꼴 / 줄높이 | %s / %s |" % (a["fonts"]["body"], a["fonts"]["bodyLH"]))
 print("| H1 글꼴 패밀리 | %s |" % a["fonts"]["h1Family"])
 print("| main 좌우 여백 / body margin | %s %s / %s |" % (a["spacing"]["mainPaddingLeft"], a["spacing"]["mainPaddingRight"], a["spacing"]["bodyMargin"]))
@@ -183,22 +212,24 @@ print("| #heroLead y (top→bottom) | %s → %s |" % (a["heroLead"]["top"], a["h
 print("| H1 y (top→bottom) | %s → %s |" % (a["h1"]["top"], a["h1"]["bottom"]))
 print("| #revisit y (top→bottom) | %s → %s |" % (a["revisit"]["top"], a["revisit"]["bottom"]))
 print("| #control y (top→bottom) | %s → %s |" % (a["control"]["top"], a["control"]["bottom"]))
+print("| #bill / #billOut y | %s → %s / %s → %s |" % (a["bill"]["top"], a["bill"]["bottom"], a["billOut"]["top"], a["billOut"]["bottom"]))
 print("| #verdict y (top→bottom) | %s → %s |" % (a["verdict"]["top"], a["verdict"]["bottom"]))
-print("| #cliffGaugeSvg y (top→bottom) | %s → %s |" % (a["gaugeSvg"]["top"], a["gaugeSvg"]["bottom"]))
+print("| #meterSvg / #stamp y | %s → %s / %s → %s |" % (a["meterSvg"]["top"], a["meterSvg"]["bottom"], a["stamp"]["top"], a["stamp"]["bottom"]))
+print("| #cliffGaugeSvg y (#combo 안) | %s → %s |" % (a["gaugeSvg"]["top"], a["gaugeSvg"]["bottom"]))
 print("| #receiptCard y (top→bottom) | %s → %s |" % (a["receipt"]["top"], a["receipt"]["bottom"]))
 print("| #deltaVal / #annualDelta 하단 | %s / %s |" % (a["deltaVal"]["bottom"], a["annualDelta"]["bottom"]))
-print("| summary 하단 / #revisitBar y / 액션 1행 하단 | %s / %s → %s / %s |" % (a["summary"]["bottom"], a["revisitBar"]["top"], a["revisitBar"]["bottom"], a["act0"]["bottom"]))
+print("| summary 하단 / #sharePngBtn 하단 / #revisitBar y / 액션 1행 하단 | %s / %s / %s → %s / %s |" % (a["summary"]["bottom"], a["pngBtn"]["bottom"], a["revisitBar"]["top"], a["revisitBar"]["bottom"], a["act0"]["bottom"]))
 print("")
 if fails:
     print("FAIL:")
     for f in fails: print(" - " + f)
     sys.exit(1)
-print("PASS — 390×844·360×800 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 완결 (H1·슬라이더·판정·SVG ①·영수증 summary)")
+print("PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 핵심 루프 완결 (H1·금액 역산·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액)")
 `;
 
 let out;
 try {
-  out = execFileSync('python3', ['-'], { cwd: ROOT, input: PY, env: Object.assign({}, process.env, { BASE_URL: BASE }), encoding: 'utf8', timeout: 180000 });
+  out = execFileSync('python3', ['-'], { cwd: ROOT, input: PY, env: Object.assign({}, process.env, { BASE_URL: BASE }), encoding: 'utf8', timeout: 240000 });
 } catch (err) {
   if (err && err.stdout) process.stdout.write(err.stdout);
   if (err && err.stderr) process.stderr.write(err.stderr);

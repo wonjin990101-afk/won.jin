@@ -131,6 +131,31 @@
 
   function won(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
 
+  // 지난달 고지서 금액(원) → 사용량(kWh) 역산 (v2.4)
+  //   총액은 kWh 에 대해 단조 비감소 → 이진 탐색으로 total >= target 인 최소 k 를 찾고 k·k−1 중 차이가 가장 작은 쪽을 고른다.
+  //   반환: { kwh, total, diff } (diff = |total − 입력 금액|). 왕복 calcKepcoBill(kwhForBill(x).kwh).total === x.total 보장.
+  function kwhForBill(amount, month) {
+    if (month === undefined || month === null || month === '') month = 12;
+    month = clampMonth(month);
+    var num = Number(String(amount == null ? '' : amount).replace(/[^0-9.]/g, ''));
+    var target = Math.round(num);
+    if (!isFinite(target) || target <= 0) return null;
+    var lo = 0, hi = 2000;
+    while (lo < hi) {
+      var mid = Math.floor((lo + hi) / 2);
+      if (calcKepcoBill(mid, month).total >= target) hi = mid; else lo = mid + 1;
+    }
+    var cands = [lo, Math.max(0, lo - 1)];
+    var best = null;
+    for (var i = 0; i < cands.length; i++) {
+      var k = cands[i];
+      var t = calcKepcoBill(k, month).total;
+      var df = Math.abs(t - target);
+      if (!best || df < best.diff || (df === best.diff && k < best.kwh)) best = { kwh: k, total: t, diff: df };
+    }
+    return best;
+  }
+
   return {
     TARIFF: TARIFF,
     isSummerMonth: isSummerMonth,
@@ -141,6 +166,7 @@
     effectiveRate: effectiveRate,
     nextCliff: nextCliff,
     deltaForProduct: deltaForProduct,
+    kwhForBill: kwhForBill,
     won: won
   };
 }));
