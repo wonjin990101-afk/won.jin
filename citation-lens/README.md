@@ -4,7 +4,7 @@ AI 추천이 숨긴 누진세 고지서 판독기. 지난달 고지서 금액(�
 
 > **출처: GenRank.com** — GenRank API v2 주간 판(2026-12-20)
 
-배포 https://citation-lens.onrender.com · 소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens · 디자인 명세 https://citation-lens.onrender.com/design · 시연 영상(14차 v2.3 화면 1:52) https://youtu.be/vhk4fZs5MKM · v2.5 합본 MP4 `docs/demo-v2.5-final.mp4` (390×844 모바일 19.8s → 1440×900 데스크톱 16.5s · 자막 burn-in + 한국어 TTS 음성) · `docs/demo-v2.5-mobile.mp4` (390×844) · `docs/demo-v2.5-desktop.mp4` (1440×900)
+배포 https://citation-lens.onrender.com · 소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens · 디자인 명세 https://citation-lens.onrender.com/design · 시연 영상 https://youtu.be/SdnygiDB21g (v2.5 모바일·데스크톱 실제 동작 — 금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장 36.3초 · 자막 burn-in + 한국어 TTS 음성) · `docs/demo-v2.5-final.mp4` · `docs/demo-v2.5-mobile.mp4` (390×844) · `docs/demo-v2.5-desktop.mp4` (1440×900)
 
 ![390×844 첫 화면 — 한 달 뒤 고지서](https://citation-lens.onrender.com/docs/mobile-home.png)
 
@@ -107,8 +107,8 @@ python3 scripts/build_page_og.py             # 카테고리·브랜드·모델·
 - **v2.5.2 (동둥이 비서 2차 모의평가 반영)**: ① "이 서비스가 하는 일"의 방어 문구("금융·카드·쇼핑 할인이 아닌 …")와 제습기 홈에 섞여 있던 타 품목 예시(공기청정기 9.38kWh > 8.18kWh) 제거 → `data-defense` 2개(API 출처·라벨 160원/kWh vs 고지서 363원/kWh). ② `#swapLine` "고지서 변동 0원" 옆에 "(같은 회사 별칭 간 교체 — 공시 전력·요금 동일)"을 붙여 LG 휘센→LG전자 교체가 버그로 오해되지 않게 했다.
 - **모바일 본문 좌우 여백 16px**: `.wrap` 패딩을 16px로 바로잡아 390px 화면에서 글자·카드가 화면 가장자리에 붙지 않게 했습니다(본문 폭 358px · `#h1` left 16 / right 374).
 - **모델 페이지 `/m/:cat/:model` [살 후보에 담기]**: 모델 제원표에서도 `localStorage ttg.cand`에 담아 홈의 AI 1위 고지서와 비교할 수 있고, "공시 모델명 기준 — 실제 판매명·재고는 최저가 검색에서 확인" 안내를 추가했습니다(홈 품목 최저 SCF-1A-12L 옆에도 같은 안내).
-- **README 최상단 대표 이미지 절대 URL**·**phone-audit 문구 정정**("최소 터치 높이 44px · 폭 70px · 본문 좌우 여백 16px") · **desc_v16.txt**의 영상 표기 정직화(현재 링크는 14차 v2.3 화면 1:52임을 명시) + 대표 라우트별 고유 메타 1문장 추가.
-- **시연 영상**: `docs/demo-v2.5-mobile.mp4`(19.8s 390×844) + `docs/demo-v2.5-desktop.mp4`(16.5s 1440×900)를 자막 burn-in + 한국어 TTS 음성의 합본 `docs/demo-v2.5-final.mp4`(약 36초)로 준비했습니다. 유튜브 업로드 승인 후 새 URL로 desc·README의 영상 링크를 교체합니다.
+- **README 최상단 대표 이미지 절대 URL**·**phone-audit 문구 정정**("최소 터치 높이 44px · 폭 70px · 본문 좌우 여백 16px") · **desc_v16.txt**의 대표 라우트별 고유 메타 1문장 추가.
+- **시연 영상**: `docs/demo-v2.5-mobile.mp4`(19.8s 390×844) + `docs/demo-v2.5-desktop.mp4`(16.5s 1440×900)를 자막 burn-in + 한국어 TTS 음성의 합본 `docs/demo-v2.5-final.mp4`(1920×1080 · 36.3초)로 만들었고, AI연구소 채널에 공개 업로드된 v2.5 36초 시연 영상 **https://youtu.be/SdnygiDB21g** 로 교체했습니다(기존 14차 v2.3 영상 링크는 비공개 전환). desc_v16의 영상 문구도 "v2.5 모바일·데스크톱 실제 동작(금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장) 36초"로 정리했습니다.
 
 ### 390×844 실측 배치 (scripts/phone-audit.cjs · getBoundingClientRect)
 

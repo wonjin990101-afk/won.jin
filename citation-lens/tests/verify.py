@@ -325,9 +325,10 @@ def main():
     check("README 순서 고정: 최상단 이미지 → Quick Start(≤1600자) → API → 실제 화면 → v2.5 벤치마킹 → 모바일 실측 감사 → 페이지별 메타 → 오류 → 디자인 → 검증",
           0 < qs_pos <= 1600 and qs_pos < api_pos < vis_pos < bench_pos < audit_pos < meta_pos < err_pos < design_pos < ver_pos,
           (qs_pos, api_pos, vis_pos, bench_pos, audit_pos, meta_pos, err_pos, design_pos, ver_pos))
-    check("README 배포·소스·디자인 명세·영상 1줄: 배포 URL · GitHub citation-lens · /design · v2.3 유튜브 + v2.5 합본(docs/demo-v2.5-final.mp4)·개별(mobile/desktop) MP4",
+    check("README 배포·소스·디자인 명세·영상 1줄: 배포 URL · GitHub citation-lens · /design · v2.5 유튜브 https://youtu.be/SdnygiDB21g + 합본(docs/demo-v2.5-final.mp4)·개별(mobile/desktop) MP4",
           "배포 https://citation-lens.onrender.com " in readme and "소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens" in readme
-          and "디자인 명세 https://citation-lens.onrender.com/design" in readme and "https://youtu.be/vhk4fZs5MKM" in readme
+          and "디자인 명세 https://citation-lens.onrender.com/design" in readme and "시연 영상 https://youtu.be/SdnygiDB21g" in readme and "vhk4fZs5MKM" not in readme
+          and "v2.5 모바일·데스크톱 실제 동작 — 금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장 36.3초" in readme
           and "docs/demo-v2.5-final.mp4" in readme and "docs/demo-v2.5-mobile.mp4" in readme and "docs/demo-v2.5-desktop.mp4" in readme)
     md_imgs = [("모바일 첫 화면 390×844 — 금액 역산·아날로그 전력계·주홍 도장", "mobile-home.png"),
                ("모바일 스위치 클릭 후 390×844 — 바늘 409kWh·주홍 도장·라벨 자동 뒤집힘", "mobile-power.png"),
@@ -399,7 +400,7 @@ def main():
     # desc_v16.txt — 16차(v2.5) 제출 설명(≤2,000자 · 시각 장면 도입 · 디버그 식별자/외부 PNG URL 0건)
     desc_fp = os.path.join(ROOT, "..", "_work_citation", "desc_v16.txt")
     desc = open(desc_fp, encoding="utf-8").read() if os.path.exists(desc_fp) else ""
-    check("desc_v16.txt: ≤2,000자(v2.5.1 1,992자) · 첫 문장 '출처: GenRank.com' · 미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로 · 주홍(#C94A26) 도장 · 후원·보증 아님 문구",
+    check("desc_v16.txt: ≤2,000자(v2.5.3 1,994자) · 첫 문장 '출처: GenRank.com' · 미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로 · 주홍(#C94A26) 도장 · 후원·보증 아님 문구",
           1500 <= len(desc) <= 2000 and desc.startswith("출처: GenRank.com")
           and "GenRank.com의 공식 발표나 보증이 아니며, 순위나 브랜드를 평가·보증하지 않습니다." in desc
           and "미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로" in desc and "주홍(#C94A26) 도장" in desc, len(desc))
@@ -409,7 +410,7 @@ def main():
                                   "73,220원에서 360kWh", "150~600kWh", "63.79kWh", "424kWh", "305,040원", "22.39kWh", "382kWh", "68,040원", "237,000원", "181,080원", "70.3", "78.7·77.3"]))
     check("desc_v16.txt: 배포/디자인 명세/소스/영상 URL — 외부 PNG URL 0건 · 디버그 식별자(#heroLead·#billForm·verify.py·y=) 0건",
           "출처: GenRank.com" in desc and "https://citation-lens.onrender.com" in desc and "https://citation-lens.onrender.com/design" in desc
-          and "github.com/wonjin990101-afk/won.jin/tree/citation-lens" in desc and "https://youtu.be/vhk4fZs5MKM" in desc
+          and "github.com/wonjin990101-afk/won.jin/tree/citation-lens" in desc and "https://youtu.be/SdnygiDB21g" in desc and "vhk4fZs5MKM" not in desc
           and "docs/" not in desc and ".png" not in desc and ".svg" not in desc
           and all(x not in desc for x in ["#heroLead", "#billForm", "#meterSvg", "#stamp", "verify.py", "y=", "279/279"]))
     check("desc_v16.txt: 금지어 0건 · 'GenRank API 응답 없이는 1위 기기·언급률·주간 변동·A열이 산출되지 않습니다.' 포함 · '다음 주 월요일'/'바로 계산합니다' 없음",
@@ -1077,8 +1078,9 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
                    and 'ttg.cand' in http_text(BASE + "/m/" + c + "/" + urllib.parse.quote(m, safe=""))[2]
                    and '공시 모델명 기준 — 실제 판매명·재고는 네이버·다음 최저가 검색에서 확인하세요' in http_text(BASE + "/m/" + c + "/" + urllib.parse.quote(m, safe=""))[2])
                   for c, m in [("dehumidifier", "DQ136MWRA"), ("dehumidifier", "SCF-1A-12L"), ("air_purifier", "AT5W200-MWK"), ("air_purifier", "Air Cube One"), ("vacuum", "C40WGY"), ("vacuum", "CJ99 800-100")]))
-        check("v2.5.1 desc_v16: 영상 표기 정직화(14차 v2.3 화면 1:52 · v2.5 합본 MP4 저장소 첨부) · 대표 주소별 고유 메타 문장(title·description·og:image·self-canonical·sitemap 모델 6개)",
-              "시연 영상(14차 v2.3 화면 1:52) https://youtu.be/vhk4fZs5MKM" in desc and "v2.5 시연 합본 MP4(demo-v2.5-final.mp4) 저장소 첨부" in desc
+        check("v2.5.3 desc_v16: 시연 영상 https://youtu.be/SdnygiDB21g — v2.5 모바일·데스크톱 실제 동작(금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장) 36초 · 구 v2.3 URL 0건 · 대표 주소별 고유 메타 문장(title·description·og:image·self-canonical·sitemap 모델 6개)",
+              "시연 영상 https://youtu.be/SdnygiDB21g — v2.5 모바일·데스크톱 실제 동작(금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장) 36초" in desc
+              and "vhk4fZs5MKM" not in desc and "14차 v2.3" not in desc
               and "주소별 고유 메타: / · /q/home-air-best-humidity · /m/dehumidifier/DQ136MWRA · /m/air_purifier/Air%20Cube%20One" in desc and "self-canonical" in desc and "sitemap 모델 6개" in desc)
         _v25_og_keys = ["c-products-home-air", "c-products-home-vacuums", "e-lgjeonja", "e-winix", "e-winix-zero-s", "e-samsung", "e-samsung-bluesky-3100", "states", "design",
                         "m-dehumidifier-90", "m-dehumidifier-278", "m-air_purifier-514", "m-air_purifier-121", "m-vacuum-29", "m-vacuum-164"]
