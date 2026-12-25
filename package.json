@@ -1,0 +1,15 @@
+{
+  "name": "han-dal-dwi-gojiseo",
+  "version": "2.0.0",
+  "private": true,
+  "description": "한 달 뒤 고지서 — GenRank 실시간 AI 추천 가전(엔티티·순위·cells_4w) × 한국에너지공단 공시 월간 소비전력(kWh) × 한국전력 주택용(저압) 누진 요금표(2026 Q4)로 내 집 사용량(kWh) 슬라이더 하나로 다음 달 고지서가 얼마 오르는지 계산하는 웹 앱",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test:tariff": "node tests/kepco_tariff.test.js",
+    "build:data": "python3 tests/build_kea_index.py",
+    "check": "node --check server.js && node --check app.js && node --check lib/kepco_tariff.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {}
+}

@@ -1,0 +1,42 @@
+{
+  "base_url": "https://citation-lens.onrender.com",
+  "video_seconds": 113.37,
+  "gap_seconds": 0.5,
+  "starts": [
+    1.8,
+    24.135,
+    41.538,
+    58.64,
+    80.985,
+    91.639
+  ],
+  "narration_seconds": [
+    21.835,
+    16.903,
+    16.602,
+    21.844,
+    10.154,
+    20.335
+  ],
+  "captions": [
+    "첫 화면 상단 `출처: GenRank.com` · 360kWh + AI 1위 LG전자 제습기(48.70kWh) → 400kWh 돌파 · 1년 181,080원 차이",
+    "슬라이더 320kWh [판정: 안 넘음] · 337kWh [판정: 넘음] · 401kWh [판정: 이미 3구간] — 게이지·금액 즉시 재계산",
+    "영수증 +19,990원/월 · 1년 +239,880원 · 인라인 SVG 2종 #cliffGaugeSvg · #receiptCompareSvg",
+    "#combo 세트 대조 — AI 63.79kWh→424kWh·연 305,040원 vs KEA 22.39kWh→382kWh·연 68,040원 · 차이 237,000원",
+    "data-genrank-link 클릭 → GenRank.com /ko-kr/e/lg전자 · 첫 HTML 딥링크 25개 · 고유 URL 14개",
+    "질문 전환 — 공기청정기 위닉스 14.7% · 청소기 1등급 0개 · 교차 131곳 중 7곳(5.3%) · citation-lens.onrender.com"
+  ],
+  "clips": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6"
+  ],
+  "video_path": "/workspace/monetization/_work_citation/v24_video/raw/page@085566736eeb949172b4d6aeff22b4f1.webm",
+  "log": {
+    "genrank_status": 200,
+    "genrank_title": "LG전자: GenRank.com 순위"
+  }
+}
