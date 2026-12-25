@@ -1917,6 +1917,108 @@
     return g;
   }
 
+  /* ---- v48: GAS BOX — MFC gas panel mounted on top of the tier-1 TCP Match (CB top).
+     Position / connection (CB local coords, +Z front, +X right, +Y up):
+       · cabinet 0.84 (X) × 0.32 (Y) × 0.37+0.05 (Z) on 4 feet on the TCP Match top lid
+         (x −0.42..0.42, y 2.31..2.63, z −0.47..−0.054) — behind the two lift clamps (z 0.03..0.09)
+         and inboard of the R1 scrubber exhaust riser (x 0.58..0.75, z −0.005).
+       · front (+Z) bezel + acrylic window over 5 MFC gas sticks (Ar · CF₄ · CHF₃ · O₂ · N₂):
+         vertical supply rail, MFC body + flow display + LED, lower isolation-valve block + 2 knobs.
+       · top: 5 facility gas supply stubs (steel tubes + coloured union nuts) entering the top.
+       · bottom → CB: 5 gas feed tubes leave the cabinet underside and drop into bulkhead fittings
+         on the TCP Match top lid just in front of the box (z −0.012) — these feed the chamber
+         Center / Edge gas injectors through the CB stack.
+       · right (+X): MFC control junction box + 2 control cables + blue CDA tube down to lid glands.
+       · top: 2 lifting eyebolts. ---- */
+  function buildGasBox(t1, lod) {
+    const g = new THREE.Group(); g.name = 'GasBox'; t1.add(g);
+    const part = 'gasBox';
+    ensureSideMats();
+    const GW = 0.84, GH = 0.32, GBOT = 2.31, GTOP = GBOT + GH;   // 2.31 .. 2.63
+    const GCY = GBOT + GH / 2;                                  // 2.47
+    const GZ0 = -0.47, GBD = 0.37, BCZ = GZ0 + GBD / 2;         // body z -0.47 .. -0.10
+    const BFZ = GZ0 + GBD;                                      // body front face -0.10
+    const FZC = -0.079, FD = 0.050;                             // bezel frame z -0.104 .. -0.054
+    const FFRONT = FZC + FD / 2;                                // -0.054
+    const ZS = -0.082;                                          // gas-stick centre plane
+    const SX = [-0.30, -0.15, 0.00, 0.15, 0.30];
+    const GAS = ['Ar', 'CF₄', 'CHF₃', 'O₂', 'N₂'];
+    const FER = [M.regBlue, M.gndGreen, M.yellow, M.red, M.whiteCable];
+    // 4 mounting feet on the TCP Match top lid (lid top y 2.294)
+    [[-0.35, -0.13], [0.35, -0.13], [-0.35, -0.41], [0.35, -0.41]].forEach(function (f) {
+      K.pbox(g, 0.090, 0.020, 0.070, M.steelDark, f[0], 2.300, f[1], { r: 0.004, b: 0.002, part: part });
+    });
+    // brushed stainless cabinet body
+    K.pbox(g, GW, GH, GBD, M.brushSteel, 0, GCY, BCZ, { r: 0.014, b: 0.006, part: part });
+    // shadow seam behind the bezel frame + bezel frame bars around the window opening
+    K.b(g, GW - 0.024, GH - 0.030, 0.004, M.seam, 0, GCY, BFZ + 0.0005, { cast: false, part: part });
+    K.pbox(g, GW - 0.040, 0.058, FD, M.brushAlu, 0, 2.600, FZC, { r: 0.006, b: 0.003, part: part });      // header bar
+    K.pbox(g, GW - 0.040, 0.042, FD, M.brushAlu, 0, 2.331, FZC, { r: 0.006, b: 0.003, part: part });      // bottom bar
+    [-0.390, 0.390].forEach(function (sx) {
+      K.pbox(g, 0.060, 0.222, FD, M.brushAlu, sx, 2.463, FZC, { r: 0.006, b: 0.003, part: part });        // stiles
+    });
+    if (lod) {
+      SX.forEach(function (sx) {
+        K.pbox(g, 0.100, 0.170, 0.050, M.alu, sx, 2.470, BFZ - 0.010, { r: 0.006, b: 0.002, part: part });
+      });
+      return g;
+    }
+    // recess backplate + smoke acrylic inspection window (opening x ±0.36, y 2.352..2.574)
+    K.b(g, 0.760, 0.238, 0.004, M.deep, 0, 2.463, BFZ + 0.001, { cast: false, part: part });
+    K.pbox(g, 0.720, 0.222, 0.003, M.acrylic, 0, 2.463, -0.0580, { r: 0.002, b: 0.001, part: part });
+    // 5 MFC gas sticks behind the window
+    SX.forEach(function (sx, i) {
+      // vertical supply rail on the left of the stick + brass couplings
+      K.cyl(g, 0.0070, 0.0070, 0.205, M.steel, sx - 0.040, 2.460, -0.084, { seg: 10, part: part });
+      K.cyl(g, 0.0062, 0.0062, 0.020, M.brass, sx - 0.022, 2.515, -0.076, { rx: Math.PI / 2, seg: 10, part: part });
+      K.cyl(g, 0.0062, 0.0062, 0.020, M.brass, sx - 0.022, 2.440, -0.076, { rx: Math.PI / 2, seg: 10, part: part });
+      // MFC body + green flow display + status LED
+      K.pbox(g, 0.096, 0.054, 0.028, M.panelSilver, sx + 0.012, 2.512, ZS, { r: 0.006, b: 0.002, part: part });
+      K.decal(g, K.dynText(GAS[i], { w: 256, h: 128, bg: '#0b1418', color: '#7de3b0', size: 76, weight: '800', border: '#3c6b5b', borderW: 4 }),
+        0.066, 0.026, sx + 0.012, 2.518, -0.0672, { part: part, opaque: true });
+      K.cyl(g, 0.0042, 0.0042, 0.004, M.ledGreen, sx + 0.042, 2.494, -0.0662, { rx: Math.PI / 2, seg: 8, part: part, cast: false });
+      // lower isolation-valve manifold block + 2 black knobs
+      K.pbox(g, 0.096, 0.058, 0.028, M.alu, sx + 0.012, 2.412, ZS, { r: 0.006, b: 0.002, part: part });
+      [-0.006, 0.030].forEach(function (dx) {
+        K.cyl(g, 0.0060, 0.0060, 0.008, M.steel, sx + dx, 2.412, -0.0655, { rx: Math.PI / 2, seg: 8, part: part });
+        K.cyl(g, 0.0115, 0.0115, 0.008, M.black, sx + dx, 2.412, -0.0642, { rx: Math.PI / 2, seg: 12, part: part });
+      });
+      // top facility gas supply line (through cabinet top, coloured union nut, cut end)
+      K.cyl(g, 0.0130, 0.0130, 0.012, M.steelDark, sx, GTOP + 0.006, -0.400, { seg: 12, part: part });
+      K.cyl(g, 0.0075, 0.0075, 0.088, M.steel, sx, 2.672, -0.400, { seg: 10, part: part });
+      K.cyl(g, 0.0118, 0.0118, 0.016, FER[i], sx, 2.688, -0.400, { seg: 12, part: part });
+      // bottom gas feed tube → bulkhead fitting on the TCP Match top lid (Center/Edge injector feed)
+      K.cyl(g, 0.0125, 0.0125, 0.010, M.steelDark, sx, 2.306, -0.086, { seg: 12, part: part });
+      K.tube(g, [[sx, 2.306, -0.086], [sx, 2.302, -0.082], [sx, 2.299, -0.060], [sx, 2.299, -0.032], [sx, 2.303, -0.014], [sx, 2.309, -0.012]],
+        0.0085, M.steel, { segLen: 0.04, radial: 10, part: part, tension: 0.35 });
+      K.cyl(g, 0.0160, 0.0160, 0.008, M.brass, sx, 2.298, -0.012, { seg: 12, part: part });
+      K.cyl(g, 0.0100, 0.0100, 0.016, M.steel, sx, 2.306, -0.012, { seg: 12, part: part });
+    });
+    // header title + ID strip + caution decals on the header front face
+    K.decal(g, K.dynText('GAS BOX  ·  MFC GAS PANEL', { w: 768, h: 96, bg: '#1d2126', color: '#e8ecef', size: 42, weight: '800', border: '#7d868e', borderW: 5 }),
+      0.320, 0.024, -0.060, 2.600, FFRONT + 0.0007, { part: part, opaque: true });
+    K.decal(g, K.tex('labelStrip'), 0.070, 0.017, -0.330, 2.600, FFRONT + 0.0005, { part: part });
+    K.decal(g, K.tex('warnSmallC'), 0.056, 0.030, 0.345, 2.600, FFRONT + 0.0005, { part: part });
+    // top lifting eyebolts ×2
+    [-0.30, 0.30].forEach(function (ex) {
+      K.cyl(g, 0.010, 0.012, 0.018, M.steel, ex, GTOP + 0.009, -0.250, { seg: 10, part: part });
+      K.torus(g, 0.020, 0.0065, M.steel, ex, GTOP + 0.034, -0.250, { seg: 16, tub: 8, part: part });
+    });
+    // right side (+X): MFC control junction box + 2 control cables + CDA tube to top-lid glands
+    const JX = GW / 2 + 0.008;      // 0.428
+    K.pbox(g, 0.022, 0.080, 0.110, M.greyPanel, JX, 2.400, -0.300, { r: 0.004, b: 0.002, part: part });
+    K.decal(g, K.dynText('MFC CTRL', { w: 384, h: 96, bg: '#eceae3', color: '#15171a', size: 44, weight: '800', border: '#8a8f94', borderW: 5 }),
+      0.052, 0.0130, JX + 0.0118, 2.414, -0.300, { ry: Math.PI / 2, part: part, opaque: true });
+    [[-0.330, M.rubber, 0.0052], [-0.300, M.regBlue, 0.0048], [-0.270, M.rubber, 0.0052]].forEach(function (c) {
+      const cz = c[0];
+      K.cyl(g, 0.0080, 0.0080, 0.012, M.steelDark, JX + 0.008, 2.355, cz, { seg: 10, part: part });
+      K.cyl(g, 0.0105, 0.0105, 0.010, M.steelDark, 0.390, 2.299, cz, { seg: 10, part: part });
+      K.tube(g, [[JX + 0.008, 2.351, cz], [0.446, 2.322, cz], [0.436, 2.303, cz], [0.424, 2.297, cz], [0.404, 2.298, cz], [0.392, 2.305, cz]],
+        c[2], c[1], { segLen: 0.045, radial: 8, part: part });
+    });
+    return g;
+  }
+
   function build(version, opts) {
     const V = version;
     opts = opts || {};
@@ -2030,6 +2132,8 @@
     /* ---- v30/v34: left + right side bolted inspection panels (920817 / 920819) ---- */
     buildLeftT1Side(t1, lod, paint);
     buildRightT1Side(t1, lod, paint);
+    /* ---- v48: GAS BOX (MFC gas panel) on the TCP Match top lid, feeds down into the CB ---- */
+    buildGasBox(t1, lod);
     /* ---- v32 R1 — silver L-shaped cylindrical scrubber exhaust (920819): round flange pad on the
        tier-1 right wall near the front edge, short stub out +X, 90° elbow, fat vertical pipe
        rising above the TCP Match top with a wider collar at its mouth. (v34: flange Ø ~0.21 m
@@ -3981,6 +4085,7 @@
     /* ---- callouts ---- */
     if (global.KiyoGen && !out.genFocus) out.genFocus = global.KiyoGen.focusOf(genRoot);
     out.callouts = [
+      { p: [-0.34, 2.60, -0.054], t: 'GAS BOX (MFC 가스 패널)', s: 'TCP Match 위에 얹힌 공정 가스 패널 · MFC 스틱 5열(Ar·CF₄·CHF₃·O₂·N₂) + 상단 공급 라인 5가닥 + 하단 가스 피드 튜브 5가닥이 TCP Match 상단 리드 피팅으로 내려가 챔버 Center/Edge 인젝터로 연결', left: true },
       { p: [-0.36, 2.13, 0.20], t: 'TCP Match', s: '플라즈마용 RF(13.56 MHz) 전기 흐름을 맞추는 장치 · 냉각 팬 내장', left: true },
       { p: [-0.34, 1.46, 0.56], t: 'CB (3-Stack Chamber)', s: 'TCP Match → TCP Coil Box → CB 하부 커버 3층 구조', left: true },
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '깨끗한 공기를 데워 보내는 인라인 히터 ×2 · ∪자형 커버 내장', left: true },

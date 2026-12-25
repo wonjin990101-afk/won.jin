@@ -20,8 +20,8 @@
     loadlock: { ko: 'Load Lock A / B', en: 'Vacuum load-lock chambers ×2', role: '대기압 EFEM과 진공 VTM 사이에서 웨이퍼를 중계하는 진공 버퍼 챔버 2기(LL-A/LL-B). 교대로 운용해 VTM을 대기로 열지 않고 웨이퍼를 넣고 빼며, EFEM 쪽 슬릿 밸브와 VTM 쪽 게이트 밸브로 진공을 유지한다. 상부에는 리드 플레이트·뷰포트·N2 벤트 밸브가 있다.', specs: [['수량', '2기 (LL-A / LL-B)'], ['기능', '대기압 ↔ 진공 웨이퍼 중계·버퍼링'], ['밸브', '슬릿 밸브 + 게이트 밸브'], ['상부', '리드 플레이트 · 뷰포트 · N2 벤트']], tag: 'Cluster' },
     vtm: { ko: 'VTM (Vacuum Transfer Module)', en: 'Vacuum transfer chamber with central robot', role: '진공 상태에서 웨이퍼를 로드락과 PM(공정 챔버) 사이로 이송하는 클러스터의 중심 챔버. 내부 듀얼 엔드이펙터 진공 로봇이 각 면의 게이트 밸브를 통해 웨이퍼를 주고받으며, LL 2면에 PM 4면(4-PM) 또는 6면(G·GX)이 붙는다.', specs: [['형상', '금속 다면체 진공 챔버'], ['로봇', '중앙 듀얼 엔드이펙터 진공 로봇'], ['포트', 'LL 2면 + PM 4면(4-PM) / 6면(G·GX)'], ['압력', '고진공 (10⁻⁶ Torr 급)'], ['상부', '원형 로봇 리드 · 뷰포트 · N2 퍼지']], tag: 'Cluster' },
     acRack: { ko: 'AC Rack (배전·제어 캐비닛)', en: 'AC distribution & control rack', role: 'EFEM 운영자 좌측 옆면에 직결되는 배전·제어 캐비닛. 메인 차단기와 CB 서브 차단기, 상태 LED, 콘솔 트레이를 수납하고 상부 케이블 컨디트를 통해 클러스터 각부에 AC 전원과 제어 신호를 공급한다.', specs: [['위치', 'EFEM 운영자 좌측 옆면'], ['전면', '메인 차단기 + CB 서브패널 + 상태 LED'], ['상판', '콘솔 트레이 · 통풍 그릴'], ['연결', 'EFEM 직결 + 상부 케이블 컨디트']], tag: 'Cluster' },
-    cb: { ko: 'CB (3-Stack Chamber)', en: 'Kiyo process chamber 3-tier cover stack', role: 'TCP 식각 챔버 상부의 3단 적층 구조. 1단 TCP Match(소스 RF 정합), 2단 TCP Coil Box(TCP 코일·Bias Match·CDA 히터), 3단 하부 CB 커버(진공 포트·압력계·EMO) 순으로 쌓인다. 좌측에 배선·진공 플랜지가 모이고, 우측에는 승강용 리프트 레일과 함께 Lam 853-002336-002 REV. B AC Enclosure(베이지 도어·명판 1002685-0212), CM2 압력계, 센서 하우징, SSR 파워 박스, R1 스크러버 배기 덕트, 하부 하네스·배관 베이가 붙는다. 우측 설비는 종류별 개별 부품(AC Enclosure · SSR 파워 박스 · 인터록 PCB · 공압 어큐뮬레이터 · 센서 하우징 · R1 스크러버 배기 · 우측 하네스)으로 나눠 설명한다. 바로 아래에 TGV·TMP·포라인과 GEN 커버가 매달린다.', specs: [['구성', 'TCP Match → TCP Coil Box → CB 하부 커버'], ['1단', 'TCP Match (13.56 MHz 소스 RF 정합)'], ['2단', 'TCP 코일 + Bias Match + CDA 히터 ×2'], ['3단', 'CB 하부 커버 · 진공 포트 · 압력계 · EMO'], ['우측 배전', 'Lam 853-002336-002 REV. B AC Enclosure · AC ENCL 1002685-0212'], ['우측 설비', '전원·제어(AC Enclosure · SSR 파워 박스 · 인터록 PCB) / 기구·공압(리프트 레일 · 공압 어큐뮬레이터) / 계측(CM2 · 센서 하우징) / 배기(R1 덕트) / 배선(우측 하네스)'], ['우측 계측', 'CM2 MKS Baratron E27H 10 Torr · 45°C 가열'], ['하부', 'VAT TGV · Edwards TMP · 히터 재킷 포라인']], tag: 'CB' },
-    tcpMatch: { ko: 'TCP Match', en: 'TCP source RF matching network', role: 'TCP 소스 RF(13.56 MHz) 제너레이터와 TCP 코일 사이의 임피던스를 자동 정합해 반사 전력을 최소화하는 최상단 매처. 1단 베이에 수납되며 냉각 팬, 리프팅 클램프, 배기 덕트를 갖춘다.', specs: [['기능', 'TCP 소스 RF 자동 임피던스 정합'], ['주파수', '13.56 MHz'], ['위치', 'CB 3단 스택 최상단 (1단)'], ['부속', '쿨링 팬 · 리프팅 클램프 · 배기구']], tag: 'CB' },
+    cb: { ko: 'CB (3-Stack Chamber)', en: 'Kiyo process chamber 3-tier cover stack', role: 'TCP 식각 챔버 상부의 3단 적층 구조. 1단 TCP Match(소스 RF 정합), 2단 TCP Coil Box(TCP 코일·Bias Match·CDA 히터), 3단 하부 CB 커버(진공 포트·압력계·EMO) 순으로 쌓인다. 좌측에 배선·진공 플랜지가 모이고, 우측에는 승강용 리프트 레일과 함께 Lam 853-002336-002 REV. B AC Enclosure(베이지 도어·명판 1002685-0212), CM2 압력계, 센서 하우징, SSR 파워 박스, R1 스크러버 배기 덕트, 하부 하네스·배관 베이가 붙는다. 우측 설비는 종류별 개별 부품(AC Enclosure · SSR 파워 박스 · 인터록 PCB · 공압 어큐뮬레이터 · 센서 하우징 · R1 스크러버 배기 · 우측 하네스)으로 나눠 설명한다. 최상단 TCP Match 위에는 GAS BOX(MFC 가스 패널)가 얹혀 가스 스틱 5열로 공정 가스를 제어하고, 하부 피드 튜브 5가닥이 TCP Match 상단 리드 피팅으로 내려가 챔버 Center/Edge 인젝터로 공급한다. 바로 아래에 TGV·TMP·포라인과 GEN 커버가 매달린다.', specs: [['구성', 'GAS BOX → TCP Match → TCP Coil Box → CB 하부 커버'], ['1단', 'TCP Match (13.56 MHz 소스 RF 정합)'], ['상부', 'GAS BOX (MFC 가스 패널 · 스틱 5열) → 하단 피드 튜브 → 챔버 인젝터'], ['2단', 'TCP 코일 + Bias Match + CDA 히터 ×2'], ['3단', 'CB 하부 커버 · 진공 포트 · 압력계 · EMO'], ['우측 배전', 'Lam 853-002336-002 REV. B AC Enclosure · AC ENCL 1002685-0212'], ['우측 설비', '전원·제어(AC Enclosure · SSR 파워 박스 · 인터록 PCB) / 기구·공압(리프트 레일 · 공압 어큐뮬레이터) / 계측(CM2 · 센서 하우징) / 배기(R1 덕트) / 배선(우측 하네스)'], ['우측 계측', 'CM2 MKS Baratron E27H 10 Torr · 45°C 가열'], ['하부', 'VAT TGV · Edwards TMP · 히터 재킷 포라인']], tag: 'CB' },
+    tcpMatch: { ko: 'TCP Match', en: 'TCP source RF matching network', role: 'TCP 소스 RF(13.56 MHz) 제너레이터와 TCP 코일 사이의 임피던스를 자동 정합해 반사 전력을 최소화하는 최상단 매처. 1단 베이에 수납되며 냉각 팬, 리프팅 클램프, 배기 덕트를 갖추고, 상면에는 GAS BOX(MFC 가스 패널)가 얹혀 가스 피드 튜브 5가닥이 상단 리드 피팅으로 들어온다.', specs: [['기능', 'TCP 소스 RF 자동 임피던스 정합'], ['주파수', '13.56 MHz'], ['위치', 'CB 3단 스택 최상단 (1단)'], ['부속', '쿨링 팬 · 리프팅 클램프 · 배기구'], ['상면', 'GAS BOX (MFC 가스 패널) 장착 · 가스 피드 튜브 5가닥 → 리드 벌크헤드 피팅']], tag: 'CB' },
     biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: 'Bias RF matching network', role: 'TCP Coil Box(2단) 전면 베이에 내장된 바이어스 RF 매처. ESC(하부 전극)로 공급되는 RF 전기의 흐름을 자동 정합해 이온이 웨이퍼에 부딪히는 힘을 일정하게 조절한다. 도어를 열면 은색 서랍 안의 진공 가변 커패시터(VVC) 2개, 황동 스파이럴 인덕터, 흰 세라믹 구동 샤프트 2개, 녹색 Lam 제어 PCB가 드러난다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['기능', '바이어스 RF 자동 정합'], ['주요 소자', '진공 가변 커패시터(VVC) ×2 · 황동 인덕터'], ['구동', '제어 PCB + 세라믹 샤프트 ×2 + 커플링'], ['냉각', '수냉 IN/OUT 튜브'], ['위치', 'TCP Coil Box(2단) 전면 베이']], tag: 'CB' },
     heaters: { ko: 'CDA 히터 (내장형)', en: 'Built-in CDA heater with hinged cover', role: '청정 건조 공기(CDA)를 가열해 퍼지·공압 계통으로 보내는 인라인 히터. TCP Coil Box 좌·우 옆면의 ∪자형 판금 커버 안에 핀 알루미늄 히터 블록과 Watlow Firerod 카트리지 히터(Lam 853-131420-701, 208 V 1100 W), CDA 가스 포트·튜브, 세라믹 터미널·열전대가 내장되어 있으며, 가열된 CDA로 온도 유지와 부산물 응축 방지를 돕는다. 208 V 3상 전원은 우측 SSR 파워 박스에서 공급한다.', specs: [['기능', 'CDA 가열 공급 (온도 유지·응축 방지)'], ['구성', '핀 알루미늄 히터 블록 + 카트리지 히터 + ∪자형 커버'], ['부품', 'Lam 853-131420-701 / Watlow Firerod 2045-6115 (208 V 1100 W)'], ['내부', '핀 블록 · 카트리지 단자 · CDA 가스 피팅 · TC/써모스탯'], ['전원', '우측 SSR 파워 박스 (208 V 3~)'], ['위치', 'TCP Coil Box(2단) 좌·우 옆면']], tag: 'CB' },
     genCover: { ko: 'GEN Cover (제너레이터 커버)', en: 'Bias RF generator bay cover', role: 'CB 하부의 바이어스 RF 제너레이터(LVBP/HVBP)와 전원·제어 부품을 감싸는 탈착식 판금 커버. 전면 통풍 컷아웃과 내부 팬으로 발열을 식히고 캐스터·레벨링 풋으로 이동·고정한다. 세대별로 카트(Apex 1513 1대)부터 풀폭 랙(G·GX 듀얼 랙)까지 형상이 다르다. 카트형(GEN wheeled)은 데크 아래에 TMP 컨트롤러가 함께 수납된다.', specs: [['역할', 'Bias RF 제너레이터 수납·보호·냉각'], ['내부', 'LVBP(Apex 1513) / HVBP(Paramount 3013) · 데크 하부 TMP 컨트롤러'], ['형식', '세대별 카트·섀시·랙 커버'], ['이동', '캐스터 + 레벨링 풋']], tag: 'GEN' },
@@ -50,7 +50,9 @@
     pneumatics: { ko: '공압 어큐뮬레이터 · 밸브 매니폴드', en: 'CDA pneumatic accumulator tank, FRL and valve manifold with mini cylinder', role: '리프트 레일 뒷면의 스테인리스 공압 어큐뮬레이터 탱크(y 1.17~1.50, 스트랩 2개), 백플레이트의 압력계(manoGauge)와 FRL 필터·레귤레이터(파란 보울 + "CDA SUPPLY" 태그), 하부 리프트 컬럼 상단의 솔레노이드 밸브 매니폴드(2코일) + 미니 공압 실린더 모듈로 구성된다. 파란/노란 CDA 튜브가 하부 하네스로 이어진다.', specs: [['탱크', '스테인리스 실린더 어큐뮬레이터 (y 1.17~1.50) + 스트랩 ×2'], ['FRL', '필터·레귤레이터(파란 보울) + 백플레이트 압력계 + "CDA SUPPLY" 태그'], ['매니폴드', '2코일 솔레노이드 밸브 매니폴드 + 미니 공압 실린더 모듈'], ['배관', '파란/노란 CDA 튜브 → 하부 하네스'], ['위치', '리프트 레일 뒷면(탱크) + 하부 컬럼 상단(매니폴드)']], tag: 'CB' },
     sensorUnit: { ko: '우측 센서 하우징 (틸트 센서 유닛)', en: 'Tilted right-side sensor housing on the aluminium shelf bracket', role: '티어-3 우측 벽 알루미늄 선반 브래킷(y ≈ 1.33) 위에 기울어(-0.24 rad) 장착된 회색 센서 하우징. 전면 알루미늄 플레이트에 쿨링 슬릿 5줄, 상·후면 원형 커넥터 홀 2개, 상태 LED(녹/황), "SENSOR UNIT" 태그, 측면 커넥터와 파란 공압 튜브가 있고, 선반은 삼각 거셋 2개와 볼트 4개로 벽에 고정된다.', specs: [['형식', '틸트 센서 하우징 (기울기 -0.24 rad)'], ['전면', '알루미늄 플레이트 · 쿨링 슬릿 ×5 · 상태 LED(녹/황)'], ['커넥터', '상·후면 원형 커넥터 홀 ×2 + 측면 커넥터 + 파란 공압 튜브'], ['선반', '알루미늄 선반 + 삼각 거셋 ×2 + 볼트 ×4'], ['위치', '티어-2/3 우측 벽 (x 0.56 · y 1.425 · z -0.15)']], tag: 'CB' },
     scrubberExhaust: { ko: 'R1 스크러버 배기 덕트', en: 'R1 scrubber exhaust — L-shaped stainless duct on the tier-1 right wall', role: 'TCP Match(티어-1) 우측 벽 전면쪽의 원형 플랜지(Ø 216 mm, 볼트 6개)에서 +X로 뻗은 스텁이 90° 구형 엘보를 거쳐 수직으로 상승하는 스테인리스 배기 덕트. 상단에 넓어진 커프(칼라)와 개구부가 있고, 관 중간에 "SCRUBBER EXHAUST" 랩 스텐실 밴드와 새들 밴드 2개, 벽면 지지 스트랩이 있다. 배기 가스를 스크러버(후처리 설비)로 보내는 라인이다.', specs: [['형식', 'L자 스테인리스 원형 덕트 (스텁 → 90° 엘보 → 수직관)'], ['플랜지', 'Ø 216 mm 원형 플랜지 + 볼트 6개'], ['관경', 'Ø 172 mm (r 0.086) · 상단 커프 Ø 208 mm'], ['마킹', '"SCRUBBER EXHAUST" 랩 스텐실 밴드 + 새들 밴드 ×2'], ['높이', '수직관 상단 ≈ 2.43 m (TCP Match 상부 돌출)'], ['위치', '티어-1 우측 벽 · z -0.005 · y 2.130']], tag: 'CB' },
-    rightHarness: { ko: '우측 하네스 · 배관 서비스 베이', en: 'Right-side cable harness bundle, hoses, copper loops and valve manifold bay', role: '티어-3 우측 벽 아래에서 하부 섀시로 이어지는 우측 서비스 베이. 멀티스트랜드 하네스 번들(그레이 슬리브·블랙·흰색·적색·노랑 케이블, POWER/SENSOR/PNEUM 랩 태그), 코루게이티드 호스(회색·검정), 구리 루프, 밸브 매니폴드(블랙 솔레노이드 코일 4 + 청동 피팅), 정션박스·커넥터, 흰 케이블 타이로 구성된다. 하단 후면의 배기·포라인 계통과 상부 우측 설비를 잇는다.', specs: [['구성', '하네스 번들 + 코루게이티드 호스 ×3 + 구리 루프 ×3'], ['태그', 'POWER · SENSOR · PNEUM 랩 태그'], ['밸브 매니폴드', '솔레노이드 코일 ×4 + 청동/파란 피팅 + 보조 블록'], ['접속', '정션박스 ×2 + 커넥터 + 케이블 타이'], ['위치', '티어-3 우측 아래 ~ 하부 섀시 우측 (x ≈ 0.50~0.74 · y 0.30~1.10)']], tag: 'CB' }
+    rightHarness: { ko: '우측 하네스 · 배관 서비스 베이', en: 'Right-side cable harness bundle, hoses, copper loops and valve manifold bay', role: '티어-3 우측 벽 아래에서 하부 섀시로 이어지는 우측 서비스 베이. 멀티스트랜드 하네스 번들(그레이 슬리브·블랙·흰색·적색·노랑 케이블, POWER/SENSOR/PNEUM 랩 태그), 코루게이티드 호스(회색·검정), 구리 루프, 밸브 매니폴드(블랙 솔레노이드 코일 4 + 청동 피팅), 정션박스·커넥터, 흰 케이블 타이로 구성된다. 하단 후면의 배기·포라인 계통과 상부 우측 설비를 잇는다.', specs: [['구성', '하네스 번들 + 코루게이티드 호스 ×3 + 구리 루프 ×3'], ['태그', 'POWER · SENSOR · PNEUM 랩 태그'], ['밸브 매니폴드', '솔레노이드 코일 ×4 + 청동/파란 피팅 + 보조 블록'], ['접속', '정션박스 ×2 + 커넥터 + 케이블 타이'], ['위치', '티어-3 우측 아래 ~ 하부 섀시 우측 (x ≈ 0.50~0.74 · y 0.30~1.10)']], tag: 'CB' },
+    /* ---------- v48: GAS BOX (MFC gas panel) on top of the CB stack ---------- */
+    gasBox: { ko: 'GAS BOX (MFC 가스 패널)', en: 'Gas box — MFC gas panel mounted on top of the CB (TCP Match)', role: 'CB 3단 스택 최상단(TCP Match) 위에 얹혀 공정 가스를 챔버로 공급하는 MFC 가스 패널. 브러시드 스테인리스 캐비닛 전면 아크릴 창 안에 가스 스틱 5열(Ar·CF₄·CHF₃·O₂·N₂)이 나란히 있고, 각 스틱은 수직 공급 레일 + MFC(질량유량제어기) 본체·녹색 유량 표시·상태 LED + 하부 격리 밸브 블록(노브 2개)으로 구성된다. 상단으로 설비 공급 가스 라인 5가닥이 컬러 유니언 너트로 들어오고, 캐비닛 하부에서 가스 피드 튜브 5가닥이 내려와 TCP Match 상단 리드의 벌크헤드 피팅(박스 바로 앞)으로 들어가 챔버 내부 Center/Edge 가스 인젝터로 이어진다. 우측면 MFC 제어 정션박스에서 제어 케이블 2가닥과 파란 CDA 튜브가 상단 리드 글랜드로 내려간다.', specs: [['위치', 'TCP Match(1단) 상면 (x ±0.42 · y 2.31~2.63 · z -0.47~-0.05)'], ['구성', '브러시드 스테인리스 캐비닛 + 전면 베젤/아크릴 창 + 상부 헤더'], ['가스 스틱', '5열 MFC — Ar · CF₄ · CHF₃ · O₂ · N₂ (유량 표시 + LED + 격리 밸브 ×2)'], ['가스 공급', '상단 공급 라인 5가닥 (컬러 유니언 너트) → 각 MFC'], ['챔버 연결', '하부 가스 피드 튜브 5가닥 → TCP Match 상단 리드 벌크헤드 피팅 → Center/Edge 인젝터'], ['제어/공압', '우측면 MFC CTRL 정션박스 + 제어 케이블 ×2 + CDA 튜브 → 상단 리드 글랜드'], ['리프팅', '상부 아이볼트 ×2']], tag: 'CB' }
   };
 
   /* ---------- v27: per-generation GEN UI (toggle labels, chips, part sheets) ---------- */
@@ -541,7 +543,9 @@
       sen: { p: [1.42, 1.66, 0.62], t: [0.58, 1.37, -0.10] },
       exh: { p: [1.95, 2.62, 1.30], t: [0.66, 2.18, 0.04] },
       harn: { p: [1.72, 1.18, -0.98], t: [0.62, 0.62, -0.14] },
-      lift: { p: [2.05, 2.20, 1.80], t: [0.62, 1.70, 0.44] }
+      lift: { p: [2.05, 2.20, 1.80], t: [0.62, 1.70, 0.44] },
+      /* v48: gas box on top of the CB (TCP Match) — front-left elevated view */
+      gas: { p: [-0.98, 3.12, 1.98], t: [0.00, 2.44, -0.22] }
     },
     chamber: {
       iso: { p: [2.15, 2.2, 3.05], t: [0.05, 1.15, 0] },
@@ -551,11 +555,12 @@
   };
   const CAM_LABELS = {
     cluster: [['front', '정면'], ['iso', '등각'], ['rear', '후면'], ['top', '상단']],
-    cb: [['photo', '현장 각도'], ['front', '정면'], ['right', '우측'], ['tcp', 'TCP·Bias·Heater'], ['iso', '도면 각도'], ['top', '상단']],
+    cb: [['photo', '현장 각도'], ['front', '정면'], ['right', '우측'], ['gas', '가스 박스'], ['tcp', 'TCP·Bias·Heater'], ['iso', '도면 각도'], ['top', '상단']],
     chamber: [['iso', '등각'], ['front', '정면'], ['top', '상단']]
   };
-  /* v46: CB right-side equipment types → dedicated +X camera presets (see PRESETS.cb) */
-  const RIGHT_FOCUS = { acEnclosure: 'ac', powerBox: 'pwr', interlockPcb: 'ilk', pneumatics: 'pneu', sensorUnit: 'sen', scrubberExhaust: 'exh', rightHarness: 'harn', liftRail: 'lift' };
+  /* v46/v48: CB equipment types with dedicated focus camera presets (see PRESETS.cb)
+     — right-side (+X) equipment + the gas box on top of the TCP Match */
+  const FOCUS_PRESET = { acEnclosure: 'ac', powerBox: 'pwr', interlockPcb: 'ilk', pneumatics: 'pneu', sensorUnit: 'sen', scrubberExhaust: 'exh', rightHarness: 'harn', liftRail: 'lift', gasBox: 'gas' };
 
   function framePreset(name, instant) {
     const P = PRESETS[state.mode][name]; if (!P) return;
@@ -665,7 +670,7 @@
     cluster: [['efem', 'EFEM'], ['loadport', 'Load Port'], ['foup', 'FOUP'], ['loadlock', 'Load Lock'], ['vtm', 'VTM'], ['acRack', 'AC 랙'], ['cb', 'CB 챔버'], ['tcpMatch', 'TCP Match'], ['biasMatch', 'Bias Match'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'], ['liftRail', '리프트 레일']],
     /* v46: CB chips are grouped by equipment type — ['_g', label] renders a non-clickable group label */
     cb: [
-      ['_g', '챔버 · RF'], ['tcpMatch', 'TCP Match'], ['cb', 'CB 3-Stack'], ['biasMatch', 'Bias Match'], ['heaters', 'CDA 히터'], ['turbopump', 'TGV + TMP'], ['forelineValves', '포라인 밸브'], ['manometers', 'CM1·2·3'],
+      ['_g', '챔버 · 가스 · RF'], ['gasBox', 'GAS BOX'], ['tcpMatch', 'TCP Match'], ['cb', 'CB 3-Stack'], ['biasMatch', 'Bias Match'], ['heaters', 'CDA 히터'], ['turbopump', 'TGV + TMP'], ['forelineValves', '포라인 밸브'], ['manometers', 'CM1·2·3'],
       ['_g', '제너레이터'], ['genCover', 'GEN Cover'], ['lvbp', 'LVBP'], ['hvbp', 'HVBP'],
       ['_g', '우측 · 전원/제어'], ['acEnclosure', 'AC Enclosure'], ['powerBox', 'SSR 파워 박스'], ['interlockPcb', '인터록 PCB'],
       ['_g', '우측 · 기구/공압'], ['liftRail', '리프트 레일'], ['pneumatics', '공압 어큐뮬레이터'], ['sensorUnit', '센서 하우징'],
@@ -698,8 +703,8 @@
         if ((c[0] === 'turbopump' || c[0] === 'forelineValves') && state.mode === 'cb') focusSelected();
         // v44: CM1·2·3 chip: wide 3/4 view of the distributed CM1 (left) · CM2 (right) · CM3 (foreline) manometers
         if (c[0] === 'manometers' && state.mode === 'cb') focusSelected();
-        // v46: right-side equipment chips: swing the camera to the dedicated +X view
-        if (RIGHT_FOCUS[c[0]] && state.mode === 'cb') focusSelected();
+        // v46/v48: equipment chips with a dedicated focus preset (right +X types / gas box on top)
+        if (FOCUS_PRESET[c[0]] && state.mode === 'cb') focusSelected();
       });
       box.appendChild(b);
     });
@@ -722,9 +727,9 @@
   $('btnDeselect').addEventListener('click', hideSheet);
   function focusSelected() {
     if (!state.selected) return;
-    // v46: right-side equipment types (AC enclosure · SSR power box · interlock PCB · pneumatics ·
-    // sensor housing · R1 exhaust · right harness) — dedicated +X camera poses
-    const rk = RIGHT_FOCUS[state.selected];
+    // v46/v48: equipment types with a dedicated focus pose (right-side AC enclosure · SSR power box ·
+    // interlock PCB · pneumatics · sensor housing · R1 exhaust · right harness, + gas box on top)
+    const rk = FOCUS_PRESET[state.selected];
     if (state.mode === 'cb' && rk) {
       const P = PRESETS.cb[rk], aspect = camera.aspect || 1;
       let k = 1; if (aspect < 0.9) k = 1 + (0.9 - aspect) * 1.15;
@@ -955,7 +960,7 @@
     const qm = qs.get('mode');
     if (qm === 'cb' || qm === 'cluster' || qm === 'chamber') setMode(qm, true);
     const qsel = qs.get('sel');
-    if (qsel && PARTS[qsel]) { showPart(qsel); if (state.mode === 'cb' && (qsel === 'turbopump' || qsel === 'manometers' || RIGHT_FOCUS[qsel]) && !qs.get('cam')) focusSelected(); }
+    if (qsel && PARTS[qsel]) { showPart(qsel); if (state.mode === 'cb' && (qsel === 'turbopump' || qsel === 'manometers' || FOCUS_PRESET[qsel]) && !qs.get('cam')) focusSelected(); }
     const qcam = qs.get('cam');
     if (qcam) {
       const a = qcam.split(',').map(Number);
