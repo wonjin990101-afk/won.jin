@@ -1191,7 +1191,7 @@
   function buildRightT2Side(t2, lod) {
     ensureSideMats();
     const g = new THREE.Group(); g.name = 'RightSideDetail_T2'; t2.add(g);
-    const part = 'cb';
+    const part = 'sensorUnit';   // v46: right-side instrument cluster split off from the cb body
     const WALL = 0.490;             // tier-3 right face (shelf anchor)
 
     if (lod) {
@@ -1222,6 +1222,10 @@
       K.bolt(hg, 0.062, b[0], b[1], 0.0054, { axis: 'x', part: part });
     });
     K.decal(hg, K.tex('labelStrip'), 0.078, 0.022, 0.063, 0.036, 0, { ry: Math.PI / 2, part: part });
+    // v46: status LED + mode tag under the label strip on the tilted housing face
+    K.cyl(hg, 0.0034, 0.0034, 0.004, M.ledAmber, 0.0635, -0.032, 0.048, { rz: Math.PI / 2, seg: 10, part: part, cast: false });
+    K.cyl(hg, 0.0034, 0.0034, 0.004, M.ledGreen, 0.0635, -0.032, 0.024, { rz: Math.PI / 2, seg: 10, part: part, cast: false });
+    K.decal(hg, K.dynText('SENSOR UNIT', { w: 384, h: 80, bg: '#24292f', color: '#eef2f5', size: 46, weight: '800', border: '#8b939b', borderW: 5 }), 0.064, 0.0135, 0.0636, -0.048, -0.020, { ry: Math.PI / 2, part: part, opaque: true });
     // thin blue pneumatic tube from the housing down to the shelf side
     K.tube(g, [[0.596, 1.470, -0.090], [0.630, 1.420, -0.060], [0.648, 1.360, -0.020], [0.640, 1.310, 0.050], [0.600, 1.280, 0.090]], 0.0046, M.regBlue, { segLen: 0.045, radial: 8, part: part });
 
@@ -1496,7 +1500,7 @@
   function buildRightInterlockPcb(rail, lod) {
     ensureSideMats();
     const g = new THREE.Group(); g.name = 'RightInterlockPCB'; rail.add(g);
-    const part = 'liftRail';
+    const part = 'interlockPcb';   // v46: lift-safety interlock board is its own control part
     const X = 0.718;
     // brushed-steel mounting bracket bridging the backplate spine to the PCB carrier
     K.pbox(g, 0.014, 0.300, 0.220, M.brushSteel, 0.704, 1.875, 0.225, { r: 0.004, b: 0.002, part: part });
@@ -1536,6 +1540,10 @@
       K.bolt(g, X + 0.024, p[0], p[1], 0.0052, { axis: 'x', part: part });
     });
     // white / blue leads from the board bottom down to the accumulator / carriage
+    // v46: bracket tag + wired DIN connector at the bottom edge of the carrier
+    K.decal(g, K.dynText('LIFT INTERLOCK', { w: 512, h: 96, bg: '#1d2126', color: '#e8ecef', size: 52, weight: '800', border: '#7d868e', borderW: 5 }), 0.096, 0.0180, 0.7118, 1.730, 0.225, { ry: Math.PI / 2, part: part, opaque: true });
+    K.pbox(g, 0.020, 0.026, 0.040, M.steelDark, BX - 0.006, 1.756, 0.300, { r: 0.004, b: 0.0015, part: part });
+    K.cyl(g, 0.0060, 0.0060, 0.014, M.ribbonGrey || M.greyPanel, BX - 0.006, 1.738, 0.300, { seg: 10, part: part });
     K.tube(g, [[X + 0.026, 1.756, 0.170], [X + 0.030, 1.720, 0.170], [X + 0.028, 1.680, 0.190], [X + 0.020, 1.640, 0.210], [X + 0.006, 1.600, 0.220]], 0.0048, M.whiteCable, { segLen: 0.05, radial: 8, part: part });
     K.tube(g, [[X + 0.026, 1.756, 0.284], [X + 0.034, 1.710, 0.286], [X + 0.036, 1.660, 0.270], [X + 0.028, 1.610, 0.250], [X + 0.010, 1.570, 0.240]], 0.0045, M.regBlue, { segLen: 0.05, radial: 8, part: part });
     return g;
@@ -1544,7 +1552,7 @@
   /* ---- right lift rail : cylindrical accumulator / pneumatic tank behind the guide channel (R4) ---- */
   function buildRightAccumulator(rail, lod) {
     const g = new THREE.Group(); g.name = 'RightAccumulator'; rail.add(g);
-    const part = 'liftRail';
+    const part = 'pneumatics';   // v46: pneumatic tank / FRL cluster is its own utility part
     const CX = 0.640, CZ = 0.215;
     K.lathe(g, [[0.001, 1.170], [0.042, 1.170], [0.050, 1.185], [0.053, 1.210], [0.053, 1.420], [0.049, 1.445], [0.038, 1.470], [0.020, 1.492], [0.012, 1.502], [0.001, 1.502]],
       lod ? 16 : 28, M.steel, CX, 0, CZ, { part: part });
@@ -1566,6 +1574,14 @@
     K.decal(g, K.tex('manoGauge'), 0.042, 0.042, 0.7235, 1.420, 0.260, { ry: Math.PI / 2, part: part });
     K.cyl(g, 0.0065, 0.0065, 0.026, M.brass, 0.713, 1.394, 0.260, { seg: 10, part: part });
     K.decal(g, K.tex('labelStrip'), 0.056, 0.016, 0.6938, 1.300, CZ, { ry: Math.PI / 2, part: part });
+    // v46: compact FRL (filter-regulator + bowl) on the backplate below the tank top + CDA supply tag
+    K.pbox(g, 0.026, 0.056, 0.046, M.steelDark, 0.714, 1.318, 0.135, { r: 0.005, b: 0.002, part: part });
+    K.cyl(g, 0.018, 0.018, 0.050, M.steel, 0.726, 1.268, 0.135, { seg: 16, part: part });
+    K.cyl(g, 0.019, 0.019, 0.009, M.deep, 0.726, 1.291, 0.135, { seg: 16, part: part });
+    K.cyl(g, 0.015, 0.015, 0.028, M.regBlue, 0.726, 1.229, 0.135, { seg: 14, part: part });
+    K.cyl(g, 0.0060, 0.0060, 0.014, M.brass, 0.742, 1.318, 0.135, { rz: Math.PI / 2, seg: 10, part: part });
+    K.tube(g, [[0.742, 1.318, 0.135], [0.752, 1.330, 0.170], [0.744, 1.372, 0.215], [0.726, 1.398, 0.250]], 0.0042, M.regBlue, { segLen: 0.04, radial: 8, part: part });
+    K.decal(g, K.dynText('CDA SUPPLY', { w: 384, h: 96, bg: '#1d2126', color: '#e8ecef', size: 46, weight: '800', border: '#7d868e', borderW: 5 }), 0.072, 0.0180, 0.7092, 1.452, 0.135, { ry: Math.PI / 2, part: part, opaque: true });
     return g;
   }
 
@@ -1600,7 +1616,7 @@
   function buildRightAcTop(lc, lod) {
     ensureSideMats();
     const g = new THREE.Group(); g.name = 'RightAcTopModule'; lc.add(g);
-    const part = 'liftRail';
+    const part = 'pneumatics';   // v46: lower-column pneumatic valve manifold / cylinder module
     // top mounting shelf over the lower lift cabinet
     K.pbox(g, 0.080, 0.014, 0.150, M.steelDark, 0.560, 1.098, 0.425, { r: 0.005, b: 0.002, part: part });
     if (lod) {
@@ -1634,7 +1650,7 @@
   /* ---- right side main cable harness bundle (2F→lower right, 920819 R5) ---- */
   function buildRightHarness(low, lod) {
     const g = new THREE.Group(); g.name = 'RightLowerHarness'; low.add(g);
-    const part = 'cb';
+    const part = 'rightHarness';   // v46: right-side cable / hose service bay split off from the cb body
     /* v32 — bulky multi-strand bundle hanging on the tower's right side BEHIND the moved lift
        rail (z -0.45..0.05): leaves the tier-2 right side, bulges out past the tier-3 right face
        (x 0.76) and coils down into the open lower-right chassis. */
@@ -1701,6 +1717,10 @@
        [0.710, 0.520, 0.030], [0.690, 0.370, -0.070], [0.560, 0.300, -0.110], [0.400, 0.380, -0.120]].forEach(function (p) {
         K.pbox(g, 0.046, 0.013, 0.046, M.whiteCable, p[0], p[1], p[2], { r: 0.004, b: 0.002, part: part });
       });
+      // v46: cable wrap tags on the three front ties (POWER / SENSOR / PNEUM lines of the bundle)
+      [[0.722, 0.850, -0.060, 'POWER'], [0.718, 0.740, 0.010, 'SENSOR'], [0.708, 0.630, 0.050, 'PNEUM']].forEach(function (t) {
+        K.decal(g, K.dynText(t[3], { w: 256, h: 64, bg: '#eceae3', color: '#15171a', size: 40, weight: '800' }), 0.040, 0.011, t[0] + 0.0236, t[1], t[2], { ry: Math.PI / 2, part: part, opaque: true });
+      });
       [[0.950, -0.130], [0.850, -0.060], [0.740, 0.010]].forEach(function (p) {
         K.pbox(g, 0.030, 0.022, 0.032, M.steelDark, 0.724, p[0], p[1], { r: 0.005, b: 0.002, part: part });
         K.bolt(g, 0.724, p[0], p[1], 0.0050, { part: part });
@@ -1722,7 +1742,7 @@
   function buildRightLowerDense(low, lod) {
     ensureSideMats();
     const g = new THREE.Group(); g.name = 'RightLowerDense'; low.add(g);
-    const part = 'cb';
+    const part = 'rightHarness';   // v46: dense right-lower service bay (hoses · copper loops · valve manifold · connectors)
     if (!M.urethane) M.urethane = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.88, metalness: 0.05, envMapIntensity: 0.35 });
     // --- copper pipe loops (two U-loops at the lower rear + one insulated copper-brown loop) ---
     const cop1 = [[0.530, 0.150, -0.400], [0.585, 0.125, -0.390], [0.640, 0.125, -0.365], [0.672, 0.165, -0.335], [0.675, 0.240, -0.320], [0.642, 0.283, -0.312], [0.592, 0.280, -0.325], [0.570, 0.235, -0.340]];
@@ -2014,31 +2034,38 @@
        tier-1 right wall near the front edge, short stub out +X, 90° elbow, fat vertical pipe
        rising above the TCP Match top with a wider collar at its mouth. (v34: flange Ø ~0.21 m
        at the widened right wall x 0.53, z −0.005, y 2.130 like 920819; pipe r 0.089, top 2.42) ---- */
+    /* v46: split out as its own right-side equipment part 'scrubberExhaust' (was tagged tcpMatch)
+       + wrapped exhaust stencil band facing the operator front (+Z). */
     (function () {
+      const EP = 'scrubberExhaust';
       const FZ = -0.005, FY = 2.130;
       // round flange pad on the right wall (Ø ~0.21) + bolt circle + inner boss
-      K.cyl(t1, 0.108, 0.108, 0.022, M.brushSteel, T1R + 0.011, FY, FZ, { rz: Math.PI / 2, seg: lod ? 20 : 36, part: 'tcpMatch' });
-      K.cyl(t1, 0.086, 0.086, 0.030, M.brushSteel, T1R + 0.028, FY, FZ, { rz: Math.PI / 2, seg: lod ? 16 : 28, part: 'tcpMatch' });
-      K.torus(t1, 0.094, 0.0055, M.steelDark, T1R + 0.0245, FY, FZ, { ry: Math.PI / 2, seg: lod ? 20 : 32, tub: 6, part: 'tcpMatch' });
+      K.cyl(t1, 0.108, 0.108, 0.022, M.brushSteel, T1R + 0.011, FY, FZ, { rz: Math.PI / 2, seg: lod ? 20 : 36, part: EP });
+      K.cyl(t1, 0.086, 0.086, 0.030, M.brushSteel, T1R + 0.028, FY, FZ, { rz: Math.PI / 2, seg: lod ? 16 : 28, part: EP });
+      K.torus(t1, 0.094, 0.0055, M.steelDark, T1R + 0.0245, FY, FZ, { ry: Math.PI / 2, seg: lod ? 20 : 32, tub: 6, part: EP });
       if (!lod) [30, 90, 150, 210, 270, 330].forEach(function (deg) {
         const a = deg * Math.PI / 180;
-        hexBolt(t1, T1R + 0.0225, FY + Math.sin(a) * 0.100, FZ + Math.cos(a) * 0.100, 0.0056, 'x', 'tcpMatch');
+        hexBolt(t1, T1R + 0.0225, FY + Math.sin(a) * 0.100, FZ + Math.cos(a) * 0.100, 0.0056, 'x', EP);
       });
       // horizontal stub out of the wall + rounded elbow + vertical pipe + top collar
       const EX = T1R + 0.135, PR = 0.086;
-      K.cyl(t1, PR, PR, 0.140, M.lightSteel, T1R + 0.068, FY, FZ, { rz: Math.PI / 2, seg: lod ? 16 : 26, part: 'tcpMatch' });
-      K.mesh(new THREE.SphereGeometry(PR + 0.0015, lod ? 14 : 22, lod ? 10 : 14), M.lightSteel, EX, FY, FZ, { parent: t1, cast: true, part: 'tcpMatch' });
-      K.cyl(t1, PR, PR, 0.235, M.lightSteel, EX, FY + 0.117, FZ, { seg: lod ? 16 : 26, part: 'tcpMatch' });
+      K.cyl(t1, PR, PR, 0.140, M.lightSteel, T1R + 0.068, FY, FZ, { rz: Math.PI / 2, seg: lod ? 16 : 26, part: EP });
+      K.mesh(new THREE.SphereGeometry(PR + 0.0015, lod ? 14 : 22, lod ? 10 : 14), M.lightSteel, EX, FY, FZ, { parent: t1, cast: true, part: EP });
+      K.cyl(t1, PR, PR, 0.235, M.lightSteel, EX, FY + 0.117, FZ, { seg: lod ? 16 : 26, part: EP });
       // wider collar / cuff at the mouth
-      K.cyl(t1, 0.104, 0.104, 0.075, M.brushSteel, EX, FY + 0.262, FZ, { seg: lod ? 18 : 28, part: 'tcpMatch' });
-      K.torus(t1, 0.1035, 0.0050, M.steelDark, EX, FY + 0.225, FZ, { rx: Math.PI / 2, seg: lod ? 18 : 28, tub: 6, part: 'tcpMatch' });
-      K.cyl(t1, 0.092, 0.092, 0.010, M.steelDark, EX, FY + 0.301, FZ, { seg: lod ? 18 : 28, part: 'tcpMatch' });
+      K.cyl(t1, 0.104, 0.104, 0.075, M.brushSteel, EX, FY + 0.262, FZ, { seg: lod ? 18 : 28, part: EP });
+      K.torus(t1, 0.1035, 0.0050, M.steelDark, EX, FY + 0.225, FZ, { rx: Math.PI / 2, seg: lod ? 18 : 28, tub: 6, part: EP });
+      K.cyl(t1, 0.092, 0.092, 0.010, M.steelDark, EX, FY + 0.301, FZ, { seg: lod ? 18 : 28, part: EP });
+      // v46: wrapped 'SCRUBBER EXHAUST' stencil band on the vertical pipe (faces +Z front)
+      curvedLabel(t1, K.dynText('SCRUBBER EXHAUST', { w: 1024, h: 128, bg: '#d8d2bd', color: '#1a1c1e', size: 64, weight: '800' }),
+        PR + 0.0012, 0.032, 0, 1.30, EX, FY + 0.132, FZ, EP, true);
       if (!lod) {
         // seam ring between elbow and pipe + thin support strap back to the right wall
-        K.torus(t1, PR + 0.0006, 0.0042, M.steelDark, EX, FY + 0.070, FZ, { rx: Math.PI / 2, seg: 26, tub: 6, part: 'tcpMatch' });
-        K.pbox(t1, 0.135, 0.024, 0.030, M.steelDark, T1R + 0.068, FY + 0.070, FZ, { r: 0.005, b: 0.002, part: 'tcpMatch' });
-        // saddle band around the pipe mid-height
-        K.torus(t1, PR + 0.0006, 0.0042, M.steelDark, EX, FY + 0.150, FZ, { rx: Math.PI / 2, seg: 26, tub: 6, part: 'tcpMatch' });
+        K.torus(t1, PR + 0.0006, 0.0042, M.steelDark, EX, FY + 0.070, FZ, { rx: Math.PI / 2, seg: 26, tub: 6, part: EP });
+        K.pbox(t1, 0.135, 0.024, 0.030, M.steelDark, T1R + 0.068, FY + 0.070, FZ, { r: 0.005, b: 0.002, part: EP });
+        // saddle band around the pipe above / below the stencil
+        K.torus(t1, PR + 0.0006, 0.0042, M.steelDark, EX, FY + 0.158, FZ, { rx: Math.PI / 2, seg: 26, tub: 6, part: EP });
+        K.torus(t1, PR + 0.0006, 0.0042, M.steelDark, EX, FY + 0.104, FZ, { rx: Math.PI / 2, seg: 26, tub: 6, part: EP });
       }
     })();
 
@@ -2206,31 +2233,40 @@
       });
     }
 
-    /* ---- AC / SSR breaker box — right lower side (tier-3 level) ---- */
+    /* ---- AC / SSR breaker box — right lower side (tier-3 level) ----
+       v46: split out as its own power/control part 'powerBox' (was tagged heaters). */
     (function () {
+      const PB = 'powerBox';
       ensureSideMats();
       const SX = 0.49 + 0.036, SY = 1.075, SZ = 0.345;
-      K.pbox(t3, 0.070, 0.200, 0.180, M.dark, SX, SY, SZ, { r: 0.010, b: 0.004, part: 'heaters' });
-      // brushed sub-panel + yellow header
-      K.pbox(t3, 0.006, 0.176, 0.160, M.greyPanel, SX + 0.035, SY, SZ, { r: 0.003, b: 0.001, part: 'heaters' });
+      K.pbox(t3, 0.070, 0.200, 0.180, M.dark, SX, SY, SZ, { r: 0.010, b: 0.004, part: PB });
+      // brushed sub-panel + yellow header + CDA heater tag
+      K.pbox(t3, 0.006, 0.176, 0.160, M.greyPanel, SX + 0.035, SY, SZ, { r: 0.003, b: 0.001, part: PB });
       K.decal(t3, K.dynText('SSR BREAKER · 208V 3~', { w: 512, h: 96, bg: '#f0c41d', color: '#141414', size: 40, weight: '900', border: '#141414', borderW: 5 }),
-        0.148, 0.018, SX + 0.0386, SY + 0.068, SZ, { ry: Math.PI / 2, part: 'heaters' });
+        0.148, 0.018, SX + 0.0386, SY + 0.068, SZ, { ry: Math.PI / 2, part: PB });
+      K.decal(t3, K.dynText('CDA HEATER POWER', { w: 512, h: 80, bg: '#202327', color: '#f0c41d', size: 40, weight: '800', border: '#f0c41d', borderW: 4 }),
+        0.116, 0.0150, SX + 0.0386, SY + 0.046, SZ, { ry: Math.PI / 2, part: PB, opaque: true });
       // solid-state relay heat sink (rear half): base plate + 6 vertical fins + SSR module
-      K.pbox(t3, 0.006, 0.126, 0.066, M.brushAlu, SX + 0.037, SY - 0.010, SZ - 0.040, { r: 0.002, b: 0.001, part: 'heaters' });
-      for (let i = 0; i < 6; i++) K.pbox(t3, 0.019, 0.120, 0.005, M.alu, SX + 0.047, SY - 0.010, SZ - 0.068 + i * 0.011, { r: 0.0015, b: 0.001, part: 'heaters', cast: false });
-      K.pbox(t3, 0.024, 0.052, 0.050, M.greyPanel, SX + 0.065, SY - 0.014, SZ - 0.040, { r: 0.004, b: 0.0015, part: 'heaters' });
+      K.pbox(t3, 0.006, 0.126, 0.066, M.brushAlu, SX + 0.037, SY - 0.010, SZ - 0.040, { r: 0.002, b: 0.001, part: PB });
+      for (let i = 0; i < 6; i++) K.pbox(t3, 0.019, 0.120, 0.005, M.alu, SX + 0.047, SY - 0.010, SZ - 0.068 + i * 0.011, { r: 0.0015, b: 0.001, part: PB, cast: false });
+      K.pbox(t3, 0.024, 0.052, 0.050, M.greyPanel, SX + 0.065, SY - 0.014, SZ - 0.040, { r: 0.004, b: 0.0015, part: PB });
       K.decal(t3, K.dynText('SSR · 208V', { w: 256, h: 80, bg: '#202327', color: '#eef2f5', size: 34, weight: '800' }),
-        0.042, 0.013, SX + 0.0775, SY - 0.004, SZ - 0.040, { ry: Math.PI / 2, part: 'heaters' });
-      K.cyl(t3, 0.004, 0.004, 0.003, M.ledGreen, SX + 0.078, SY - 0.030, SZ - 0.040, { rz: Math.PI / 2, seg: 10, part: 'heaters', cast: false });
+        0.042, 0.013, SX + 0.0775, SY - 0.004, SZ - 0.040, { ry: Math.PI / 2, part: PB });
+      K.cyl(t3, 0.004, 0.004, 0.003, M.ledGreen, SX + 0.078, SY - 0.030, SZ - 0.040, { rz: Math.PI / 2, seg: 10, part: PB, cast: false });
       // 3-pole main breaker (front half): body, 3 ganged blue toggles, tie bar, MAIN tag
-      K.pbox(t3, 0.024, 0.090, 0.054, M.black, SX + 0.047, SY - 0.008, SZ + 0.042, { r: 0.004, b: 0.0015, part: 'heaters' });
+      K.pbox(t3, 0.024, 0.090, 0.054, M.black, SX + 0.047, SY - 0.008, SZ + 0.042, { r: 0.004, b: 0.0015, part: PB });
       [-0.016, 0, 0.016].forEach(function (dz) {
-        K.pbox(t3, 0.012, 0.028, 0.009, M.regBlue, SX + 0.064, SY + 0.012, SZ + 0.042 + dz, { r: 0.002, b: 0.001, part: 'heaters' });
+        K.pbox(t3, 0.012, 0.028, 0.009, M.regBlue, SX + 0.064, SY + 0.012, SZ + 0.042 + dz, { r: 0.002, b: 0.001, part: PB });
       });
-      K.pbox(t3, 0.006, 0.009, 0.046, M.steelDark, SX + 0.071, SY + 0.014, SZ + 0.042, { r: 0.002, b: 0.001, part: 'heaters' });
+      K.pbox(t3, 0.006, 0.009, 0.046, M.steelDark, SX + 0.071, SY + 0.014, SZ + 0.042, { r: 0.002, b: 0.001, part: PB });
       K.decal(t3, K.dynText('MAIN', { w: 256, h: 72, bg: '#1b1e21', color: '#f0c41d', size: 44, weight: '900' }),
-        0.050, 0.012, SX + 0.0596, SY + 0.032, SZ + 0.042, { ry: Math.PI / 2, part: 'heaters' });
-      K.tube(t3, [[SX + 0.014, SY - 0.095, SZ - 0.02], [SX - 0.004, SY - 0.165, SZ - 0.02], [0.49 - 0.014, SY - 0.255, SZ - 0.03]], 0.008, M.rubber, { segLen: 0.05, radial: 8, part: 'heaters' });
+        0.050, 0.012, SX + 0.0596, SY + 0.032, SZ + 0.042, { ry: Math.PI / 2, part: PB });
+      // two flexible conduits from the box bottom down to the lower right service bay (power + control)
+      K.tube(t3, [[SX + 0.014, SY - 0.095, SZ - 0.02], [SX - 0.004, SY - 0.165, SZ - 0.02], [0.49 - 0.014, SY - 0.255, SZ - 0.03]], 0.008, M.rubber, { segLen: 0.05, radial: 8, part: PB });
+      K.tube(t3, [[SX + 0.014, SY - 0.095, SZ + 0.055], [SX + 0.002, SY - 0.150, SZ + 0.075], [0.49 - 0.006, SY - 0.205, SZ + 0.085], [0.49 + 0.030, SY - 0.250, SZ + 0.090]], 0.0062, M.greyPanel, { segLen: 0.045, radial: 8, part: PB });
+      [SZ - 0.02, SZ + 0.055].forEach(function (gz) {
+        K.cyl(t3, 0.011, 0.011, 0.014, M.steelDark, SX + 0.010, SY - 0.104, gz, { seg: 12, part: PB });
+      });
     })();
 
     /* ---- v34 left side cable harness (920817 L3): the side harness leaves the C-cover
@@ -2444,35 +2480,41 @@
          full-width recessed horizontal seam band at mid height (dark slot + light lower lip),
          silver Lam nameplate "853-002336-002 REV. B AC ENCL 1002685-0212", KIYO3X stencil,
          quarter-turn latch (lower right) + 2 hinge blocks, 2 round side connector ports. ---- */
+      const AC = 'acEnclosure';   // v46: AC enclosure door assembly is its own power part (was liftRail)
       const AC2X = LCFU, AC2Z = LCZ;
       if (!M.enclBeige) M.enclBeige = new THREE.MeshStandardMaterial({ color: 0xd5cba6, roughness: 0.56, metalness: 0.06, roughnessMap: K.tex('paintNoise'), bumpMap: K.tex('paintNoise'), bumpScale: 0.0006, envMapIntensity: 0.75 });
       // cream painted door panel, slightly proud of the switch box
-      K.pbox(lc, 0.010, 0.184, 0.356, M.enclBeige, AC2X + 0.004, 0.960, AC2Z, { r: 0.016, b: 0.006, part: 'liftRail' });
+      K.pbox(lc, 0.010, 0.184, 0.356, M.enclBeige, AC2X + 0.004, 0.960, AC2Z, { r: 0.016, b: 0.006, part: AC });
       const AC2F = AC2X + 0.0092;     // door outer face
       // full-width recessed horizontal seam band (~mid height): dark slot + lower bright lip
-      K.b(lc, 0.003, 0.028, 0.330, M.innerDark, AC2F + 0.0004, 0.972, AC2Z, { cast: false, part: 'liftRail' });
-      K.pbox(lc, 0.004, 0.008, 0.334, M.brushSteel, AC2F + 0.0018, 0.954, AC2Z, { r: 0.002, b: 0.001, part: 'liftRail', cast: false });
+      K.b(lc, 0.003, 0.028, 0.330, M.innerDark, AC2F + 0.0004, 0.972, AC2Z, { cast: false, part: AC });
+      K.pbox(lc, 0.004, 0.008, 0.334, M.brushSteel, AC2F + 0.0018, 0.954, AC2Z, { r: 0.002, b: 0.001, part: AC, cast: false });
       // KIYO3X stencil above the seam
       K.decal(lc, K.dynText('KIYO3X', { w: 512, h: 128, bg: '#d5cba6', color: '#4b4e50', size: 92, weight: '800' }),
-        0.088, 0.022, AC2F + 0.0008, 1.008, AC2Z, { ry: Math.PI / 2, part: 'liftRail' });
+        0.088, 0.022, AC2F + 0.0008, 1.008, AC2Z, { ry: Math.PI / 2, part: AC });
       // silver Lam nameplate (OCR from ref photo: 853-002336-002 REV. B AC ENCL 1002685-0212)
-      K.pbox(lc, 0.004, 0.026, 0.236, M.greyPanel, AC2F + 0.0012, 0.902, AC2Z + 0.042, { r: 0.003, b: 0.001, part: 'liftRail', cast: false });
+      K.pbox(lc, 0.004, 0.026, 0.236, M.greyPanel, AC2F + 0.0012, 0.902, AC2Z + 0.042, { r: 0.003, b: 0.001, part: AC, cast: false });
       K.decal(lc, K.dynText('853-002336-002  REV. B   AC ENCL   1002685-0212', { w: 1024, h: 112, bg: '#d9d9d2', color: '#15171a', size: 36, weight: '700' }),
-        0.226, 0.0247, AC2F + 0.0038, 0.902, AC2Z + 0.042, { ry: Math.PI / 2, part: 'liftRail' });
+        0.226, 0.0247, AC2F + 0.0038, 0.902, AC2Z + 0.042, { ry: Math.PI / 2, part: AC });
       // two circular connector ports lower-left + quarter-turn latch lower-right
       [-0.124, -0.096].forEach(function (dz) {
-        K.cyl(lc, 0.0095, 0.0095, 0.006, M.steelDark, AC2F + 0.002, 0.902, AC2Z + dz, { rz: Math.PI / 2, seg: 16, part: 'liftRail' });
-        K.torus(lc, 0.0099, 0.0022, M.steel, AC2F + 0.0046, 0.902, AC2Z + dz, { ry: Math.PI / 2, seg: 16, tub: 5, part: 'liftRail' });
+        K.cyl(lc, 0.0095, 0.0095, 0.006, M.steelDark, AC2F + 0.002, 0.902, AC2Z + dz, { rz: Math.PI / 2, seg: 16, part: AC });
+        K.torus(lc, 0.0099, 0.0022, M.steel, AC2F + 0.0046, 0.902, AC2Z + dz, { ry: Math.PI / 2, seg: 16, tub: 5, part: AC });
       });
-      K.cyl(lc, 0.011, 0.011, 0.010, M.steelDark, AC2F + 0.003, 0.892, AC2Z - 0.146, { rz: Math.PI / 2, seg: 16, part: 'liftRail' });
-      K.b(lc, 0.004, 0.014, 0.004, M.deep, AC2F + 0.0086, 0.892, AC2Z - 0.146, { cast: false, part: 'liftRail' });
+      // v46: two connector cables drop from the ports and tuck back into the cabinet under the door
+      [-0.124, -0.096].forEach(function (dz, i) {
+        const zc = AC2Z + dz;
+        K.tube(lc, [[AC2F + 0.006, 0.902, zc], [AC2F + 0.015, 0.898, zc], [AC2F + 0.016, 0.878, zc], [AC2F + 0.008, 0.866, zc + 0.002], [AC2F - 0.008, 0.856, zc + 0.004], [AC2X - 0.004, 0.848, zc + 0.004]], 0.0042, i ? M.greyPanel : M.rubber, { segLen: 0.035, radial: 8, part: AC });
+      });
+      K.cyl(lc, 0.011, 0.011, 0.010, M.steelDark, AC2F + 0.003, 0.892, AC2Z - 0.146, { rz: Math.PI / 2, seg: 16, part: AC });
+      K.b(lc, 0.004, 0.014, 0.004, M.deep, AC2F + 0.0086, 0.892, AC2Z - 0.146, { cast: false, part: AC });
       // hinge blocks on the far (+Z) edge
       [0.902, 1.018].forEach(function (hy) {
-        K.pbox(lc, 0.012, 0.030, 0.012, M.steelDark, AC2F - 0.0008, hy, AC2Z + 0.176, { r: 0.004, b: 0.002, part: 'liftRail' });
+        K.pbox(lc, 0.012, 0.030, 0.012, M.steelDark, AC2F - 0.0008, hy, AC2Z + 0.176, { r: 0.004, b: 0.002, part: AC });
       });
       // 4 corner screws on the door
       [[0.884, AC2Z - 0.166], [0.884, AC2Z + 0.166], [1.036, AC2Z - 0.166], [1.036, AC2Z + 0.166]].forEach(function (b) {
-        K.bolt(lc, AC2F + 0.0006, b[0], b[1], 0.0052, { axis: 'x', part: 'liftRail' });
+        K.bolt(lc, AC2F + 0.0006, b[0], b[1], 0.0052, { axis: 'x', part: AC });
       });
     }
     // +Z (front) face : perforated panel + label + bolts (lower box) + slots (upper box)
@@ -3951,6 +3993,11 @@
       { p: [-0.600, 1.282, -0.070], t: 'CM1 (좌측 챔버)', s: 'MKS Baratron E27H · 1 Torr · 왼쪽 챔버 압력 센서 · 45°C 가열', left: true },
       { p: [0.600, 1.220, 0.030], t: 'CM2 (우측 챔버)', s: 'MKS Baratron E27H · 10 Torr · 오른쪽 챔버 압력 센서 · 45°C 가열' },
       { p: [0.728, 0.935, 0.510], t: 'AC Enclosure', s: 'Lam 853-002336-002 REV. B AC ENCL 1002685-0212 · 베이지 도어 + 수평 seam + KIYO3X 마킹 + 측면 커넥터 포트 (tesequip 실물 사진 기준)' },
+      { p: [0.712, 2.100, 0.735], t: '리프트 레일 (Lift Rail)', s: '우측 앞 모서리 승강 기구 · 가이드 채널 + 폴리시드 사각 마스트(상단 2.91 m) + 구동박스·롤러 + 흰 타공 하부 컬럼' },
+      { p: [0.572, 1.445, -0.125], t: '우측 센서 하우징', s: '티어-2/3 우측 벽 알루미늄 선반 위 틸트 센서 박스 · 쿨링 슬릿 · 커넥터 · 파란 공압 튜브' },
+      { p: [0.545, 1.080, 0.345], t: 'CDA 히터 SSR 파워 박스', s: 'SSR BREAKER · 208V 3~ · 방열핀 히트싱크 + SSR 모듈 + 3극 MAIN 브레이커 · CDA 히터 전원 공급' },
+      { p: [0.700, 2.300, -0.005], t: 'R1 스크러버 배기 덕트', s: '티어-1 우측 벽 원형 플랜지(Ø 216 mm) → 스텁 → 90° 엘보 → 수직 배기관(상단 2.43 m) · 스크러버 연결' },
+      { p: [0.735, 0.850, -0.060], t: '우측 하네스 · 배관 베이', s: '티어-3 아래 → 하부 섀시로 내려가는 멀티스트랜드 번들 · 코루게이티드 호스 · 구리 루프 · 밸브 매니폴드' },
       { p: [-0.270, 0.440, 0.372], t: 'CM3 (포라인)', s: 'MKS Baratron E27H · 1000 Torr · 배기관 압력 센서 · 45°C 가열', left: true },
       out.genCallout || { p: [0.0, 0.34, 1.335], t: 'GEN Cover (제너레이터 커버)', s: 'LVBP Apex 1513 / HVBP Paramount 3013 수납·보호·냉각 커버 · 하부에 TMP 컨트롤러' }
     ];
