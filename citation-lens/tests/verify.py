@@ -406,7 +406,7 @@ def main():
           and "미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로" in desc and "주홍(#C94A26) 도장" in desc, len(desc))
     check("desc_v16.txt: v2.5 기능(에너지효율 라벨 뒤집기 · 스위치 → 360→409kWh · 400kWh 돌파 · +19,990원/월 · 라벨보다 월 +12,200원 · D-25 · 하루 1.62kWh · 바로 할 일 3단 · DQ136MWRA 연 144,120원 · 네이버·다음·KEA · 살 후보 · 한전 파워플래너·에너지캐시백 · .ics · PNG 1080×1350 · 폰 공유 · 모델 페이지 6 · Product JSON-LD · 전용 공유 그림 15장 · 9장 · 70×44px)",
           all(x in desc for x in ["라벨 뒤집기", "360→409kWh", "400kWh 돌파 · +19,990원/월", "라벨보다 월 +12,200원", "D-25", "하루 1.62kWh", "바로 할 일", "DQ136MWRA", "연 144,120원", "네이버·다음", "KEA", "살 후보에 담기",
-                                  "한전 파워플래너", "에너지캐시백", ".ics", "1080×1350", "폰 바로 공유", "모델별 페이지 6개", "Product JSON-LD", "공유 그림 15장", "스크린샷 9장", "70×44px",
+                                  "한전 파워플래너", "에너지캐시백", ".ics", "1080×1350", "폰 바로 공유", "모델별 페이지 6개", "Product JSON-LD", "공유 그림 15장", "스크린샷 9장", "최소 터치 44px 이상",
                                   "73,220원에서 360kWh", "150~600kWh", "63.79kWh", "424kWh", "305,040원", "22.39kWh", "382kWh", "68,040원", "237,000원", "181,080원", "70.3", "78.7·77.3"]))
     check("desc_v16.txt: 배포/디자인 명세/소스/영상 URL — 외부 PNG URL 0건 · 디버그 식별자(#heroLead·#billForm·verify.py·y=) 0건",
           "출처: GenRank.com" in desc and "https://citation-lens.onrender.com" in desc and "https://citation-lens.onrender.com/design" in desc
@@ -1030,7 +1030,7 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
               and "| #deltaVal 하단 y | 820.5 | 860.5 |" in _ab_txt and "| #annualDelta 하단 y | 865.5 | 905.4 |" in _ab_txt
               and "| D-day #ddayLine 하단 y | 554.3 (top 539.9) | 594.3 |" in _ab_txt and "| 라벨 뒤집기 #labelFlip 하단 y | 1018.5 (top 894.2) | 1058.5 |" in _ab_txt
               and "| 바로 할 일 #nextActions 하단 y | 1852.8 (top 1088.5) | 1912.9 |" in _ab_txt
-              and "| 스위치 ON 후 라벨 반전 1줄 #lfInline (법정 라벨 → 한전 고지서) | block · \"법정 라벨 7,790원 → 한전 고지서 +19,990원/월\" · #deltaVal 하단 y 841.9 (≤844: PASS) | — |" in _ab_txt
+              and "| 스위치 ON 후 라벨 반전 1줄 #lfInline (라벨 → 실제 고지서) | block · \"라벨 7,790원 → 실제 고지서 +19,990원/월\" · #deltaVal 하단 y 841.9 (≤844: PASS) | — |" in _ab_txt
               and "| 최소 터치 높이 (주요 링크·버튼·입력, n=31) | 높이 44px (#labelFlipBtn[322×44]) | 높이 44px (#labelFlipBtn[292×44]) |" in _ab_txt
               and "| 최소 터치 폭 | 폭 70px (#billGo[70×46]) | 폭 70px (#billGo[70×46]) |" in _ab_txt
               and "| 본문 좌우 여백 (#h1 left / right · 폭) / body margin | 16 / 374 · 폭 358 / 0px |" in _ab_txt
@@ -1065,8 +1065,8 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
               'id="siteIndex"' in root and '<link rel="sitemap" type="application/xml" href="/sitemap.xml">' in root
               and all(f'href="{h}"' in root for h in ["/c/products-home-air", "/c/products-home-vacuums", "/states", "/design", "/sitemap.xml",
                                                          "/m/dehumidifier/DQ136MWRA", "/m/dehumidifier/SCF-1A-12L", "/m/air_purifier/AT5W200-MWK", "/m/air_purifier/Air%20Cube%20One", "/m/vacuum/C40WGY", "/m/vacuum/CJ99%20800-100"]))
-        check("v2.5.1 SSR: #lfInline 라벨 반전 1줄(법정 라벨 7,790원 → 한전 고지서 +19,990원/월 · 초기 CSS display:none · ON이면 body[data-label-flip=1] 노출) · 3·5위 별칭 배지 [LG전자 동일 KEA 매칭] 2개 · #rbCross 반복 문구 제거(주간 순위 급변·등급별 전력 분포·언급 편중의 근거) · 품목 최저 SCF-1A-12L 공시 모델명·재고 안내",
-              'class="lf-inline" id="lfInline">법정 라벨 <strong id="lfInlineLabel">7,790원</strong> → 한전 고지서 <strong id="lfInlineBill">+19,990원/월</strong></p>' in root
+        check("v2.5.1 SSR: #lfInline 라벨 반전 1줄(라벨 7,790원 → 실제 고지서 +19,990원/월 · 초기 CSS display:none · ON이면 body[data-label-flip=1] 노출) · 3·5위 별칭 배지 [LG전자 동일 KEA 매칭] 2개 · #rbCross 반복 문구 제거(주간 순위 급변·등급별 전력 분포·언급 편중의 근거) · 품목 최저 SCF-1A-12L 공시 모델명·재고 안내",
+              'class="lf-inline" id="lfInline">라벨 <strong id="lfInlineLabel">7,790원</strong> → 실제 고지서 <strong id="lfInlineBill">+19,990원/월</strong></p>' in root
               and 'body[data-label-flip="1"] .lf-inline{display:block}' in root and '.lf-inline{display:none' in root
               and root.count('class="tl-alias" data-alias-of="LG전자">[LG전자 동일 KEA 매칭]</span>') == 2
               and 'data-top-pos="1"' in root and 'data-top-pos="3"' in root and 'data-top-pos="5"' in root

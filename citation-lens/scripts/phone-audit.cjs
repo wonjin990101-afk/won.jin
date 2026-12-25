@@ -196,7 +196,7 @@ print(row("라벨 뒤집기 #labelFlip 하단 y", "%s (top %s)" % (a["labelFlip"
 print(row("영수증 summary 하단 y", "%s" % a["summary"]["bottom"], "%s" % b["summary"]["bottom"]))
 print(row("바로 할 일 #nextActions 하단 y", "%s (top %s)" % (a["nextActions"]["bottom"], a["nextActions"]["top"]), "%s" % b["nextActions"]["bottom"]))
 print(row("첫 뷰포트 844px 핵심 루프 완결", "H1·금액입력·슬라이더·판정·전력계·주홍 도장·월 추가 청구액 모두 ≤844: %s" % ("PASS" if all(a.get(k) and a[k]["bottom"] <= 844 for k in firstKeys) else "FAIL"), "—"))
-print(row("스위치 ON 후 라벨 반전 1줄 #lfInline (법정 라벨 → 한전 고지서)", "%s · \"%s\" · #deltaVal 하단 y %s (≤844: %s)" % (on.get("lfDisplay"), on.get("lfText"), (on.get("deltaVal") or {}).get("bottom"), "PASS" if on.get("lfDisplay") == "block" and (on.get("deltaVal") or {}).get("bottom", 999) <= 844 else "FAIL"), "—"))
+print(row("스위치 ON 후 라벨 반전 1줄 #lfInline (라벨 → 실제 고지서)", "%s · \"%s\" · #deltaVal 하단 y %s (≤844: %s)" % (on.get("lfDisplay"), on.get("lfText"), (on.get("deltaVal") or {}).get("bottom"), "PASS" if on.get("lfDisplay") == "block" and (on.get("deltaVal") or {}).get("bottom", 999) <= 844 else "FAIL"), "—"))
 print(row("종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y", "%s (top %s)" % (a["pngBtn"]["bottom"], a["pngBtn"]["top"]), "%s" % b["pngBtn"]["bottom"]))
 print(row("#revisitBar 하단 y", "%s (top %s)" % (a["revisitBar"]["bottom"], a["revisitBar"]["top"]), "%s" % b["revisitBar"]["bottom"]))
 print(row("액션 2열 1행 하단 y", "%s (top %s)" % (a["act0"]["bottom"], a["actions"]["top"]), "%s" % b["act0"]["bottom"]))
