@@ -1,8 +1,8 @@
 {
- "total": 330,
- "passed": 330,
+ "total": 333,
+ "passed": 333,
  "failed": 0,
- "at": "2026-12-26 05:11:25",
+ "at": "2026-12-26 05:19:57",
  "results": [
   {
    "name": "금지어 0건 — server.js",
@@ -177,7 +177,7 @@
   {
    "name": "README 순서 고정: 최상단 이미지 → Quick Start(≤1600자) → API → 실제 화면 → v2.5 벤치마킹 → 모바일 실측 감사 → 페이지별 메타 → 오류 → 디자인 → 검증",
    "ok": true,
-   "detail": "(1174, 2126, 3348, 5287, 11177, 15379, 19246, 20016, 20743)"
+   "detail": "(1174, 3960, 5182, 7121, 13208, 17410, 21277, 22159, 22886)"
   },
   {
    "name": "README 배포·소스·디자인 명세·영상 1줄: 배포 URL · GitHub citation-lens · /design · v2.5 유튜브 https://youtu.be/SdnygiDB21g + 합본(docs/demo-v2.5-final.mp4)·개별(mobile/desktop) MP4",
@@ -230,7 +230,17 @@
    "detail": ""
   },
   {
-   "name": "README 검증: tests/verify.py 통과 건수 하나로 통일(330/330) · kepco_tariff.test.js 60 passed · phone-audit PASS · 9장 · 15장 · 구버전 279/279 없음",
+   "name": "v2.5.5 README 심사 항목별 구현 증거 매핑표: 8개 평가 항목 행(독창성·데이터의 새 쓰임·사용자와 문제·핵심 기능·디자인과 만듦새·검색 노출·GenRank.com 연결·안정성) + 확인 URL/파일 토큰 + 시연 영상 SdnygiDB21g",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.5.5 README 오류 분기: API 10종 외 입력 클램핑(150~600kWh)·localStorage 차단 메모리 폴백 안내 1줄 + 오류 표 10행 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "README 검증: tests/verify.py 통과 건수 하나로 통일(333/333) · kepco_tariff.test.js 60 passed · phone-audit PASS · 9장 · 15장 · 구버전 279/279 없음",
    "ok": true,
    "detail": ""
   },
@@ -245,9 +255,9 @@
    "detail": ""
   },
   {
-   "name": "desc_v16.txt: ≤2,000자(v2.5.3 1,994자) · 첫 문장 '출처: GenRank.com' · 미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로 · 주홍(#C94A26) 도장 · 후원·보증 아님 문구",
+   "name": "desc_v16.txt: ≤2,000자(v2.5.5 1,981자) · 첫 문장 '출처: GenRank.com' · 미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로 · 주홍(#C94A26) 도장 · 후원·보증 아님 문구",
    "ok": true,
-   "detail": "1994"
+   "detail": "1981"
   },
   {
    "name": "desc_v16.txt: v2.5 기능(에너지효율 라벨 뒤집기 · 스위치 → 360→409kWh · 400kWh 돌파 · +19,990원/월 · 라벨보다 월 +12,200원 · D-25 · 하루 1.62kWh · 바로 할 일 3단 · DQ136MWRA 연 144,120원 · 네이버·다음·KEA · 살 후보 · 한전 파워플래너·에너지캐시백 · .ics · PNG 1080×1350 · 폰 공유 · 모델 페이지 6 · Product JSON-LD · 전용 공유 그림 15장 · 9장 · 70×44px)",
@@ -442,7 +452,7 @@
   {
    "name": "주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
    "ok": true,
-   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-25T20:10:52.888Z'}, [])"
+   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-25T20:19:26.256Z'}, [])"
   },
   {
    "name": "주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
@@ -897,7 +907,7 @@
   {
    "name": "API 타임아웃(1.5초) → 504 · TIMEOUT · 3초 안에 반환",
    "ok": true,
-   "detail": "1.51"
+   "detail": "1.5"
   },
   {
    "name": "/c/products-home-air: 200 · 카테고리 /ko-kr/c 딥링크 · 질문 배지 /ko-kr/q · 미리보기(+19,990원·+2,060원)",
@@ -1015,7 +1025,7 @@
    "detail": ""
   },
   {
-   "name": "v2.5.3 desc_v16: 시연 영상 https://youtu.be/SdnygiDB21g — v2.5 모바일·데스크톱 실제 동작(금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장) 36초 · 구 v2.3 URL 0건 · 대표 주소별 고유 메타 문장(title·description·og:image·self-canonical·sitemap 모델 6개)",
+   "name": "v2.5.5 desc_v16: 시연 영상 https://youtu.be/SdnygiDB21g — v2.5 모바일·데스크톱 실제 동작(금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장) 36초 · 구 v2.3 URL 0건 · 대표 주소별 고유 메타 문장(title·description·og:image·self-canonical·sitemap 모델 6개)",
    "ok": true,
    "detail": ""
   },
@@ -1028,6 +1038,11 @@
    "name": "v2.5 모델 페이지 /m/:cat/:model 6종: 200 · 고유 title·description·canonical·og:image(/og/p/m-*.png) · Product+BreadcrumbList JSON-LD · KEA 공시·360kWh 표(data-model-table) · 네이버·다음·KEA CTA · AI 1위 비교",
    "ok": true,
    "detail": "[]"
+  },
+  {
+   "name": "v2.5.5 모델 페이지 GenRank 원문 딥링크: data-genrank-link 질문 원문 /ko-kr/q/home-air-best-humidity + 카테고리 원문 /ko-kr/c/products-home-air + 기존 KEA 공시 원문·질문 페이지 비교 유지",
+   "ok": true,
+   "detail": ""
   },
   {
    "name": "v2.5 모델 페이지 6종 메타 전부 서로 다름",
@@ -1472,7 +1487,7 @@
   {
    "name": "v2.4 SSR ?bill=73220 브라우저: #kwh 360 · #bill 73220 · #billFrom '지난달 고지서 73,220원에서 역산' · 재방문 same-week 스냅샷 '지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로' · ttg.snap 저장",
    "ok": true,
-   "detail": "{'kwh': '360', 'bill': '73220', 'billFrom': '지난달 고지서 73,220원에서 역산', 'visit': 'same-week', 'visitText': '지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로', 'snap': '{\"week\":\"2026-12-20\",\"kwh\":360,\"topName\":\"LG전자\",\"deltaBill\":19990,\"brand\":\"LG전자\",\"at\":1798229473775}'}"
+   "detail": "{'kwh': '360', 'bill': '73220', 'billFrom': '지난달 고지서 73,220원에서 역산', 'visit': 'same-week', 'visitText': '지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로', 'snap': '{\"week\":\"2026-12-20\",\"kwh\":360,\"topName\":\"LG전자\",\"deltaBill\":19990,\"brand\":\"LG전자\",\"at\":1798229985670}'}"
   },
   {
    "name": "v2.4 같은 주 재방문 · 사용량을 바꿨을 때: 지난 방문(360kWh)과 지금(386kWh)을 구분해 '지난 방문(2026-12-20 판) 360kWh → 지금 386kWh · AI 1위 LG전자 유지 · 고지서 +19,990원/월 → +22,700원/월' (그대로 문구 오용 0)",
@@ -1552,7 +1567,7 @@
   {
    "name": "v2.5 [살 후보에 담기] E2E: aria-pressed=true · 버튼 '살 후보에 담김 (누르면 빼기)' · localStorage ttg.cand {slug, week:2026-12-20, model:DQ136MWRA, brand:LG전자, kwh:31.25, saveYear:144120} · #candLine '살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다.' · 토스트",
    "ok": true,
-   "detail": "{'btn': '살 후보에 담김 (누르면 빼기)', 'pressed': 'true', 'line': '살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다.', 'ls': '{\"slug\":\"home-air-best-humidity\",\"week\":\"2026-12-20\",\"model\":\"DQ136MWRA\",\"brand\":\"LG전자\",\"kwh\":31.25,\"saveYear\":144120,\"at\":1798229482948}', 'toast': '살 후보에 담았습니다 — 다음에 다시 오면 이 후보와 새 주 고지서를 같이 보여 드립니다'}"
+   "detail": "{'btn': '살 후보에 담김 (누르면 빼기)', 'pressed': 'true', 'line': '살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다.', 'ls': '{\"slug\":\"home-air-best-humidity\",\"week\":\"2026-12-20\",\"model\":\"DQ136MWRA\",\"brand\":\"LG전자\",\"kwh\":31.25,\"saveYear\":144120,\"at\":1798229994562}', 'toast': '살 후보에 담았습니다 — 다음에 다시 오면 이 후보와 새 주 고지서를 같이 보여 드립니다'}"
   },
   {
    "name": "v2.5 [살 후보에 담기] 재클릭 → 빼기: aria-pressed=false · ttg.cand 삭제(null) · #candLine 비움 · 토스트 '살 후보에서 뺐습니다'",

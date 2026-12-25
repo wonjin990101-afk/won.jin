@@ -387,8 +387,14 @@ def main():
                                                          "20px/1.28", "23.2px", "48×48px", "44px", "overflow-x: clip", "tabular-nums", "@media` 390/640/768/1024/1280px", "max-width 1160px", "safe-area-inset-bottom",
                                                          "탈-AI 체크리스트", "보라/파란 그라데이션", "이모지 아이콘", "한쪽에 색 띠를 두른 카드", "빛나는 유리 상자", "비슷비슷한 카드·숫자 상자 격자", "웹폰트"])
           and readme[design_pos:ver_pos].count("**0건**") >= 6)
-    check("README 검증: tests/verify.py 통과 건수 하나로 통일(330/330) · kepco_tariff.test.js 60 passed · phone-audit PASS · 9장 · 15장 · 구버전 279/279 없음",
-          bool(re.search(r"verify\.py[^\n]{0,160}?330/330", readme)) and "60 passed" in readme and "PASS" in readme and "9장" in readme and "15장" in readme
+    check("v2.5.5 README 심사 항목별 구현 증거 매핑표: 8개 평가 항목 행(독창성·데이터의 새 쓰임·사용자와 문제·핵심 기능·디자인과 만듦새·검색 노출·GenRank.com 연결·안정성) + 확인 URL/파일 토큰 + 시연 영상 SdnygiDB21g",
+          "## 심사 항목별 구현 증거 매핑표 (8개 항목 × 10점)" in readme and readme.count("| 독창성 (10) |") == 1 and all(("| " + x) in readme for x in ["독창성 (10)", "데이터의 새 쓰임 (10)", "사용자와 문제 (10)", "핵심 기능 (10)", "디자인과 만듦새 (10)", "검색 노출 (10)", "GenRank.com 연결 (10)", "안정성 (10)"])
+          and all(x in readme for x in ["#lfInline", "#ddayLine", "#crossCards", "#nextActions", "/docs/phone-audit.txt", "/sitemap.xml", "https://youtu.be/SdnygiDB21g", "150~600kWh 클램핑", "localStorage 차단 폴백"])
+          and readme.count("## 심사 항목별 구현 증거 매핑표") == 1)
+    check("v2.5.5 README 오류 분기: API 10종 외 입력 클램핑(150~600kWh)·localStorage 차단 메모리 폴백 안내 1줄 + 오류 표 10행 유지",
+          "고지서 금액 0원·음수·초과 금액 입력 시 안전 범위(150~600kWh) 자동 클램핑 안내와 브라우저 localStorage 차단 시 메모리 폴백 안내를 함께 처리합니다." in readme)
+    check("README 검증: tests/verify.py 통과 건수 하나로 통일(333/333) · kepco_tariff.test.js 60 passed · phone-audit PASS · 9장 · 15장 · 구버전 279/279 없음",
+          bool(re.search(r"verify\.py[^\n]{0,160}?333/333", readme)) and "60 passed" in readme and "PASS" in readme and "9장" in readme and "15장" in readme
           and "279/279" not in readme and "__V__" not in readme)
     check("README Quick Start 명령(node server.js · tests/verify.py · kepco_tariff.test.js · capture_mobile.py · phone-audit.cjs · build_page_og.py) · 환경변수 표(GENRANK_API_KEY · GENRANK_EDITIONS_DIR · GENRANK_RUNS_CHECK_TTL_MS · GENRANK_TIMEOUT_MS · PORT) · /states",
           all(x in readme[:4000] for x in ["node server.js", "python3 tests/verify.py", "kepco_tariff.test.js", "GENRANK_API_KEY", "GENRANK_EDITIONS_DIR", "GENRANK_RUNS_CHECK_TTL_MS", "GENRANK_TIMEOUT_MS", "capture_mobile.py", "phone-audit.cjs", "build_page_og.py"]) and "/states" in readme)
@@ -400,7 +406,7 @@ def main():
     # desc_v16.txt — 16차(v2.5) 제출 설명(≤2,000자 · 시각 장면 도입 · 디버그 식별자/외부 PNG URL 0건)
     desc_fp = os.path.join(ROOT, "..", "_work_citation", "desc_v16.txt")
     desc = open(desc_fp, encoding="utf-8").read() if os.path.exists(desc_fp) else ""
-    check("desc_v16.txt: ≤2,000자(v2.5.3 1,994자) · 첫 문장 '출처: GenRank.com' · 미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로 · 주홍(#C94A26) 도장 · 후원·보증 아님 문구",
+    check("desc_v16.txt: ≤2,000자(v2.5.5 1,981자) · 첫 문장 '출처: GenRank.com' · 미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로 · 주홍(#C94A26) 도장 · 후원·보증 아님 문구",
           1500 <= len(desc) <= 2000 and desc.startswith("출처: GenRank.com")
           and "GenRank.com의 공식 발표나 보증이 아니며, 순위나 브랜드를 평가·보증하지 않습니다." in desc
           and "미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로" in desc and "주홍(#C94A26) 도장" in desc, len(desc))
@@ -1078,10 +1084,10 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
                    and 'ttg.cand' in http_text(BASE + "/m/" + c + "/" + urllib.parse.quote(m, safe=""))[2]
                    and '공시 모델명 기준 — 실제 판매명·재고는 네이버·다음 최저가 검색에서 확인하세요' in http_text(BASE + "/m/" + c + "/" + urllib.parse.quote(m, safe=""))[2])
                   for c, m in [("dehumidifier", "DQ136MWRA"), ("dehumidifier", "SCF-1A-12L"), ("air_purifier", "AT5W200-MWK"), ("air_purifier", "Air Cube One"), ("vacuum", "C40WGY"), ("vacuum", "CJ99 800-100")]))
-        check("v2.5.3 desc_v16: 시연 영상 https://youtu.be/SdnygiDB21g — v2.5 모바일·데스크톱 실제 동작(금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장) 36초 · 구 v2.3 URL 0건 · 대표 주소별 고유 메타 문장(title·description·og:image·self-canonical·sitemap 모델 6개)",
-              "시연 영상 https://youtu.be/SdnygiDB21g — v2.5 모바일·데스크톱 실제 동작(금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장) 36초" in desc
+        check("v2.5.5 desc_v16: 시연 영상 https://youtu.be/SdnygiDB21g — v2.5 모바일·데스크톱 실제 동작(금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장) 36초 · 구 v2.3 URL 0건 · 대표 주소별 고유 메타 문장(title·description·og:image·self-canonical·sitemap 모델 6개)",
+              "시연 영상 https://youtu.be/SdnygiDB21g — 390×844 모바일·1440×900 데스크톱 실제 구동(금액 역산·D-25·라벨 뒤집기·주홍 도장·바로 할 일·PNG 저장, 자막·음성 포함 36초)" in desc
               and "vhk4fZs5MKM" not in desc and "14차 v2.3" not in desc
-              and "주소별 고유 메타: / · /q/home-air-best-humidity · /m/dehumidifier/DQ136MWRA · /m/air_purifier/Air%20Cube%20One" in desc and "self-canonical" in desc and "sitemap 모델 6개" in desc)
+              and "주소별 고유 메타: / · /q/home-air-best-humidity · /m/dehumidifier/DQ136MWRA" in desc and "self-canonical" in desc and "sitemap 모델 6개" in desc)
         _v25_og_keys = ["c-products-home-air", "c-products-home-vacuums", "e-lgjeonja", "e-winix", "e-winix-zero-s", "e-samsung", "e-samsung-bluesky-3100", "states", "design",
                         "m-dehumidifier-90", "m-dehumidifier-278", "m-air_purifier-514", "m-air_purifier-121", "m-vacuum-29", "m-vacuum-164"]
         _og_bad = []
@@ -1122,6 +1128,10 @@ C.ensureEdition({ forceRunsCheck: true }).then(r => process.stdout.write(JSON.st
             _m_titles.append(_mt); _m_descs.append(_md); _m_canon.append(_mc)
         check("v2.5 모델 페이지 /m/:cat/:model 6종: 200 · 고유 title·description·canonical·og:image(/og/p/m-*.png) · Product+BreadcrumbList JSON-LD · KEA 공시·360kWh 표(data-model-table) · 네이버·다음·KEA CTA · AI 1위 비교",
               not _m_fail, _m_fail[:2])
+        _mh_dq = http_text(BASE + "/m/dehumidifier/DQ136MWRA")[2]
+        check("v2.5.5 모델 페이지 GenRank 원문 딥링크: data-genrank-link 질문 원문 /ko-kr/q/home-air-best-humidity + 카테고리 원문 /ko-kr/c/products-home-air + 기존 KEA 공시 원문·질문 페이지 비교 유지",
+              'data-genrank-link>GenRank 질문 원문 /ko-kr/q/home-air-best-humidity ↗</a>' in _mh_dq and 'data-genrank-link>카테고리 원문 /ko-kr/c/products-home-air ↗</a>' in _mh_dq
+              and 'GenRank 질문 원문 /ko-kr/q/' in http_text(BASE + "/m/vacuum/C40WGY")[2] and "KEA 공시 원문 ↗" in _mh_dq and "질문 페이지 비교 →" in _mh_dq)
         check("v2.5 모델 페이지 6종 메타 전부 서로 다름", len(set(_m_titles)) == 6 and len(set(_m_descs)) == 6 and len(set(_m_canon)) == 6, (_m_titles,))
         check("v2.5 /m/ 새 페이지 내부 링크 전수 200: /m/ 6 링크가 홈 siteIndex·/m/ 페이지 내 상호 링크 모두 정상",
               all(http_status_text("/m/" + c + "/" + urllib.parse.quote(m, safe=""))[0] == 200 for c, m, *_ in [(x[0], x[1]) for x in _model_cases]))
