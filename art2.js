@@ -180,9 +180,18 @@ function phoneArt(num) {
 
 /*************** price ***************/
 function priceArt(price, item) {
-  const it = item === "bag" ? bag(140, 150) : item === "shoe" ? shoe(140, 152) : `<rect x="120" y="128" width="44" height="26" rx="4" fill="${C.cloth}"/>`;
+  const it = item === "bag" ? bag(140, 150) : item === "shoe" ? shoe(140, 152)
+    : item === "book" ? book(140, 150)
+    : item === "cake" ? cake(140, 152)
+    : item === "apple" ? apple(140, 150)
+    : item === "umbrella" ? umbrella(140, 112, C.cloth)
+    : `<rect x="120" y="128" width="44" height="26" rx="4" fill="${C.cloth}"/>`;
   const bigItem = item === "bag" ? `<g transform="translate(128,146) scale(1.7)"><rect x="-16" y="-12" width="32" height="24" rx="5" fill="${C.cloth}"/><path d="M-8,-12 q8,-12 16,0" stroke="${C.line}" stroke-width="2.4" fill="none"/></g>`
     : item === "shoe" ? `<g transform="translate(128,150) scale(1.7)"><path d="M-18,-8 q6,-8 16,-6 q10,2 18,8 q4,6 -2,7 h-30 q-4,-2 -2,-9 z" fill="${C.cloth}"/><path d="M-20,-1 h40" stroke="${C.line}" stroke-width="3"/></g>`
+    : item === "book" ? `<g transform="translate(128,146) scale(2.0)">${book(0, 0)}</g>`
+    : item === "cake" ? `<g transform="translate(128,156) scale(2.0)">${cake(0, 0)}</g>`
+    : item === "apple" ? `<g transform="translate(128,146) scale(2.2)">${apple(0, 0)}</g>`
+    : item === "umbrella" ? `<g transform="translate(128,110) scale(1.5)">${umbrella(0, 0, C.cloth)}</g>`
     : `<rect x="96" y="112" width="64" height="40" rx="6" fill="${C.cloth}"/>`;
   return S(`<rect width="400" height="240" fill="${C.bg}"/>${floor(188)}
     <rect x="58" y="40" width="284" height="136" rx="10" fill="${C.paper}" stroke="${C.line}" stroke-width="3"/>
