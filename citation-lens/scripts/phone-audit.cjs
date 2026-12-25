@@ -61,18 +61,18 @@ MEASURE_JS = r"""() => {
   // ③ 터치 타깃 — 주요 링크·버튼·입력
   const sel = 'input[type="range"], input[type="number"], .act, button, details summary, .qnav a, .linkbtn, .na-minor a';
   const els = Array.from(document.querySelectorAll(sel));
-  let minW = 999, minH = 999, worst = '', bad = [];
+  let minW = 999, minH = 999, worstW = '', worstH = '', bad = [];
   for (const el of els) {
     const b = el.getBoundingClientRect(); const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || b.width === 0) continue;
     let w = b.width, h = b.height;
     const label = (el.id ? '#' + el.id : el.tagName.toLowerCase()) + '[' + Math.round(w) + '×' + Math.round(h) + ']';
-    if (w < minW) { minW = w; worst = label; }
-    if (h < minH) { minH = h; worst = label; }
+    if (w < minW) { minW = w; worstW = label; }
+    if (h < minH) { minH = h; worstH = label; }
     if (w < 43.5 || h < 43.5) bad.push(label + ' ' + (el.textContent || '').trim().slice(0, 16));
   }
   out.touchCount = els.length;
-  out.minTouchW = R(minW); out.minTouchH = R(minH); out.minTouchWorst = worst; out.touchBad = bad;
+  out.minTouchW = R(minW); out.minTouchH = R(minH); out.minTouchWLabel = worstW; out.minTouchHLabel = worstH; out.touchBad = bad;
   // ④ 첫 뷰포트 완결
   out.masthead = rect(q('.masthead'));
   out.heroLead = rect(q('#heroLead'));
@@ -129,7 +129,7 @@ MEASURE_JS = r"""() => {
     stampColor: cs(q('#stamp'), 'color'), stampBorder: cs(q('#stamp'), 'borderTopColor'),
     powerBtnBg: cs(q('#powerBtn'), 'backgroundColor'), powerBtnColor: cs(q('#powerBtn'), 'color')
   };
-  out.spacing = { mainPaddingLeft: cs(q('main'), 'paddingLeft'), mainPaddingRight: cs(q('main'), 'paddingRight'), bodyMargin: cs(document.body, 'margin') };
+  out.spacing = { mainPaddingLeft: cs(q('main'), 'paddingLeft'), mainPaddingRight: cs(q('main'), 'paddingRight'), bodyMargin: cs(document.body, 'margin'), h1Left: out.h1.left, h1Right: out.h1.right, h1Width: out.h1.width };
   return out;
 }"""
 
@@ -141,6 +141,16 @@ with sync_playwright() as p:
         page = ctx.new_page()
         page.goto(BASE + "/", wait_until="networkidle")
         results[str(w) + "x" + str(h)] = page.evaluate(MEASURE_JS)
+        if w == 390 and h == 844:
+            page.click('#powerBtn')
+            page.wait_for_timeout(1300)
+            results["390x844"]["onState"] = page.evaluate("""() => {
+              const R = (v) => Math.round(v * 10) / 10;
+              const q = (s) => document.querySelector(s);
+              const rect = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { top: R(b.top + scrollY), bottom: R(b.bottom + scrollY), height: R(b.height) }; };
+              const lf = q('#lfInline'); const cs = lf ? getComputedStyle(lf) : null;
+              return { lfDisplay: cs ? cs.display : null, lfText: lf ? lf.textContent : null, lfRect: rect(lf), verdict: rect(q('#verdict')), deltaVal: rect(q('#deltaVal')), annualDelta: rect(q('#annualDelta')), powered: q('#meterBox') ? q('#meterBox').getAttribute('data-powered') : null, flipped: q('#labelFlip') ? q('#labelFlip').getAttribute('data-flipped') : null };
+            }""")
         ctx.close()
     browser.close()
 
@@ -155,6 +165,9 @@ for k in sweep_keys:
 firstKeys = ["h1", "bill", "billOut", "control", "verdict", "meterSvg", "stamp", "deltaVal"]
 for k in firstKeys:
     if not a.get(k) or a[k]["bottom"] > 844: fails.append("390x844 first viewport " + k + " bottom=" + str(a.get(k) and a[k]["bottom"]))
+on = a.get("onState") or {}
+if on.get("lfDisplay") != "block" or not on.get("deltaVal") or on["deltaVal"]["bottom"] > 844:
+    fails.append("390x844 ON state lfInline=" + str(on.get("lfDisplay")) + " deltaValBottom=" + str((on.get("deltaVal") or {}).get("bottom")))
 
 def row(label, va, vb):
     return "| %s | %s | %s |" % (label, va, vb)
@@ -165,7 +178,8 @@ print("| 실측 항목 | 390×844 | 360×800 |")
 print("| --- | --- | --- |")
 print(row("가로 넘침 scrollWidth − clientWidth", "%spx (scrollWidth %s)" % (a["overflow"], a["scrollWidth"]), "%spx (scrollWidth %s)" % (b["overflow"], b["scrollWidth"])))
 print(row("최소 글꼴 (보이는 텍스트 요소 · SVG <text> 포함)", "%spx (%s)" % (a["minFont"], a["minFontEl"]), "%spx (%s)" % (b["minFont"], b["minFontEl"])))
-print(row("최소 터치 타깃 (주요 링크·버튼·입력, n=%d)" % a["touchCount"], "%s×%s (worst %s)" % (a["minTouchW"], a["minTouchH"], a["minTouchWorst"]), "%s×%s (worst %s)" % (b["minTouchW"], b["minTouchH"], b["minTouchWorst"])))
+print(row("최소 터치 높이 (주요 링크·버튼·입력, n=%d)" % a["touchCount"], "높이 %spx (%s)" % (a["minTouchH"], a["minTouchHLabel"]), "높이 %spx (%s)" % (b["minTouchH"], b["minTouchHLabel"])))
+print(row("최소 터치 폭", "폭 %spx (%s)" % (a["minTouchW"], a["minTouchWLabel"]), "폭 %spx (%s)" % (b["minTouchW"], b["minTouchWLabel"])))
 print(row("슬라이더 #kwh 높이", "%spx (썸 48×48px CSS)" % a["slider"]["height"], "%spx" % b["slider"]["height"]))
 print(row("#heroLead 하단 y (줄수)", "%s (%d줄)" % (a["heroLead"]["bottom"], a["heroLeadLines"]), "%s (%d줄)" % (b["heroLead"]["bottom"], b["heroLeadLines"])))
 print(row("H1 하단 y (줄수)", "%s (%d줄)" % (a["h1"]["bottom"], a["h1Lines"]), "%s (%d줄)" % (b["h1"]["bottom"], b["h1Lines"])))
@@ -182,6 +196,7 @@ print(row("라벨 뒤집기 #labelFlip 하단 y", "%s (top %s)" % (a["labelFlip"
 print(row("영수증 summary 하단 y", "%s" % a["summary"]["bottom"], "%s" % b["summary"]["bottom"]))
 print(row("바로 할 일 #nextActions 하단 y", "%s (top %s)" % (a["nextActions"]["bottom"], a["nextActions"]["top"]), "%s" % b["nextActions"]["bottom"]))
 print(row("첫 뷰포트 844px 핵심 루프 완결", "H1·금액입력·슬라이더·판정·전력계·주홍 도장·월 추가 청구액 모두 ≤844: %s" % ("PASS" if all(a.get(k) and a[k]["bottom"] <= 844 for k in firstKeys) else "FAIL"), "—"))
+print(row("스위치 ON 후 라벨 반전 1줄 #lfInline (법정 라벨 → 한전 고지서)", "%s · \"%s\" · #deltaVal 하단 y %s (≤844: %s)" % (on.get("lfDisplay"), on.get("lfText"), (on.get("deltaVal") or {}).get("bottom"), "PASS" if on.get("lfDisplay") == "block" and (on.get("deltaVal") or {}).get("bottom", 999) <= 844 else "FAIL"), "—"))
 print(row("종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y", "%s (top %s)" % (a["pngBtn"]["bottom"], a["pngBtn"]["top"]), "%s" % b["pngBtn"]["bottom"]))
 print(row("#revisitBar 하단 y", "%s (top %s)" % (a["revisitBar"]["bottom"], a["revisitBar"]["top"]), "%s" % b["revisitBar"]["bottom"]))
 print(row("액션 2열 1행 하단 y", "%s (top %s)" % (a["act0"]["bottom"], a["actions"]["top"]), "%s" % b["act0"]["bottom"]))
@@ -214,7 +229,7 @@ print("| 글꼴 크기 — heroLead / revisit / verdictText / verdictSub / 상�
 print("| 글꼴 크기 — 금액 입력 #bill / 아날로그 전력계 SVG text / 주홍 도장 #stamp / #meterReadout | %s / %s / %s / %s |" % (a["fonts"]["billInput"], a["fonts"]["meterText"], a["fonts"]["stamp"], a["fonts"]["readout"]))
 print("| 본문 글꼴 / 줄높이 | %s / %s |" % (a["fonts"]["body"], a["fonts"]["bodyLH"]))
 print("| H1 글꼴 패밀리 | %s |" % a["fonts"]["h1Family"])
-print("| main 좌우 여백 / body margin | %s %s / %s |" % (a["spacing"]["mainPaddingLeft"], a["spacing"]["mainPaddingRight"], a["spacing"]["bodyMargin"]))
+print("| 본문 좌우 여백 (#h1 left / right · 폭) / body margin | %s / %s · 폭 %s / %s |" % (a["spacing"]["h1Left"], a["spacing"]["h1Right"], a["spacing"]["h1Width"], a["spacing"]["bodyMargin"]))
 print("| #heroLead y (top→bottom) | %s → %s |" % (a["heroLead"]["top"], a["heroLead"]["bottom"]))
 print("| H1 y (top→bottom) | %s → %s |" % (a["h1"]["top"], a["h1"]["bottom"]))
 print("| #revisit y (top→bottom) | %s → %s |" % (a["revisit"]["top"], a["revisit"]["bottom"]))
@@ -231,7 +246,7 @@ if fails:
     print("FAIL:")
     for f in fails: print(" - " + f)
     sys.exit(1)
-print("PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 핵심 루프 완결 (H1·금액 역산·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액)")
+print("PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 핵심 루프 완결 (H1·금액 역산·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액) · 스위치 ON 후 라벨 반전 1줄 #lfInline도 ≤844")
 `;
 
 let out;

@@ -4,9 +4,9 @@ AI 추천이 숨긴 누진세 고지서 판독기. 지난달 고지서 금액(�
 
 > **출처: GenRank.com** — GenRank API v2 주간 판(2026-12-20)
 
-배포 https://citation-lens.onrender.com · 소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens · 디자인 명세 https://citation-lens.onrender.com/design · 시연 영상 https://youtu.be/vhk4fZs5MKM (v2.3 · 1:52) · v2.5 MP4 `docs/demo-v2.5-mobile.mp4` (390×844) · `docs/demo-v2.5-desktop.mp4` (1440×900)
+배포 https://citation-lens.onrender.com · 소스 https://github.com/wonjin990101-afk/won.jin/tree/citation-lens · 디자인 명세 https://citation-lens.onrender.com/design · 시연 영상(14차 v2.3 화면 1:52) https://youtu.be/vhk4fZs5MKM · v2.5 합본 MP4 `docs/demo-v2.5-final.mp4` (390×844 모바일 19.8s → 1440×900 데스크톱 16.5s · 자막 burn-in + 한국어 TTS 음성) · `docs/demo-v2.5-mobile.mp4` (390×844) · `docs/demo-v2.5-desktop.mp4` (1440×900)
 
-![390×844 첫 화면 — 한 달 뒤 고지서](./docs/mobile-home.png)
+![390×844 첫 화면 — 한 달 뒤 고지서](https://citation-lens.onrender.com/docs/mobile-home.png)
 
 **한 줄:** AI 추천이 숨긴 누진세 고지서 판독기 — 제습기 평균(48.70kWh)을 더하면 360→409kWh로 400kWh 문턱을 넘어 **라벨 월 7,790원인데 고지서엔 +19,990원/월(1년 +239,880원)** 입니다. 같은 브랜드 1등급 최저 모델(DQ136MWRA)이면 연 144,120원, AI가 한 번도 언급하지 않은 최저 모델(SCF-1A-12L)이면 연 181,080원 차이가 납니다.
 
@@ -18,7 +18,7 @@ AI 추천이 숨긴 누진세 고지서 판독기. 지난달 고지서 금액(�
 
 ```bash
 GENRANK_API_KEY=... node server.js          # http://localhost:8787 (PORT로 변경)
-python3 tests/verify.py                      # 정적·단위·HTTP·브라우저 검증 326/326 passed
+python3 tests/verify.py                      # 정적·단위·HTTP·브라우저 검증 329/329 passed
 node tests/kepco_tariff.test.js              # 한전 요금표 단위 검증 60 passed
 python3 scripts/capture_mobile.py            # 390×844·1440×900 실제 화면 캡처 9장 (docs/)
 node scripts/phone-audit.cjs                 # 6폭 실측 감사 · docs/phone-audit.txt
@@ -80,7 +80,7 @@ python3 scripts/build_page_og.py             # 카테고리·브랜드·모델·
 
 절대 URL 요약: https://citation-lens.onrender.com/docs/mobile-home.png · https://citation-lens.onrender.com/docs/mobile-power.png · https://citation-lens.onrender.com/docs/mobile-label.png · https://citation-lens.onrender.com/docs/mobile-bill.png · https://citation-lens.onrender.com/docs/mobile-actions.png · https://citation-lens.onrender.com/docs/desktop-1440.png · https://citation-lens.onrender.com/docs/mobile-question.png · https://citation-lens.onrender.com/docs/mobile-states.png · https://citation-lens.onrender.com/docs/receipt-paper.png · https://citation-lens.onrender.com/design
 
-파일 크기(bytes): mobile-home 102,817 · mobile-power 105,331 · mobile-label 74,915 · mobile-bill 80,001 · mobile-actions 84,596 · desktop-1440 198,111 · mobile-question 105,472 · mobile-states 62,472 · receipt-paper 214,984. PNG IHDR: mobile-* 390×844(7장) · desktop-1440 1440×900(1장) · receipt-paper 1080×1350(1장). 모두 `docs/`에 커밋하고 `/docs/*.png`로 정적 서빙(`server.js` STATIC_ALLOW).
+파일 크기(bytes): mobile-home 103,429 · mobile-power 105,997 · mobile-label 76,714 · mobile-bill 86,863 · mobile-actions 83,730 · desktop-1440 203,165 · mobile-question 104,233 · mobile-states 58,345 · receipt-paper 214,984. PNG IHDR: mobile-* 390×844(7장) · desktop-1440 1440×900(1장) · receipt-paper 1080×1350(1장). 모두 `docs/`에 커밋하고 `/docs/*.png`로 정적 서빙(`server.js` STATIC_ALLOW).
 
 ## v2.5 (16차) — 1·2위 벤치마킹에서 우리 맥락으로 고도화한 것
 
@@ -88,13 +88,26 @@ python3 scripts/build_page_og.py             # 카테고리·브랜드·모델·
 
 | 15차 감점 항목 | 1·2위가 받은 방식 | 「한 달 뒤 고지서」 v2.5 |
 |---|---|---|
-| 디자인과 만듦새 — 모바일 완성도 +2.5 손실 ("실제 화면의 여백·글꼴·배치 완성도를 확인할 시각 자료가 없습니다") | README 맨 위 실제 폰 스크린샷 · 폭별 실측표 · 큰 활자와 여백 · 44px 터치 | README 맨 위에 390×844 실물 스크린샷, 390×844 8장+1440×900 1장+종이 고지서 1장(총 9장, v2.5 라벨 뒤집기·바로 할 일 포함). 첫 화면 heroLead 1줄·H1 2줄·revisit 2줄로 압축, H1 20px·#deltaVal 23.2px 확대, 실측표(6폭·좌표·글꼴·터치)를 README에 그대로 기재 |
+| 디자인과 만듦새 — 모바일 완성도 +2.5 손실 ("실제 화면의 여백·글꼴·배치 완성도를 확인할 시각 자료가 없습니다") | README 맨 위 실제 폰 스크린샷 · 폭별 실측표 · 큰 활자와 여백 · 44px 터치 | README 맨 위에 절대 URL 390×844 실물 스크린샷, 390×844 8장+1440×900 1장+종이 고지서 1장(총 9장, v2.5 라벨 뒤집기·바로 할 일 포함). **본문 좌우 여백 16px(`#h1` left 16 / right 374 · 폭 358)** · 첫 화면 heroLead 1줄·H1 2줄, H1 20px·#deltaVal 23.2px 확대, 실측표(6폭·좌표·글꼴·터치)를 README에 그대로 기재 |
 | 독창성 — 새롭다 +2.5 손실 | 0463 나침반·카메라, 0469 가속도센서로 "이런 것도 되는구나" 하는 현실 인터랙션 | **에너지효율 라벨 뒤집기**: 법정 라벨 "월 7,790원"이 한전 고지서 "+19,990원/월"로 뒤집히는 2면 카드. 스위치를 켜면 바늘·도장과 함께 라벨이 자동으로 뒤집히고, 끄면 원복. **D-25 절벽 카운트다운**("이 제품을 쓰면 25일 뒤 400kWh 돌파 · 하루 1.62kWh")이 슬라이더에 따라 실시간 재계산 |
 | 검색 노출 — 페이지별 메타 +1.0 손실 (4/6) | 수십~수백 개 공유 URL마다 title·description·og:image | **모델별 페이지 6개** `/m/:cat/:model`(공시 전력·등급·가구별 360kWh 청구액 표·AI 1위 비교·네이버/다음/KEA CTA·Product+BreadcrumbList JSON-LD) + 카테고리·브랜드·상태·디자인 **전용 OG PNG 15장**(`/og/p/*.png`, 1200×630) + 홈 하단 `페이지별 고유 주소` 색인 + sitemap 6개 모델 추가 |
 | 핵심 기능 — 바로 할 일 +0.8 손실 ("구매나 비교 등 바로 이어 할 일로 이끄는 흐름은 뚜렷하지 않다") | 0463 카카오맵 길찾기, 0469 "살 후보에 담기"·비교 | 영수증 바로 아래 **결과를 본 뒤 바로 할 일** 3단: ① 1순위 대안 모델(제습기 LG전자 DQ136MWRA·연 144,120원 절감) **네이버 최저가 비교·다음 비교·KEA 공시 원문·살 후보에 담기·모델 제원표** ② **한전 파워플래너** 사용량 확인·**주택용 에너지캐시백** 신청 링크·매월 1일 누진 구간 알림(.ics) ③ 가족 고지서 PNG 저장·폰으로 바로 공유(Web Share API/폴백)·링크 공유·공유 문장 복사 |
 | 재방문 +0.8 손실 · AI 심사 약점(GPT-6 Luna 61.0 · Drex Max 65.0) | 새 주 1위 교체·지난번 후보 유지 | `localStorage ttg.cand`에 **살 후보 담기**: 재방문하면 "살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다", 새 측정주에 후보·1위가 바뀌면 함께 갱신. 문장은 짧게(heroLead 1줄), 설명은 화면에 직접 보이게 정리 |
 
 벤치마킹 원칙: 1·2위의 기능(나침반·가속도센서·생수병 들기)을 베끼지 않고, **우리 데이터(전기요금 고지서·누진세 문턱·KEA 공시)에만 성립하는 인터랙션**으로 같은 심리(라벨과 실제 고지서의 반전, 내가 켜는 순간 문턱을 넘는 순간)를 만들었습니다.
+
+### v2.5.1 — 16차 제출 전 5회 합동 모의평가 보완 (제미나이 × 동둥이 비서)
+
+1회차 냉정 모의평가(제미나이 6심사위원 시뮬레이션 72.3/80 · 동둥이 비서 74.0~75.5)에서 나온 결함을 모두 반영했습니다.
+
+- **홈 `/` self-canonical 분리**: `/`의 `<link rel="canonical">`·`og:url`을 `https://citation-lens.onrender.com/`로 고정(이전에는 `/q/home-air-best-humidity`를 가리켜 중복 페이지로 보였습니다). `/q/<slug>`는 자기 주소 유지. 홈 `BreadcrumbList`는 1단계, `/q/`는 2단계.
+- **첫 뷰포트 라벨 반전 1줄 `#lfInline`**: 스위치 ON(또는 라벨 뒤집기) 순간 `#verdict` 안에 "법정 라벨 7,790원 → 한전 고지서 +19,990원/월"이 나타나고, 그 상태에서도 `#deltaVal` 하단 y = **841.9 (≤844)**로 첫 화면 안에 완결됩니다(초기 상태 820.5).
+- **1~5위 별칭 행 배지**: 3위 엘지·5위 LG 휘센 행 옆에 `[LG전자 동일 KEA 매칭]` 배지를 달아 같은 회사·같은 공시 48.70kWh가 3번 반복돼 보이던 혼선을 없앴습니다(GenRank API 원문 순위 1·3·5위는 그대로 보존).
+- **반복 문구 정리**: `#revisitBar`의 교차 티저를 "주간 순위 급변·등급별 전력 분포·언급 편중의 근거"로 줄이고, "131개 브랜드 중 7곳(5.3%)"·"1등급 8배" 반복을 교차 카드 ①·②와 근거 블록으로 모았습니다(근거 블록은 그대로 유지).
+- **모바일 본문 좌우 여백 16px**: `.wrap` 패딩을 16px로 바로잡아 390px 화면에서 글자·카드가 화면 가장자리에 붙지 않게 했습니다(본문 폭 358px · `#h1` left 16 / right 374).
+- **모델 페이지 `/m/:cat/:model` [살 후보에 담기]**: 모델 제원표에서도 `localStorage ttg.cand`에 담아 홈의 AI 1위 고지서와 비교할 수 있고, "공시 모델명 기준 — 실제 판매명·재고는 최저가 검색에서 확인" 안내를 추가했습니다(홈 품목 최저 SCF-1A-12L 옆에도 같은 안내).
+- **README 최상단 대표 이미지 절대 URL**·**phone-audit 문구 정정**("최소 터치 높이 44px · 폭 70px · 본문 좌우 여백 16px") · **desc_v16.txt**의 영상 표기 정직화(현재 링크는 14차 v2.3 화면 1:52임을 명시) + 대표 라우트별 고유 메타 1문장 추가.
+- **시연 영상**: `docs/demo-v2.5-mobile.mp4`(19.8s 390×844) + `docs/demo-v2.5-desktop.mp4`(16.5s 1440×900)를 자막 burn-in + 한국어 TTS 음성의 합본 `docs/demo-v2.5-final.mp4`(약 36초)로 준비했습니다. 유튜브 업로드 승인 후 새 URL로 desc·README의 영상 링크를 교체합니다.
 
 ### 390×844 실측 배치 (scripts/phone-audit.cjs · getBoundingClientRect)
 
@@ -103,61 +116,92 @@ python3 scripts/build_page_og.py             # 카테고리·브랜드·모델·
 | `.masthead` | 0 → 85.4 | 출처: GenRank.com · 2026-12-20주 캐시 · 새 주 자동 갱신 활성 · KEA 4,650모델 |
 | `#heroLead` | 89.4 → 108 | 13.76px · 1줄 — AI 추천이 숨긴 누진세 고지서 판독기 |
 | `#h1` | 116 → 167.2 | 20px/1.28 · 2줄 — 360kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 181,080원 차이 |
-| `#revisit` | 171.2 → 203.2 | 11.52px · 2줄 — 측정주 2026-12-20 · 직전 판 2026-12-13 대비 · 이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2 · 12월 200/400kWh |
-| `#control` | 212.2 → 450.1 | 금액 역산 `#bill` 239.9→285.9 (48px) · `#billOut` 289.9→310.7 · 슬라이더 48px · 썸 48×48px |
-| `#verdict` | 456.1 → 636.8 | 판정 밴드 12.8px 2줄 + 서브 1줄 · `#ddayLine` 519→533.4 · `#meterSvg` 537.4→627.4 · `#powerBtn` 하단 583.4 · `#stamp` 600.2→635.9 |
-| `.receipt-card` | 642.8 → 1082.2 | `#deltaVal` 23.2px 하단 **809.6 (≤844)** · `#annualDelta` 861.7 · `.gap-line` 868.6→885.9 |
-| `#labelFlip` | 891.9 → 1016.2 | 라벨 앞면(월 7,790원) / 뒷면(+19,990원/월 · 라벨보다 월 +12,200원) · `#labelFlipBtn` 44px |
-| `summary` | 1025.2 → 1069.2 | 고지서 상세 내역 접기 · 44px |
-| `#nextActions` | 1090.2 → 1820.3 | ① 대안: 네이버 full 1230.3 · 살 후보 full · 다음/KEA 2열 하단 1334.3 ② 한전 ③ 가족 공유 · 액션 9개 전부 ≥44px |
-| `#sharePngBtn` | 1634.3 → 1678.3 | 가족에게 보낼 종이 고지서 저장 (PNG) · 48px |
-| `#revisitBar` | 1823.3 → 1946.3 | 합산 담기 · 살 후보 재방문 문구 · 7~8월 예고 · 첫 방문/새 측정주 안내 · 교차 티저 |
-| `#cliffGaugeSvg` | 2094 → 2158 | 인라인 SVG ① `viewBox 0 0 358 64` — 150~600 축 · 200 점선 · 400 절벽 · 기준/KEA/AI 3층 막대 |
-| `#receiptCompareSvg` | 2696.4 → 2794.4 | 인라인 SVG ② `viewBox 0 0 358 98` — 1년 고지서 막대 비교 · `차이 237,000원` |
+| `#revisit` | 171.2 → 218.2 | 11.52px · 3줄 — 측정주 2026-12-20 · 직전 판 2026-12-13 대비 · 이번 주 변동 LG전자 ▲1·LG 휘센 ▼4·신일 ▲2 · 12월 200/400kWh |
+| `#control` | 227.2 → 457 | 금액 역산 `#bill` 254.8→300.8 (48px) · `#billOut` 304.8→325.6 · 슬라이더 48px · 썸 48×48px |
+| `#verdict` | 461 → 657.6 | 판정 밴드 12.8px 3줄 + 서브 1줄 · `#ddayLine` 539.9→554.3 · `#meterSvg` 558.3→648.3 · `#powerBtn` 하단 604.3 · `#stamp` 621.1→656.8 · 스위치 ON `#lfInline` 1줄(→ `#deltaVal` 하단 841.9) |
+| `.receipt-card` | 663.6 → 1080.5 | `#deltaVal` 23.2px 하단 **820.5 (≤844)** · `#annualDelta` 865.5 · 라벨 앞면 `#labelFlip` 은 바로 아래 |
+| `#labelFlip` | 894.2 → 1018.5 | 라벨 앞면(월 7,790원) / 뒷면(+19,990원/월 · 라벨보다 월 +12,200원) · `#labelFlipBtn` 44px |
+| `summary` | 1028.5 → 1071.5 | 고지서 상세 내역 접기 · 44px |
+| `#nextActions` | 1088.5 → 1852.8 | ① 대안: 네이버 full · 살 후보 full · 다음/KEA 2열 하단 1332.6 ② 한전 ③ 가족 공유 · 액션 9개 전부 ≥44px |
+| `#sharePngBtn` | 1666.8 → 1710.8 | 가족에게 보낼 종이 고지서 저장 (PNG) · 48px |
+| `#revisitBar` | 1855.8 → 1964.8 | 합산 담기 · 살 후보 재방문 문구 · 7~8월 예고 · 첫 방문/새 측정주 안내 · 교차 티저 |
+| `#cliffGaugeSvg` | 2112.5 → 2176.5 | 인라인 SVG ① `viewBox 0 0 358 64` — 150~600 축 · 200 점선 · 400 절벽 · 기준/KEA/AI 3층 막대 |
+| `#receiptCompareSvg` | 2714.9 → 2812.9 | 인라인 SVG ② `viewBox 0 0 358 98` — 1년 고지서 막대 비교 · `차이 237,000원` |
 
-첫 뷰포트(844px) 핵심 루프(H1·금액 입력·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액 +19,990원/월) 모두 ≤844: **PASS**. `scrollWidth 390` · `overflow-x: clip`.
+첫 뷰포트(844px) 핵심 루프(H1·금액 입력·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액 +19,990원/월) 모두 ≤844: **PASS**. 스위치 ON 순간 노출되는 라벨 반전 1줄 `#lfInline` 상태에서도 `#deltaVal` 하단 y **841.9 (≤844): PASS**. `scrollWidth 390` · `overflow-x: clip`.
 
 ### 모바일 실측 감사 결과 — scripts/phone-audit.cjs (Playwright Chromium · deviceScaleFactor 1)
 
 | 실측 항목 | 390×844 | 360×800 |
 | --- | --- | --- |
 | 가로 넘침 scrollWidth − clientWidth | 0px (scrollWidth 390) | 0px (scrollWidth 360) |
-| 최소 글꼴 (보이는 텍스트 요소 · SVG `<text>` 포함) | 11px (text) | 11px (text) |
-| 최소 터치 타깃 (주요 링크·버튼·입력, n=31) | 70×44 (worst #labelFlipBtn[346×44]) | 70×44 (worst #labelFlipBtn[316×44]) |
+| 최소 글꼴 (보이는 텍스트 요소 · SVG <text> 포함) | 11px (text) | 11px (text) |
+| 최소 터치 높이 (주요 링크·버튼·입력, n=31) | 높이 44px (#labelFlipBtn[322×44]) | 높이 44px (#labelFlipBtn[292×44]) |
+| 최소 터치 폭 | 폭 70px (#billGo[70×46]) | 폭 70px (#billGo[70×46]) |
 | 슬라이더 #kwh 높이 | 48px (썸 48×48px CSS) | 48px |
 | #heroLead 하단 y (줄수) | 108 (1줄) | 108 (1줄) |
-| H1 하단 y (줄수) | 167.2 (2줄) | 167.2 (2줄) |
-| #revisit 하단 y (줄수) | 203.2 (2줄) | 203.2 (2줄) |
-| #control 하단 y (금액 역산 폼 + 슬라이더) | 450.1 (top 212.2) | 450.1 |
-| 금액 입력 #bill 하단 y · #billOut 하단 y | 285.9 · 310.7 | 285.9 · 310.7 |
-| 판정 밴드 #verdict 하단 y | 636.8 (top 456.1 · 본문 2줄 + 서브 1줄) | 653.6 |
-| 아날로그 전력계 #meterSvg 하단 y | 627.4 (top 537.4) | 644.3 |
-| 스위치 #powerBtn 하단 y · 주홍 도장 #stamp 하단 y | 583.4 · 635.9 | 600.3 · 652.8 |
-| D-day #ddayLine 하단 y | 533.4 (top 519) | 550.3 |
-| #deltaVal 하단 y | 809.6 | 826.5 |
-| #annualDelta 하단 y | 861.7 | 878.6 |
-| 라벨 뒤집기 #labelFlip 하단 y | 1016.2 (top 891.9) | 1033 |
-| 영수증 summary 하단 y | 1069.2 | 1086 |
-| 바로 할 일 #nextActions 하단 y | 1820.3 (top 1090.2) | 1853.9 |
+| H1 하단 y (줄수) | 167.2 (2줄) | 192.8 (3줄) |
+| #revisit 하단 y (줄수) | 218.2 (3줄) | 243.8 (3줄) |
+| #control 하단 y (금액 역산 폼 + 슬라이더) | 457 (top 227.2) | 482.6 |
+| 금액 입력 #bill 하단 y · #billOut 하단 y | 300.8 · 325.6 | 326.4 · 351.2 |
+| 판정 밴드 #verdict 하단 y | 657.6 (top 461 · 본문 3줄 + 서브 1줄) | 697.6 |
+| 아날로그 전력계 #meterSvg 하단 y | 648.3 (top 558.3) | 688.3 |
+| 스위치 #powerBtn 하단 y · 주홍 도장 #stamp 하단 y | 604.3 · 656.8 | 644.3 · 696.8 |
+| D-day #ddayLine 하단 y | 554.3 (top 539.9) | 594.3 |
+| #deltaVal 하단 y | 820.5 | 860.5 |
+| #annualDelta 하단 y | 865.5 | 905.4 |
+| 라벨 뒤집기 #labelFlip 하단 y | 1018.5 (top 894.2) | 1058.5 |
+| 영수증 summary 하단 y | 1071.5 | 1111.5 |
+| 바로 할 일 #nextActions 하단 y | 1852.8 (top 1088.5) | 1912.9 |
 | 첫 뷰포트 844px 핵심 루프 완결 | H1·금액입력·슬라이더·판정·전력계·주홍 도장·월 추가 청구액 모두 ≤844: PASS | — |
-| 종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y | 1678.3 (top 1634.3) | 1711.9 |
-| #revisitBar 하단 y | 1946.3 (top 1823.3) | 1979.9 |
-| 액션 2열 1행 하단 y | 1230.3 (top 1186.3) | 1247.2 |
-| 인라인 SVG ① #cliffGaugeSvg 하단 y (#combo 안 · 문서 기준) | 2158 (top 2094) | 2191.6 |
-| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 2794.4 (top 2696.4) | 2828 |
+| 스위치 ON 후 라벨 반전 1줄 #lfInline (법정 라벨 → 한전 고지서) | block · "법정 라벨 7,790원 → 한전 고지서 +19,990원/월" · #deltaVal 하단 y 841.9 (≤844: PASS) | — |
+| 종이 고지서 PNG 저장 버튼 #sharePngBtn 하단 y | 1710.8 (top 1666.8) | 1769.7 |
+| #revisitBar 하단 y | 1964.8 (top 1855.8) | 2038.9 |
+| 액션 2열 1행 하단 y | 1228.6 (top 1184.6) | 1287.5 |
+| 인라인 SVG ① #cliffGaugeSvg 하단 y (#combo 안 · 문서 기준) | 2176.5 (top 2112.5) | 2245.2 |
+| 인라인 SVG ② #receiptCompareSvg 하단 y (문서 기준) | 2812.9 (top 2714.9) | 2873.4 |
 
 ### 폭별 실측 — 320 · 360 · 390 · 430 · 768 · 1440 (같은 첫 화면)
 
 | 뷰포트 | 가로 넘침 | 최소 글꼴 | 최소 터치 | H1 하단 y | #control 하단 y | #verdict 하단 y | #deltaVal 하단 y |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 320×700 | 0px | 11px (text) | 70×44 | 192.8 | 490.6 | 723.9 | 896.8 |
-| 360×800 | 0px | 11px (text) | 70×44 | 167.2 | 450.1 | 653.6 | 826.5 |
-| 390×844 | 0px | 11px (text) | 70×44 | 167.2 | 450.1 | 636.8 | 809.6 |
-| 430×932 | 0px | 11px (text) | 70×44 | 153.6 | 420.8 | 607.5 | 756.5 |
-| 768×1024 | 0px | 11px (text) | 74×44 | 199.5 | 477.9 | 658.9 | 799.1 |
-| 1440×900 | 0px | 11px (text) | 74×44 | 199.5 | 497.8 | 696 | 199.8 |
+| 320×700 | 0px | 11px (text) | 70×44 | 192.8 | 500.9 | 761.4 | 965.9 |
+| 360×800 | 0px | 11px (text) | 70×44 | 192.8 | 482.6 | 697.6 | 860.5 |
+| 390×844 | 0px | 11px (text) | 70×44 | 167.2 | 457 | 657.6 | 820.5 |
+| 430×932 | 0px | 11px (text) | 70×44 | 153.6 | 428.6 | 612.2 | 772.1 |
+| 768×1024 | 0px | 11px (text) | 74×44 | 189.5 | 479.8 | 649.7 | 775.9 |
+| 1440×900 | 0px | 11px (text) | 74×44 | 228.6 | 518.8 | 706 | 185.8 |
 
-PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 핵심 루프 완결 (H1·금액 역산·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액). 전체: `/docs/phone-audit.txt`
+### 좌표·색·글꼴·여백 실측 (390×844)
+
+| 항목 | 실측값 |
+| --- | --- |
+| body 배경 / 글자 | rgb(242, 238, 229) / rgb(25, 28, 29) |
+| H1 색 / 글꼴 / 줄높이 / 줄수 | rgb(25, 28, 29) / 20px / 25.6px (2줄) |
+| 판정 밴드 배경 / 상단 테두리 | rgb(251, 248, 241) / rgb(158, 54, 24) |
+| 판정 태그 배경 / 글자 | rgb(158, 54, 24) / rgb(242, 238, 229) |
+| 주홍 도장 글자 / 테두리 | rgb(158, 54, 24) / rgb(158, 54, 24) |
+| 스위치 #powerBtn 배경 / 글자 | rgb(25, 28, 29) / rgb(242, 238, 229) |
+| 게이지 막대 fill — 기준 / KEA / AI | rgb(59, 64, 66) / rgb(47, 93, 58) / rgb(201, 74, 38) |
+| 조합 카드 A / B 상단 테두리 | rgb(158, 54, 24) / rgb(47, 93, 58) |
+| 글꼴 크기 — heroLead / revisit / verdictText / verdictSub / 상태줄 / GenRank 링크 / SVG text | 13.76px / 11.52px / 12.8px / 11.68px / 12px / 12px / 11px |
+| 글꼴 크기 — 금액 입력 #bill / 아날로그 전력계 SVG text / 주홍 도장 #stamp / #meterReadout | 17.28px / 11px / 12.8px / 11.52px |
+| 본문 글꼴 / 줄높이 | 15px / 23.25px |
+| H1 글꼴 패밀리 | Georgia |
+| 본문 좌우 여백 (#h1 left / right · 폭) / body margin | 16 / 374 · 폭 358 / 0px |
+| #heroLead y (top→bottom) | 89.4 → 108 |
+| H1 y (top→bottom) | 116 → 167.2 |
+| #revisit y (top→bottom) | 171.2 → 218.2 |
+| #control y (top→bottom) | 227.2 → 457 |
+| #bill / #billOut y | 254.8 → 300.8 / 304.8 → 325.6 |
+| #verdict y (top→bottom) | 461 → 657.6 |
+| #meterSvg / #stamp y | 558.3 → 648.3 / 621.1 → 656.8 |
+| #cliffGaugeSvg y (#combo 안) | 2112.5 → 2176.5 |
+| #receiptCard y (top→bottom) | 663.6 → 1080.5 |
+| #deltaVal / #annualDelta 하단 | 820.5 / 865.5 |
+| summary 하단 / #labelFlip y / #nextActions y / #sharePngBtn 하단 / #revisitBar y | 1071.5 / 894.2 → 1018.5 / 1088.5 → 1852.8 / 1710.8 / 1855.8 → 1964.8 |
+
+PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글꼴 ≥11px · 터치 ≥44px · 첫 뷰포트(844px) 핵심 루프 완결 (H1·금액 역산·슬라이더·판정·아날로그 전력계·주홍 도장·월 추가 청구액) · 스위치 ON 후 라벨 반전 1줄 #lfInline도 ≤844 · 전체: `/docs/phone-audit.txt`
 
 ## 페이지별 고유 메타
 
@@ -172,7 +216,7 @@ PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글
 | 안내 | `/states` · `/design` | 10개 상태 분기 · 디자인 명세 | `/og/p/states.png` · `/og/p/design.png` |
 | 검색 | `/sitemap.xml` · `/robots.txt` | 3 질문 · 2 카테고리 · 5 엔티티 · 6 모델 · 상태 · 디자인 | — |
 
-모든 페이지에 고유 `title`·`meta description`·`canonical`·`og:title`·`og:description`·`og:image`(1200×630 PNG · `og:image:type image/png`)·`og:image:alt`·`twitter:card=summary_large_image`·`twitter:title/description/image`가 있습니다. 질문 페이지에는 `BreadcrumbList` + `FAQPage`, 모델 페이지에는 `BreadcrumbList` + `Product` JSON-LD가 들어갑니다. 질문 meta description은 150자 이내(126자·115자·113자).
+모든 페이지에 고유 `title`·`meta description`·`canonical`·`og:title`·`og:description`·`og:image`(1200×630 PNG · `og:image:type image/png`)·`og:image:alt`·`twitter:card=summary_large_image`·`twitter:title/description/image`가 있습니다. 홈 `/`의 `canonical`·`og:url`은 `https://citation-lens.onrender.com/`(self-canonical)이고 `/q/<slug>`·`/m/...`·`/c/...`·`/e/...`·`/states`·`/design`은 각자 자기 주소입니다. 질문 페이지에는 `BreadcrumbList` + `FAQPage`, 모델 페이지에는 `BreadcrumbList` + `Product` JSON-LD가 들어갑니다. 질문 meta description은 150자 이내(126자·115자·113자).
 
 ### 모델 페이지 예 — `/m/dehumidifier/DQ136MWRA`
 
@@ -233,7 +277,7 @@ PASS — 390×844·360×800·320·430·768·1440 가로 넘침 0px · 최소 글
 
 | 검사 | 결과 |
 |---|---|
-| `python3 tests/verify.py` — 정적·단위·주간 판 캐시·HTTP 40여 경로·브라우저 E2E(데스크톱 1440 + 모바일 390×844) | **326/326 passed** |
+| `python3 tests/verify.py` — 정적·단위·주간 판 캐시·HTTP 40여 경로·브라우저 E2E(데스크톱 1440 + 모바일 390×844) | **329/329 passed** |
 | `node tests/kepco_tariff.test.js` — 한전 요금표·역산 왕복 | **60 passed** |
 | `node scripts/phone-audit.cjs` — 6폭 가로 넘침 0px · 최소 글꼴 11px · 터치 70×44 · 첫 뷰포트 핵심 루프 | **PASS** |
 | `python3 scripts/capture_mobile.py` — 390×844 8장 · 1440×900 1장 · 1080×1350 1장 · PNG 다운로드 | 9장 |

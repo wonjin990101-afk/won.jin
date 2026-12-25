@@ -1,8 +1,8 @@
 {
- "total": 326,
- "passed": 326,
+ "total": 329,
+ "passed": 329,
  "failed": 0,
- "at": "2026-12-26 04:05:57",
+ "at": "2026-12-26 04:45:41",
  "results": [
   {
    "name": "금지어 0건 — server.js",
@@ -170,17 +170,17 @@
    "detail": ""
   },
   {
-   "name": "README v2.5 제목·최상단 상대경로 이미지·출처·한 줄: # 한 달 뒤 고지서 · ![390×844 첫 화면 — 한 달 뒤 고지서](./docs/mobile-home.png) · 출처: GenRank.com · 참가번호 0378 · v2.5 (16차) · 한 줄 / v2.5 한 줄",
+   "name": "README v2.5 제목·최상단 절대 URL 이미지·출처·한 줄: # 한 달 뒤 고지서 · ![390×844 첫 화면 — 한 달 뒤 고지서](https://citation-lens.onrender.com/docs/mobile-home.png) · 출처: GenRank.com · 참가번호 0378 · v2.5 (16차) · 한 줄 / v2.5 한 줄",
    "ok": true,
    "detail": ""
   },
   {
    "name": "README 순서 고정: 최상단 이미지 → Quick Start(≤1600자) → API → 실제 화면 → v2.5 벤치마킹 → 모바일 실측 감사 → 페이지별 메타 → 오류 → 디자인 → 검증",
    "ok": true,
-   "detail": "(1041, 1993, 3215, 5154, 8721, 11124, 14833, 15603, 16330)"
+   "detail": "(1178, 2130, 3352, 5291, 10583, 14791, 18658, 19428, 20155)"
   },
   {
-   "name": "README 배포·소스·디자인 명세·영상 1줄: 배포 URL · GitHub citation-lens · /design · v2.3 유튜브 + v2.5 MP4 2개(docs/demo-v2.5-mobile.mp4 · desktop)",
+   "name": "README 배포·소스·디자인 명세·영상 1줄: 배포 URL · GitHub citation-lens · /design · v2.3 유튜브 + v2.5 합본(docs/demo-v2.5-final.mp4)·개별(mobile/desktop) MP4",
    "ok": true,
    "detail": ""
   },
@@ -190,12 +190,12 @@
    "detail": ""
   },
   {
-   "name": "README 390×844 실측 배치표: #heroLead y=89.4→108 · H1 116→167.2 · #revisit 171.2→203.2 · #control 212.2→450.1 · #verdict 456.1→636.8 · #ddayLine 519→533.4 · #labelFlip 891.9→1016.2 · #nextActions 1090.2→1820.3 · #sharePngBtn 1678.3 · #revisitBar 1823.3→1946.3 · #cliffGaugeSvg 2094→2158 · #receiptCompareSvg 2696.4→2794.4 · #deltaVal 809.6 · scrollWidth 390",
+   "name": "README 390×844 실측 배치표: #heroLead y=89.4→108 · H1 116→167.2 · #revisit 171.2→203.2 · #control 212.2→457 · #verdict 456.1→657.6 · #ddayLine 539.9→554.3 · #labelFlip 894.2→1018.5 · #nextActions 1088.5→1852.8 · #sharePngBtn 1710.8 · #revisitBar 1855.8→1964.8 · #cliffGaugeSvg 2112.5→2176.5 · #receiptCompareSvg 2714.9→2812.9 · #deltaVal 820.5 · scrollWidth 390",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "README 모바일 실측 감사표: 0px (scrollWidth 390)·0px (scrollWidth 360)·11px (text)·70×44·48px·809.6·861.7·PASS + 6폭 스윕(320/360/390/430/768/1440) + 첫 뷰포트 844px 핵심 루프 완결",
+   "name": "README 모바일 실측 감사표: 0px (scrollWidth 390)·0px (scrollWidth 360)·11px (text)·70×44·48px·820.5·865.5·PASS + 6폭 스윕(320/360/390/430/768/1440) + 첫 뷰포트 844px 핵심 루프 완결 + ON #lfInline 841.9",
    "ok": true,
    "detail": ""
   },
@@ -230,7 +230,7 @@
    "detail": ""
   },
   {
-   "name": "README 검증: tests/verify.py 통과 건수 하나로 통일(326/326) · kepco_tariff.test.js 60 passed · phone-audit PASS · 9장 · 15장 · 구버전 279/279 없음",
+   "name": "README 검증: tests/verify.py 통과 건수 하나로 통일(329/329) · kepco_tariff.test.js 60 passed · phone-audit PASS · 9장 · 15장 · 구버전 279/279 없음",
    "ok": true,
    "detail": ""
   },
@@ -240,14 +240,14 @@
    "detail": ""
   },
   {
-   "name": "README 최상단 상대경로 이미지 1장(./docs/mobile-home.png) 외 상대경로 이미지 0건 · <img src=\"docs/ 0건",
+   "name": "README 최상단 대표 이미지 절대 URL(https://citation-lens.onrender.com/docs/mobile-home.png) · 상대경로(./docs/) 이미지 0건 · <img src=\"docs/ 0건",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "desc_v16.txt: ≤2,000자(v2.5 1,817자) · 첫 문장 '출처: GenRank.com' · 미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로 · 주홍(#C94A26) 도장 · 후원·보증 아님 문구",
+   "name": "desc_v16.txt: ≤2,000자(v2.5.1 1,992자) · 첫 문장 '출처: GenRank.com' · 미색 종이(#F2EEE5)·먹색 활자(#191C1D) 지로 · 주홍(#C94A26) 도장 · 후원·보증 아님 문구",
    "ok": true,
-   "detail": "1817"
+   "detail": "1992"
   },
   {
    "name": "desc_v16.txt: v2.5 기능(에너지효율 라벨 뒤집기 · 스위치 → 360→409kWh · 400kWh 돌파 · +19,990원/월 · 라벨보다 월 +12,200원 · D-25 · 하루 1.62kWh · 바로 할 일 3단 · DQ136MWRA 연 144,120원 · 네이버·다음·KEA · 살 후보 · 한전 파워플래너·에너지캐시백 · .ics · PNG 1080×1350 · 폰 공유 · 모델 페이지 6 · Product JSON-LD · 전용 공유 그림 15장 · 9장 · 70×44px)",
@@ -442,7 +442,7 @@
   {
    "name": "주간 판 캐시 같은 주: 1시간 RUNS_CHECK_TTL 안에는 /runs 재호출 없이 HIT (API 호출 0)",
    "ok": true,
-   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-25T19:05:30.262Z'}, [])"
+   "detail": "({'status': 'HIT', 'edition': '2026-12-20', 'upd': '2026-12-25T19:45:10.018Z'}, [])"
   },
   {
    "name": "주간 판 캐시 API 오류 폴백: 마지막 저장 edition(2026-12-20)으로 렌더 — cacheStatus STALE_CACHE",
@@ -565,7 +565,7 @@
    "detail": ""
   },
   {
-   "name": "제목·canonical·og:title·og:image:alt·twitter:title(제습기)",
+   "name": "제목·canonical(홈 self-canonical)·og:title·og:image:alt·twitter:title(제습기)",
    "ok": true,
    "detail": ""
   },
@@ -575,14 +575,14 @@
    "detail": ""
   },
   {
-   "name": "BreadcrumbList JSON-LD: 2단계(한 달 뒤 고지서 → 질문) · item 절대 URL",
+   "name": "BreadcrumbList JSON-LD: 홈은 1단계(한 달 뒤 고지서 → /) · item 절대 URL",
    "ok": true,
-   "detail": "{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '한 달 뒤 고지서', 'item': 'http://127.0.0.1:8789/'}, {'@type': 'ListItem', 'position': 2, 'name': '제습기 어디 브랜드가 좋아?', 'item': 'http://127.0.0.1:8789/q/home-air-best-humidity'}]}"
+   "detail": "{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '한 달 뒤 고지서', 'item': 'http://127.0.0.1:8789/'}]}"
   },
   {
-   "name": "FAQPage JSON-LD 유지: Question 2개 · 첫 answer == 새 H1 · url == canonical",
+   "name": "FAQPage JSON-LD 유지: Question 2개 · 첫 answer == 새 H1 · url == canonical(홈 /)",
    "ok": true,
-   "detail": "{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': '제습기 어디 브랜드가 좋아?', 'acceptedAnswer': {'@type': 'Answer', 'text': '360kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 181,080원 차이'}}, {'@type': 'Question', 'name': '에너지효율 라벨 표기 금액과 실제 전기요금 고지서가 다른 이유는?', 'acceptedAnswer': {'@type': 'Answer', 'text': '라벨의 연간 에너지비용은 법정 환산단가 160원/kWh 기준이지만, 한전 주택용(저압) 누진 요금은 200/400kWh 문턱을 넘으면 세후 약 363원/kWh(3구간)와 기본요금 +5,700원이 함께 붙습니다.'}}], 'url': 'http://127.0.0.1:8789/q/home-air-best-humidity', 'isPartOf': {'@type': 'WebSite', 'name': '한 달 뒤 고지서', 'url': 'http://127.0.0.1:"
+   "detail": "{'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': '제습기 어디 브랜드가 좋아?', 'acceptedAnswer': {'@type': 'Answer', 'text': '360kWh에 AI 1위 LG전자 제습기 더하면 400kWh 돌파 — 1년 181,080원 차이'}}, {'@type': 'Question', 'name': '에너지효율 라벨 표기 금액과 실제 전기요금 고지서가 다른 이유는?', 'acceptedAnswer': {'@type': 'Answer', 'text': '라벨의 연간 에너지비용은 법정 환산단가 160원/kWh 기준이지만, 한전 주택용(저압) 누진 요금은 200/400kWh 문턱을 넘으면 세후 약 363원/kWh(3구간)와 기본요금 +5,700원이 함께 붙습니다.'}}], 'url': 'http://127.0.0.1:8789/', 'isPartOf': {'@type': 'WebSite', 'name': '한 달 뒤 고지서', 'url': 'http://127.0.0.1:8789/'}}"
   },
   {
    "name": "A/B/C 3열(data-compare A/B/C): A +19,990원/월·연 239,880원 · B DQ136MWRA +7,980원/월·연 95,760원·연 144,120원 절감 · C SCF-1A-12L +4,900원/월·연 58,800원·연 181,080원 절감",
@@ -792,7 +792,7 @@
   {
    "name": "질문 3개 페이지 canonical 전부 서로 다름 + 비어 있지 않음",
    "ok": true,
-   "detail": "['http://127.0.0.1:8789/q/home-air-best-humidity', 'http://127.0.0.1:8789/q/air-purifiers-offer-value-money-ko', 'http://127.0.0.1:8789/q/home-vacuums-best-general']"
+   "detail": "['http://127.0.0.1:8789/', 'http://127.0.0.1:8789/q/air-purifiers-offer-value-money-ko', 'http://127.0.0.1:8789/q/home-vacuums-best-general']"
   },
   {
    "name": "질문 3개 페이지 ogtitle 전부 서로 다름 + 비어 있지 않음",
@@ -892,7 +892,7 @@
   {
    "name": "API 타임아웃(1.5초) → 504 · TIMEOUT · 3초 안에 반환",
    "ok": true,
-   "detail": "1.5"
+   "detail": "1.51"
   },
   {
    "name": "/c/products-home-air: 200 · 카테고리 /ko-kr/c 딥링크 · 질문 배지 /ko-kr/q · 미리보기(+19,990원·+2,060원)",
@@ -962,15 +962,15 @@
   {
    "name": "/docs/*.png 9종: 200 image/png · IHDR mobile-* 390×844(7장) · desktop-1440 1440×900(1장) · receipt-paper 1080×1350(1장) · 파일 크기>0",
    "ok": true,
-   "detail": "[('mobile-home.png', 200, 'image/png', (390, 844), 102817), ('mobile-power.png', 200, 'image/png', (390, 844), 105331), ('mobile-label.png', 200, 'image/png', (390, 844), 74915), ('mobile-bill.png', 200, 'image/png', (390, 844), 80001), ('mobile-actions.png', 200, 'image/png', (390, 844), 84596), ('desktop-1440.png', 200, 'image/png', (1440, 900), 198111), ('mobile-question.png', 200, 'image/png', (390, 844), 105472), ('mobile-states.png', 200, 'image/png', (390, 844), 62472), ('receipt-paper.png', 200, 'image/png', (1080, 1350), 214984)]"
+   "detail": "[('mobile-home.png', 200, 'image/png', (390, 844), 103429), ('mobile-power.png', 200, 'image/png', (390, 844), 105997), ('mobile-label.png', 200, 'image/png', (390, 844), 76714), ('mobile-bill.png', 200, 'image/png', (390, 844), 86863), ('mobile-actions.png', 200, 'image/png', (390, 844), 83730), ('desktop-1440.png', 200, 'image/png', (1440, 900), 203165), ('mobile-question.png', 200, 'image/png', (390, 844), 104233), ('mobile-states.png', 200, 'image/png', (390, 844), 58345), ('receipt-paper.png', 200, 'image/png', (1080, 1350), 214984)]"
   },
   {
-   "name": "/docs/phone-audit.txt: 200 text/plain · docs/phone-audit.txt 와 완전 동일 · 모바일 실측 감사 결과 · 390×844·360×800·0px·11px·70×44·48px·809.6·861.7·PASS · v2.5 D-day·라벨 뒤집기·바로 할 일 포함",
+   "name": "/docs/phone-audit.txt: 200 text/plain · docs/phone-audit.txt 와 완전 동일 · 모바일 실측 감사 결과 · 390×844·360×800·0px·11px·70×44·48px·820.5·865.5·PASS · v2.5 D-day·라벨 뒤집기·바로 할 일 포함",
    "ok": true,
-   "detail": "(200, 'text/plain; charset=utf-8', 4894)"
+   "detail": "(200, 'text/plain; charset=utf-8', 5285)"
   },
   {
-   "name": "실물 실측 재현(v2.5): docs/phone-audit.txt 좌표가 verify 390×844 단언값과 일치 (H1 167.2 · control 450.1 · bill 285.9/310.7 · verdict 636.8 · meter 537.4→627.4 · stamp 635.9 · deltaVal 809.6 · annualDelta 861.7 · labelFlip 891.9→1016.2 · summary 1069.2 · nextActions 1090.2→1820.3 · pngBtn 1678.3 · revisitBar 1823.3→1946.3 · cliffGauge 2094→2158 · compare 2696.4→2794.4)",
+   "name": "실물 실측 재현(v2.5): docs/phone-audit.txt 좌표가 verify 390×844 단언값과 일치 (H1 167.2 · control 457 · bill 300.8/325.6 · verdict 657.6 · meter 558.3→648.3 · stamp 635.9 · deltaVal 820.5 · annualDelta 865.5 · labelFlip 894.2→1018.5 · summary 1071.5 · nextActions 1088.5→1852.8 · pngBtn 1710.8 · revisitBar 1855.8→1964.8 · cliffGauge 2112.5→2176.5 · compare 2714.9→2812.9)",
    "ok": true,
    "detail": ""
   },
@@ -996,6 +996,21 @@
   },
   {
    "name": "v2.5 SSR #siteIndex: 페이지별 고유 주소 색인 — 질문 3·카테고리 2·브랜드 2·모델 6·상태·디자인·sitemap 링크 + <link rel=\"sitemap\">",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.5.1 SSR: #lfInline 라벨 반전 1줄(법정 라벨 7,790원 → 한전 고지서 +19,990원/월 · 초기 CSS display:none · ON이면 body[data-label-flip=1] 노출) · 3·5위 별칭 배지 [LG전자 동일 KEA 매칭] 2개 · #rbCross 반복 문구 제거(주간 순위 급변·등급별 전력 분포·언급 편중의 근거) · 품목 최저 SCF-1A-12L 공시 모델명·재고 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.5.1 모델 페이지: /m/ 6종 모두 [살 후보에 담기] #mCandBtn + localStorage ttg.cand 스크립트 + 공시 모델명·재고 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v2.5.1 desc_v16: 영상 표기 정직화(14차 v2.3 화면 1:52 · v2.5 합본 MP4 저장소 첨부) · 대표 주소별 고유 메타 문장(title·description·og:image·self-canonical·sitemap 모델 6개)",
    "ok": true,
    "detail": ""
   },
@@ -1035,7 +1050,7 @@
    "detail": ""
   },
   {
-   "name": "/design: 실제 스크린샷 <img src=\"/docs/...png\"> 9장 + ASCII 배치도 <pre> (┌ · #heroLead · #billForm · #meterSvg · #stamp · #verdict · #ddayLine · #labelFlip · #nextActions · #cliffGaugeSvg · #deltaVal · #annualDelta · #revisitBar · #combo · y=167.2/450.1/636.8/809.6/861.7/1069.2/891.9→1016.2/1090.2→1820.3/1678.3/1823.3→1946.3/1334.3/2158/2794.4)",
+   "name": "/design: 실제 스크린샷 <img src=\"/docs/...png\"> 9장 + ASCII 배치도 <pre> (┌ · #heroLead · #billForm · #meterSvg · #stamp · #verdict · #ddayLine · #labelFlip · #nextActions · #cliffGaugeSvg · #deltaVal · #annualDelta · #revisitBar · #combo · y=167.2/457/657.6/820.5/865.5/1071.5/894.2→1018.5/1088.5→1852.8/1710.8/1855.8→1964.8/1332.6/2176.5/2812.9)",
    "ok": true,
    "detail": ""
   },
@@ -1197,7 +1212,7 @@
   {
    "name": "v2.5 라우트별 메타 고유성: canonical = 각 라우트 정규 URL · /c/·/e/·/states·/design og:image = {BASE}/og/p/{key}.png (전용 PNG) · /q/ 3개 og:image = /og/{slug}.png?kwh=360&month=12 · title 8개 중 /만 질문 1과 동일(나머지 7개 서로 다름)",
    "ok": true,
-   "detail": "{'/': ('http://127.0.0.1:8789/q/home-air-best-humidity', 'http://127.0.0.1:8789/og/home-air-best-humidity.png?kwh=360&amp;month=12'), '/q/home-air-best-humidity': ('http://127.0.0.1:8789/q/home-air-best-humidity', 'http://127.0.0.1:8789/og/home-air-best-humidity.png?kwh=360&amp;month=12'), '/q/air-purifiers-offer-value-money-ko': ('http://127.0.0.1:8789/q/air-purifiers-offer-value-money-ko', 'http://127.0.0.1:8789/og/air-purifiers-offer-value-money-ko.png?kwh=360&amp;month=12'), '/q/home-vacuums-best-general': ('http://127.0.0.1:8789/q/home-vacuums-best-general', 'http://127.0.0.1:8789/og/home"
+   "detail": "{'/': ('http://127.0.0.1:8789/', 'http://127.0.0.1:8789/og/home-air-best-humidity.png?kwh=360&amp;month=12'), '/q/home-air-best-humidity': ('http://127.0.0.1:8789/q/home-air-best-humidity', 'http://127.0.0.1:8789/og/home-air-best-humidity.png?kwh=360&amp;month=12'), '/q/air-purifiers-offer-value-money-ko': ('http://127.0.0.1:8789/q/air-purifiers-offer-value-money-ko', 'http://127.0.0.1:8789/og/air-purifiers-offer-value-money-ko.png?kwh=360&amp;month=12'), '/q/home-vacuums-best-general': ('http://127.0.0.1:8789/q/home-vacuums-best-general', 'http://127.0.0.1:8789/og/home-vacuums-best-general.pn"
   },
   {
    "name": "v2.4 /c/ · /e/ · /states · /design 메타 실측값: og:title = title · twitter:card summary_large_image · og:image:alt 존재 · /design description '스크린샷 7장' · /states description '10개 상태'",
@@ -1212,12 +1227,12 @@
   {
    "name": "1440×900 첫 뷰포트: H1 하단 < 900 · 슬라이더 < 900 · 영수증 카드 하단 < 900",
    "ok": true,
-   "detail": "({'x': 140, 'y': 121.40625, 'width': 522, 'height': 78.125}, {'x': 690, 'y': 73.59375, 'width': 638, 'height': 393.046875})"
+   "detail": "({'x': 156, 'y': 111.40625, 'width': 507.59375, 'height': 117.1875}, {'x': 691.59375, 'y': 73.59375, 'width': 620.390625, 'height': 369.34375})"
   },
   {
    "name": "1440×900 데스크톱 45/55 2열: 히어로(좌) x < 영수증(우) x · 히어로 아래 슬라이더 · 영수증은 첫 뷰포트 상단",
    "ok": true,
-   "detail": "(140, 690, 121, 259, 74)"
+   "detail": "(156, 692, 111, 284, 74)"
   },
   {
    "name": "첫 화면 컨트롤: input[type=range] 1개뿐 · 높이 ≥ 48px",
@@ -1362,7 +1377,7 @@
   {
    "name": "390×844 모바일: 바로 할 일 액션 9개(네이버·살 후보·다음·KEA·파워플래너·캐시백·PNG·폰 공유·링크) 전부 min-height ≥ 44px",
    "ok": true,
-   "detail": "[44, 44, 44, 44, 44, 44, 44, 44, 44]"
+   "detail": "[44, 44, 44, 44, 45.1875, 45.1875, 44, 44, 44]"
   },
   {
    "name": "390×844 모바일: details summary 높이 ≥ 44px · details 접힘 기본",
@@ -1377,7 +1392,7 @@
   {
    "name": "390×844 첫 뷰포트(v2.4): H1 4줄 이내 · 금액 입력(48px)·아날로그 전력계·스위치·주홍 도장·월 추가 청구액(+19,990원/월)이 844px 안에 안 잘림 · 1년 누적(+239,880원)은 바로 아래(844~900)",
    "ok": true,
-   "detail": "(167, 627, 636, 810, 862)"
+   "detail": "(167, 648, 657, 820, 865)"
   },
   {
    "name": "390×844 모바일: 좌우 여백 16px · 본문 15px · line-height 1.55 · H1 1.25rem(20px)/1.28 · #deltaVal 23.2px",
@@ -1420,9 +1435,9 @@
    "detail": "[]"
   },
   {
-   "name": "v2.5 390×844 첫 뷰포트 실측: heroLead 1줄 하단 108 · H1 하단 167.2(2줄) · #control 450.1 · #verdict 636.8 (#meter 537.4→627.4 · #power 583.4 · #stamp 635.9) · #deltaVal 809.6(≤844) · #annualDelta 861.7 · #labelFlip 891.9→1016.2 · summary 1069.2 · #nextActions 1090.2→1820.3 · #sharePngBtn 1678.3 · #revisitBar 1823.3→1946.3 · 2열 액션 행 1334.3 · SVG ① 2158 · SVG ② 2794.4 · scrollWidth 390",
+   "name": "v2.5.1 390×844 첫 뷰포트 실측: heroLead 1줄 하단 108 · H1 하단 167.2(2줄) · #control 457 · #verdict 657.6 (#meter 558.3→648.3 · #power 604.3 · #stamp 656.8) · #deltaVal 820.5(≤844) · #annualDelta 865.5 · #labelFlip 894.2→1018.5 · summary 1071.5 · #nextActions 1088.5→1852.8 · #sharePngBtn 1710.8 · #revisitBar 1855.8→1964.8 · 2열 액션 행 1332.6 · SVG ① 2176.5 · SVG ② 2812.9 · scrollWidth 390",
    "ok": true,
-   "detail": "{'heroLeadLines': 1, 'heroLeadBottom': 108, 'h1Lines': 2, 'h1Bottom': 167.2, 'controlBottom': 450.1, 'billBottom': 285.9, 'billOutBottom': 310.7, 'verdictBottom': 636.8, 'meterTop': 537.4, 'meterBottom': 627.4, 'powerBtnBottom': 583.4, 'stampBottom': 635.9, 'deltaValBottom': 809.6, 'annualDeltaBottom': 861.7, 'summaryBottom': 1069.2, 'pngBtnBottom': 1678.3, 'cliffGaugeSvgBottom': 2158, 'compareSvgBottom': 2794.4, 'revisitBarTop': 1823.3, 'revisitBarBottom': 1946.3, 'actionRow1Bottom': 1334.3, 'scrollWidth': 390}"
+   "detail": "{'heroLeadLines': 1, 'heroLeadBottom': 108, 'h1Lines': 2, 'h1Bottom': 167.2, 'controlBottom': 457, 'billBottom': 300.8, 'billOutBottom': 325.6, 'verdictBottom': 657.6, 'meterTop': 558.3, 'meterBottom': 648.3, 'powerBtnBottom': 604.3, 'stampBottom': 656.8, 'deltaValBottom': 820.5, 'annualDeltaBottom': 865.5, 'summaryBottom': 1071.5, 'pngBtnBottom': 1710.8, 'cliffGaugeSvgBottom': 2176.5, 'compareSvgBottom': 2812.9, 'revisitBarTop': 1855.8, 'revisitBarBottom': 1964.8, 'actionRow1Bottom': 1332.6, 'scrollWidth': 390}"
   },
   {
    "name": "v2.4 초기 상태: #bill 73220 · #billOut '= 360kWh · 400kWh까지 40kWh 남음' · #meterSvg data-base=360 data-after=409 data-cliff=400 data-crossed=1 · 바늘 rotate(-8 48 50) · #stamp data-stamped=0 · 스위치 'AI 1위 LG전자 제습기 켜기 ▶' aria-pressed=false",
@@ -1452,7 +1467,7 @@
   {
    "name": "v2.4 SSR ?bill=73220 브라우저: #kwh 360 · #bill 73220 · #billFrom '지난달 고지서 73,220원에서 역산' · 재방문 same-week 스냅샷 '지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로' · ttg.snap 저장",
    "ok": true,
-   "detail": "{'kwh': '360', 'bill': '73220', 'billFrom': '지난달 고지서 73,220원에서 역산', 'visit': 'same-week', 'visitText': '지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로', 'snap': '{\"week\":\"2026-12-20\",\"kwh\":360,\"topName\":\"LG전자\",\"deltaBill\":19990,\"brand\":\"LG전자\",\"at\":1798225547108}'}"
+   "detail": "{'kwh': '360', 'bill': '73220', 'billFrom': '지난달 고지서 73,220원에서 역산', 'visit': 'same-week', 'visitText': '지난 방문(2026-12-20 판) 360kWh 그대로 — AI 1위 LG전자 유지 · 고지서 +19,990원/월 그대로', 'snap': '{\"week\":\"2026-12-20\",\"kwh\":360,\"topName\":\"LG전자\",\"deltaBill\":19990,\"brand\":\"LG전자\",\"at\":1798227930537}'}"
   },
   {
    "name": "v2.4 같은 주 재방문 · 사용량을 바꿨을 때: 지난 방문(360kWh)과 지금(386kWh)을 구분해 '지난 방문(2026-12-20 판) 360kWh → 지금 386kWh · AI 1위 LG전자 유지 · 고지서 +19,990원/월 → +22,700원/월' (그대로 문구 오용 0)",
@@ -1532,7 +1547,7 @@
   {
    "name": "v2.5 [살 후보에 담기] E2E: aria-pressed=true · 버튼 '살 후보에 담김 (누르면 빼기)' · localStorage ttg.cand {slug, week:2026-12-20, model:DQ136MWRA, brand:LG전자, kwh:31.25, saveYear:144120} · #candLine '살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다.' · 토스트",
    "ok": true,
-   "detail": "{'btn': '살 후보에 담김 (누르면 빼기)', 'pressed': 'true', 'line': '살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다.', 'ls': '{\"slug\":\"home-air-best-humidity\",\"week\":\"2026-12-20\",\"model\":\"DQ136MWRA\",\"brand\":\"LG전자\",\"kwh\":31.25,\"saveYear\":144120,\"at\":1798225555585}', 'toast': '살 후보에 담았습니다 — 다음에 다시 오면 이 후보와 새 주 고지서를 같이 보여 드립니다'}"
+   "detail": "{'btn': '살 후보에 담김 (누르면 빼기)', 'pressed': 'true', 'line': '살 후보 LG전자 DQ136MWRA 담김 — 이번 주 AI 1위 LG전자 고지서 +19,990원/월과 같이 비교합니다.', 'ls': '{\"slug\":\"home-air-best-humidity\",\"week\":\"2026-12-20\",\"model\":\"DQ136MWRA\",\"brand\":\"LG전자\",\"kwh\":31.25,\"saveYear\":144120,\"at\":1798227939236}', 'toast': '살 후보에 담았습니다 — 다음에 다시 오면 이 후보와 새 주 고지서를 같이 보여 드립니다'}"
   },
   {
    "name": "v2.5 [살 후보에 담기] 재클릭 → 빼기: aria-pressed=false · ttg.cand 삭제(null) · #candLine 비움 · 토스트 '살 후보에서 뺐습니다'",
@@ -1562,72 +1577,72 @@
   {
    "name": "스크린샷 생성 — desktop-01-landing.png",
    "ok": true,
-   "detail": "198111"
+   "detail": "203165"
   },
   {
    "name": "스크린샷 생성 — desktop-02-landing-open.png",
    "ok": true,
-   "detail": "219082"
+   "detail": "224454"
   },
   {
    "name": "스크린샷 생성 — desktop-03-question-airpurifier.png",
    "ok": true,
-   "detail": "199696"
+   "detail": "203700"
   },
   {
    "name": "스크린샷 생성 — desktop-04-question-vacuum.png",
    "ok": true,
-   "detail": "187009"
+   "detail": "190046"
   },
   {
    "name": "스크린샷 생성 — desktop-05-states.png",
    "ok": true,
-   "detail": "108621"
+   "detail": "111871"
   },
   {
    "name": "스크린샷 생성 — desktop-06-design.png",
    "ok": true,
-   "detail": "333158"
+   "detail": "348686"
   },
   {
    "name": "스크린샷 생성 — desktop-07-hub-air.png",
    "ok": true,
-   "detail": "200215"
+   "detail": "202876"
   },
   {
    "name": "스크린샷 생성 — desktop-08-entity-lg.png",
    "ok": true,
-   "detail": "129554"
+   "detail": "129838"
   },
   {
    "name": "스크린샷 생성 — mobile-01-landing.png",
    "ok": true,
-   "detail": "102817"
+   "detail": "103429"
   },
   {
    "name": "스크린샷 생성 — mobile-02-landing-open.png",
    "ok": true,
-   "detail": "94081"
+   "detail": "94008"
   },
   {
    "name": "스크린샷 생성 — mobile-03-question-airpurifier.png",
    "ok": true,
-   "detail": "105472"
+   "detail": "104233"
   },
   {
    "name": "스크린샷 생성 — mobile-04-states.png",
    "ok": true,
-   "detail": "79466"
+   "detail": "77547"
   },
   {
    "name": "스크린샷 생성 — mobile-05-design.png",
    "ok": true,
-   "detail": "145879"
+   "detail": "141224"
   },
   {
    "name": "스크린샷 생성 — mobile-06-entity.png",
    "ok": true,
-   "detail": "83624"
+   "detail": "80704"
   },
   {
    "name": "/api/status demo_questions 3개 · app 이름 '한 달 뒤 고지서'",

@@ -104,6 +104,8 @@
       var sub = (dA.crossedCliff && dA.cliff ? fmt(dA.cliff.kwh) + 'kWh 문턱 돌파(+1단계) · ' : (dA.cliff ? fmt(dA.cliff.kwh) + 'kWh까지 ' + dA.remainingToCliff + 'kWh · ' : '')) + tierAfterLabel(dA.tierAfter) + (baseD ? ' · 기본요금 ' + (baseD > 0 ? '+' : '−') + fmt(Math.abs(baseD)) + '원' : '');
       $('lfBackSub').textContent = sub;
     }
+    if ($('lfInlineLabel')) $('lfInlineLabel').textContent = fmt(dA.labelMonthlyCost) + '원';
+    if ($('lfInlineBill')) $('lfInlineBill').textContent = '+' + fmt(dA.deltaBill) + '원/월';
   }
   var labelFlipBtn = $('labelFlipBtn');
   if (labelFlipBtn) labelFlipBtn.addEventListener('click', function () { setLabelFlip(!labelFlipped); });
