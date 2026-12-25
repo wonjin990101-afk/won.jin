@@ -2502,12 +2502,12 @@ function renderDesignPage(origin) {
     '<tr><td>H1</td><td>2줄 · y=116 → 167.2 (20px/1.28)</td><td>≤ 3줄</td></tr>' +
     '<tr><td>#revisit</td><td>2줄 · y=171.2 → 218.2</td><td>≤ 3줄</td></tr>' +
     '<tr><td>#control (금액 역산 폼 + 슬라이더) 하단</td><td>y=457 (top y=212.2) · #bill 254.8→300.8 (48px) · #billOut 304.8→325.6</td><td>844px 안</td></tr>' +
-    '<tr><td>#verdict 하단 · D-day #ddayLine</td><td>y=657.6 (top y=456.1) · #verdict-line 2줄 + #verdict-sub 1줄 · #ddayLine y=539.9→554.3</td><td>844px 안</td></tr>' +
+    '<tr><td>#verdict 하단 · D-day #ddayLine</td><td>y=657.6 (top y=461) · #verdict-line 3줄 + #verdict-sub 1줄 · #ddayLine y=539.9→554.3 · 스위치 ON 시 #lfInline 1줄(→ #deltaVal 하단 841.9)</td><td>844px 안</td></tr>' +
     '<tr><td>아날로그 전력계 #meterSvg · 스위치 #powerBtn · 주홍 도장 #stamp</td><td>124×90 · y=558.3→648.3 · #powerBtn 하단 604.3 · #stamp y=621.1→656.8</td><td>844px 안</td></tr>' +
     '<tr><td>#deltaVal 하단</td><td>y=820.5 (23.2px)</td><td>≤ 844px</td></tr>' +
     '<tr><td>#annualDelta 하단</td><td>y=865.5</td><td>첫 화면 바로 아래</td></tr>' +
     '<tr><td>라벨 뒤집기 #labelFlip</td><td>y=894.2 → 1018.5 (앞/뒤 2면 · 버튼 44px)</td><td>—</td></tr>' +
-    '<tr><td>영수증 summary 하단</td><td>y=1071.5 (top 1025.2 · 44px)</td><td>—</td></tr>' +
+    '<tr><td>영수증 summary 하단</td><td>y=1071.5 (top 1028.5 · 44px)</td><td>—</td></tr>' +
     '<tr><td>바로 할 일 #nextActions</td><td>y=1088.5 → 1852.8 (3단 · 액션 9개 · 2열 행 y=1332.6)</td><td>—</td></tr>' +
     '<tr><td>종이 고지서 PNG 버튼 #sharePngBtn 하단</td><td>y=1710.8 (top 1666.8 · 48px)</td><td>—</td></tr>' +
     '<tr><td>#revisitBar</td><td>top y=1855.8 → 1964.8</td><td>—</td></tr>' +
@@ -2518,7 +2518,8 @@ function renderDesignPage(origin) {
     '<tr><td>PNG IHDR</td><td>mobile-home·mobile-power·mobile-label·mobile-bill·mobile-actions·mobile-question·mobile-states 390×844(7장) / desktop-1440 1440×900(1장) / receipt-paper 1080×1350(1장)</td><td>IHDR 일치</td></tr>' +
     '<tr><td>파일 크기(bytes)</td><td>103,429 · 105,997 · 76,714 · 86,863 · 83,730 · 203,165 · 104,233 · 58,345 · 214,984</td><td>&gt; 0</td></tr>' +
     '</tbody></table>' +
-    '<p class="demo-note">전체 실측표: <a href="/docs/phone-audit.txt">/docs/phone-audit.txt</a> (scripts/phone-audit.cjs 출력과 동일)</p></section>' +
+    '<p class="demo-note">전체 실측표: <a href="/docs/phone-audit.txt">/docs/phone-audit.txt</a> (scripts/phone-audit.cjs 출력과 동일)</p>' +
+    '<p class="meta" data-v251="1">v2.5.1 보완(5회 합동 모의평가): 홈 self-canonical(/) · #lfInline(스위치 ON 시 "법정 라벨 7,790원 → 한전 고지서 +19,990원/월", #deltaVal 하단 841.9 ≤844) · 1~5위 별칭 배지 [LG전자 동일 KEA 매칭] · 본문 좌우 여백 16px(#h1 left 16 / right 374 · 폭 358) · /m/ 모델 페이지 [살 후보에 담기](ttg.cand) · 합본 시연 MP4 docs/demo-v2.5-final.mp4(36.3s · 자막 burn-in + TTS 음성)</p></section>' +
 
     '<section class="block" id="designAntiAI"><h2>탈-AI 체크리스트 (감점 예시 → 실측 0건 → 근거)</h2><table class="design-table"><thead><tr><th>감점 예시</th><th>실측</th><th>근거</th></tr></thead><tbody>' +
     '<tr><td>보라/파란 그라데이션</td><td>0건</td><td>그라데이션 검색 0 · 인라인 CSS·tokens.css · tests/verify.py 단언</td></tr>' +
