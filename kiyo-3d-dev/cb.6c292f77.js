@@ -1917,7 +1917,7 @@
     return g;
   }
 
-  /* ---- v49/v50: GAS BOX — Lam 2300 Kiyo 16-Line IGS Gas Box (Block type, GIB V2)
+  /* ---- v49/v50/v51: GAS BOX — Lam 2300 Kiyo GAS BOX (selectable type: igs16 default / jetstream / cdso)
      Field data (2026-12 research): the real unit is the per-PM "571-033051-00x
      16-Line IGS Gas Box" (Type: Block — Lam GIB code "GIB,4PM,2X8 GAS,BOT INLET",
      ~84-115 kg, 16 gas channels, 2 banks x 8): white painted sheet-metal cabinet,
@@ -1951,13 +1951,14 @@
          the chamber Center/Edge injectors through the CB stack.
        · right (+X): GAS BOX CTRL junction box on the cabinet side + 3 cables
          dropping through the gap to lid glands. ---- */
-  let _gbBarcodeTex = null;
-  function gbBarcodeTex() {
-    if (_gbBarcodeTex) return _gbBarcodeTex;
+  let _gbBarcodeTex = {};
+  function gbBarcodeTex(pn, seedIn) {
+    pn = pn || '571-033051-003';
+    if (_gbBarcodeTex[pn]) return _gbBarcodeTex[pn];
     const c = document.createElement('canvas'); c.width = 512; c.height = 140;
     const x = c.getContext('2d');
     x.fillStyle = '#f7f6f0'; x.fillRect(0, 0, 512, 140);
-    let seed = 571033051, px = 16;
+    let seed = seedIn || 571033051, px = 16;
     while (px < 496) {
       seed = (seed * 1103515245 + 12345) & 0x7fffffff;
       const bw = 2 + ((seed >> 8) % 5) * 2;
@@ -1965,15 +1966,86 @@
       px += bw + 2;
     }
     x.fillStyle = '#121416'; x.font = '700 30px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('571-033051-003', 256, 120);
-    _gbBarcodeTex = new THREE.CanvasTexture(c);
-    _gbBarcodeTex.encoding = THREE.sRGBEncoding; _gbBarcodeTex.anisotropy = 8;
-    return _gbBarcodeTex;
+    x.fillText(pn, 256, 120);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding; t.anisotropy = 8;
+    _gbBarcodeTex[pn] = t;
+    return t;
   }
 
-  function buildGasBox(t1, lod) {
+  /* ---- v51: GAS BOX type variants. Envelope (0.98 x 0.60 x 0.50) + riser frame stay identical;
+     only the gas-panel stick layout, MFC models, labels, barcode and mainboard ID change.
+     · igs16 (default) — Lam 571-033051-003 / -001 / -002 "16-Line IGS Gas Box" (Block type,
+       GIB V2, GIB code "GIB,4PM,2X8 GAS,BOT INLET"). 16 lines, 2 banks x 8, 55 mm pitch,
+       STEC SEC-Z313M x16. Field data: j316 10533 / 34341 (19242C2 = -003) / 34342 (19242B2
+       = -002) / 37533 (-001); PCBs 810-031325-106, 810-802799-112, 810-013872-104;
+       transducers 2271Z02PCE5ZZZZFT2/FT3 x16.
+     · jetstream — Lam "JETSTREAM GAS BOX Assy 16Lines+1SHB+1TG 571-065780-703" (All-in-1;
+       same family listed as -702 / -704 / -705, 571-065780-67140C). 18 channels = LINE01-16
+       + SHB + TG, 2 banks x 9, 49 mm pitch. MFC mix D219-SCT x14 + SEC-Z719JX + D517MG x3
+       (j316 33407 = -702: D219-SCT x14, SEC-Z719JX, D517MG x3; 33408 = -703 lists D219-SCT
+       x14 + D219-VCT); PCB 810-135227-010 / 810-240888-002; gas-box mainboard
+       "JETSTREAM GAS BOX MB 810-073479-005". Envelope + door assumed identical to the igs16
+       cabinet (no public dimensional drawing; field photos show the same white sheet-metal
+       box, vertical gas sticks and bank collectors).
+     · cdso — Lam "CDSO IGS Gas Box 853-046893-003" (j316 34343; 2300 Kiyo fitment NOT
+       confirmed — reference type). 17 lines, banks 9+8, 52 mm pitch, MFC 14x UFC-8561 +
+       3x GF125C, transducers 2271Z02PCE5ZZZZFT2 x17, solenoids V114-5FU-X17 x120 +
+       V100-97-11A x4, valves 45800757NC2P x47 / 4580077NC3P x40, PCBs 810-035270-003,
+       810-034344-003 x2, 810-802799-115. */
+  const GB_TYPES = {
+    igs16: {
+      label: '16-Line IGS', pn: '571-033051-003', seed: 571033051,
+      banks: [8, 8], pitch: 0.055,
+      gases: ['O2', 'NF3', 'CF4', 'SF6', 'HBr', 'CH2F2', 'SiCl4', 'SiCl4', 'CHF3', 'Ar', 'N2', 'Cl2', 'O2', 'BCl3', 'CF4', 'Cl2'],
+      sccm: ['20', '150', '60', '50', '500', '200', '50', '20', '300', '500', '100', '200', '500', '200', '200', '500'],
+      nut: ['teal', 'yellow', 'gndGreen', 'gndGreen', 'red', 'orange', 'red', 'red', 'orange', 'nickel', 'gndGreen', 'yellow', 'teal', 'red', 'nickel', 'yellow'],
+      mfc: 'SEC-Z313M',
+      title: 'GIB · 16-LINE IGS GAS BOX', titleSize: 60,
+      sub: 'GAS BOX · 16 LINE · IGS BLOCK', subSize: 30,
+      tail: 'GIB,4PM,2X8 GAS · BOT INLET',
+      chart2: 'LINE 01-16 · PM GAS PANEL · 2 BANKS x 8',
+      mb: '007 IGS GAS BOX MB · 810-073479-003',
+      coT: 'GAS BOX (16-Line IGS 가스 박스)',
+      coS: 'Lam 571-033051-003 · GIB V2 (IGS Block) · 16 가스 라인 2×8 뱅크 — Veriflo 3·2포트 블록 밸브 + 필터 + 트랜스듀서 + STEC SEC-Z313M MFC ×16 → 뱅크 콜렉터 → 하단 피드 튜브 2가닥이 지지 프레임(0.14 m 띄움) 사이를 지나 TCP Match 상단 리드로 내려가 챔버 인젝터로 연결 · 상단 공급 스텁 16 + TOP 배기'
+    },
+    jetstream: {
+      label: 'Jetstream All-in-1', pn: '571-065780-703', seed: 571065780,
+      banks: [9, 9], pitch: 0.049,
+      gases: ['O2', 'NF3', 'CF4', 'SF6', 'HBr', 'CH2F2', 'SiCl4', 'SiCl4', 'CHF3', 'Ar', 'N2', 'Cl2', 'O2', 'BCl3', 'CF4', 'Cl2', 'SHB', 'TG'],
+      sccm: ['20', '150', '60', '50', '500', '200', '50', '20', '300', '500', '100', '200', '500', '200', '200', '500', '', ''],
+      nut: ['teal', 'yellow', 'gndGreen', 'gndGreen', 'red', 'orange', 'red', 'red', 'orange', 'nickel', 'gndGreen', 'yellow', 'teal', 'red', 'nickel', 'yellow', 'gndGreen', 'nickel'],
+      mfc: ['D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'D219-SCT', 'SEC-Z719JX', 'D517MG', 'D517MG', 'D517MG'],
+      title: 'JETSTREAM · ALL-IN-1 GAS BOX', titleSize: 52,
+      sub: 'GAS BOX · 16 LINES + SHB + TG', subSize: 26,
+      tail: 'JETSTREAM GAS BOX · ALL-IN-1',
+      chart2: 'LINE 01-16 + SHB + TG · JETSTREAM ALL-IN-1',
+      mb: 'JETSTREAM GAS BOX MB · 810-073479-005',
+      coT: 'GAS BOX (Jetstream All-in-1 가스 박스)',
+      coS: 'Lam 571-065780-703 (All-in-1 16Lines+1SHB+1TG) · 18채널 2×9 뱅크 — LINE01-14 D219-SCT ×14 + LINE15 SEC-Z719JX + LINE16/SHB/TG D517MG ×3 → 뱅크 콜렉터 → 피드 튜브 2가닥 → TCP Match 리드 · 파트 넘버 -702/-704/-705 동일 계열 · 가스박스 메인보드 810-073479-005'
+    },
+    cdso: {
+      label: 'CDSO IGS', pn: '853-046893-003', seed: 853046893,
+      banks: [9, 8], pitch: 0.052,
+      gases: ['O2', 'NF3', 'CF4', 'SF6', 'HBr', 'CH2F2', 'SiCl4', 'SiCl4', 'CHF3', 'Ar', 'N2', 'Cl2', 'O2', 'BCl3', 'CF4', 'Cl2', 'AUX'],
+      sccm: ['20', '150', '60', '50', '500', '200', '50', '20', '300', '500', '100', '200', '500', '200', '200', '500', ''],
+      nut: ['teal', 'yellow', 'gndGreen', 'gndGreen', 'red', 'orange', 'red', 'red', 'orange', 'nickel', 'gndGreen', 'yellow', 'teal', 'red', 'nickel', 'yellow', 'gndGreen'],
+      mfc: ['UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'UFC-8561', 'GF125C', 'GF125C', 'GF125C'],
+      title: 'CDSO · IGS GAS BOX', titleSize: 60,
+      sub: 'GAS BOX · 17 LINE · IGS', subSize: 30,
+      tail: 'CDSO IGS GAS BOX · 17 LINE',
+      chart2: 'LINE 01-17 · 14x UFC-8561 + 3x GF125C',
+      mb: 'CDSO IGS GAS BOX MB · 810-035270-003',
+      coT: 'GAS BOX (CDSO IGS 가스 박스)',
+      coS: 'Lam 853-046893-003 · 17라인 뱅크 9+8 — MFC UFC-8561 ×14 + GF125C ×3 + 트랜스듀서 2271Z02PCE5ZZZZFT2 ×17 · 참고 타입(2300 Kiyo 실장착 미확인) → 뱅크 콜렉터 → 피드 튜브 2가닥 → TCP Match 리드'
+    }
+  };
+
+  function buildGasBox(t1, lod, gbType) {
     const g = new THREE.Group(); g.name = 'GasBox'; t1.add(g);
     const part = 'gasBox';
+    const C = GB_TYPES[gbType] || GB_TYPES.igs16;
+    g.userData.gbType = GB_TYPES[gbType] ? gbType : 'igs16';
     ensureSideMats();
     const DY = 0.14;                             // v50: riser height above the TCP Match top lid
     const cab = new THREE.Group(); cab.name = 'GasBoxCabinet'; cab.position.y = DY; g.add(cab);
@@ -2084,11 +2156,24 @@
     // door interlock switch on the right stile
     K.pbox(cab, 0.016, 0.036, 0.022, M.black, 0.468, 2.470, 0.008, { r: 0.004, b: 0.002, part: part });
 
-    const P = 0.055;
-    const SX = []; for (let i = 0; i < 16; i++) SX.push((i - 7.5) * P);   // -0.4125 .. +0.4125 (2 banks x 8)
-    const STK = ['O2', 'NF3', 'CF4', 'SF6', 'HBr', 'CH2F2', 'SiCl4', 'SiCl4', 'CHF3', 'Ar', 'N2', 'Cl2', 'O2', 'BCl3', 'CF4', 'Cl2'];
-    const SCCM = ['20', '150', '60', '50', '500', '200', '50', '20', '300', '500', '100', '200', '500', '200', '200', '500'];
-    const NUTC = [M.teal, M.yellow, M.gndGreen, M.gndGreen, M.red, M.orange, M.red, M.red, M.orange, M.nickel, M.gndGreen, M.yellow, M.teal, M.red, M.nickel, M.yellow];
+    // v51: per-type stick layout — N channels in two banks at the type pitch, symmetric about x = 0
+    const P = C.pitch, NCH = C.gases.length;
+    const SX = []; for (let i = 0; i < NCH; i++) SX.push((i - (NCH - 1) / 2) * P);
+    const STK = C.gases, SCCM = C.sccm;
+    const NUTC = C.nut.map(function (n) { return M[n]; });
+    // bank descriptors (centre x, width, end-bolt offset) for the collector manifolds
+    const GB_BANKS = [];
+    (function () {
+      let i0 = 0;
+      C.banks.forEach(function (nb) {
+        const xa = SX[i0], xb = SX[i0 + nb - 1], spread = xb - xa;
+        GB_BANKS.push({ x: (xa + xb) / 2, w: spread + 0.050, bdx: spread / 2 + 0.0035 });
+        i0 += nb;
+      });
+    })();
+    const MFC_OF = function (i) { return Array.isArray(C.mfc) ? C.mfc[i] : C.mfc; };
+    // v51: signal-wire lateral offset — keep clear of the next stick on the tighter 49/52 mm pitches
+    const WO = P >= 0.055 ? 0.027 : (P / 2 - 0.0034);
     SX.forEach(function (x, i) {
       // facility gas supply stub on the top panel rear strip (coloured union nut + VCR cap)
       K.cyl(cab, 0.0090, 0.0090, 0.012, M.steelDark, x, GTOP + 0.005, -0.440, { seg: 12, part: part });
@@ -2113,8 +2198,11 @@
       K.pbox(cab, 0.042, 0.106, 0.070, M.panelSilver, x, 2.721, ZP + 0.002, { r: 0.008, b: 0.003, part: part });
       K.decal(cab, K.dynText(STK[i], { w: 256, h: 128, bg: '#f4f1e8', color: '#14171a', size: 70, weight: '800', border: '#a83226', borderW: 8 }),
         0.034, 0.017, x, 2.755, ZP + 0.0380, { part: part, opaque: true });
-      K.decal(cab, K.dynText(SCCM[i] + ' sccm', { w: 256, h: 64, bg: '#101418', color: '#7de3b0', size: 34, weight: '700' }),
+      K.decal(cab, K.dynText(SCCM[i] ? (SCCM[i] + ' sccm') : 'AUX LINE', { w: 256, h: 64, bg: '#101418', color: '#7de3b0', size: 34, weight: '700' }),
         0.032, 0.008, x, 2.738, ZP + 0.0380, { part: part, opaque: true });
+      // v51: MFC model decal (per-type model string, e.g. SEC-Z313M / D219-SCT / UFC-8561)
+      K.decal(cab, K.dynText(MFC_OF(i), { w: 384, h: 64, bg: '#1a1f24', color: '#cddbe6', size: 38, weight: '700' }),
+        0.034, 0.0057, x, 2.708, ZP + 0.0380, { part: part, opaque: true });
       K.cyl(cab, 0.0032, 0.0032, 0.005, M.ledGreen, x - 0.014, 2.690, ZP + 0.0385, { rx: Math.PI / 2, seg: 8, part: part, cast: false });
       K.pbox(cab, 0.018, 0.010, 0.018, M.black, x, 2.663, ZP + 0.010, { r: 0.003, b: 0.001, part: part });
       // outlet isolation 2-port valve + blue pneumatic actuator + bolt
@@ -2125,15 +2213,17 @@
       K.cyl(cab, 0.0046, 0.0046, 0.150, M.steel, x, 2.549, ZP + 0.006, { seg: 8, part: part });
       K.cyl(cab, 0.0082, 0.0082, 0.010, M.brass, x, 2.478, ZP + 0.006, { seg: 8, part: part });
       // teal signal wire from the MFC connector down to the collector harness
-      K.tube(cab, [[x + 0.006, 2.660, ZP + 0.022], [x + 0.027, 2.612, ZP + 0.026], [x + 0.027, 2.530, ZP + 0.026], [x + 0.024, 2.480, ZP + 0.018]],
+      K.tube(cab, [[x + 0.006, 2.660, ZP + 0.022], [x + WO, 2.612, ZP + 0.026], [x + WO, 2.530, ZP + 0.026], [x + WO - 0.003, 2.480, ZP + 0.018]],
         0.0032, M.teal, { segLen: 0.06, radial: 6, part: part });
     });
-    // 2 bank collector manifolds (Al block, 2 banks x 8 lines) + end bolts + outlet boss
-    [-0.22, 0.22].forEach(function (xc) {
-      K.pbox(cab, 0.445, 0.060, 0.070, M.alu, xc, 2.445, ZP, { r: 0.010, b: 0.004, part: part });
-      [-0.196, 0.196].forEach(function (dx) {
-        K.bolt(cab, xc + dx, 2.445, ZP + 0.0355, 0.0052, { part: part });
+    // v51: collector manifolds per bank (Al block, 2 banks) + end bolts; outlet bosses stay at x ±0.22 (feed tubes)
+    GB_BANKS.forEach(function (bk) {
+      K.pbox(cab, bk.w, 0.060, 0.070, M.alu, bk.x, 2.445, ZP, { r: 0.010, b: 0.004, part: part });
+      [-bk.bdx, bk.bdx].forEach(function (dx) {
+        K.bolt(cab, bk.x + dx, 2.445, ZP + 0.0355, 0.0052, { part: part });
       });
+    });
+    [-0.22, 0.22].forEach(function (xc) {
       K.cyl(cab, 0.016, 0.016, 0.014, M.brass, xc, 2.408, ZP, { seg: 12, part: part });
     });
     // interior bottom teal harness + right-side solenoid bank (bank 3) + door harness loop
@@ -2159,16 +2249,16 @@
     // outer face: Lam logo, title, P/N plate, barcode label, yellow caution stickers, handle, latches
     const DOZ = 0.0106;
     K.decal(gd, K.tex('lamLogo'), 0.130, 0.0569, -0.300, 0.168, DOZ, { part: part });
-    K.decal(gd, K.dynText('GIB · 16-LINE IGS GAS BOX', { w: 1024, h: 128, bg: '#f1f0e9', color: '#101214', size: 60, weight: '800' }),
+    K.decal(gd, K.dynText(C.title, { w: 1024, h: 128, bg: '#f1f0e9', color: '#101214', size: C.titleSize, weight: '800' }),
       0.360, 0.045, -0.640, 0.165, DOZ, { part: part, opaque: true });
     K.pbox(gd, 0.200, 0.078, 0.004, M.alu, -0.700, 0.068, 0.0112, { r: 0.004, b: 0.002, part: part });
-    K.decal(gd, K.dynText('571-033051-003', { w: 512, h: 96, bg: '#d9d6cc', color: '#111', size: 52, weight: '800', border: '#333', borderW: 4 }),
+    K.decal(gd, K.dynText(C.pn, { w: 512, h: 96, bg: '#d9d6cc', color: '#111', size: 52, weight: '800', border: '#333', borderW: 4 }),
       0.176, 0.0330, -0.700, 0.084, 0.0134, { part: part, opaque: true });
-    K.decal(gd, K.dynText('GAS BOX · 16 LINE · IGS BLOCK', { w: 512, h: 64, bg: '#d9d6cc', color: '#222', size: 30, weight: '700' }),
+    K.decal(gd, K.dynText(C.sub, { w: 512, h: 64, bg: '#d9d6cc', color: '#222', size: C.subSize, weight: '700' }),
       0.176, 0.0220, -0.700, 0.051, 0.0134, { part: part, opaque: true });
     K.pbox(gd, 0.135, 0.078, 0.003, M.whiteGloss, -0.380, 0.068, 0.0112, { r: 0.003, b: 0.001, part: part });
-    K.decal(gd, gbBarcodeTex(), 0.118, 0.0323, -0.380, 0.074, 0.0128, { part: part, opaque: true });
-    K.decal(gd, K.dynText('GIB,4PM,2X8 GAS · BOT INLET', { w: 512, h: 64, bg: '#f7f6f0', color: '#111', size: 28, weight: '700' }),
+    K.decal(gd, gbBarcodeTex(C.pn, C.seed), 0.118, 0.0323, -0.380, 0.074, 0.0128, { part: part, opaque: true });
+    K.decal(gd, K.dynText(C.tail, { w: 512, h: 64, bg: '#f7f6f0', color: '#111', size: 28, weight: '700' }),
       0.118, 0.0148, -0.380, 0.044, 0.0128, { part: part, opaque: true });
     K.decal(gd, K.tex('warnSmallC'), 0.090, 0.0295, -0.700, -0.078, DOZ, { part: part });
     K.decal(gd, K.dynText('CAUTION', { w: 512, h: 112, bg: '#f1c21d', color: '#141414', size: 64, weight: '900', border: '#141414', borderW: 8 }),
@@ -2185,8 +2275,11 @@
     const DIZ = -0.0106, RY = Math.PI;
     K.decal(gd, K.dynText('GAS LINE CONFIGURATION', { w: 768, h: 96, bg: '#1d4f9c', color: '#f2f5f8', size: 46, weight: '800' }),
       0.280, 0.035, -0.660, 0.238, DIZ, { ry: RY, part: part, opaque: true });
-    K.decal(gd, K.dynText('LINE 01-16 · PM GAS PANEL · 2 BANKS x 8', { w: 1024, h: 96, bg: '#a83226', color: '#f5f1e8', size: 40, weight: '800' }),
+    K.decal(gd, K.dynText(C.chart2, { w: 1024, h: 96, bg: '#a83226', color: '#f5f1e8', size: 40, weight: '800' }),
       0.280, 0.026, -0.660, 0.203, DIZ, { ry: RY, part: part, opaque: true });
+    // v51: gas-box mainboard P/N strip (per-type MB part number)
+    K.decal(gd, K.dynText(C.mb, { w: 768, h: 64, bg: '#22262a', color: '#e6e9ec', size: 32, weight: '700' }),
+      0.230, 0.0192, -0.660, 0.170, DIZ, { ry: RY, part: part, opaque: true });
     K.pbox(gd, 0.240, 0.150, 0.012, M.pcbGreen, -0.660, 0.075, -0.0170, { r: 0.004, b: 0.002, part: part });
     K.decal(gd, K.tex('pcbTop'), 0.220, 0.130, -0.660, 0.075, -0.0234, { ry: RY, part: part, opaque: true });
     K.pbox(gd, 0.050, 0.050, 0.008, M.dark, -0.735, 0.098, -0.0270, { r: 0.003, b: 0.001, part: part });
@@ -2320,8 +2413,11 @@
     /* ---- v30/v34: left + right side bolted inspection panels (920817 / 920819) ---- */
     buildLeftT1Side(t1, lod, paint);
     buildRightT1Side(t1, lod, paint);
-    /* ---- v48/v50: GAS BOX (16-line IGS) on its own riser frame 0.14 m above the TCP Match lid ---- */
-    buildGasBox(t1, lod);
+    /* ---- v48/v50/v51: GAS BOX on its own riser frame 0.14 m above the TCP Match lid
+       (type: opts.gasBoxType = igs16 default | jetstream | cdso — see GB_TYPES) ---- */
+    const gbType = GB_TYPES[opts.gasBoxType] ? opts.gasBoxType : 'igs16';
+    buildGasBox(t1, lod, gbType);
+    out.gasBoxType = gbType;
     /* ---- v32 R1 — silver L-shaped cylindrical scrubber exhaust (920819): round flange pad on the
        tier-1 right wall near the front edge, short stub out +X, 90° elbow, fat vertical pipe
        rising above the TCP Match top with a wider collar at its mouth. (v34: flange Ø ~0.21 m
@@ -4273,7 +4369,7 @@
     /* ---- callouts ---- */
     if (global.KiyoGen && !out.genFocus) out.genFocus = global.KiyoGen.focusOf(genRoot);
     out.callouts = [
-      { p: [-0.40, 3.02, 0.00], t: 'GAS BOX (16-Line IGS 가스 박스)', s: 'Lam 571-033051-003 · GIB V2 (IGS Block) · 16 가스 라인 2×8 뱅크 — Veriflo 3·2포트 블록 밸브 + 필터 + 트랜스듀서 + STEC SEC-Z313M MFC ×16 → 뱅크 콜렉터 → 하단 피드 튜브 2가닥이 지지 프레임(0.14 m 띄움) 사이를 지나 TCP Match 상단 리드로 내려가 챔버 인젝터로 연결 · 상단 공급 스텁 16 + TOP 배기', left: true },
+      { p: [-0.40, 3.02, 0.00], t: (GB_TYPES[gbType] || GB_TYPES.igs16).coT, s: (GB_TYPES[gbType] || GB_TYPES.igs16).coS, left: true },
       { p: [-0.36, 2.13, 0.20], t: 'TCP Match', s: '플라즈마용 RF(13.56 MHz) 전기 흐름을 맞추는 장치 · 냉각 팬 내장', left: true },
       { p: [-0.34, 1.46, 0.56], t: 'CB (3-Stack Chamber)', s: 'TCP Match → TCP Coil Box → CB 하부 커버 3층 구조', left: true },
       { p: [-0.66, 1.80, -0.28], t: 'CDA 히터 (내장형)', s: '깨끗한 공기를 데워 보내는 인라인 히터 ×2 · ∪자형 커버 내장', left: true },
@@ -4299,5 +4395,5 @@
     return out;
   }
 
-  global.KiyoCb = { build: build, buildBiasMatchDrawer: buildBiasMatchDrawer, buildCdaHeater: buildCdaHeater };
+  global.KiyoCb = { build: build, buildBiasMatchDrawer: buildBiasMatchDrawer, buildCdaHeater: buildCdaHeater, gasBoxTypes: GB_TYPES };
 })(window);

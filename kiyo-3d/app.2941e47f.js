@@ -7,7 +7,7 @@
   const $ = function (id) { return document.getElementById(id); };
   const state = {
     mode: 'cluster', verIndex: 3, gen: 'lvbp', cover: true, plasma: false, explode: 0, callouts: true, autoRotate: false, selected: null,
-    inspect: null, inspectHood: false
+    inspect: null, inspectHood: false, gasBoxType: 'igs16'
   };
 
   /* ---------- part info ---------- */
@@ -20,8 +20,8 @@
     loadlock: { ko: 'Load Lock A / B', en: 'Vacuum load-lock chambers ×2', role: '대기압 EFEM과 진공 VTM 사이에서 웨이퍼를 중계하는 진공 버퍼 챔버 2기(LL-A/LL-B). 교대로 운용해 VTM을 대기로 열지 않고 웨이퍼를 넣고 빼며, EFEM 쪽 슬릿 밸브와 VTM 쪽 게이트 밸브로 진공을 유지한다. 상부에는 리드 플레이트·뷰포트·N2 벤트 밸브가 있다.', specs: [['수량', '2기 (LL-A / LL-B)'], ['기능', '대기압 ↔ 진공 웨이퍼 중계·버퍼링'], ['밸브', '슬릿 밸브 + 게이트 밸브'], ['상부', '리드 플레이트 · 뷰포트 · N2 벤트']], tag: 'Cluster' },
     vtm: { ko: 'VTM (Vacuum Transfer Module)', en: 'Vacuum transfer chamber with central robot', role: '진공 상태에서 웨이퍼를 로드락과 PM(공정 챔버) 사이로 이송하는 클러스터의 중심 챔버. 내부 듀얼 엔드이펙터 진공 로봇이 각 면의 게이트 밸브를 통해 웨이퍼를 주고받으며, LL 2면에 PM 4면(4-PM) 또는 6면(G·GX)이 붙는다.', specs: [['형상', '금속 다면체 진공 챔버'], ['로봇', '중앙 듀얼 엔드이펙터 진공 로봇'], ['포트', 'LL 2면 + PM 4면(4-PM) / 6면(G·GX)'], ['압력', '고진공 (10⁻⁶ Torr 급)'], ['상부', '원형 로봇 리드 · 뷰포트 · N2 퍼지']], tag: 'Cluster' },
     acRack: { ko: 'AC Rack (배전·제어 캐비닛)', en: 'AC distribution & control rack', role: 'EFEM 운영자 좌측 옆면에 직결되는 배전·제어 캐비닛. 메인 차단기와 CB 서브 차단기, 상태 LED, 콘솔 트레이를 수납하고 상부 케이블 컨디트를 통해 클러스터 각부에 AC 전원과 제어 신호를 공급한다.', specs: [['위치', 'EFEM 운영자 좌측 옆면'], ['전면', '메인 차단기 + CB 서브패널 + 상태 LED'], ['상판', '콘솔 트레이 · 통풍 그릴'], ['연결', 'EFEM 직결 + 상부 케이블 컨디트']], tag: 'Cluster' },
-    cb: { ko: 'CB (3-Stack Chamber)', en: 'Kiyo process chamber 3-tier cover stack', role: 'TCP 식각 챔버 상부의 3단 적층 구조. 1단 TCP Match(소스 RF 정합), 2단 TCP Coil Box(TCP 코일·Bias Match·CDA 히터), 3단 하부 CB 커버(진공 포트·압력계·EMO) 순으로 쌓인다. 좌측에 배선·진공 플랜지가 모이고, 우측에는 승강용 리프트 레일과 함께 Lam 853-002336-002 REV. B AC Enclosure(베이지 도어·명판 1002685-0212), CM2 압력계, 센서 하우징, SSR 파워 박스, R1 스크러버 배기 덕트, 하부 하네스·배관 베이가 붙는다. 우측 설비는 종류별 개별 부품(AC Enclosure · SSR 파워 박스 · 인터록 PCB · 공압 어큐뮬레이터 · 센서 하우징 · R1 스크러버 배기 · 우측 하네스)으로 나눠 설명한다. 최상단 TCP Match 위에는 0.14 m 띄운 지지 프레임 위에 16라인 IGS GAS BOX(571-033051-003 · IGS Block · 2×8 뱅크)가 장착되어 16개 가스 라인을 제어하고, 하단 피드 튜브 2가닥이 열린 지지 프레임 틈을 지나 TCP Match 상단 리드 피팅으로 내려가 챔버 Center/Edge 인젝터로 공급한다. 바로 아래에 TGV·TMP·포라인과 GEN 커버가 매달린다.', specs: [['구성', 'GAS BOX → TCP Match → TCP Coil Box → CB 하부 커버'], ['1단', 'TCP Match (13.56 MHz 소스 RF 정합)'], ['상부', 'GAS BOX (16-Line IGS 가스 박스 · 2×8 뱅크) — 리드 위 0.14 m 지지 프레임 장착 → 하단 피드 튜브 2가닥 → 챔버 인젝터'], ['2단', 'TCP 코일 + Bias Match + CDA 히터 ×2'], ['3단', 'CB 하부 커버 · 진공 포트 · 압력계 · EMO'], ['우측 배전', 'Lam 853-002336-002 REV. B AC Enclosure · AC ENCL 1002685-0212'], ['우측 설비', '전원·제어(AC Enclosure · SSR 파워 박스 · 인터록 PCB) / 기구·공압(리프트 레일 · 공압 어큐뮬레이터) / 계측(CM2 · 센서 하우징) / 배기(R1 덕트) / 배선(우측 하네스)'], ['우측 계측', 'CM2 MKS Baratron E27H 10 Torr · 45°C 가열'], ['하부', 'VAT TGV · Edwards TMP · 히터 재킷 포라인']], tag: 'CB' },
-    tcpMatch: { ko: 'TCP Match', en: 'TCP source RF matching network', role: 'TCP 소스 RF(13.56 MHz) 제너레이터와 TCP 코일 사이의 임피던스를 자동 정합해 반사 전력을 최소화하는 최상단 매처. 1단 베이에 수납되며 냉각 팬, 리프팅 클램프, 배기 덕트를 갖추고, 상면에는 0.14 m 띄운 지지 프레임 위에 16-Line IGS GAS BOX(571-033051-003)가 장착되고, 하단 피드 튜브 2가닥이 열린 틈을 지나 상단 리드 벌크헤드 피팅으로 들어온다.', specs: [['기능', 'TCP 소스 RF 자동 임피던스 정합'], ['주파수', '13.56 MHz'], ['위치', 'CB 3단 스택 최상단 (1단)'], ['부속', '쿨링 팬 · 리프팅 클램프 · 배기구'], ['상면', 'GAS BOX (16-Line IGS 가스 박스)를 리드 위 0.14 m 지지 프레임에 장착 · 피드 튜브 2가닥 → 리드 벌크헤드 피팅']], tag: 'CB' },
+    cb: { ko: 'CB (3-Stack Chamber)', en: 'Kiyo process chamber 3-tier cover stack', role: 'TCP 식각 챔버 상부의 3단 적층 구조. 1단 TCP Match(소스 RF 정합), 2단 TCP Coil Box(TCP 코일·Bias Match·CDA 히터), 3단 하부 CB 커버(진공 포트·압력계·EMO) 순으로 쌓인다. 좌측에 배선·진공 플랜지가 모이고, 우측에는 승강용 리프트 레일과 함께 Lam 853-002336-002 REV. B AC Enclosure(베이지 도어·명판 1002685-0212), CM2 압력계, 센서 하우징, SSR 파워 박스, R1 스크러버 배기 덕트, 하부 하네스·배관 베이가 붙는다. 우측 설비는 종류별 개별 부품(AC Enclosure · SSR 파워 박스 · 인터록 PCB · 공압 어큐뮬레이터 · 센서 하우징 · R1 스크러버 배기 · 우측 하네스)으로 나눠 설명한다. 최상단 TCP Match 위에는 0.14 m 띄운 지지 프레임 위에 GAS BOX가 장착된다 — 기본 16라인 IGS(571-033051-003 · IGS Block · 2×8 뱅크)이고, CB 모드에서 Jetstream All-in-1(571-065780-703 · 16+SHB+TG 18채널) 또는 CDSO IGS(853-046893-003 · 17라인) 타입으로 바꿔 볼 수 있다. 16개 가스 라인을 제어하고, 하단 피드 튜브 2가닥이 열린 지지 프레임 틈을 지나 TCP Match 상단 리드 피팅으로 내려가 챔버 Center/Edge 인젝터로 공급한다. 바로 아래에 TGV·TMP·포라인과 GEN 커버가 매달린다.', specs: [['구성', 'GAS BOX → TCP Match → TCP Coil Box → CB 하부 커버'], ['1단', 'TCP Match (13.56 MHz 소스 RF 정합)'], ['상부', 'GAS BOX (16-Line IGS 기본 · Jetstream All-in-1 · CDSO IGS 타입 선택) — 리드 위 0.14 m 지지 프레임 장착 → 하단 피드 튜브 2가닥 → 챔버 인젝터'], ['2단', 'TCP 코일 + Bias Match + CDA 히터 ×2'], ['3단', 'CB 하부 커버 · 진공 포트 · 압력계 · EMO'], ['우측 배전', 'Lam 853-002336-002 REV. B AC Enclosure · AC ENCL 1002685-0212'], ['우측 설비', '전원·제어(AC Enclosure · SSR 파워 박스 · 인터록 PCB) / 기구·공압(리프트 레일 · 공압 어큐뮬레이터) / 계측(CM2 · 센서 하우징) / 배기(R1 덕트) / 배선(우측 하네스)'], ['우측 계측', 'CM2 MKS Baratron E27H 10 Torr · 45°C 가열'], ['하부', 'VAT TGV · Edwards TMP · 히터 재킷 포라인']], tag: 'CB' },
+    tcpMatch: { ko: 'TCP Match', en: 'TCP source RF matching network', role: 'TCP 소스 RF(13.56 MHz) 제너레이터와 TCP 코일 사이의 임피던스를 자동 정합해 반사 전력을 최소화하는 최상단 매처. 1단 베이에 수납되며 냉각 팬, 리프팅 클램프, 배기 덕트를 갖추고, 상면에는 0.14 m 띄운 지지 프레임 위에 GAS BOX(기본 16-Line IGS 571-033051-003, CB 모드에서 Jetstream All-in-1 · CDSO IGS 타입 선택)가 장착되고, 하단 피드 튜브 2가닥이 열린 틈을 지나 상단 리드 벌크헤드 피팅으로 들어온다.', specs: [['기능', 'TCP 소스 RF 자동 임피던스 정합'], ['주파수', '13.56 MHz'], ['위치', 'CB 3단 스택 최상단 (1단)'], ['부속', '쿨링 팬 · 리프팅 클램프 · 배기구'], ['상면', 'GAS BOX를 리드 위 0.14 m 지지 프레임에 장착 (16-Line IGS / Jetstream All-in-1 / CDSO IGS — 타입 선택) · 피드 튜브 2가닥 → 리드 벌크헤드 피팅']], tag: 'CB' },
     biasMatch: { ko: 'Bias Match (Lam 832-038915-101)', en: 'Bias RF matching network', role: 'TCP Coil Box(2단) 전면 베이에 내장된 바이어스 RF 매처. ESC(하부 전극)로 공급되는 RF 전기의 흐름을 자동 정합해 이온이 웨이퍼에 부딪히는 힘을 일정하게 조절한다. 도어를 열면 은색 서랍 안의 진공 가변 커패시터(VVC) 2개, 황동 스파이럴 인덕터, 흰 세라믹 구동 샤프트 2개, 녹색 Lam 제어 PCB가 드러난다.', specs: [['파트 번호', 'Lam 832-038915-101'], ['기능', '바이어스 RF 자동 정합'], ['주요 소자', '진공 가변 커패시터(VVC) ×2 · 황동 인덕터'], ['구동', '제어 PCB + 세라믹 샤프트 ×2 + 커플링'], ['냉각', '수냉 IN/OUT 튜브'], ['위치', 'TCP Coil Box(2단) 전면 베이']], tag: 'CB' },
     heaters: { ko: 'CDA 히터 (내장형)', en: 'Built-in CDA heater with hinged cover', role: '청정 건조 공기(CDA)를 가열해 퍼지·공압 계통으로 보내는 인라인 히터. TCP Coil Box 좌·우 옆면의 ∪자형 판금 커버 안에 핀 알루미늄 히터 블록과 Watlow Firerod 카트리지 히터(Lam 853-131420-701, 208 V 1100 W), CDA 가스 포트·튜브, 세라믹 터미널·열전대가 내장되어 있으며, 가열된 CDA로 온도 유지와 부산물 응축 방지를 돕는다. 208 V 3상 전원은 우측 SSR 파워 박스에서 공급한다.', specs: [['기능', 'CDA 가열 공급 (온도 유지·응축 방지)'], ['구성', '핀 알루미늄 히터 블록 + 카트리지 히터 + ∪자형 커버'], ['부품', 'Lam 853-131420-701 / Watlow Firerod 2045-6115 (208 V 1100 W)'], ['내부', '핀 블록 · 카트리지 단자 · CDA 가스 피팅 · TC/써모스탯'], ['전원', '우측 SSR 파워 박스 (208 V 3~)'], ['위치', 'TCP Coil Box(2단) 좌·우 옆면']], tag: 'CB' },
     genCover: { ko: 'GEN Cover (제너레이터 커버)', en: 'Bias RF generator bay cover', role: 'CB 하부의 바이어스 RF 제너레이터(LVBP/HVBP)와 전원·제어 부품을 감싸는 탈착식 판금 커버. 전면 통풍 컷아웃과 내부 팬으로 발열을 식히고 캐스터·레벨링 풋으로 이동·고정한다. 세대별로 카트(Apex 1513 1대)부터 풀폭 랙(G·GX 듀얼 랙)까지 형상이 다르다. 카트형(GEN wheeled)은 데크 아래에 TMP 컨트롤러가 함께 수납된다.', specs: [['역할', 'Bias RF 제너레이터 수납·보호·냉각'], ['내부', 'LVBP(Apex 1513) / HVBP(Paramount 3013) · 데크 하부 TMP 컨트롤러'], ['형식', '세대별 카트·섀시·랙 커버'], ['이동', '캐스터 + 레벨링 풋']], tag: 'GEN' },
@@ -164,7 +164,48 @@
       }
     }
   };
+  /* ---- v51: GAS BOX type variants (CB mode selector: 16-Line IGS default · Jetstream All-in-1 · CDSO IGS).
+     Model geometry/labels live in KiyoCb.gasBoxTypes (cb.js GB_TYPES); this is the sheet text. ---- */
+  const GASBOX_TYPES = {
+    igs16: null,   // base PARTS.gasBox
+    jetstream: {
+      ko: 'GAS BOX (Jetstream All-in-1 가스 박스)',
+      en: 'Lam Jetstream All-in-1 Gas Box (16 Lines + SHB + TG, 571-065780-703) on the riser frame above the TCP Match',
+      role: 'CB 최상단 TCP Match 위 0.14 m 지지 프레임에 오는 가스 박스의 Jetstream(All-in-1) 타입. Lam 표기 "JETSTREAM GAS BOX Assy 16Lines+1SHB+1TG 571-065780-703"(-702/-704/-705/-67140C 동일 계열)로, 16개 공정 가스 라인에 SHB·TG 2채널을 더한 18채널을 2×9 뱅크(49 mm 피치)로 배치한다. 스틱 구성(3포트 블록 밸브 → 필터 → 트랜스듀서 → MFC → 2포트 격리 밸브 → 뱅크 콜렉터)과 캐비닛·지지 프레임·피드 튜브 2가닥은 16-Line IGS와 같은 외형을 유지하고, MFC 모델(LINE01~14 D219-SCT ×14, LINE15 SEC-Z719JX, LINE16·SHB·TG D517MG ×3), 도어 라벨(571-065780-703), 바코드, 메인보드 P/N(810-073479-005)이 달라진다. 공개 치수 도면이 없어 캐비닛 외형(0.98×0.60×0.50 m)·도어·지지 프레임은 16-Line IGS와 동일하다고 가정해 모델링했다.',
+      specs: [
+        ['모델', 'Lam Jetstream Gas Box · All-in-1 (571-065780-703 · 16Lines+1SHB+1TG)'],
+        ['동일 계열 P/N', '571-065780-702 (MFC D219-SCT ×14 · SEC-Z719JX · D517MG ×3) / 571-065780-704 (실물 사진) / 571-065780-705 (매물) / 571-065780-67140C'],
+        ['위치', 'TCP Match(1단) 위 지지 프레임 장착 · 16-Line IGS와 동일 엔벨로프(가정) · x ±0.49 · y 2.45~3.05 · z -0.50~0.00'],
+        ['가스 채널', '18채널 = LINE01~16 + SHB + TG · 2×9 뱅크 (49 mm 피치)'],
+        ['MFC', 'LINE01~14 D219-SCT ×14 · LINE15 SEC-Z719JX · LINE16/SHB/TG D517MG ×3 (33407 = -702 기준; 33408 = -703은 D219-SCT ×14 + D219-VCT 표기)'],
+        ['제어 PCB', '810-135227-010 · 810-240888-002 · 가스박스 메인보드 810-073479-005 (JETSTREAM GAS BOX MB)'],
+        ['지지 프레임', '16-Line IGS와 동일 — TCP Match 리드(y 2.294) 위 0.14 m 오픈 스틸 프레임'],
+        ['챔버 연결', '피드 튜브 2가닥 → TCP Match 리드 벌크헤드 → Center/Edge 인젝터 (동일)'],
+        ['도어', 'JETSTREAM · ALL-IN-1 GAS BOX · P/N 571-065780-703 · 16 LINES + SHB + TG · 안쪽 차트/PCB/솔레노이드 뱅크'],
+        ['비고', 'SHB·TG 약어 의미와 실물 외형 치수는 공개 자료에서 확인되지 않음 (외형은 16-Line IGS 기준 가정)']
+      ],
+      tag: 'GAS BOX'
+    },
+    cdso: {
+      ko: 'GAS BOX (CDSO IGS 가스 박스)',
+      en: 'Lam CDSO IGS Gas Box (853-046893-003, 17 lines) — reference type on the riser frame above the TCP Match',
+      role: 'CB 최상단 TCP Match 위 지지 프레임에 오는 가스 박스의 CDSO IGS 참고 타입. Lam "CDSO IGS Gas Box 853-046893-003" 실물 조사 기준으로 17개 가스 라인을 뱅크 9+8(52 mm 피치)로 배치하고, MFC 14× UFC-8561 + 3× GF125C, 압력 트랜스듀서 2271Z02PCE5ZZZZFT2 ×17, 솔레노이드 V114-5FU-X17 ×120 + V100-97-11A ×4, 공압 밸브 45800757NC2P ×47 / 4580077NC3P ×40, PCB 810-035270-003 · 810-034344-003 ×2 · 810-802799-115로 구성된다. 2300 Kiyo 실장착 여부는 확인되지 않아 참고 타입으로만 제공하며, 캐비닛·지지 프레임·피드 튜브는 16-Line IGS와 같은 엔벨로프를 가정했다.',
+      specs: [
+        ['모델', 'Lam 853-046893-003 · CDSO IGS Gas Box (j316 34343 실물 조사 기준)'],
+        ['탑재 여부', '2300 Kiyo 실장착 미확인 — 참고 타입 (외형 치수는 16-Line IGS 캐비닛 기준 가정)'],
+        ['위치', 'TCP Match(1단) 위 지지 프레임 장착 · x ±0.49 · y 2.45~3.05 · z -0.50~0.00 (가정)'],
+        ['가스 채널', '17라인 = 뱅크 9 + 8 (52 mm 피치) · LINE01~16 + AUX'],
+        ['MFC', 'UFC-8561 ×14 · GF125C ×3 (LINE15~17)'],
+        ['계측·밸브', '트랜스듀서 2271Z02PCE5ZZZZFT2 ×17 · 솔레노이드 V114-5FU-X17 ×120 + V100-97-11A ×4 · 밸브 45800757NC2P ×47 / 4580077NC3P ×40'],
+        ['제어 PCB', '810-035270-003 · 810-034344-003 ×2 · 810-802799-115'],
+        ['도어', 'CDSO · IGS GAS BOX · P/N 853-046893-003 · 17 LINE · IGS · 안쪽 차트/PCB/솔레노이드 뱅크'],
+        ['비고', '2300 Kiyo 장착 여부·외형 치수는 공개 자료에서 확인되지 않음']
+      ],
+      tag: 'GAS BOX'
+    }
+  };
   function partInfo(id) {
+    if (id === 'gasBox' && GASBOX_TYPES[state.gasBoxType]) return GASBOX_TYPES[state.gasBoxType];
     const G = GEN_V[V().id];
     if (G && G.parts && G.parts[id]) return G.parts[id];
     return PARTS[id];
@@ -281,11 +322,42 @@
 
   function V() { return window.KiyoCluster.VERSIONS[state.verIndex]; }
 
+  /* v51: clear the CB root but keep the shared interior fill lights (bmLight / heatLight) alive */
+  function clearCbRoot() {
+    for (let i = cbRoot.children.length - 1; i >= 0; i--) {
+      const c = cbRoot.children[i];
+      if (c === bmLight || c === heatLight) continue;
+      cbRoot.remove(c); disposeObj(c);
+    }
+  }
+  /* ---------- v51: GAS BOX type switch (CB mode: igs16 default | jetstream | cdso) ---------- */
+  function syncGasBoxButtons() {
+    document.querySelectorAll('[data-gbt]').forEach(function (b) {
+      const on = b.getAttribute('data-gbt') === state.gasBoxType;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function setGasBoxType(id) {
+    const T = window.KiyoCb && window.KiyoCb.gasBoxTypes;
+    if (!T || !T[id]) return false;
+    if (state.gasBoxType === id && cbState && cbState.gasBoxType === id) { syncGasBoxButtons(); return true; }
+    state.gasBoxType = id;
+    if (cbState && cbState.group) { cbRoot.remove(cbState.group); disposeObj(cbState.group); }
+    cbState = window.KiyoCb.build(V(), { overheadCables: true, gasBoxType: id });
+    cbRoot.add(cbState.group);
+    cbRoot.rotation.y = 0;
+    applyToggles();
+    buildCallouts();
+    syncGasBoxButtons();
+    if (state.selected === 'gasBox') showPart('gasBox');
+    return true;
+  }
+
   function rebuild() {
     const v = V();
-    clearGroup(clusterRoot); clearGroup(cbRoot); clearGroup(chamberRoot);
+    clearGroup(clusterRoot); clearCbRoot(); clearGroup(chamberRoot);
     clusterState = window.KiyoCluster.build(v); clusterRoot.add(clusterState.group);
-    cbState = window.KiyoCb.build(v, { overheadCables: true }); cbRoot.add(cbState.group);
+    cbState = window.KiyoCb.build(v, { overheadCables: true, gasBoxType: state.gasBoxType }); cbRoot.add(cbState.group);
     chamberState = window.KiyoChamber.build(v); chamberRoot.add(chamberState.group);
     // soft contact shadows (AO blobs) so the machines sit firmly on the floor
     if (!K._aoMat) K._aoMat = new THREE.MeshBasicMaterial({ map: K.tex('ao'), transparent: true, opacity: 0.72, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -369,6 +441,7 @@
       const on = k === 'cover' ? state.cover : k === 'callouts' ? state.callouts : k === 'plasma' ? state.plasma : k === 'rotate' ? state.autoRotate : k === 'lvbp' ? state.gen === 'lvbp' : k === 'hvbp' ? state.gen === 'hvbp' : false;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    syncGasBoxButtons();
   }
 
   /* ---------- v25: CDA heater hood open/close target (smoothed in animate) ---------- */
@@ -890,6 +963,9 @@
       $('callouts').style.display = (state.mode === 'cb' && state.callouts && !state.inspect && state.selected !== 'biasMatch' && state.selected !== 'heaters') ? '' : 'none';
     });
   });
+  document.querySelectorAll('[data-gbt]').forEach(function (b) {
+    b.addEventListener('click', function () { setGasBoxType(b.getAttribute('data-gbt')); });
+  });
   const ex = $('explode');
   if (ex) ex.addEventListener('input', function () { state.explode = parseFloat(ex.value) / 100; applyExplode(); });
 
@@ -949,7 +1025,7 @@
   setMode('cluster', true);
   applyExplode();
   animate();
-  window.__kiyo = { state: state, scene: scene, camera: camera, renderer: renderer, controls: controls, setMode: setMode, framePreset: framePreset, rebuild: rebuild, applyToggles: applyToggles, applyExplode: applyExplode, showPart: showPart, V: V, setInspect: setInspect, frameInspect: frameInspect };
+  window.__kiyo = { state: state, scene: scene, camera: camera, renderer: renderer, controls: controls, setMode: setMode, framePreset: framePreset, rebuild: rebuild, setGasBoxType: setGasBoxType, applyToggles: applyToggles, applyExplode: applyExplode, showPart: showPart, V: V, setInspect: setInspect, frameInspect: frameInspect };
   // ?inspect=tier1 | tier2 | tier2-cut | tier2-closed | tier3 | upper (standalone part views)
   // QA hooks (v40): ?mode=cb|cluster|chamber  ?sel=<partId> (opens part sheet / focus)
   //   ?cam=px,py,pz,tx,ty,tz (explicit camera + target, for review screenshots)
@@ -959,6 +1035,9 @@
     if (insp) { setMode('cb', true); setInspect(insp, { hood: qs.get('hood') === '1', instant: true }); }
     const qm = qs.get('mode');
     if (qm === 'cb' || qm === 'cluster' || qm === 'chamber') setMode(qm, true);
+    // v51: ?gbt=igs16|jetstream|cdso — GAS BOX type variant
+    const qgbt = qs.get('gbt');
+    if (qgbt && GASBOX_TYPES[qgbt] !== undefined) setGasBoxType(qgbt);
     const qsel = qs.get('sel');
     if (qsel && PARTS[qsel]) { showPart(qsel); if (state.mode === 'cb' && (qsel === 'turbopump' || qsel === 'manometers' || FOCUS_PRESET[qsel]) && !qs.get('cam')) focusSelected(); }
     const qcam = qs.get('cam');
